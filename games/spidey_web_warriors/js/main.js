@@ -27,6 +27,7 @@
       this.t = 0;
       this.storyControls = document.getElementById("story-controls");
       this.menuBg = new SW.LevelArt.Background("manhattan", SW.Save.data.settings.quality);
+      this.menuScene = new SW.MenuScene();
       this.applySettings();
       this.bindGlobal();
       this.menus.show("splash", {}, false);
@@ -105,6 +106,23 @@
       });
       this.canvas.addEventListener("pointerdown", () => {
         if (this.state === "story") this.story.advance();
+      });
+      // Clicking Spidey or the buddy on the main menu starts an antic.
+      const uiRoot = document.getElementById("ui");
+      const toLogical = (e) => {
+        const r = this.canvas.getBoundingClientRect();
+        return { x: ((e.clientX - r.left) / r.width) * SW.VIEW.w, y: ((e.clientY - r.top) / r.height) * SW.VIEW.h };
+      };
+      const onScene = (e) => this.state === "menu" && this.menus.current === "main" && !e.target.closest("button, a, input, select");
+      uiRoot.addEventListener("pointerdown", (e) => {
+        if (!onScene(e)) return;
+        const p = toLogical(e);
+        this.menuScene.click(p.x, p.y);
+      });
+      uiRoot.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const p = toLogical(e);
+        uiRoot.style.cursor = onScene(e) && this.menuScene.hit(p.x, p.y) ? "pointer" : "";
       });
       document.getElementById("story-skip").addEventListener("click", () => this.story.skip());
       document.getElementById("story-next").addEventListener("click", () => this.story.advance());
@@ -364,6 +382,7 @@
           break;
         default:
           SW.FX.update(dt);
+          if (this.state === "menu" || this.state === "splash") this.menuScene.update(dt);
       }
     }
 
@@ -394,38 +413,9 @@
       // corner webs
       SW.Draw.web(ctx, W, 0, 260, "rgba(255,255,255,0.22)", 12, 6, 1.2);
       SW.Draw.web(ctx, 0, H, 200, "rgba(255,255,255,0.14)", 10, 5, 1);
-      // swinging Spidey
-      const s = SW.Save.data.spidey;
-      const look = SW.Outfits.look(s.outfit, s.accessory);
-      const ax = W * 0.68 + Math.sin(t * 0.3) * 40;
-      const ay = -20;
-      const L = H * 0.62;
-      const ang = Math.sin(t * 1.5) * 0.85;
-      const px = ax + Math.sin(ang) * L;
-      const py = ay + Math.cos(ang) * L;
-      ctx.strokeStyle = "rgba(20,14,30,0.6)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.lineTo(px, py - 20);
-      ctx.stroke();
-      ctx.strokeStyle = "#f4f7ff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      const face = Math.cos(t * 1.5) > 0 ? 1 : -1;
-      const pose = SW.Poses.get("swing", t, 0, { rot: -ang * face });
-      SW.Rig.draw(ctx, px, py + 48, face, pose, look, t, { scale: 2.1 / look.scale * 0.84 });
-      // speed lines
-      ctx.strokeStyle = "rgba(255,255,255,0.18)";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 6; i++) {
-        const y = py - 40 + i * 14;
-        ctx.beginPath();
-        ctx.moveTo(px - face * (60 + i * 6), y);
-        ctx.lineTo(px - face * (160 + i * 20), y);
-        ctx.stroke();
-      }
-      SW.Draw.halftone(ctx, 0, H * 0.7, W, H * 0.3, "rgba(0,0,0,0.12)", 9, 1.6);
+      // the street, Spidey swinging overhead and today's buddy
+      this.menuScene.refreshLook();
+      this.menuScene.draw(ctx, W, H);
     }
   }
 

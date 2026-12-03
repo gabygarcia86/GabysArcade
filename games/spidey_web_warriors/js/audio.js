@@ -336,7 +336,88 @@
         o.stop(t + delay + dur + 0.02);
       };
       const nz = (dur, vol, type, f, q, delay = 0) => this.noise(out, t + delay, dur, vol * v, type, f, q);
+      // a tone with a fast pitch wobble (for toots and burps)
+      const wobble = (f0, f1, dur, type, vol, rate, depth, cutoff, delay = 0) => {
+        const c = this.ctx;
+        const o = c.createOscillator();
+        const lfo = c.createOscillator();
+        const lg = c.createGain();
+        const f = c.createBiquadFilter();
+        const g = c.createGain();
+        const st = t + delay;
+        o.type = type;
+        o.frequency.setValueAtTime(f0, st);
+        o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), st + dur);
+        lfo.type = "square";
+        lfo.frequency.value = rate;
+        lg.gain.value = depth;
+        lfo.connect(lg);
+        lg.connect(o.frequency);
+        f.type = "lowpass";
+        f.frequency.value = cutoff;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(vol * v, st + 0.03);
+        g.gain.setValueAtTime(vol * v, st + dur * 0.7);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+        o.connect(f);
+        f.connect(g);
+        g.connect(out);
+        o.start(st);
+        lfo.start(st);
+        o.stop(st + dur + 0.05);
+        lfo.stop(st + dur + 0.05);
+      };
       switch (name) {
+        case "fart":
+          wobble(r(95, 120), r(55, 70), 0.45, "sawtooth", 0.35, r(22, 30), 18, 700);
+          nz(0.35, 0.18, "lowpass", 380);
+          break;
+        case "fartBig":
+          wobble(r(75, 90), 42, 1.0, "sawtooth", 0.45, r(16, 22), 22, 600);
+          nz(0.9, 0.25, "lowpass", 320);
+          wobble(60, 40, 0.3, "square", 0.2, 30, 10, 400, 0.85);
+          break;
+        case "fartSqueak":
+          wobble(r(320, 380), r(170, 210), 0.28, "square", 0.12, 45, 40, 1800);
+          break;
+        case "burp":
+          wobble(130, 75, 0.6, "sawtooth", 0.3, 13, 25, 900);
+          nz(0.5, 0.12, "bandpass", 500, 2);
+          break;
+        case "boing":
+          sweep(160, 620, 0.35, "triangle", 0.18);
+          sweep(620, 300, 0.25, "sine", 0.08, 0.3);
+          break;
+        case "pop":
+          nz(0.06, 0.4, "highpass", 2500);
+          sweep(900, 200, 0.08, "sine", 0.2);
+          break;
+        case "snore":
+          nz(0.9, 0.22, "bandpass", 260, 3);
+          wobble(70, 60, 0.9, "sawtooth", 0.08, 18, 8, 300);
+          break;
+        case "achoo":
+          sweep(500, 900, 0.15, "triangle", 0.08);
+          nz(0.4, 0.45, "bandpass", 2200, 1.2, 0.12);
+          sweep(700, 180, 0.35, "sawtooth", 0.08, 0.12);
+          break;
+        case "camera":
+          nz(0.04, 0.35, "highpass", 4000);
+          nz(0.06, 0.25, "bandpass", 1500, 1, 0.08);
+          break;
+        case "munch":
+          nz(0.09, 0.3, "bandpass", r(700, 1100), 2);
+          break;
+        case "strum":
+          [0, 4, 7, 12].forEach((s, i) => sweep(NOTE(52 + s), NOTE(52 + s), 0.7, "sawtooth", 0.06, i * 0.025));
+          nz(0.1, 0.1, "highpass", 3000);
+          break;
+        case "beep":
+          sweep(r(700, 1100), r(700, 1100), 0.08, "square", 0.06);
+          break;
+        case "whistle":
+          [0, 4, 7, 4].forEach((s, i) => sweep(NOTE(84 + s), NOTE(84 + s), 0.14, "sine", 0.06, i * 0.15));
+          break;
         case "thwip":
           nz(0.12, 0.35, "bandpass", r(2500, 3200), 2);
           sweep(1800, 600, 0.1, "triangle", 0.12);

@@ -305,6 +305,53 @@
           const b = s(t * 10);
           return P({ lean: 0, aF: [2.7 + b * 0.25, 0.4], aB: [-0.1, 0.4], lF: [0.1, -0.05], lB: [-0.1, -0.05] });
         }
+        // ---- silly poses for the main menu antics ----
+        case "floss": {
+          const b = s(t * 9);
+          return P({ lean: b * 0.12, aF: [b * 1.1, 0.15], aB: [b * 1.1 - 0.2, 0.15], lF: [0.15, -0.05], lB: [-0.15, -0.05], y: Math.abs(b) * -2 });
+        }
+        case "robot": {
+          const st = Math.floor(t * 3) % 4;
+          const A = [[1.57, -1.57], [0.2, 1.57], [1.57, 0], [2.6, 1.0]][st];
+          const B = [[0.2, 1.57], [1.57, -1.57], [2.6, 1.0], [1.57, 0]][st];
+          return P({ lean: 0, head: st % 2 ? 0.2 : -0.2, aF: A, aB: B, lF: [0.1, 0], lB: [-0.1, 0] });
+        }
+        case "guitar": {
+          const b = s(t * 14);
+          return P({ lean: -0.25 + b * 0.04, head: 0.3, aF: [0.9 + b * 0.35, 1.5], aB: [1.5, 0.35], lF: [0.5, -0.4], lB: [-0.4, -0.1] });
+        }
+        case "drums": {
+          const b = s(t * 16);
+          return P({ lean: 0.15, head: b * 0.1, aF: [1.2 + b * 0.5, 1.2], aB: [1.2 - b * 0.5, 1.2], lF: [0.3, -0.2], lB: [-0.3, -0.1] });
+        }
+        case "yoga": {
+          const b = s(t * 4) * 0.05;
+          return P({ lean: b, aF: [3.0, 0.15], aB: [-3.0, -0.15], lF: [0.9, -2.6], lB: [0, 0] });
+        }
+        case "sniff":
+          return P({ lean: -0.15, head: -0.7, aF: [-0.4, 0.5], aB: [2.9, 0.8], lF: [0.15, -0.05], lB: [-0.15, -0.05] });
+        case "eat": {
+          const b = s(t * 10);
+          return P({ lean: 0.05, head: 0.15 + b * 0.05, aF: [2.0 + b * 0.15, 1.9], aB: [0.6, 1.5], lF: [0.15, -0.05], lB: [-0.15, -0.05] });
+        }
+        case "flex": {
+          const b = s(t * 6) * 0.08;
+          return P({ lean: -0.05, head: -0.2, aF: [1.9 + b, -2.3], aB: [1.9 - b, -2.3], lF: [0.35, -0.05], lB: [-0.35, -0.05] });
+        }
+        case "juggle": {
+          const b = s(t * 8);
+          return P({ lean: 0.05, head: -0.4, aF: [1.4 + b * 0.4, 1.0], aB: [1.4 - b * 0.4, 1.0], lF: [0.2, -0.05], lB: [-0.2, -0.05] });
+        }
+        case "lie": {
+          const b = s(t * 1.5) * 0.04;
+          return P({ lean: 0, head: 0.3, aF: [2.6, 1.2 + b], aB: [2.8, 1.4], lF: [0.3, -0.5], lB: [0.1, 0], plant: false, rot: -Math.PI / 2 + 0.1 });
+        }
+        case "tiptoe": {
+          const p = t * 6;
+          return P({ lean: 0.3, head: -0.2, aF: [1.6, 1.8], aB: [1.2, 2.0], lF: [s(p) * 0.4 + 0.2, -0.6], lB: [-s(p) * 0.4 + 0.2, -0.6], y: -4 });
+        }
+        case "point":
+          return P({ lean: 0.05, aF: [1.6, 0], aB: [-0.2, 1.8], lF: [0.25, -0.05], lB: [-0.25, -0.05] });
         case "victory":
           return Poses.victory(opt.style || 0, t);
         default:

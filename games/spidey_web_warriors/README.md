@@ -19,6 +19,7 @@ Everything is drawn in code with HTML5 Canvas (Spidey and his 20 suits, buddies,
 - **22 achievements**, star ratings, best scores and an online top-10 leaderboard.
 - Keyboard (rebindable), gamepad and touch controls. The touch layout editor lets you drag every button and resize them one by one.
 - Autosave, full screen, volume, graphics quality, camera sensitivity, screen shake and vibration settings.
+- **Main menu easter eggs**: click (or tap) Spidey and he drops to the street for one of 20 silly antics, some of them fart jokes. A random buddy hangs out on the sidewalk with their own bag of antics. It's a different buddy each time the game loads.
 
 ## Play locally
 

@@ -126,10 +126,12 @@ header.bar .sub { color: var(--muted); font-size: 13px; margin-left: auto; }
 /* ---------- logo, splash, main ---------- */
 .logo { display: flex; align-items: center; gap: 14px; }
 .spider-badge {
-  display: grid; place-items: center; width: 86px; height: 86px; border-radius: 50%;
+  display: grid; place-items: center; width: 86px; height: 86px; border-radius: 50%; flex-shrink: 0;
   background: radial-gradient(circle at 35% 35%, #ff4a52, var(--red));
-  border: 5px solid var(--ink); box-shadow: 0 0 30px rgba(255, 60, 60, 0.55), 5px 5px 0 var(--ink);
-  position: relative; overflow: hidden;
+  border: 5px solid var(--ink);
+  /* drop-shadow follows the round badge, so the glow stays a circle */
+  filter: drop-shadow(4px 4px 0 var(--ink)) drop-shadow(0 0 12px rgba(255, 70, 70, 0.75));
+  position: relative; overflow: hidden; isolation: isolate;
 }
 .spider-badge::before {
   content: ""; position: absolute; inset: 0;
@@ -142,7 +144,10 @@ header.bar .sub { color: var(--muted); font-size: 13px; margin-left: auto; }
 .logo h3 { margin: 6px 0 0; font: 400 26px var(--title); letter-spacing: 0.16em; color: var(--gold); text-shadow: 2px 2px 0 var(--ink), 4px 4px 0 var(--blue); }
 .splash { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .splash .blink { font-size: 20px; font-weight: 700; color: var(--gold); animation: pulse 0.9s infinite alternate; text-shadow: 2px 2px 0 var(--ink); }
-.main-menu { display: flex; flex-direction: column; gap: 16px; max-width: 480px; height: 100%; justify-content: center; overflow-y: auto; }
+#ui.screen-main { justify-content: center; }
+/* Never scrolls: menus.js scales the whole block down to fit short screens. */
+.main-menu { display: flex; flex-direction: column; gap: 16px; width: min(480px, 100%); flex-shrink: 0; transform-origin: left center; }
+.main-menu .logo { justify-content: center; }
 .main-menu .btn.ghost { background: rgba(14, 8, 26, 0.85); }
 .menu-list { display: flex; flex-direction: column; gap: 9px; }
 .menu-list .btn { justify-content: space-between; width: 100%; }
@@ -329,7 +334,7 @@ table.keys { border-collapse: collapse; width: 100%; }
   .spider-badge { width: 64px; height: 64px; }
   .spider-badge svg { width: 42px; height: 42px; }
   .main-menu { gap: 10px; }
-  .menu-list { gap: 6px; }
+  .menu-list { gap: 7px; }
   .btn { padding: 7px 12px; font-size: 13px; }
   .brief { grid-template-columns: 1fr; }
   .story-next { grid-template-columns: 1fr; }

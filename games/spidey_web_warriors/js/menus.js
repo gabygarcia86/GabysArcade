@@ -366,6 +366,33 @@
       }
     }
 
+    // Scales the main menu down so it always fits without scrolling.
+    after_main() {
+      this.fitMain();
+      if (!this.fitBound) {
+        this.fitBound = true;
+        const refit = () => this.current === "main" && this.fitMain();
+        window.addEventListener("resize", refit);
+        window.addEventListener("orientationchange", () => setTimeout(refit, 250));
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+      }
+    }
+
+    fitMain() {
+      const el = this.root.querySelector(".main-menu");
+      if (!el) return;
+      el.style.transform = "";
+      const cs = getComputedStyle(this.root);
+      const availH = this.root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const availW = this.root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const scale = Math.min(1, availH / el.offsetHeight, availW / el.offsetWidth);
+      if (scale < 1) el.style.transform = `scale(${scale})`;
+      // tell the street scene where the menu ends so Spidey stays clear of it
+      const r = el.getBoundingClientRect();
+      const c = this.app.canvas.getBoundingClientRect();
+      if (this.app.menuScene && c.width) this.app.menuScene.menuRight = ((r.right - c.left) / c.width) * SW.VIEW.w;
+    }
+
     after_leaderboard(data) {
       const box = this.root.querySelector("#lb-table");
       if (!box) return;
