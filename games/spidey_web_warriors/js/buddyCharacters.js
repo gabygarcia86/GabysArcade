@@ -136,8 +136,8 @@
   const dpMask = (ctx, rx, ry) => {
     ctx.fillStyle = "#151515";
     ctx.beginPath();
-    ctx.ellipse(rx * 0.5, -ry * 0.12, rx * 0.42, ry * 0.4, 0.3, 0, Math.PI * 2);
-    ctx.ellipse(-rx * 0.32, -ry * 0.1, rx * 0.36, ry * 0.36, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(rx * 0.82, -ry * 0.2, rx * 0.34, ry * 0.5, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(-rx * 0.05, -ry * 0.22, rx * 0.62, ry * 0.5, -0.35, 0, Math.PI * 2);
     ctx.fill();
   };
   const venomTendrils = SW.Outfits.extras.tendrils;

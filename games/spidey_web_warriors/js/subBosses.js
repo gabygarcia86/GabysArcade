@@ -923,7 +923,7 @@
       w: 30,
       h: 64,
       armor: 0.85,
-      look: L({ scale: 0.95, head: "#7a2a8a", eyes: { style: "lens", color: "#ffffff", size: 0.8 }, mask: (ctx, rx, ry) => { ctx.fillStyle = "#151515"; ctx.beginPath(); ctx.ellipse(rx * 0.5, -ry * 0.12, rx * 0.42, ry * 0.4, 0.3, 0, Math.PI * 2); ctx.ellipse(-rx * 0.32, -ry * 0.1, rx * 0.36, ry * 0.36, -0.3, 0, Math.PI * 2); ctx.fill(); }, torso: "#7a2a8a", torsoSide: "#151515", glove: "#151515", pants: "#151515", boot: "#151515", belt: "#3a2a20" }),
+      look: L({ scale: 0.95, head: "#7a2a8a", eyes: { style: "lens", color: "#ffffff", size: 0.8 }, mask: (ctx, rx, ry) => { ctx.fillStyle = "#151515"; ctx.beginPath(); ctx.ellipse(rx * 0.82, -ry * 0.2, rx * 0.34, ry * 0.5, 0.2, 0, Math.PI * 2); ctx.ellipse(-rx * 0.05, -ry * 0.22, rx * 0.62, ry * 0.5, -0.35, 0, Math.PI * 2); ctx.fill(); }, torso: "#7a2a8a", torsoSide: "#151515", glove: "#151515", pants: "#151515", boot: "#151515", belt: "#3a2a20" }),
       intro: "Whoa, a Spider-Man! In MY dimension they're way taller. Nothing personal, I got paid!",
       tip: "This Deadpool loves to show off. Hit him when he stops to goof around!",
       attacks: {

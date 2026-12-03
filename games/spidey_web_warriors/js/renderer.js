@@ -700,7 +700,7 @@
     ctx.fill();
     ctx.save();
     ctx.clip();
-    if (look.headWeb) webLines(ctx, rx * 0.35, ry * 0.05, hr * 1.5, look.headWeb, 10, 3, 0.65);
+    if (look.headWeb) webLines(ctx, rx * 0.5, ry * 0.08, hr * 1.6, look.headWeb, 10, 3, 0.65);
     if (look.face) {
       // a skin-colored face area for unmasked characters
       ctx.fillStyle = look.face;
@@ -740,24 +740,54 @@
     }
     switch (e.style) {
       case "lens": {
-        // big teardrop lenses, front one larger (three-quarter view)
-        const lens = (x, y, w, h, rot) => {
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(rot);
-          ctx.beginPath();
-          ctx.moveTo(-w, -h * 0.2);
-          ctx.quadraticCurveTo(-w * 0.2, -h * 1.1, w, -h * 0.55);
-          ctx.quadraticCurveTo(w * 0.7, h * 0.9, -w * 0.3, h * 0.6);
-          ctx.quadraticCurveTo(-w * 1.1, h * 0.3, -w, -h * 0.2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        };
+        // Three-quarter view, facing +x: the face's center line sits right of the head's
+        // middle. Each lens is a teardrop: pointed at the nose, wide and rounded toward
+        // the temple. The near eye is big; the far eye is narrow and cut off by the head.
         const sz = e.size || 1;
-        lens(rx * 0.5, -ry * 0.12, 3.6 * sz, blink ? 0.8 : 4.6 * sz, 0.35);
-        lens(-rx * 0.32, -ry * 0.1, 2.3 * sz, blink ? 0.6 : 3.8 * sz, -0.35);
+        const mid = rx * 0.5; // center line of the face
+        const lift = blink ? 0.12 : 1; // blinking squashes the lenses
+        const eyeY = -ry * 0.08;
+        const lensPath = (inner, outer, top, bottom) => {
+          // inner: nose tip x; outer: temple x; top/bottom: heights at the temple
+          const tipY = eyeY + ry * 0.28 * sz;
+          ctx.beginPath();
+          ctx.moveTo(inner, tipY);
+          ctx.bezierCurveTo(inner + (outer - inner) * 0.35, eyeY + (bottom - eyeY) * lift, outer, eyeY + (bottom - eyeY) * lift, outer, eyeY + ((bottom + top) / 2 - eyeY) * lift);
+          ctx.bezierCurveTo(outer, eyeY + (top - eyeY) * lift, inner + (outer - inner) * 0.45, eyeY + (top - eyeY) * 1.05 * lift, inner, tipY);
+          ctx.closePath();
+        };
+        const fillLens = (x0, x1) => {
+          const g = ctx.createLinearGradient(0, eyeY - ry * 0.4, 0, eyeY + ry * 0.3);
+          g.addColorStop(0, fill);
+          g.addColorStop(1, e.color && e.color !== "#ffffff" ? U.shade(fill, -0.18) : "#d6e2f2");
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.lineWidth = (e.rim || 2) * 0.7;
+          ctx.stroke();
+          if (!blink) {
+            // a small shine near the top of the lens
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.beginPath();
+            ctx.ellipse(x0 + (x1 - x0) * 0.6, eyeY - ry * 0.3 * sz, Math.abs(x1 - x0) * 0.12, ry * 0.07 * sz, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        };
+        ctx.save();
+        // keep the lenses on the face
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx - 0.8, ry - 0.8, 0, 0, Math.PI * 2);
+        ctx.clip();
+        // far eye (foreshortened), right of the center line
+        const farIn = mid + rx * 0.08;
+        const farOut = rx * 1.05;
+        lensPath(farIn, farOut, eyeY - ry * 0.62 * sz, eyeY + ry * 0.12 * sz);
+        fillLens(farIn, farOut);
+        // near eye, left of the center line
+        const nearIn = mid - rx * 0.08;
+        const nearOut = mid - rx * 1.12 * sz;
+        lensPath(nearIn, nearOut, eyeY - ry * 0.7 * sz, eyeY + ry * 0.2 * sz);
+        fillLens(nearIn, nearOut);
+        ctx.restore();
         break;
       }
       case "narrow": {
