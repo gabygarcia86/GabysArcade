@@ -1,0 +1,15 @@
+{
+  "name": "Spidey : Web Warriors",
+  "short_name": "Web Warriors",
+  "description": "A web-swinging superhero action platformer with 20 story levels, 8 buddy heroes, 20 outfits and 29 boss fights.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#120d1c",
+  "theme_color": "#120d1c",
+  "icons": [
+    { "src": "icon/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "icon/icon-256.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}
