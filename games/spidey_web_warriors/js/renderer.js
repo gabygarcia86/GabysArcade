@@ -124,6 +124,119 @@
       ctx.restore();
     },
 
+    // A katana. (x, y) is the grip, ang the blade direction (canvas radians), len the blade
+    // length. o.sheathed draws it in its scabbard; o.wrap and o.saya set the colors.
+    katana(ctx, x, y, ang, len, o = {}) {
+      const s = o.scale || 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      ctx.scale(s, s);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      const ink = INK;
+      // handle (tsuka) with a diamond wrap pattern
+      const h0 = -13;
+      const h1 = 2.5;
+      ctx.fillStyle = o.wrap || "#1c1c22";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2;
+      Draw.roundRect(ctx, h0, -2.1, h1 - h0, 4.2, 1.6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = o.wrapLine || "#9c1a2c";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      for (let k = h0 + 1.5; k < h1 - 1; k += 3) {
+        ctx.moveTo(k, -1.8);
+        ctx.lineTo(k + 1.5, 1.8);
+        ctx.moveTo(k + 1.5, -1.8);
+        ctx.lineTo(k, 1.8);
+      }
+      ctx.stroke();
+      // pommel (kashira)
+      ctx.fillStyle = "#b8a058";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      Draw.roundRect(ctx, h0 - 1.6, -2.3, 2.2, 4.6, 0.8);
+      ctx.fill();
+      ctx.stroke();
+      if (o.sheathed) {
+        // scabbard (saya)
+        ctx.fillStyle = o.saya || "#2a2a30";
+        ctx.beginPath();
+        ctx.moveTo(h1 + 1.4, -2.4);
+        ctx.quadraticCurveTo(len * 0.55, -3.6, len + h1, -2.6);
+        ctx.quadraticCurveTo(len + h1 + 2.2, -0.4, len + h1, 2);
+        ctx.quadraticCurveTo(len * 0.55, 0.9, h1 + 1.4, 2.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(h1 + 3, -1.4);
+        ctx.quadraticCurveTo(len * 0.55, -2.5, len + h1 - 1, -1.6);
+        ctx.stroke();
+      } else {
+        // blade: spine curves gently, edge sweeps up to an angled tip (kissaki)
+        const b0 = h1 + 1.6;
+        const tip = b0 + len;
+        const g = ctx.createLinearGradient(0, -3, 0, 2);
+        g.addColorStop(0, "#9aa6b6");
+        g.addColorStop(0.45, "#eef3f9");
+        g.addColorStop(1, "#c4ced9");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(b0, -1.5);
+        ctx.quadraticCurveTo(b0 + len * 0.55, -2.4, tip - 4.5, -3.1);
+        ctx.lineTo(tip, -3.4);
+        ctx.quadraticCurveTo(tip - 2.5, -0.2, tip - 6, 0.6);
+        ctx.quadraticCurveTo(b0 + len * 0.5, 0.9, b0, 1.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        // temper line (hamon) and shine
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(b0 + 1, 0.6);
+        for (let k = 1; k <= 8; k++) {
+          const px = b0 + (len - 6) * (k / 8);
+          ctx.lineTo(px, 0.1 - (k / 8) * 0.9 + (k % 2 ? -0.35 : 0.35));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(90,100,115,0.7)";
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(tip - 5.2, -3.0);
+        ctx.lineTo(tip - 6, 0.5);
+        ctx.stroke();
+        // collar (habaki)
+        ctx.fillStyle = "#d9b44a";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 0.8;
+        ctx.fillRect(b0 - 0.4, -1.7, 2.2, 3.4);
+        ctx.strokeRect(b0 - 0.4, -1.7, 2.2, 3.4);
+      }
+      // guard (tsuba)
+      ctx.fillStyle = "#3a3a42";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(h1 + 0.6, 0, 1.4, 4.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#d9b44a";
+      ctx.beginPath();
+      ctx.ellipse(h1 + 0.6, 0, 0.6, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    },
+
     // Radial web pattern (used for menus, webbed enemies and effects).
     web(ctx, x, y, r, color, spokes = 8, rings = 3, lw = 1) {
       ctx.save();

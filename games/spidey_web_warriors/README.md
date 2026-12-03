@@ -166,3 +166,5 @@ See [`audio/README.txt`](audio/README.txt). In short: put MP3, OGG or WAV files 
 | Touch controls missing on a tablet with a keyboard | Turn on Options → Touch → Always show touch controls |
 | Slow on an older device | Set Options → Display → Graphics quality to Medium or Low |
 | Progress lost | Saves live in this browser only. Private windows and clearing site data erase them |
+
+## TODO

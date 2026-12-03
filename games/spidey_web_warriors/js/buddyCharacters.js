@@ -102,36 +102,21 @@
     }
     ctx.restore();
   };
+  // Two sheathed katanas crossed on the back, handles over the shoulders.
   const katanas = (ctx, J) => {
-    ctx.save();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(J.sh.x - 6, J.sh.y - 8);
-    ctx.lineTo(J.hip.x + 6, J.hip.y + 2);
-    ctx.moveTo(J.sh.x + 2, J.sh.y - 10);
-    ctx.lineTo(J.hip.x - 8, J.hip.y);
-    ctx.stroke();
-    ctx.strokeStyle = "#2a2a30";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
+    const pairs = [
+      [J.neck.x - 6, J.neck.y - 1, J.hip.x + 7, J.hip.y + 8],
+      [J.neck.x + 3, J.neck.y - 3, J.hip.x - 11, J.hip.y + 5],
+    ];
+    for (const [x0, y0, x1, y1] of pairs) {
+      const len = Math.hypot(x1 - x0, y1 - y0) / 0.75;
+      SW.Draw.katana(ctx, x0, y0, Math.atan2(y1 - y0, x1 - x0), len, { sheathed: true, scale: 0.75, saya: "#222228" });
+    }
   };
+  // The katana in Deadpool's hand, angled forward from the forearm.
   const sword = (ctx, J) => {
-    ctx.save();
-    const a = J.aF1;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3.4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(J.hF.x, J.hF.y);
-    ctx.lineTo(J.hF.x + Math.sin(a + 0.3) * 26, J.hF.y + Math.cos(a + 0.3) * 26);
-    ctx.stroke();
-    ctx.strokeStyle = "#dfe6f0";
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    ctx.restore();
+    const a = J.aF1 + 1.25;
+    SW.Draw.katana(ctx, J.hF.x, J.hF.y, Math.PI / 2 - a, 36, { scale: 0.8 });
   };
   const dpMask = (ctx, rx, ry) => {
     ctx.fillStyle = "#151515";
@@ -880,6 +865,7 @@
   }
 
   SW.BUDDIES = BUDDIES;
+  SW.BuddyArt = { katanas, sword };
   SW.Buddy = Buddy;
   SW.buddyPortrait = portrait;
 })(window.SW);

@@ -915,8 +915,10 @@
               ctx.beginPath();
               ctx.arc(0, 0, 11, 0, Math.PI * 2);
               ctx.stroke();
+            } else if (a.prop === "swords") {
+              SW.Draw.katana(ctx, -12, 0, 0, 30, { scale: 1.1 });
             } else {
-              ctx.fillStyle = a.prop === "swords" ? "#dfe6f0" : "#a8121a";
+              ctx.fillStyle = "#a8121a";
               ctx.fillRect(-2, -16, 4, 32);
               ctx.strokeRect(-2, -16, 4, 32);
             }
