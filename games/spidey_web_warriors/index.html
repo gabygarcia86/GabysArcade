@@ -52,7 +52,17 @@
 
       <div id="ui" hidden></div>
       <div id="toasts" aria-live="polite"></div>
-      <div id="rotate"><span>⟳</span><p>Turn your device sideways to play</p></div>
+      <div id="rotate" role="alert" aria-live="assertive">
+        <div class="rotate-card">
+          <div class="rotate-phone" aria-hidden="true">
+            <div class="rotate-screen">
+              <svg viewBox="0 0 40 40"><g fill="#120d1c"><ellipse cx="20" cy="15" rx="4" ry="5"/><ellipse cx="20" cy="25" rx="5" ry="7"/></g><g stroke="#120d1c" stroke-width="2" fill="none" stroke-linecap="round"><path d="M17 13 L9 6 L6 13 M17 16 L7 13 L3 19 M17 22 L8 24 L5 32 M17 26 L11 31 L10 38 M23 13 L31 6 L34 13 M23 16 L33 13 L37 19 M23 22 L32 24 L35 32 M23 26 L29 31 L30 38"/></g></svg>
+            </div>
+          </div>
+          <h2>Rotate your device</h2>
+          <p>Spidey : Web Warriors plays best in landscape.<br>Turn your phone sideways to start swinging!</p>
+        </div>
+      </div>
       <p id="boot-error" hidden></p>
     </main>
     <noscript>Spidey : Web Warriors needs JavaScript to run.</noscript>

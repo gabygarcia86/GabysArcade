@@ -292,12 +292,31 @@ table.keys { border-collapse: collapse; width: 100%; }
 }
 #pause-btn i { width: 5px; height: 16px; background: var(--ink); border-radius: 2px; }
 #boot-error { position: fixed; inset: auto 10px 10px; background: #ff5a4e; padding: 10px; border-radius: 6px; z-index: 50; }
+/* ---------- rotate-to-landscape prompt (phones and tablets held upright) ---------- */
 #rotate { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
-  #rotate { position: fixed; inset: 0; z-index: 60; background: #120d1c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
-  #rotate span { font-size: 64px; animation: spin 2s ease-in-out infinite; }
+  #rotate {
+    position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background:
+      repeating-radial-gradient(circle at 100% 0, transparent 0 38px, rgba(255, 255, 255, 0.06) 38px 40px),
+      repeating-conic-gradient(from 180deg at 100% 0, transparent 0 8deg, rgba(255, 255, 255, 0.06) 8deg 9deg),
+      radial-gradient(circle at 50% 35%, #3a1430, #120d1c 70%);
+  }
 }
-@keyframes spin { 50% { transform: rotate(90deg); } }
+.rotate-card {
+  background: var(--panel); border: 4px solid var(--ink); outline: 2px solid var(--red); outline-offset: -9px;
+  border-radius: 14px; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6); padding: 28px 22px 24px; max-width: 340px; text-align: center;
+}
+.rotate-card h2 { font: 400 34px var(--title); color: var(--gold); text-shadow: 3px 3px 0 var(--red), 5px 5px 0 var(--ink); letter-spacing: 0.04em; margin: 22px 0 10px; text-transform: uppercase; }
+.rotate-card p { margin: 0; font-size: 16px; line-height: 1.5; color: #f0eaf8; }
+.rotate-phone {
+  width: 64px; height: 112px; margin: 6px auto 0; border: 5px solid var(--ink); border-radius: 14px;
+  background: var(--paper); box-shadow: 4px 4px 0 var(--ink); padding: 8px 5px; animation: turn 2.6s ease-in-out infinite;
+}
+.rotate-screen { width: 100%; height: 100%; border-radius: 6px; background: radial-gradient(circle at 35% 35%, #ff4a52, var(--red)); display: grid; place-items: center; }
+.rotate-screen svg { width: 40px; height: 40px; animation: unturn 2.6s ease-in-out infinite; }
+@keyframes turn { 0%, 20% { transform: rotate(0deg); } 45%, 75% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@keyframes unturn { 0%, 20% { transform: rotate(0deg); } 45%, 75% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
 
 /* ---------- touch controls ---------- */
 #touch { position: fixed; inset: 0; z-index: 15; pointer-events: none; --t-size: 1; --t-opacity: 0.6; }

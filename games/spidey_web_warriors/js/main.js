@@ -136,6 +136,13 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) autoPause();
       });
+      // Turning a phone upright mid-level pauses the game behind the rotate prompt.
+      const portrait = window.matchMedia("(orientation: portrait) and (pointer: coarse)");
+      const onOrientation = () => {
+        if (portrait.matches && this.state === "play") this.pause();
+      };
+      if (portrait.addEventListener) portrait.addEventListener("change", onOrientation);
+      else if (portrait.addListener) portrait.addListener(onOrientation);
       SW.Input.onPad = () => {
         if (this.state === "splash") this.start();
       };
