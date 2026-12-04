@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - Man VS Machines</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#06090f">
+    <meta name="description"
+      content="Man VS Machines: an isometric twin-stick roguelike shooter. Survive 100 levels and 10 giant bosses, or see how long you last in Endless mode.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114"
+      href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128"
+      href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256"
+      href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2"
+      as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game" aria-label="Man VS Machines game view"></canvas>
+
+      <div id="banner" aria-live="polite"></div>
+      <div id="toasts" aria-live="polite"></div>
+      <div id="statsOverlay" hidden></div>
+
+      <div id="touch" hidden>
+        <div class="stick" id="stick-move"><div class="knob"></div></div>
+        <div class="stick aim" id="stick-aim"><div class="knob"></div></div>
+        <div class="t-btns">
+          <button class="t-btn pulse" data-act="pulse" type="button">PULSE</button>
+          <button class="t-btn nova" data-act="nova" type="button">NOVA</button>
+          <button class="t-btn dodge" data-act="dodge" type="button">ROLL</button>
+          <button class="t-btn swap" data-act="swap" type="button">SWAP</button>
+        </div>
+        <p class="t-hint">Left side: move · Right side: aim and fire</p>
+      </div>
+
+      <button id="pause-btn" type="button" aria-label="Pause" hidden><i></i><i></i></button>
+
+      <div id="ui" hidden></div>
+
+      <div id="splash" hidden>
+        <div class="splash-inner">
+          <div class="logo">
+            <div class="logo-man">MAN</div><div class="logo-vs">VS</div><div class="logo-mach glitch" data-text="MACHINES">MACHINES</div>
+          </div>
+          <p class="press">Click, tap or press any key to begin</p>
+          <p class="muted">Best with sound on · The game goes fullscreen</p>
+        </div>
+      </div>
+
+      <div id="rotate" role="alert">
+        <div class="rotate-card">
+          <div class="phone"></div>
+          <h2>Rotate your device</h2>
+          <p>Man VS Machines plays in landscape. Turn your phone sideways.</p>
+        </div>
+      </div>
+      <p id="boot-error" hidden></p>
+    </main>
+    <noscript>Man VS Machines needs JavaScript to run.</noscript>
+
+    <!-- Plain scripts, not ES modules, so the game also runs from file://. Order matters. -->
+    <script src="js/utilities.js"></script>
+    <script src="js/save.js"></script>
+    <script src="data/weapons.js"></script>
+    <script src="data/enemies.js"></script>
+    <script src="data/stages.js"></script>
+    <script src="data/upgrades.js"></script>
+    <script src="audio/music-config.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/collision.js"></script>
+    <script src="js/procedural-art.js"></script>
+    <script src="js/art-robots.js"></script>
+    <script src="js/art-bosses.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/upgrades.js"></script>
+    <script src="js/projectiles.js"></script>
+    <script src="js/weapons.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/enemies.js"></script>
+    <script src="js/bosses.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

@@ -152,6 +152,33 @@ window.ARCADE_CATALOG = {
       added: "",
     },
     {
+      folder: "man_vs_machine",
+      title: "Coming Soon - Man VS Machines",
+      description:
+        "The last soldier against a robot uprising. Blast through 100 isometric levels and 10 giant bosses, picking one of 200+ upgrades after every level.",
+      categories: ["Shooter", "Arcade"],
+      tags: [
+        "twin-stick",
+        "roguelike",
+        "robots",
+        "machines",
+        "isometric",
+        "sci-fi",
+        "top-down",
+        "boss fights",
+        "upgrades",
+        "weapons",
+        "endless",
+        "survival",
+        "action",
+        "leaderboard",
+        "keyboard",
+        "gamepad",
+        "touch",
+      ],
+      added: "",
+    },
+    {
       folder: "mandos_quest",
       title: "Coming Soon - Mando's Quest",
       description:
