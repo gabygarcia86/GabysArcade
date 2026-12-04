@@ -62,3 +62,5 @@ pumpkin-smash/
 ## TODO
 
 - Add back button
+- Challenge mode see how many u can smash in time limit
+- Add leaderboard

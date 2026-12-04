@@ -168,3 +168,18 @@ See [`audio/README.txt`](audio/README.txt). In short: put MP3, OGG or WAV files 
 | Progress lost | Saves live in this browser only. Private windows and clearing site data erase them |
 
 ## TODO
+
+- Fix walk cycle, looks like he's walking backwards
+- Fix the spider logo design on all the character except the default, it looks like the spider is falling off and not masked to his chest
+- Punisher fix art for his gun
+- Increase hit distance for basic attack
+- Improve animation of special attack, have him shoot webs in all directions
+- Make sure the camera follows the character. Also dont lock the camera during boss fights cause then the player can get behind the controls. Also when boss fight start, theres like a jump and the player and camera moves, get rid of that
+- Ask where its used first, then Remove Use button, and where ever use is used for, just have the basic attack button work.
+- For the boss Vulture, his nose looks wierd
+- For the boss Tombstone, his nose looks wierd
+- Its to easy at first to spam the web shoot ability, when they shoot have it drain more when you use it.
+- For vicotry poses, the Hands on Hips doesn't quiet look correct
+- For vicotry poses, the back flip animation looks wierd
+- For hydro man, improve the art for his water wave attack that shot on the floor
+- For tombstone, improve the art for his rock push wave attack that shot on the floor

@@ -146,3 +146,7 @@ Paradise Bay, Coral Island and Sunset Coast start unlocked. The other three unlo
 | `leaderboard.sql` | One-time Supabase setup for the leaderboard |
 | `manifest.json` | Home-screen install for full-screen play on phones |
 | `icon/` | Favicon and thumbnails |
+
+## TODO
+
+- On mobile, fix it so when you hit the boost, its like hitting the accelration and boost at the same time, cause its impossible to hit 2 buttons at the same time with 1 thumb

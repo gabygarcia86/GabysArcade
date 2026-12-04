@@ -217,3 +217,4 @@ The game is Coming Soon while its `<title>` starts with those words. To publish 
 
 - Update with new music
 - Update credits to reflect new music and copyright warning
+- Like the spidey game, for mobile, when its in portrait mode, prompt the user to rotate to landscape for best experience
