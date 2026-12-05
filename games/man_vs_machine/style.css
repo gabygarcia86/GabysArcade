@@ -135,8 +135,6 @@ kbd {
 @keyframes glitchA { 0%, 92%, 100% { transform: none; opacity: 0; } 93% { transform: translate(-4px, 1px); opacity: 1; clip-path: inset(10% 0 60% 0); } 96% { transform: translate(3px, -1px); opacity: 1; clip-path: inset(55% 0 20% 0); } }
 @keyframes glitchB { 0%, 88%, 100% { transform: none; opacity: 0; } 89% { transform: translate(4px, 0); opacity: 1; clip-path: inset(40% 0 35% 0); } 93% { transform: translate(-3px, 1px); opacity: 1; clip-path: inset(5% 0 75% 0); } }
 .records { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
-.exit { margin-top: 14px; color: var(--muted); font-size: 13px; text-decoration: none; }
-.exit:hover { color: var(--cyan); }
 
 /* ---------- splash ---------- */
 #splash {
@@ -412,4 +410,14 @@ kbd {
 @media (max-height: 420px) {
   .c-art { display: none; }
   .tagline, .records { display: none; }
+}
+/* Phones held sideways: logo on the left, menu buttons on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #ui.screen-main { background: linear-gradient(90deg, rgba(2, 4, 8, 0.45), rgba(2, 4, 8, 0.82) 45%, rgba(2, 4, 8, 0.88)); }
+  .menu-wrap { flex-direction: row; align-items: center; gap: clamp(16px, 4vw, 48px); width: min(900px, 100%); }
+  .menu-wrap .logo { flex: 1 1 0; min-width: 0; margin: 0; }
+  .menu-wrap .menu-side { flex: 1 1 0; min-width: 0; }
+  .menu-wrap .logo-man { font-size: clamp(36px, 7.5vw, 72px); }
+  .menu-wrap .logo-mach { font-size: clamp(30px, 6.2vw, 62px); }
+  .menu-wrap .menu { margin: 0 0 8px; }
 }

@@ -233,6 +233,7 @@
           <div class="logo-man">MAN</div><div class="logo-vs">VS</div><div class="logo-mach glitch" data-text="MACHINES">MACHINES</div>
           <div class="tagline">One survivor. One hundred levels. Ten war machines.</div>
         </div>
+        <div class="menu-side">
         <nav class="menu">
           <button class="btn big" data-act="arcade" data-focus>▶ Arcade Mode<small>${run ? `Continue: Level ${run.level}` : "100-level campaign"}</small></button>
           <button class="btn big" data-act="endless">∞ Endless Mode<small>${d.endless.level ? `Best: Level ${d.endless.level} · ${M.fmt(d.endless.score)}` : "Survive as long as you can"}</small></button>
@@ -242,11 +243,12 @@
             <button class="btn" data-act="settings">Settings</button>
             <button class="btn" data-act="credits">Credits</button>
           </div>
+          <button class="btn" data-act="exit">← Back to Gaby's Arcade</button>
         </nav>
         <div class="records">
           <span>Stage ${d.progress.highestStage} unlocked</span><span>Robots destroyed: ${M.fmt(d.totals.kills)}</span><span>Bosses defeated: ${M.fmt(d.totals.bosses)}</span>${d.progress.campaignWins ? `<span>Campaign wins: ${d.progress.campaignWins}</span>` : ""}
         </div>
-        <a class="exit" href="../../index.html">← Back to Gaby's Arcade</a>
+        </div>
       </div>`;
       this.show("main", html, {
         arcade: () => this.arcadeMenu(app),
@@ -255,6 +257,7 @@
         controls: () => this.controls(() => this.mainMenu(app)),
         settings: () => this.settings(app, () => this.mainMenu(app)),
         credits: () => this.credits(() => this.mainMenu(app)),
+        exit: () => { window.location.href = "../../index.html"; },
       });
     },
 

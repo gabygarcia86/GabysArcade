@@ -116,6 +116,8 @@
     /* ---------- sound effects ---------- */
     play(name, arg) {
       if (!ctx || M.Save.settings.muted) return;
+      // The demo battle behind the main menu is silent: only the music and menu sounds play there.
+      if (M.Game && M.Game.mode === "attract" && !name.startsWith("ui")) return;
       const fn = SFX[name];
       if (fn) fn(arg);
     },
