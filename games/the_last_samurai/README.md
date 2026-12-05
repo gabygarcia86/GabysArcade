@@ -41,16 +41,25 @@ full screen off in Settings).
 | --- | --- | --- | --- |
 | Move | WASD / arrows | Left stick | Left stick |
 | Camera | Mouse (click to capture), wheel to zoom | Drag the right side | Right stick |
-| Light attack | Left click (or J) | 斬 | X / Square |
-| Heavy attack | Right click (or K) | 剛 | Y / Triangle |
-| Dodge / sprint | Shift (hold to sprint) | 避 | B / Circle |
-| Jump | Space | 跳 | A / Cross |
-| Block / parry | F (hold; tap just before a hit to parry) | 守 | RB or LT |
-| Special | Q | 魂 | RT |
-| Lock on | R or middle click | ◎ | LB |
+| Light attack | Left click (or J) | Attack | X / Square |
+| Heavy attack | Right click (or K) | Heavy | Y / Triangle |
+| Dodge / sprint | Shift (hold to sprint) | Dodge | B / Circle |
+| Jump | Space | Jump | A / Cross |
+| Block / parry | F (hold; tap just before a hit to parry) | Block | RB or LT |
+| Special | Q | Special | RT |
+| Lock on | R or middle click | Lock | LB |
 | Interact | E | Use | D-pad up |
-| Pause | Tab / Esc / P | Pause button | Start |
+| Pause | Tab / Esc / P, or the ❚❚ button by the score | Pause button | Start |
+| Full screen | ⛶ button by the score, or Full Screen in the pause menu | ⛶ button | |
 | Mute, FPS | M, \` | | |
+
+**Touch controls** appear automatically on phones and tablets (and on any touch screen as soon
+as it's touched). In **Settings > Touch controls** players can change the button size and
+transparency, force the controls to always show, and **Edit touch layout**: drag the joystick
+and every button anywhere, tap one to select it and resize it with − / +, then Save (or Cancel,
+or Defaults). Positions are stored as a share of the screen, so they survive rotation and
+different phones, and they're saved with the rest of the settings. **Restore default layout**
+puts everything back.
 
 ## Features
 
@@ -183,6 +192,7 @@ the_last_samurai/
 │   ├── audio.js, music.js  Synthesized sound and procedural music
 │   ├── ui.js               Menus, HUD and screens
 │   ├── controls.js         Keyboard, mouse, touch and gamepad input
+│   ├── touchControls.js    On-screen joystick and buttons, and the touch layout editor
 │   ├── models.js           Character models and GLB loading
 │   ├── animations.js       Skeleton and animation clips
 │   ├── postfx.js           Bloom, colour grading and vignette

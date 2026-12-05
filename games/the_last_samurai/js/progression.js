@@ -48,6 +48,8 @@ function defaults() {
     settings: {
       quality: 'auto', shadows: 'medium', particles: 1, drawDistance: 1, resolution: 1, post: true,
       music: 0.6, sfx: 0.85, sensitivity: 1, invertY: false, fullscreen: true, showFps: false, shake: 1,
+      // On-screen controls: global size and transparency, plus per-control positions and sizes.
+      touch: { size: 1, opacity: 0.85, forceShow: false, layout: {}, scales: {} },
     },
     leaderboard: { name: '', mine: [] },
     seenIntro: false,
