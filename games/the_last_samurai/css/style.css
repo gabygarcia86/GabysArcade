@@ -73,7 +73,11 @@ html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper
 @keyframes pulse { 50% { box-shadow: 0 0 26px rgba(210, 169, 78, .45); } }
 
 /* ---------- title and menu ---------- */
-.splash { display: flex; flex-direction: column; align-items: center; gap: 30px; text-align: center; }
+.splash { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; gap: 30px; text-align: center; }
+/* Start screen: a dark scrim over the 3D scene and a dark red sun behind the logo. */
+.splash-screen { background: radial-gradient(ellipse at 50% 45%, rgba(8, 5, 4, .84) 0%, rgba(8, 5, 4, .66) 45%, rgba(8, 5, 4, .34) 100%); }
+.splash::before { content: ""; position: absolute; left: 50%; top: 34%; width: min(440px, 82vw); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, rgba(128, 20, 26, .9) 0%, rgba(84, 12, 16, .78) 56%, transparent 63%); box-shadow: 0 0 140px rgba(120, 18, 22, .35); }
+.splash .tagline, .splash .hint { color: #e4d8c0; text-shadow: 0 1px 6px #000; }
 .title-block { text-align: center; }
 .title-block.left { text-align: left; }
 .title-kanji { font-family: var(--serif); color: var(--gold); letter-spacing: .7em; font-size: clamp(14px, 2vw, 20px); margin-bottom: 4px; text-shadow: 0 2px 8px #000; }
