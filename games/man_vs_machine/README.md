@@ -162,3 +162,4 @@ games/man_vs_machine/
 - On mobile, move the location of the pause button to the top right corner.
 - Pulse attack can slowly regenerate over time.
 - Update game credits
+- For mobile, able to make the buttons bigger and move them around to custom position like spidey game can.

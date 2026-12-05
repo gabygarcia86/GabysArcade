@@ -1,0 +1,15 @@
+{
+  "name": "The Last Samurai",
+  "short_name": "Last Samurai",
+  "description": "A 3D samurai action-adventure: ten chapters and five boss duels as Hiroshi Kage.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d0b0a",
+  "theme_color": "#0d0b0a",
+  "icons": [
+    { "src": "icon/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "icon/icon-256.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

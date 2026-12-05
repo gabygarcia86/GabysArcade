@@ -3,7 +3,7 @@
     "blender": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["mcp-for-blender"]
+      "args": ["--system-certs", "mcp-for-blender"]
     }
   }
 }

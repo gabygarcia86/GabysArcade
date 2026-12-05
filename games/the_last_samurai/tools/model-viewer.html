@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>The Last Samurai - Model Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { margin: 0; height: 100%; background: #16130f; color: #efe6d2; font: 14px system-ui, sans-serif; overflow: hidden; }
+    #ui { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,.6); padding: 10px 12px; border-radius: 6px; display: grid; gap: 6px; z-index: 2; }
+    select, button { font: inherit; padding: 4px 8px; }
+    p { margin: 0; max-width: 300px; opacity: .8; font-size: 12px; }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="ui">
+    <strong>Model Viewer</strong>
+    <label>Character <select id="type"></select></label>
+    <label>Animation <select id="anim"></select></label>
+    <label><input type="checkbox" id="lineup"> Show every character</label>
+    <button id="export" type="button">Export selected as GLB (for Blender)</button>
+    <p>Exports the built-in model with its skeleton and every animation clip. Import it in Blender
+      (File &gt; Import &gt; glTF), refine it, keep the bone and action names, then export to
+      assets/models/ and list it in assets/models/manifest.json.</p>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { CharacterModel, CHARACTER_INFO } from '../js/models.js';
+    import { clipLibrary } from '../js/animations.js';
+
+    const params = new URLSearchParams(location.search);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x2a2520);
+    const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(2.2, 1.6, 4.2);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1, 0);
+    scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a2a20, 1.3));
+    const sun = new THREE.DirectionalLight(0xffe2c0, 2.6);
+    sun.position.set(3, 6, 4); sun.castShadow = true;
+    scene.add(sun);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(12, 32), new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+    scene.add(ground);
+
+    const types = Object.keys(CHARACTER_INFO);
+    const clips = Object.keys(clipLibrary());
+    const typeSel = document.getElementById('type'), animSel = document.getElementById('anim');
+    types.forEach((t) => typeSel.add(new Option(t, t)));
+    clips.forEach((c) => animSel.add(new Option(c, c)));
+    typeSel.value = params.get('type') || 'hiroshi';
+    animSel.value = params.get('anim') || 'idle';
+    document.getElementById('lineup').checked = params.has('lineup');
+
+    let models = [];
+    function rebuild() {
+      models.forEach((m) => m.dispose());
+      models = [];
+      const list = document.getElementById('lineup').checked ? types : [typeSel.value];
+      list.forEach((t, i) => {
+        const m = new CharacterModel(t, { wear: Number(params.get('wear') || 0) });
+        m.root.position.x = (i - (list.length - 1) / 2) * 1.5;
+        scene.add(m.root);
+        m.play(animSel.value, { fade: 0 });
+        if (t === 'lord_akuma' || t === 'shadow_assassin') m.showOffhand(true);
+        models.push(m);
+      });
+      if (list.length > 1) { camera.position.set(0, 2.4, 14); controls.target.set(0, 1, 0); }
+    }
+    typeSel.onchange = animSel.onchange = document.getElementById('lineup').onchange = rebuild;
+    rebuild();
+    if (params.has('cam')) {
+      const [x, y, z, tx, ty, tz] = params.get('cam').split(',').map(Number);
+      camera.position.set(x, y, z); controls.target.set(tx, ty, tz);
+    }
+    const t0 = Number(params.get('t') || -1);
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (t0 >= 0) models.forEach((m) => { m.current.time = t0; m.mixer.update(0); m.update(0); });
+      else models.forEach((m) => m.update(dt, 0, 0));
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+    document.getElementById('export').onclick = async () => {
+      const wear = Number(params.get('wear') || 0);
+      const m = new CharacterModel(typeSel.value, { wear });
+      m.showOffhand(true);
+      m.root.name = wear ? `${typeSel.value}_w${wear}` : typeSel.value;
+      const anims = Object.values(clipLibrary());
+      const exporter = new GLTFExporter();
+      const result = await exporter.parseAsync(m.root, { binary: true, animations: anims });
+      const blob = new Blob([result], { type: 'model/gltf-binary' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${m.root.name}.glb`;
+      a.click();
+    };
+    if (params.has('hideui')) document.getElementById('ui').style.display = 'none';
+    window.__ready = true;
+  </script>
+</body>
+</html>
