@@ -15,9 +15,21 @@
       M.Input.init(canvas);
       M.Game.init(canvas);
       M.UI.init();
+      M.TouchLayout.init();
       M.Game.startAttract();
       this.splash();
-      document.getElementById("pause-btn").addEventListener("click", () => this.pause());
+      document.getElementById("pause-btn").addEventListener("click", (e) => { e.currentTarget.blur(); this.pause(); });
+      const fsBtn = document.getElementById("fs-btn");
+      // Fullscreen is unavailable on some browsers (iPhone Safari): hide the button there.
+      fsBtn.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+      fsBtn.addEventListener("click", (e) => { e.currentTarget.blur(); this.toggleFullscreen(); });
+      const syncFs = () => {
+        fsBtn.classList.toggle("is-fs", !!(document.fullscreenElement || document.webkitFullscreenElement));
+        this.measureHudBtns();
+      };
+      document.addEventListener("fullscreenchange", syncFs);
+      document.addEventListener("webkitfullscreenchange", syncFs);
+      window.addEventListener("resize", () => this.measureHudBtns());
       document.addEventListener("visibilitychange", () => {
         if (document.hidden && M.Game.state === "play" && M.Game.mode !== "attract") this.pause();
       });
@@ -73,8 +85,14 @@
       if (on && !this.hintTimer) {
         this.hintTimer = setTimeout(() => document.querySelector(".t-hint").classList.add("gone"), 9000);
       }
-      document.getElementById("pause-btn").hidden = !(on && M.Input.state.usingTouch);
+      document.getElementById("hud-btns").hidden = !on;
       document.body.classList.toggle("playing", on);
+      this.measureHudBtns();
+    },
+    // The pause/fullscreen buttons sit in the top-right corner; the HUD score panel moves left of them.
+    measureHudBtns() {
+      const el = document.getElementById("hud-btns");
+      this.hudBtnsLeft = el.hidden ? null : el.getBoundingClientRect().left;
     },
 
     toMenu() {
@@ -153,9 +171,6 @@
       }
       M.UI.statsOverlay(M.Input.state.statsHeld && (G.state === "play" || G.state === "upgrade"));
       if (G.state === "play" && G.mode !== "attract") {
-        const pb = document.getElementById("pause-btn");
-        const want = !M.Input.state.usingTouch;
-        if (pb.hidden !== want) pb.hidden = want;
         if (M.Input.state.usingTouch && M.Input.touchRoot.hidden) M.Input.showTouch(true);
       }
       requestAnimationFrame((tt) => this.loop(tt));

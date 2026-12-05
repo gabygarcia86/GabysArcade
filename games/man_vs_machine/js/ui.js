@@ -310,7 +310,7 @@
             <tr><td>Pause</td><td><kbd>Esc</kbd> or <kbd>P</kbd></td></tr>
             <tr><td>Stats</td><td>Hold <kbd>Tab</kbd></td></tr>
             <tr><td>Audio on/off</td><td><kbd>M</kbd></td></tr>
-            <tr><td>Fullscreen</td><td><kbd>F11</kbd> or Settings</td></tr>
+            <tr><td>Fullscreen</td><td><kbd>F11</kbd> or the button, top right</td></tr>
           </table></div>
           <div><h3>Gamepad</h3><table>
             <tr><td>Move</td><td>Left stick</td></tr>
@@ -329,7 +329,8 @@
             <tr><td>Aim &amp; fire</td><td>Right thumb joystick</td></tr>
             <tr><td>Abilities</td><td>PULSE and NOVA buttons</td></tr>
             <tr><td>Dodge / swap</td><td>ROLL and SWAP buttons</td></tr>
-            <tr><td>Pause</td><td>Pause button, top</td></tr>
+            <tr><td>Pause</td><td>Pause button, top right</td></tr>
+            <tr><td>Button layout</td><td>Settings: size, or Move &amp; resize</td></tr>
           </table>
           <p class="muted">Pick up <b style="color:#3ab4ff">blue energy</b> to charge the Medium Pulse and <b style="color:#b45aff">purple energy</b> to charge the Super Nova.</p></div>
         </div>
@@ -365,6 +366,8 @@
             ${row("Touch: fire while aiming", toggle("touchAutoFire"))}
             ${row("Touch: joystick size", range("stickSize", 0.7, 1.5, 0.1))}
             ${row("Touch: swap sticks (left-handed)", toggle("leftHanded"))}
+            ${row("Touch: button size", range("touchBtnSize", 0.6, 1.6, 0.05))}
+            ${row("Touch: button layout", `<button class="btn small" data-act="touchEdit">Move &amp; resize</button>`)}
             ${row("Gamepad: fire with right stick", toggle("padAutoFire"))}
             ${row("Gamepad: stick dead zone", range("padDeadzone", 0.05, 0.4, 0.01))}
             <h3>Data</h3>
@@ -391,10 +394,12 @@
           app.toggleFullscreen();
           setTimeout(refresh, 250);
         },
+        touchEdit: () => this.touchEditor(refresh),
         reset: () => {
           if (!confirm("Erase your campaign, records and settings? This can't be undone.")) return;
           M.Save.resetAll();
           M.Audio.applyVolume();
+          M.TouchLayout.apply();
           refresh();
         },
         back,
@@ -406,8 +411,42 @@
           inp.nextElementSibling.textContent = Math.round(s[k] * 100) + "%";
           M.Save.write();
           M.Audio.applyVolume();
+          if (k === "touchBtnSize") M.TouchLayout.apply();
         });
       });
+    },
+
+    // Layout editor for the touch PULSE / NOVA / ROLL / SWAP buttons. The buttons show over the
+    // game; drag one to move it, and the bar resizes whichever button is selected.
+    touchEditor(back) {
+      const T = M.TouchLayout;
+      T.startEdit();
+      const done = (save) => {
+        T.endEdit(save);
+        if (save) this.toast("LAYOUT SAVED", "Your touch buttons are set", "#5ae0ff");
+        back();
+      };
+      const bar = () => {
+        const el = $(".touch-bar", this.root);
+        if (!el) return;
+        el.innerHTML = `<span>Drag a button to move it. Tap one to select it.</span>
+          <span class="sel">Selected: <b>${T.NAMES[T.selected] || "—"}</b>
+            <button class="btn small" data-act="smaller" aria-label="Smaller">−</button>
+            <span class="pct">${Math.round(T.selectedScale() * 100)}%</span>
+            <button class="btn small" data-act="bigger" aria-label="Bigger">+</button></span>
+          <span><button class="btn small" data-act="defaults">Defaults</button>
+            <button class="btn small" data-act="cancel">Cancel</button>
+            <button class="btn small" data-act="save" data-focus>Save</button></span>`;
+      };
+      this.show("touchedit", `<div class="touch-bar"></div>`, {
+        smaller: () => { T.nudgeScale(-0.1); bar(); },
+        bigger: () => { T.nudgeScale(0.1); bar(); },
+        defaults: () => { T.resetDraft(); bar(); },
+        cancel: () => done(false),
+        save: () => done(true),
+      }, () => done(false));
+      T.onSelect = bar;
+      bar();
     },
 
     credits(back) {
@@ -830,7 +869,8 @@
 
       // ---------- score (top right) ----------
       g.textAlign = "right";
-      const rx = W - pad;
+      const hb = M.App.hudBtnsLeft;
+      const rx = hb == null ? W - pad : Math.min(W - pad, hb - 10 * k);
       panel(rx - 210 * k, pad, 210 * k, 74 * k);
       g.font = font(700, 10);
       g.fillStyle = C1;

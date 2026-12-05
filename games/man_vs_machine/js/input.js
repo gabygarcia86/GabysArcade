@@ -206,7 +206,7 @@
         S.usingTouch = true;
         root.hidden = false;
         for (const t of e.changedTouches) {
-          if (t.target.closest && t.target.closest(".t-btn, #pause-btn, #ui")) continue;
+          if (t.target.closest && t.target.closest(".t-btn, #hud-btns, #ui")) continue;
           const zone = zoneFor(t.clientX);
           const st = touch[zone];
           if (st.id !== null) continue;
@@ -265,6 +265,7 @@
         const act = b.dataset.act;
         b.addEventListener("touchstart", (e) => {
           e.preventDefault();
+          if (M.Input.touchEditing) return;
           S.usingTouch = true;
           b.classList.add("down");
           if (act === "fire") touch.fireHeld = true;

@@ -11,6 +11,7 @@
     settings: {
       quality: "high", music: 0.55, sfx: 0.8, muted: false, shake: 1, dmgNumbers: true,
       autoFullscreen: true, aimAssist: true, touchAutoFire: true, stickSize: 1, leftHanded: false,
+      touchBtnSize: 1, touchLayout: null,
       padDeadzone: 0.18, padAutoFire: false,
     },
     progress: { highestStage: 1, highestLevel: 1, campaignWins: 0 },
