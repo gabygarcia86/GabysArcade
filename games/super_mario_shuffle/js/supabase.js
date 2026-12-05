@@ -98,5 +98,7 @@ export async function callServer(op, payload = {}) {
     throw new NetError("server_error", "The game server had a problem. Try again.", status);
   }
   if (name === "FunctionsRelayError") throw new NetError("relay", "The game server couldn't be reached. Try again.");
-  throw new NetError("offline", "Can't reach the game server. Check your internet connection.");
+  // A missing Edge Function also lands here: Supabase's "not found" reply fails the
+  // browser's CORS check, which looks like a network error.
+  throw new NetError("offline", "Can't reach the game server. Check your internet connection. If you're online, the super-mario-shuffle Edge Function may not be deployed yet.");
 }

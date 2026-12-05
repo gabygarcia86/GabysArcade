@@ -152,7 +152,12 @@ const CORS = {
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  // Allow whatever headers the browser asks for: newer supabase-js versions add their
+  // own (x-supabase-client-*), and an unlisted header would fail the CORS check.
+  if (req.method === "OPTIONS") {
+    const asked = req.headers.get("Access-Control-Request-Headers");
+    return new Response("ok", { headers: { ...CORS, "Access-Control-Allow-Headers": asked || CORS["Access-Control-Allow-Headers"], "Access-Control-Max-Age": "86400" } });
+  }
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   let uid = null;
