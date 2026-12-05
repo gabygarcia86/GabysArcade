@@ -93,6 +93,7 @@ export class UIManager {
     const target = document.getElementById("screen-" + name);
     if (!target) return;
     if (this.current === "lobby" && name !== "lobby" && name !== "game") this.leaveLobby();
+    if (name !== "public") this.stopPublicList();
     for (const s of document.querySelectorAll(".screen.active")) s.classList.remove("active");
     target.classList.add("active");
     this.current = name;
@@ -105,7 +106,16 @@ export class UIManager {
     }
     if (name === "settings") this.renderSettings();
     if (name === "multiplayer") this.enterMultiplayer();
-    if (name === "join") setTimeout(() => $("#code-inputs input").focus(), 60);
+    if (name === "host-type") {
+      $("#host-error").textContent = "";
+      $("#host-status").textContent = "";
+    }
+    if (name === "join") {
+      this.clearCode();
+      $("#join-error").textContent = "";
+      setTimeout(() => $("#code-inputs input").focus(), 60);
+    }
+    if (name === "public") this.startPublicList();
     if (name === "difficulty") this.selectDifficulty(this.difficulty);
   }
 
@@ -330,13 +340,18 @@ export class UIManager {
     const nameInput = $("#mp-name");
     nameInput.value = Settings.get().playerName || "";
     nameInput.addEventListener("change", () => Settings.set({ playerName: nameInput.value.trim().slice(0, 16) }));
-    $("#btn-host").onclick = () => this.host();
-    $("#btn-join").onclick = () => {
-      Settings.set({ playerName: nameInput.value.trim().slice(0, 16) });
-      this.clearCode();
-      $("#join-error").textContent = "";
-      this.show("join");
+    const saveName = () => Settings.set({ playerName: nameInput.value.trim().slice(0, 16) });
+    $("#btn-host").onclick = () => {
+      saveName();
+      this.show("host-type");
     };
+    $("#btn-join").onclick = () => {
+      saveName();
+      this.show("join-type");
+    };
+    $("#btn-host-public").onclick = () => this.host("public");
+    $("#btn-host-private").onclick = () => this.host("private");
+    $("#btn-public-refresh").onclick = () => this.refreshPublicList(true);
     const inputs = [...document.querySelectorAll("#code-inputs input")];
     inputs.forEach((inp, i) => {
       inp.addEventListener("input", () => {
@@ -388,23 +403,102 @@ export class UIManager {
     return n || fallback;
   }
 
-  async host() {
+  /** visibility: "public" (listed by name for anyone to join) or "private" (code only). */
+  async host(visibility) {
     if (this.busy) return;
     this.busy = true;
-    this.setMpError("");
-    this.setMpStatus("Creating a room…");
+    const errorBox = $("#host-error");
+    const status = $("#host-status");
+    errorBox.textContent = "";
+    status.textContent = visibility === "public" ? "Creating a public game…" : "Creating a room…";
     try {
-      const res = await Lobby.create(this.playerName("Player 1"));
+      const res = await Lobby.create(this.playerName("Player 1"), visibility);
       saveSession({ roomId: res.roomId, code: res.code, you: 0 });
       this.lobbyCode = res.code;
       await this.openLobby(res.roomId, res);
     } catch (err) {
-      this.setMpError(err.message || "Couldn't create a room.");
+      errorBox.textContent = err.message || "Couldn't create a room.";
       this.audio.sfx("error");
     } finally {
       this.busy = false;
-      this.setMpStatus("");
+      status.textContent = "";
     }
+  }
+
+  // ---------------------------------------------------------------- public games list
+  startPublicList() {
+    this.stopPublicList();
+    $("#public-error").textContent = "";
+    $("#public-list").innerHTML = `<div class="public-empty"><span class="waiting-dots">Looking for games</span></div>`;
+    this.refreshPublicList();
+    // Refresh while the list is on screen so new games appear and taken ones vanish.
+    this.publicTimer = setInterval(() => {
+      if (!document.hidden) this.refreshPublicList();
+    }, 4000);
+  }
+
+  stopPublicList() {
+    if (this.publicTimer) clearInterval(this.publicTimer);
+    this.publicTimer = null;
+  }
+
+  async refreshPublicList(manual = false) {
+    if (this.publicLoading || this.busy) return;
+    this.publicLoading = true;
+    if (manual) this.audio.sfx("button");
+    try {
+      const res = await Lobby.listPublic();
+      if (this.current !== "public") return;
+      $("#public-error").textContent = "";
+      this.renderPublicList(res.rooms || []);
+    } catch (err) {
+      if (this.current !== "public") return;
+      $("#public-error").textContent = err.message || "Couldn't load public games.";
+      if (manual) this.audio.sfx("error");
+    } finally {
+      this.publicLoading = false;
+    }
+  }
+
+  renderPublicList(rooms) {
+    const list = $("#public-list");
+    if (!rooms.length) {
+      list.innerHTML = `<div class="public-empty">No public games right now.<br>Host one and wait for someone to join!</div>`;
+      return;
+    }
+    list.innerHTML = rooms
+      .map(
+        (r) => `<div class="public-row">
+          <span class="avatar">${esc((r.hostName || "?").charAt(0).toUpperCase())}</span>
+          <span class="public-name">${esc(r.hostName)}</span>
+          <button class="btn small green" type="button" data-room="${esc(r.roomId)}">JOIN</button>
+        </div>`,
+      )
+      .join("");
+    for (const b of list.querySelectorAll("[data-room]")) b.onclick = () => this.joinPublic(b.dataset.room, b);
+  }
+
+  async joinPublic(roomId, button) {
+    if (this.busy) return;
+    this.busy = true;
+    this.audio.sfx("button");
+    $("#public-error").textContent = "";
+    for (const b of document.querySelectorAll("#public-list [data-room]")) b.disabled = true;
+    if (button) button.textContent = "JOINING…";
+    try {
+      const res = await Lobby.joinPublic(roomId, this.playerName("Player 2"));
+      saveSession({ roomId: res.roomId, code: null, you: res.view.you });
+      this.lobbyCode = null;
+      this.stopPublicList();
+      await this.openLobby(res.roomId, res);
+    } catch (err) {
+      $("#public-error").textContent = err.message || "Couldn't join that game.";
+      this.audio.sfx("error");
+      this.busy = false;
+      this.refreshPublicList();
+      return;
+    }
+    this.busy = false;
   }
 
   async joinWithCode() {
@@ -510,10 +604,19 @@ export class UIManager {
     const host = v.isHost;
     const code = this.lobbyCode || "";
     const offline = this.lobbyConn && this.lobbyConn.status === "offline";
+    const codeBlock = `<div class="room-code" aria-label="Room code ${esc(code.split("").join(" "))}">${[...code].map((d) => `<span>${esc(d)}</span>`).join("")}</div>
+        <button class="btn small yellow" type="button" data-copy><svg class="ico"><use href="#i-copy"/></svg>COPY CODE</button>`;
+    let head;
+    if (host && v.isPublic)
+      head = `<div class="lobby-tag public"><svg class="ico"><use href="#i-globe"/></svg>PUBLIC GAME</div>
+        <div style="font-weight:900">Players can see your name in <b>Join Game → Public Game</b> and join you.</div>
+        ${code ? `<div class="muted" style="font-weight:800">Or share this code with a friend:</div>${codeBlock}` : ""}`;
+    else if (host)
+      head = `<div class="lobby-tag private"><svg class="ico"><use href="#i-lock"/></svg>PRIVATE GAME</div>
+        <div style="font-weight:900">Share this room code with your friend</div>${codeBlock}`;
+    else head = `<div style="font-weight:900">${v.isPublic ? `${esc(v.players[0].name || "Player 1")}'s public game` : `Room ${esc(code)}`}</div>`;
     panel.innerHTML = `
-      ${host ? `<div style="font-weight:900">Share this room code with your friend</div>
-        <div class="room-code" aria-label="Room code ${esc(code.split("").join(" "))}">${[...code].map((d) => `<span>${esc(d)}</span>`).join("")}</div>
-        <button class="btn small yellow" type="button" data-copy><svg class="ico"><use href="#i-copy"/></svg>COPY CODE</button>` : `<div style="font-weight:900">Room ${esc(code)}</div>`}
+      ${head}
       <div class="lobby-players">
         <div class="player-slot on"><span class="avatar">${esc((v.players[0].name || "1").charAt(0).toUpperCase())}</span><span>${esc(v.players[0].name || "Player 1")}</span><span><span class="dot" style="display:inline-block;vertical-align:middle"></span> PLAYER 1 CONNECTED</span></div>
         <div class="player-slot ${p2.joined ? "on" : ""}"><span class="avatar opp">${esc(p2.joined ? (p2.name || "2").charAt(0).toUpperCase() : "?")}</span><span>${esc(p2.joined ? p2.name || "Player 2" : "Empty seat")}</span><span><span class="dot" style="display:inline-block;vertical-align:middle"></span> ${p2.joined ? "PLAYER 2 CONNECTED" : "WAITING"}</span></div>

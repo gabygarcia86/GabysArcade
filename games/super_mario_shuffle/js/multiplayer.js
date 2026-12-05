@@ -38,8 +38,11 @@ export function clearSession() {
 }
 
 export const Lobby = {
-  create: (name) => callServer("create", { name }),
+  /** visibility: "public" (listed by host name) or "private" (code only). */
+  create: (name, visibility = "private") => callServer("create", { name, visibility }),
   join: (code, name) => callServer("join", { code, name }),
+  listPublic: () => callServer("listPublic", {}),
+  joinPublic: (roomId, name) => callServer("joinPublic", { roomId, name }),
   start: (roomId) => callServer("start", { roomId }),
   leave: (roomId) => callServer("leave", { roomId }),
   rematch: (roomId) => callServer("rematch", { roomId }),

@@ -3,7 +3,7 @@
 A strategic card battle for one or two players. Each round both players secretly play 2 cards face down at three locations, then reveal them one at a time. On Reveal abilities steal, blast, stack coins and power up characters. After 6 rounds, whoever wins 2 of the 3 locations wins the match.
 
 - **Play vs Computer** with Easy, Medium or Hard opponents. Runs entirely in the browser, offline.
-- **Multiplayer** online with a 4-digit room code. The server runs on Supabase.
+- **Multiplayer** online. Host a **public game** that anyone can find and join by your name, or a **private game** your friend joins with a 4-digit code. The server runs on Supabase.
 - Works on desktop, tablets and phones, in portrait or landscape. Goes full screen on the first tap.
 
 It's a static site like the rest of the arcade. **GitHub Pages hosts the game files. Supabase only runs the multiplayer server** (database, sign-in and one Edge Function). Single player needs no Supabase at all.
@@ -12,6 +12,7 @@ It's a static site like the rest of the arcade. **GitHub Pages hosts the game fi
 
 - [Run it on your computer](#run-it-on-your-computer)
 - [Set up Supabase for multiplayer](#set-up-supabase-for-multiplayer)
+- [Updating an existing Supabase project](#updating-an-existing-supabase-project)
 - [Publish](#publish)
 - [How multiplayer works](#how-multiplayer-works)
 - [Project structure](#project-structure)
@@ -63,7 +64,7 @@ This creates:
 
 | Table | What it holds | Can browsers read it? |
 | --- | --- | --- |
-| `game_rooms` | One row per room: hashed code, players, status, round, and the full secret match state | No |
+| `game_rooms` | One row per room: hashed code, public or private, players, status, round, and the full secret match state | No |
 | `game_players` | Each seat in a room, with connection heartbeat | Only your own row |
 | `game_actions` | Every action taken, for validation and history | No |
 | `game_views` | Each player's redacted copy of the match (no opponent hand, no face-down identities, no deck order) | Only your own row |
@@ -95,7 +96,7 @@ Why step 7: the function checks each player's sign-in itself with `supabase.auth
 
 ```bash
 npx supabase login
-npx supabase functions deploy super-mario-shuffle --project-ref rhlwushiprnnivtksvlu --no-verify-jwt
+npx supabase functions deploy super-mario-shuffle --remote=rhlwushiprnnivtksvlu --no-verify-jwt --use-api
 ```
 
 ### Step 4 (optional): Set a room-code secret
@@ -110,8 +111,8 @@ Changing it later only affects rooms that are open at that moment.
 ### Check that it works
 
 1. Open the game in two separate browsers, or one normal window and one private window. Each window is a different player.
-2. In the first, choose **Multiplayer**, type a name and choose **Host Game**. A 4-digit code appears.
-3. In the second, choose **Multiplayer → Join Game** and enter the code. The host sees **PLAYER 2 CONNECTED**.
+2. **Private game:** in the first, choose **Multiplayer**, type a name and choose **Host Game → Private Game**. A 4-digit code appears. In the second, choose **Multiplayer → Join Game → Private Game** and enter the code. The host sees **PLAYER 2 CONNECTED**.
+3. **Public game:** in the first, choose **Host Game → Public Game**. In the second, choose **Join Game → Public Game**. The host's name appears in the list within a few seconds. Click **Join** next to it.
 4. The host clicks **Start Game**. Both see a 3-2-1 countdown and the same three locations.
 
 If something doesn't work, the message on screen says which step to look at. See [Troubleshooting](#troubleshooting).
@@ -140,6 +141,41 @@ node --test tests/*.test.mjs
 ```
 
 Then redeploy the function (Step 3) with the new `index.ts`. Until you do, online matches keep the old rules.
+
+## Updating an existing Supabase project
+
+If multiplayer was already set up before a game update, apply the update in two steps, **in this order**: database first, then the Edge Function. The new function writes database columns that the old database doesn't have yet, so deploying it first breaks hosting until the database step is done.
+
+Each change is listed below. Run any you haven't run yet.
+
+| Date | Change | Database step | Edge Function |
+| --- | --- | --- | --- |
+| 2026-12-05 | Public and private games | Adds `game_rooms.is_public` (default: private) and an index for the public games list. File: [supabase/migrations/20261205000000_public_rooms.sql](supabase/migrations/20261205000000_public_rooms.sql) | Redeploy |
+
+**Option A: from the terminal (Supabase CLI).** From `games/super_mario_shuffle/`:
+
+```bash
+npx supabase login                     # once per computer
+node tools/build-edge.mjs              # rebuild index.ts (only if you changed server or rules code)
+node --test tests/*.test.mjs           # optional: run the tests
+
+# 1. Database: run the new migration file(s)
+npx supabase db query --remote=rhlwushiprnnivtksvlu --file supabase/migrations/20261205000000_public_rooms.sql
+
+# 2. Edge Function: deploy the new index.ts
+npx supabase functions deploy super-mario-shuffle --remote=rhlwushiprnnivtksvlu --no-verify-jwt --use-api
+```
+
+The CLI asks you to confirm each change to the live project (add `--yes` to skip the question).
+
+**Option B: from the dashboard.**
+
+1. **Database:** open **SQL Editor → New query**, paste the migration file's contents (or all of [supabase/schema.sql](supabase/schema.sql), which includes every change and is safe to re-run), and click **Run**.
+2. **Edge Function:** open **Edge Functions → super-mario-shuffle → Code**, replace everything with the new [index.ts](supabase/functions/super-mario-shuffle/index.ts), and click **Deploy**. Check that **Enforce JWT verification** is still off.
+
+To check that the database step worked, run `select is_public from public.game_rooms limit 1;` in the SQL Editor. It should return without an error.
+
+Then publish the game files as usual (see [Publish](#publish)). The new function still works with the old game page, so it's fine if players have the old page open for a while.
 
 ## Publish
 
@@ -171,6 +207,7 @@ To move the game out of Coming Soon, remove `Coming Soon - ` from the `<title>` 
 - **Retries are safe.** Each action carries an id. If a response is lost and the browser retries, the server recognizes it and doesn't apply it twice.
 - **Reconnecting.** The anonymous session is saved in the browser. If the connection drops, the game keeps polling and catches up when it's back. If the tab is closed, **Rejoin Online Match** appears on the menu and brings you back to the same seat with your hand intact. If Realtime is unavailable, the game polls every 2.5 seconds instead.
 - **Leaving.** Leaving an active match forfeits it. If the opponent disconnects, a **Claim Win** button appears after 75 seconds.
+- **Public and private games.** The host picks one. A **private** game can only be found with its 4-digit code. A **public** game is listed by the host's name under **Join Game → Public Game**, and anyone can join it from there. Public games still get a code, so the host can also share it with a friend. The list shows only games that are waiting for a second player and whose host is still online: a host who closes the tab drops off within about 75 seconds, and a game leaves the list as soon as someone joins. The list refreshes every 4 seconds while it's open. Private rooms can't be joined from the list, even by guessing a room id.
 - **Rate limiting.** 10 wrong codes in 10 minutes, from one player or one network, blocks joining for a while. Hosting is limited to 8 rooms per 10 minutes.
 
 Room errors shown to players: invalid code, no room uses that code, room full, room expired (waiting rooms close after 30 minutes), match already started, host closed the room, player disconnected, and reconnection failed.
@@ -209,6 +246,7 @@ super_mario_shuffle/
 ├── icon/                      Your game icons
 ├── supabase/
 │   ├── schema.sql             Tables, constraints, RLS, functions, Realtime
+│   ├── migrations/            Changes since first setup (see "Updating an existing Supabase project")
 │   ├── config.toml            Only for CLI deploys
 │   └── functions/super-mario-shuffle/
 │       ├── server.js          Multiplayer server logic (source)
@@ -298,7 +336,7 @@ node --test tests/*.test.mjs
 
 - **Engine:** deck quantities, drawing and reshuffling, placement and 4-slot capacity, stacking, every Coin Power rule, every ability type, both combos, Super Star Showdown, round progression, alternating reveals, victory and tiebreak rules, hidden information in views, and a fuzz test of 400 random full matches that checks no card is ever lost or duplicated.
 - **Computer opponent:** every level only plays legal moves. Medium and Hard beat a random player in at least 70% of matches, and Hard beats Easy.
-- **Multiplayer server:** room codes stored only as hashes, every join error, rate limiting, host-only start, rejection of out-of-turn, illegal and tampered actions, duplicate-action protection, simultaneous actions from both players, a full match played by two clients with identical results, rematch, forfeit, claiming a win, and reconnecting.
+- **Multiplayer server:** room codes stored only as hashes, every join error, rate limiting, host-only start, rejection of out-of-turn, illegal and tampered actions, duplicate-action protection, simultaneous actions from both players, a full match played by two clients with identical results, rematch, forfeit, claiming a win, reconnecting, and public games (listing, joining from the list, private rooms never listed, hosts who go quiet drop off).
 
 ## Audio
 
@@ -311,6 +349,8 @@ The `audio/` folder is empty on purpose. The game plays short built-in sound eff
 | "Online play isn't switched on yet: anonymous sign-ins are disabled" | Do [Step 1](#step-1-turn-on-anonymous-sign-ins). |
 | "The multiplayer server isn't set up yet" | Do [Step 3](#step-3-deploy-the-edge-function). The function name must be exactly `super-mario-shuffle`. |
 | "Something went wrong on the server" | Open **Edge Functions → super-mario-shuffle → Logs**. "relation game_rooms does not exist" means [Step 2](#step-2-create-the-database-tables) wasn't run. |
+| Hosting fails with "Something went wrong on the server", and the function logs mention `is_public` | The database is missing the public games update. Run the database step in [Updating an existing Supabase project](#updating-an-existing-supabase-project). |
+| A public game doesn't show up in the list | The host must stay on the lobby screen: the list hides hosts who haven't been seen for 75 seconds. Click **Refresh**. Private games never appear in the list. |
 | "Sign-in required" or every request fails with 401 | Turn off **Enforce JWT verification** on the function (Step 3, item 7). |
 | Moves take 2–3 seconds to appear for the other player | Realtime isn't delivering changes, so the game is polling. In **Database → Publications → supabase_realtime**, make sure `game_views` is listed, or re-run `schema.sql`. |
 | Opponent always shows as disconnected | The presence channel needs the policies on `realtime.messages` from `schema.sql`. Re-run it. The game still works without presence. |
@@ -320,6 +360,4 @@ The `audio/` folder is empty on purpose. The game plays short built-in sound eff
 
 ## TODO
 
-- Fix toggle button art
-- fix main menu background art animations
-- Update multiplier, with thirst option to join a public game. In host you get 2 choices public or private, private will be via the code and then a public can be joined by anyone.
+- (nothing open)

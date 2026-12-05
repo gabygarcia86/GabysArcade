@@ -38,6 +38,13 @@ create table if not exists public.game_rooms (
   constraint game_rooms_two_people     check (guest_player_id is null or guest_player_id <> host_player_id)
 );
 
+-- Public rooms are listed by host name in Join Game -> Public Games. Private rooms
+-- (the default) can only be found with their code. Added after the first release, so
+-- it's an ALTER that existing projects pick up when this file is run again.
+alter table public.game_rooms add column if not exists is_public boolean not null default false;
+create index if not exists game_rooms_public_waiting_idx
+  on public.game_rooms (created_at desc) where is_public and status = 'waiting' and guest_player_id is null;
+
 -- A code can only belong to one open room at a time.
 create unique index if not exists game_rooms_open_code_idx
   on public.game_rooms (room_code_hash) where status in ('waiting', 'active');

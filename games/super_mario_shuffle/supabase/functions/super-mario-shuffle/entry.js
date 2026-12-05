@@ -129,6 +129,24 @@ const dal = {
   async recordJoinAttempt(row) {
     await must(admin.from("game_join_attempts").insert(row));
   },
+  /** Public rooms still waiting for player 2, whose host sent a heartbeat since seenSinceIso. */
+  async listPublicRooms(nowIso, seenSinceIso) {
+    const rooms = await must(
+      admin
+        .from("game_rooms")
+        .select("id, host_player_id, created_at, game_state->names")
+        .eq("is_public", true)
+        .eq("status", "waiting")
+        .is("guest_player_id", null)
+        .gt("expires_at", nowIso)
+        .order("created_at", { ascending: false })
+        .limit(40),
+    );
+    if (!rooms.length) return [];
+    const hosts = await must(admin.from("game_players").select("room_id").eq("player_number", 1).in("room_id", rooms.map((r) => r.id)).gte("last_seen", seenSinceIso));
+    const live = new Set(hosts.map((h) => h.room_id));
+    return rooms.filter((r) => live.has(r.id));
+  },
   async listRoomsForPlayer(uid) {
     const mine = await must(admin.from("game_players").select("room_id").eq("player_id", uid).order("created_at", { ascending: false }).limit(10));
     if (!mine.length) return [];

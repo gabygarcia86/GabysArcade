@@ -252,3 +252,41 @@ test("resume lists rooms to reconnect to; sync returns the current view", async 
   assert.equal((await call(server, OTHER, { op: "sync", roomId })).body.error, "not_in_room");
   assert.equal((await server.handle(null, { op: "resume" })).status, 401);
 });
+
+test("public rooms: listed by host name, joinable from the list, private rooms never listed", async () => {
+  const { db, server } = setup(11);
+  const pub = await call(server, HOST, { op: "create", name: "Peach", visibility: "public" });
+  assert.equal(pub.status, 200, JSON.stringify(pub.body));
+  assert.equal(pub.body.view.isPublic, true);
+  const priv = await call(server, OTHER, { op: "create", name: "Daisy" });
+  assert.equal(priv.body.view.isPublic, false, "rooms are private unless asked");
+
+  const list = await call(server, GUEST, { op: "listPublic" });
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  assert.deepEqual(list.body.rooms, [{ roomId: pub.body.roomId, hostName: "Peach" }]);
+  assert.equal((await call(server, HOST, { op: "listPublic" })).body.rooms.length, 0, "your own room isn't offered to you");
+
+  // A private room can't be joined by id, and a bad id is just "gone".
+  assert.equal((await call(server, GUEST, { op: "joinPublic", roomId: priv.body.roomId })).body.error, "game_gone");
+  assert.equal((await call(server, GUEST, { op: "joinPublic", roomId: "not-a-room" })).body.error, "game_gone");
+
+  const j = await call(server, GUEST, { op: "joinPublic", roomId: pub.body.roomId, name: "Toad" });
+  assert.equal(j.status, 200, JSON.stringify(j.body));
+  assert.equal(j.body.view.you, 1);
+  assert.deepEqual(j.body.view.players.map((p) => p.name), ["Peach", "Toad"]);
+  assert.equal((await call(server, OTHER, { op: "listPublic" })).body.rooms.length, 0, "full rooms drop off the list");
+  assert.equal((await call(server, OTHER, { op: "joinPublic", roomId: pub.body.roomId })).body.error, "room_full");
+  assert.equal(db.rooms.get(pub.body.roomId).is_public, true);
+});
+
+test("public rooms drop off the list when the host goes quiet, and come back when they return", async () => {
+  const { db, server } = setup(12);
+  const pub = await call(server, HOST, { op: "create", name: "Yoshi", visibility: "public" });
+  assert.equal((await call(server, GUEST, { op: "listPublic" })).body.rooms.length, 1);
+  db.tick(SERVER_LIMITS.DISCONNECT_MS + 1000);
+  assert.equal((await call(server, GUEST, { op: "listPublic" })).body.rooms.length, 0, "host stopped sending heartbeats");
+  db.dal.heartbeat(pub.body.roomId, HOST);
+  assert.equal((await call(server, GUEST, { op: "listPublic" })).body.rooms.length, 1);
+  await call(server, HOST, { op: "leave", roomId: pub.body.roomId });
+  assert.equal((await call(server, GUEST, { op: "listPublic" })).body.rooms.length, 0, "closed rooms are gone");
+});
