@@ -157,3 +157,8 @@ games/man_vs_machine/
 - **A stage:** add an entry to `data/stages.js` with a palette, floor style, scenery kinds, hazards, roster and boss.
 
 ## TODO
+
+- First boss, Titan inforcer, needs to attack more, make him able to shoot at me, not get stuck in the corners, and improve the art quality of him, he's boring being all white.
+- On mobile, move the location of the pause button to the top right corner.
+- Pulse attack can slowly regenerate over time.
+- Update game credits

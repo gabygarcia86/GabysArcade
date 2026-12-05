@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "notes": "Location deck from the spreadsheet. Three different locations are drawn per match. Location_EndLevelFlag.jpg exists in the art folder but is not in the spreadsheet, so it is not used.",
+  "back": "assets/card_locations/__Front_Location_Card.jpg",
+  "locations": [
+    { "id": "mushroom_kingdom", "name": "Mushroom Kingdom", "type": "Location", "quantity": 1, "description": "Toad, Toadette and Princess Peach +2 at this location", "effect": { "kind": "bonus", "amount": 2, "ids": ["toad", "toadette", "princess_peach"] }, "art": "assets/card_locations/Location_MushroomKingdom.jpg", "theme": ["#7ed957", "#2f9e44"] },
+    { "id": "yoshis_island", "name": "Yoshi's Island", "type": "Location", "quantity": 1, "description": "Yoshi gets +4 at this location", "effect": { "kind": "bonus", "amount": 4, "ids": ["yoshi"] }, "art": "assets/card_locations/Location_YoshisIsland.jpg", "theme": ["#ffe066", "#f08c00"] },
+    { "id": "warp_zone", "name": "Warp Zone", "type": "Location", "quantity": 1, "description": "Can move cards to and from this location at the start of each round", "effect": { "kind": "mover" }, "art": "assets/card_locations/Location_WarpZone.jpg", "theme": ["#51cf66", "#087f5b"] },
+    { "id": "bowsers_castle", "name": "Bowsers Castle", "type": "Location", "quantity": 1, "description": "All enemy cards have +2", "effect": { "kind": "bonus", "amount": 2, "subcategories": ["Bad"] }, "art": "assets/card_locations/Location_BowsersCastle.jpg", "theme": ["#ff6b6b", "#862e2e"] },
+    { "id": "luigis_mansion", "name": "Luigi's Mansion", "type": "Location", "quantity": 1, "description": "All enemy cards and Luigi have +2", "effect": { "kind": "bonus", "amount": 2, "subcategories": ["Bad"], "ids": ["luigi"] }, "art": "assets/card_locations/Location_LuigisMansion.jpg", "theme": ["#9775fa", "#3b2a6b"] },
+    { "id": "rainbow_road", "name": "Rainbow Road", "type": "Location", "quantity": 1, "description": "Can move cards to and from this location at the start of each round", "effect": { "kind": "mover" }, "art": "assets/card_locations/Location_RainbowRoad.jpg", "theme": ["#f783ac", "#5f3dc4"] },
+    { "id": "star_road", "name": "Star Road", "type": "Location", "quantity": 1, "description": "x2 when drawing Coin Cards", "effect": { "kind": "coinDraw", "multiplier": 2 }, "art": "assets/card_locations/Location_StarRoad.jpg", "theme": ["#74c0fc", "#1c3d8f"] },
+    { "id": "toad_house", "name": "Toad House", "type": "Location", "quantity": 1, "description": "All good character +2 at this location", "effect": { "kind": "bonus", "amount": 2, "subcategories": ["Good"] }, "art": "assets/card_locations/Location_ToadHouse.jpg", "theme": ["#ff8787", "#c92a2a"] },
+    { "id": "airship", "name": "Airship", "type": "Location", "quantity": 1, "description": "All enemy cards have +2 at this location", "effect": { "kind": "bonus", "amount": 2, "subcategories": ["Bad"] }, "art": "assets/card_locations/Location_Airship.jpg", "theme": ["#ffa94d", "#5c3a1a"] }
+  ]
+}
