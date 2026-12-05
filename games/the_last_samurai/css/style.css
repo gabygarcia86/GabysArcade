@@ -24,9 +24,10 @@ html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper
 
 /* ---------- loading and boot error ---------- */
 #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(ellipse at 50% 40%, #2a1612 0%, var(--ink) 70%); z-index: 50; transition: opacity .6s; }
-.load-sun { width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, #e0412f 0%, #a81c22 60%, transparent 62%); filter: blur(.3px); box-shadow: 0 0 80px rgba(200, 40, 30, .45); animation: sunPulse 3s ease-in-out infinite; }
+.load-sun { position: absolute; left: 50%; top: 50%; width: min(300px, 60vw); aspect-ratio: 1; transform: translate(-50%, -62%); z-index: 0; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #c8382a 0%, #8a1a1e 58%, transparent 62%); opacity: .55; box-shadow: 0 0 120px rgba(200, 40, 30, .35); animation: sunPulse 3s ease-in-out infinite; }
+#loading > :not(.load-sun) { position: relative; z-index: 1; }
 @keyframes sunPulse { 50% { box-shadow: 0 0 120px rgba(220, 60, 40, .65); } }
-.load-logo { font-family: var(--serif); text-align: center; letter-spacing: .3em; font-size: 28px; line-height: 1.2; margin-top: -90px; text-shadow: 0 2px 10px #000; }
+.load-logo { font-family: var(--serif); text-align: center; letter-spacing: .3em; font-size: 28px; line-height: 1.2; text-shadow: 0 2px 10px #000, 0 0 24px rgba(0, 0, 0, .8); }
 .load-logo span { font-size: 44px; color: var(--paper); }
 .load-kanji { display: block; font-size: 16px; letter-spacing: .6em; color: var(--gold); margin-bottom: 8px; }
 .load-bar { width: min(320px, 70vw); height: 4px; background: #2a2420; border-radius: 2px; overflow: hidden; }
