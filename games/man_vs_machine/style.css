@@ -135,8 +135,6 @@ kbd {
 @keyframes glitchA { 0%, 92%, 100% { transform: none; opacity: 0; } 93% { transform: translate(-4px, 1px); opacity: 1; clip-path: inset(10% 0 60% 0); } 96% { transform: translate(3px, -1px); opacity: 1; clip-path: inset(55% 0 20% 0); } }
 @keyframes glitchB { 0%, 88%, 100% { transform: none; opacity: 0; } 89% { transform: translate(4px, 0); opacity: 1; clip-path: inset(40% 0 35% 0); } 93% { transform: translate(-3px, 1px); opacity: 1; clip-path: inset(5% 0 75% 0); } }
 .records { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
-.exit { margin-top: 14px; color: var(--muted); font-size: 13px; text-decoration: none; }
-.exit:hover { color: var(--cyan); }
 
 /* ---------- splash ---------- */
 #splash {
@@ -320,15 +318,21 @@ kbd {
 .stick.on { opacity: 1; }
 .knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--cyan)); box-shadow: 0 0 18px rgba(90, 224, 255, 0.7); }
 .stick.aim .knob { background: radial-gradient(circle at 35% 35%, #fff, var(--amber)); box-shadow: 0 0 18px rgba(255, 176, 58, 0.7); }
-.t-btns {
-  position: absolute; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 96px);
-  display: grid; grid-template-columns: repeat(2, 58px); gap: 8px; pointer-events: auto;
-}
+/* Each button is placed by its centre. --bs is the size from Settings, --s the button's own size from the
+   layout editor. Unmoved buttons sit in a 2x2 grid in the top right; a moved one gets an inline left/top. */
 .t-btn {
-  --p: 0%; --c: rgba(255, 255, 255, 0.35);
-  width: 58px; height: 58px; border-radius: 50%; font: 800 10px var(--font); color: #fff; letter-spacing: 0.05em;
+  --p: 0%; --c: rgba(255, 255, 255, 0.35); --s: 1; --col: 0; --row: 0;
+  position: absolute; pointer-events: auto;
+  left: calc(100% - max(10px, env(safe-area-inset-right)) - (29px + var(--col) * 66px) * var(--bs, 1));
+  top: calc(max(10px, env(safe-area-inset-top)) + 96px + (29px + var(--row) * 66px) * var(--bs, 1));
+  width: 58px; height: 58px; margin: -29px 0 0 -29px; padding: 0;
+  transform: scale(calc(var(--bs, 1) * var(--s)));
+  border-radius: 50%; font: 800 10px var(--font); color: #fff; letter-spacing: 0.05em;
   background: rgba(10, 18, 30, 0.6); border: 2px solid rgba(255, 255, 255, 0.3); touch-action: none;
 }
+.t-btn.pulse { --col: 1; }
+.t-btn.dodge { --col: 1; --row: 1; }
+.t-btn.swap { --row: 1; }
 .t-btn.pulse, .t-btn.nova {
   border: 0;
   background: radial-gradient(circle, rgba(10, 18, 30, 0.88) 60%, transparent 62%), conic-gradient(var(--c) var(--p), rgba(255, 255, 255, 0.12) 0);
@@ -337,15 +341,39 @@ kbd {
 .t-btn.nova { --c: #b45aff; }
 .t-btn.ready { box-shadow: 0 0 18px var(--c); animation: readyPulse 1s infinite; }
 @keyframes readyPulse { 50% { box-shadow: 0 0 6px var(--c); } }
-.t-btn.down { transform: scale(0.92); filter: brightness(1.5); }
+.t-btn.down { transform: scale(calc(var(--bs, 1) * var(--s) * 0.92)); filter: brightness(1.5); }
+/* layout editor */
+#touch.editing { background: rgba(2, 4, 8, 0.45); }
+#touch.editing .stick, #touch.editing .t-hint { display: none; }
+#touch.editing .t-btn { cursor: move; outline: 2px dashed rgba(255, 255, 255, 0.6); outline-offset: 4px; animation: none; }
+#touch.editing .t-btn.selected { outline: 3px solid var(--amber); }
+#ui.screen-touchedit { pointer-events: none; place-items: start center; }
+.touch-bar {
+  pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px;
+  max-width: min(720px, 100%); padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: rgba(6, 12, 20, 0.92); font-size: 13px;
+}
+.touch-bar .sel { display: inline-flex; align-items: center; gap: 6px; }
+.touch-bar .sel b { color: var(--amber); min-width: 3.4em; }
+.touch-bar .btn { padding: 6px 12px; font-size: 13px; min-width: 0; }
+.touch-bar .pct { min-width: 3em; text-align: center; }
 .t-hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: rgba(255, 255, 255, 0.4); margin: 0; transition: opacity 1s; }
 .t-hint.gone { opacity: 0; }
-#pause-btn {
-  position: absolute; z-index: 16; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin-top: 64px;
-  width: 44px; height: 44px; border-radius: 50%; background: rgba(6, 12, 20, 0.7); border: 1px solid var(--line);
-  display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+#hud-btns {
+  position: absolute; z-index: 16; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
+  display: flex; gap: 8px;
 }
+#hud-btns[hidden] { display: none; }
+.hud-btn {
+  width: 44px; height: 44px; border-radius: 50%; background: rgba(6, 12, 20, 0.7); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; padding: 0; touch-action: manipulation;
+}
+.hud-btn:hover { border-color: rgba(90, 224, 255, 0.8); }
+.hud-btn[hidden] { display: none; }
 #pause-btn i { display: block; width: 5px; height: 16px; background: #fff; }
+#fs-btn svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#fs-btn .fs-exit, #fs-btn.is-fs .fs-enter { display: none; }
+#fs-btn.is-fs .fs-exit { display: block; }
 
 /* ---------- rotate prompt ---------- */
 #rotate { display: none; position: absolute; inset: 0; z-index: 60; background: var(--bg); place-items: center; text-align: center; padding: 20px; }
@@ -382,4 +410,14 @@ kbd {
 @media (max-height: 420px) {
   .c-art { display: none; }
   .tagline, .records { display: none; }
+}
+/* Phones held sideways: logo on the left, menu buttons on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #ui.screen-main { background: linear-gradient(90deg, rgba(2, 4, 8, 0.45), rgba(2, 4, 8, 0.82) 45%, rgba(2, 4, 8, 0.88)); }
+  .menu-wrap { flex-direction: row; align-items: center; gap: clamp(16px, 4vw, 48px); width: min(900px, 100%); }
+  .menu-wrap .logo { flex: 1 1 0; min-width: 0; margin: 0; }
+  .menu-wrap .menu-side { flex: 1 1 0; min-width: 0; }
+  .menu-wrap .logo-man { font-size: clamp(36px, 7.5vw, 72px); }
+  .menu-wrap .logo-mach { font-size: clamp(30px, 6.2vw, 62px); }
+  .menu-wrap .menu { margin: 0 0 8px; }
 }

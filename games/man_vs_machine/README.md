@@ -43,11 +43,14 @@ The first click, tap or key press starts the audio and switches to fullscreen (b
 | Dodge roll    | Shift                   | Left trigger or A | ROLL button                         |
 | Switch weapon | Q / E, mouse wheel, 1-9 | X / Y             | SWAP button                         |
 | Reload        | R                       | B                 | Automatic                           |
-| Pause         | Esc or P                | Start             | Pause button                        |
+| Pause         | Esc or P                | Start             | Pause button, top right             |
+| Fullscreen    | F11 or the button       |                   | Fullscreen button, top right        |
 | Stats         | Hold Tab                | Hold Back / View  | Pause menu                          |
 | Audio on/off  | M                       |                   | Settings                            |
 
 Gamepad players can move through menus with the D-pad or left stick, select with A and go back with B. On phones the game asks you to turn the device sideways.
+
+On touch screens, Settings has a **Touch: button size** slider for the PULSE, NOVA, ROLL and SWAP buttons, and a **Move & resize** editor: drag each button where you want it, tap one to select it and make it bigger or smaller with − / +, then Save. **Defaults** puts them back in the top right.
 
 ## Game modes
 
@@ -130,6 +133,7 @@ games/man_vs_machine/
     ├── save.js             localStorage save data
     ├── audio.js            Sound effects, procedural music, custom music
     ├── input.js            Keyboard, mouse, gamepad and touch sticks
+    ├── touch-layout.js     Touch button positions, sizes and the layout editor
     ├── collision.js        Spatial grid and tile collision
     ├── procedural-art.js   Floors, scenery, the soldier, guns, pickups, icons
     ├── art-robots.js       The 15 robot designs
@@ -159,7 +163,5 @@ games/man_vs_machine/
 ## TODO
 
 - First boss, Titan inforcer, needs to attack more, make him able to shoot at me, not get stuck in the corners, and improve the art quality of him, he's boring being all white.
-- On mobile, move the location of the pause button to the top right corner.
 - Pulse attack can slowly regenerate over time.
 - Update game credits
-- For mobile, able to make the buttons bigger and move them around to custom position like spidey game can.

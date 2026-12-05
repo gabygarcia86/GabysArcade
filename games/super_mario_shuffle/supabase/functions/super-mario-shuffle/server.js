@@ -23,6 +23,7 @@ export const SERVER_LIMITS = Object.freeze({
   DISCONNECT_MS: 75 * 1000,
   COMMIT_RETRIES: 5,
   NAME_MAX: 16,
+  PUBLIC_LIST_MAX: 20,
 });
 
 export class HttpError extends Error {
@@ -36,6 +37,7 @@ export class HttpError extends Error {
 const ERR = {
   invalid_code: [400, "Room codes are 4 digits."],
   room_not_found: [404, "No room uses that code."],
+  game_gone: [404, "That game isn't available any more. Pick another one."],
   room_full: [409, "That room already has 2 players."],
   room_expired: [410, "That room has expired. Ask your friend to host a new game."],
   match_started: [409, "That match has already started."],
@@ -96,6 +98,7 @@ export function createGameServer({ cardsJson, locationsJson, dal, rng, hashCode,
       status: room.status,
       you: idx,
       isHost: idx === 0,
+      isPublic: !!gs.isPublic,
       players: [0, 1].map((i) => ({ name: names[i], joined: i === 0 ? true : !!room.guest_player_id })),
       canStart: room.status === "waiting" && !!room.guest_player_id,
       rematch: gs.rematch || [false, false],
@@ -159,14 +162,18 @@ export function createGameServer({ cardsJson, locationsJson, dal, rng, hashCode,
     await dal.expireStaleRooms(iso(now()));
     await dal.cancelWaitingRoomsByHost(uid);
     const name = cleanName(body.name, "Player 1");
+    // Public rooms are listed by host name for anyone to join; private rooms are found
+    // only by code. Every room still gets a code, so a public host can share one too.
+    const isPublic = body.visibility === "public";
     for (let attempt = 0; attempt < 25; attempt++) {
       const code = randomCode();
-      const gs = { names: [name, null], rematch: [false, false], matchNumber: 0 };
+      const gs = { names: [name, null], rematch: [false, false], matchNumber: 0, isPublic };
       let room;
       try {
         room = await dal.insertRoom({
           room_code_hash: await hashCode(code),
           host_player_id: uid,
+          is_public: isPublic,
           status: "waiting",
           current_round: 0,
           current_turn: 0,
@@ -195,6 +202,19 @@ export function createGameServer({ cardsJson, locationsJson, dal, rng, hashCode,
       await dal.recordJoinAttempt({ player_id: uid, ip_hash: meta.ipHash, success: false });
       throw httpError("room_not_found");
     }
+    return joinRoom(uid, room, body, meta);
+  }
+
+  /** Joins a public room picked from the list. Private rooms can't be joined this way. */
+  async function joinPublic(uid, body, meta) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.roomId)) throw httpError("game_gone");
+    const room = await dal.getRoom(body.roomId);
+    if (!room || !room.is_public || room.status === "cancelled" || room.status === "completed") throw httpError("game_gone");
+    if (room.host_player_id !== uid && room.guest_player_id !== uid && room.status === "waiting" && room.guest_player_id) throw httpError("room_full", "Someone else just joined that game. Pick another one.");
+    return joinRoom(uid, room, body, meta);
+  }
+
+  async function joinRoom(uid, room, body, meta) {
     // Rejoining your own room (same session) is a reconnect, not a new join.
     if (room.host_player_id === uid || room.guest_player_id === uid) {
       return { roomId: room.id, view: buildView(room, room.game_state || {}, playerIndex(room, uid)), rejoined: true, version: room.state_version };
@@ -216,6 +236,17 @@ export function createGameServer({ cardsJson, locationsJson, dal, rng, hashCode,
       return { action: { action_type: "join", round_number: 0, payload: {} } };
     });
     return { roomId: room.id, view: res.view, version: res.version };
+  }
+
+  /** Public rooms waiting for a second player whose host is still online. */
+  async function listPublic(uid) {
+    const rows = await dal.listPublicRooms(iso(now()), iso(now() - SERVER_LIMITS.DISCONNECT_MS));
+    return {
+      rooms: rows
+        .filter((r) => r.host_player_id !== uid)
+        .slice(0, SERVER_LIMITS.PUBLIC_LIST_MAX)
+        .map((r) => ({ roomId: r.id, hostName: (r.names && r.names[0]) || "Player 1" })),
+    };
   }
 
   async function start(uid, body) {
@@ -367,16 +398,17 @@ export function createGameServer({ cardsJson, locationsJson, dal, rng, hashCode,
     };
   }
 
-  const HANDLERS = { create, join, start, act, leave, rematch, claim, sync, resume };
+  const HANDLERS = { create, join, joinPublic, listPublic, start, act, leave, rematch, claim, sync, resume };
+  const NO_ROOM_ID = new Set(["create", "join", "listPublic", "resume"]);
 
   /** Entry point: returns { status, body }. Never throws. */
   async function handle(uid, body, meta = {}) {
     try {
       if (!uid) return { status: 401, body: { error: "auth_required", message: "Sign-in required." } };
       if (!body || typeof body !== "object") throw httpError("bad_request");
-      const fn = HANDLERS[body.op];
+      const fn = Object.hasOwn(HANDLERS, body.op) ? HANDLERS[body.op] : null;
       if (!fn) throw httpError("bad_request", "Unknown operation.");
-      if (body.op !== "create" && body.op !== "join" && body.op !== "resume" && typeof body.roomId !== "string") throw httpError("bad_request");
+      if (!NO_ROOM_ID.has(body.op) && typeof body.roomId !== "string") throw httpError("bad_request");
       const out = await fn(uid, body, meta);
       return { status: 200, body: { ok: true, ...out } };
     } catch (err) {

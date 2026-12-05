@@ -1,6 +1,7 @@
 // Unified input: keyboard + mouse (pointer lock), gamepad, and touch (virtual joystick, camera drag
 // area and action buttons). Gameplay reads actions, never raw keys.
 import { isTouchDevice, clamp } from './utils.js';
+import { TouchControls } from './touchControls.js';
 
 const KEYMAP = {
   KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
@@ -142,82 +143,35 @@ export class Controls {
   }
 
   _bindTouch() {
-    const zone = document.getElementById('joy-zone');
-    const look = document.getElementById('look-zone');
-    const base = document.getElementById('joy-base');
-    this.knob = document.getElementById('joy-knob');
-    this.base = base;
-    const R = 56;
-    zone.addEventListener('pointerdown', (e) => {
-      this.usingTouch = true;
-      this.joy.id = e.pointerId;
-      this.joy.ox = e.clientX; this.joy.oy = e.clientY;
-      this.joy.x = 0; this.joy.y = 0;
-      zone.setPointerCapture(e.pointerId);
-      const rect = zone.getBoundingClientRect();
-      base.style.left = `${e.clientX - rect.left}px`;
-      base.style.top = `${e.clientY - rect.top}px`;
-      base.classList.add('active');
-      this._updateKnob();
-    });
-    zone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== this.joy.id) return;
-      let dx = e.clientX - this.joy.ox, dy = e.clientY - this.joy.oy;
-      const d = Math.hypot(dx, dy);
-      if (d > R) { dx *= R / d; dy *= R / d; }
-      this.joy.x = dx / R; this.joy.y = -dy / R;
-      this._updateKnob();
-    });
-    const endJoy = (e) => {
-      if (e.pointerId !== this.joy.id) return;
-      this.joy.id = null; this.joy.x = 0; this.joy.y = 0;
-      base.classList.remove('active');
-      this._updateKnob();
-    };
-    zone.addEventListener('pointerup', endJoy);
-    zone.addEventListener('pointercancel', endJoy);
-
-    look.addEventListener('pointerdown', (e) => {
-      this.usingTouch = true;
-      this.lookTouch.id = e.pointerId;
-      this.lookTouch.x = e.clientX; this.lookTouch.y = e.clientY;
-      look.setPointerCapture(e.pointerId);
-    });
-    look.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== this.lookTouch.id) return;
-      this.look.x += (e.clientX - this.lookTouch.x) * 1.6;
-      this.look.y += (e.clientY - this.lookTouch.y) * 1.6;
-      this.lookTouch.x = e.clientX; this.lookTouch.y = e.clientY;
-    });
-    const endLook = (e) => { if (e.pointerId === this.lookTouch.id) this.lookTouch.id = null; };
-    look.addEventListener('pointerup', endLook);
-    look.addEventListener('pointercancel', endLook);
-
-    document.querySelectorAll('#touch .t-btn').forEach((btn) => {
-      const action = btn.dataset.action;
-      btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        this.usingTouch = true;
-        btn.setPointerCapture(e.pointerId);
-        btn.classList.add('down');
-        this.press(action);
-        if (action === 'dodge') this.press('sprint');
-      });
-      const up = () => {
-        btn.classList.remove('down');
-        this.release(action);
-        if (action === 'dodge') this.release('sprint');
-      };
-      btn.addEventListener('pointerup', up);
-      btn.addEventListener('pointercancel', up);
-      btn.addEventListener('lostpointercapture', up);
-    });
+    this.touchUI = new TouchControls(this);
     document.getElementById('pause-btn').addEventListener('click', () => this.game.pause());
+    // Full screen toggle; hidden where the browser can't do it (for example iPhone Safari).
+    const fs = document.getElementById('fs-btn');
+    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) fs.style.display = 'none';
+    fs.addEventListener('click', async () => {
+      this.game.audio.sfx('ui');
+      await this.game.toggleFullscreen();
+      fs.blur();
+    });
+    const sync = () => {
+      const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fs.classList.toggle('on', on);
+      fs.setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen');
+      fs.title = on ? 'Exit full screen' : 'Full screen';
+    };
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    sync();
+    // Any touch on the page switches to touch controls (some touch laptops report a fine pointer).
+    addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || this.usingTouch) return;
+      this.usingTouch = true;
+      if (this.game.ui) this.game.ui.refreshTouch();
+    }, true);
   }
 
   _updateKnob() {
-    if (!this.knob) return;
-    this.knob.style.transform = `translate(${this.joy.x * 40}px, ${-this.joy.y * 40}px)`;
+    if (this.touchUI) this.touchUI.updateKnob();
   }
 
   // ---------------------------------------------------------------- per-frame polling (gamepad)

@@ -54,8 +54,19 @@ export class UI {
     });
   }
   setHud(on) {
+    this.hudOn = on;
     this.hud.classList.toggle('hidden', !on);
-    $('touch').classList.toggle('hidden', !(on && this.game.controls.usingTouch));
+    this.refreshTouch();
+  }
+  // Touch controls show during play on touch screens, or always if the player chose that.
+  refreshTouch() {
+    const t = this.game.controls.touchUI;
+    if (!t || t.editing) return;
+    const show = !!this.hudOn && t.wanted;
+    $('touch').classList.toggle('hidden', !show);
+    this.hud.classList.toggle('touch-on', show);
+    document.body.classList.toggle('touch-on', show);
+    if (show) t.apply();
   }
 
   // ---------------------------------------------------------------- splash and main menu
@@ -292,6 +303,7 @@ export class UI {
   // ---------------------------------------------------------------- settings, help, credits
   settings(onBack) {
     const g = this.game, s = g.save.settings;
+    const t = g.controls.touchUI.settings;
     const opt = (v, cur, label) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${label}</option>`;
     const root = this.show('settings', `
       <div class="panel">
@@ -314,9 +326,26 @@ export class UI {
           <label class="check"><input type="checkbox" data-k="invertY" ${s.invertY ? 'checked' : ''}> Invert camera Y</label>
           <label class="check"><input type="checkbox" data-k="fullscreen" ${s.fullscreen ? 'checked' : ''}> Go full screen when the game starts</label>
           <div class="row left"><button class="btn small" data-a="fs">${g.isFullscreen() ? 'Exit full screen' : 'Full screen now'}</button><button class="btn small danger" data-a="reset">Reset progress</button></div>
+          <h3>Touch controls</h3>
+          <label>Button size <span class="val" id="v-touchSize">${Math.round(t.size * 100)}%</span><input type="range" min="0.6" max="1.6" step="0.05" data-touch="size" value="${t.size}"></label>
+          <label>Button transparency <span class="val" id="v-touchOpacity">${Math.round(t.opacity * 100)}%</span><input type="range" min="0.2" max="1" step="0.05" data-touch="opacity" value="${t.opacity}"></label>
+          <label class="check touch-row"><input type="checkbox" data-touch="forceShow" ${t.forceShow ? 'checked' : ''}> Always show touch controls (for tablets and touch laptops)</label>
+          <p class="touch-row hint-text">Drag the joystick and each button wherever suits your hands, and resize them one by one.</p>
+          <div class="row left touch-row"><button class="btn small" data-a="touchEdit">Edit touch layout</button><button class="btn small" data-a="touchReset">Restore default layout</button></div>
         </div>
         <div class="row"><button class="btn" data-a="back" autofocus>Done</button></div>
       </div>`);
+    root.querySelectorAll('[data-touch]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const k = el.dataset.touch;
+        t[k] = el.type === 'checkbox' ? el.checked : Number(el.value);
+        const lbl = $(k === 'size' ? 'v-touchSize' : 'v-touchOpacity');
+        if (lbl && el.type === 'range') lbl.textContent = `${Math.round(t[k] * 100)}%`;
+        g.controls.touchUI.apply();
+        this.refreshTouch();
+        g.save.save();
+      });
+    });
     root.querySelectorAll('[data-k]').forEach((el) => {
       el.addEventListener('input', () => {
         const k = el.dataset.k;
@@ -332,6 +361,14 @@ export class UI {
       back: () => { g.save.save(); onBack(); },
       fs: async () => { await g.toggleFullscreen(); setTimeout(() => this.settings(onBack), 250); },
       reset: () => this.confirm('Erase all progress, upgrades and unlocked levels on this device?', () => { g.save.reset(); this.mainMenu(); }, () => this.settings(onBack)),
+      touchEdit: () => {
+        this.hide();
+        g.controls.touchUI.startEdit(() => this.settings(onBack));
+      },
+      touchReset: () => {
+        g.controls.touchUI.resetLayout();
+        this.toast('Touch layout restored to defaults');
+      },
     });
   }
 
@@ -345,8 +382,9 @@ export class UI {
             <h3>${touch ? 'Touch' : 'Keyboard and mouse'}</h3>
             ${touch ? `
             <p><b>Left stick</b> move · <b>drag right side</b> camera</p>
-            <p><b>斬</b> attack · <b>剛</b> heavy · <b>避</b> dodge (hold to sprint)</p>
-            <p><b>守</b> block (tap just before a hit to parry) · <b>跳</b> jump · <b>魂</b> special · <b>◎</b> lock on</p>` : `
+            <p><b>Attack</b> · <b>Heavy</b> · <b>Dodge</b> (hold to sprint)</p>
+            <p><b>Block</b> (tap just before a hit to parry) · <b>Jump</b> · <b>Special</b> · <b>Lock</b> on</p>
+            <p>Move and resize every button in <b>Settings &gt; Touch controls &gt; Edit touch layout</b>.</p>` : `
             <p><b>WASD</b> move · <b>Mouse</b> camera (click to capture) · <b>Wheel</b> zoom</p>
             <p><b>Left click</b> light attack · <b>Right click</b> heavy attack</p>
             <p><b>Shift</b> dodge (hold to sprint) · <b>Space</b> jump · <b>F</b> block / parry</p>
@@ -382,12 +420,13 @@ export class UI {
   pauseMenu() {
     const g = this.game;
     const root = this.show('pause', `
-      <div class="panel narrow">
+      <div class="panel narrow pause-panel">
         <h2><span class="kanji">休</span> Paused</h2>
         <p class="sub">${escapeHtml(g.levelDef.chapter)}: ${escapeHtml(g.levelDef.name)}</p>
         <nav class="menu-list center">
           <button class="btn" data-a="resume" autofocus>Resume</button>
           <button class="btn" data-a="restart">Restart Level</button>
+          <button class="btn" data-a="fs">${g.isFullscreen() ? 'Exit Full Screen' : 'Full Screen'}</button>
           <button class="btn" data-a="settings">Settings</button>
           <button class="btn" data-a="howto">Controls</button>
           <button class="btn" data-a="menu">Main Menu</button>
@@ -395,6 +434,7 @@ export class UI {
       </div>`, 'dim');
     this.bind(root, {
       resume: () => g.resume(),
+      fs: async () => { await g.toggleFullscreen(); setTimeout(() => this.pauseMenu(), 250); },
       restart: () => this.confirm('Restart this level from the beginning?', () => g.restartLevel(), () => this.pauseMenu()),
       settings: () => this.settings(() => this.pauseMenu()),
       howto: () => this.howTo(() => this.pauseMenu()),
@@ -649,7 +689,7 @@ export class UI {
     const ip = $('hud-interact');
     if (it) { ip.classList.remove('hidden'); $('hud-interact-text').textContent = it.label; ip.querySelector('kbd').textContent = g.controls.usingTouch ? 'Use' : g.controls.lastInput === 'gamepad' ? '↑' : 'E'; }
     else ip.classList.add('hidden');
-    $('t-interact').classList.toggle('hidden', !it);
+    $('t-interact').classList.toggle('ghost', !it);
     // Objective compass.
     const obj = g.level.nextObjective();
     const oe = $('hud-objective');

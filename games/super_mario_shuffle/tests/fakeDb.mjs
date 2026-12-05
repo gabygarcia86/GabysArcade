@@ -93,6 +93,18 @@ export function fakeDb() {
     async recordJoinAttempt(row) {
       attempts.push({ ...row, at: clock });
     },
+    async listPublicRooms(nowIso, seenSinceIso) {
+      return copy(
+        [...rooms.values()]
+          .filter((r) => r.is_public === true && r.status === "waiting" && !r.guest_player_id && Date.parse(r.expires_at) > Date.parse(nowIso))
+          .filter((r) => players.some((p) => p.room_id === r.id && p.player_number === 1 && Date.parse(p.last_seen) >= Date.parse(seenSinceIso)))
+          .sort((a, b) => b.created_at - a.created_at)
+          .map((r) => ({ id: r.id, host_player_id: r.host_player_id, created_at: r.created_at, names: r.game_state.names })),
+      );
+    },
+    heartbeat(roomId, uid) {
+      for (const p of players) if (p.room_id === roomId && p.player_id === uid) p.last_seen = new Date(clock).toISOString();
+    },
     async listRoomsForPlayer(uid) {
       return copy([...rooms.values()].filter((r) => r.host_player_id === uid || r.guest_player_id === uid));
     },

@@ -1,0 +1,284 @@
+// On-screen touch controls: a joystick, the action buttons and a camera-drag area behind them.
+// Every control can be moved and resized in the layout editor (Settings > Touch controls >
+// Edit layout). Positions are stored as a share of the screen so they survive rotation and
+// different phones, and each control has its own size on top of the global size slider.
+import { clamp } from './utils.js';
+
+// Centre of each control as a fraction of the screen, tuned for a landscape phone.
+export const TOUCH_DEFAULTS = {
+  stick: { x: 0.14, y: 0.7 },
+  light: { x: 0.89, y: 0.72 },
+  heavy: { x: 0.765, y: 0.86 },
+  dodge: { x: 0.77, y: 0.6 },
+  jump: { x: 0.935, y: 0.46 },
+  block: { x: 0.65, y: 0.76 },
+  special: { x: 0.82, y: 0.38 },
+  lock: { x: 0.66, y: 0.56 },
+  interact: { x: 0.55, y: 0.84 },
+};
+export const TOUCH_LABELS = {
+  stick: 'Move stick', light: 'Attack', heavy: 'Heavy attack', dodge: 'Dodge / sprint', jump: 'Jump',
+  block: 'Block', special: 'Special', lock: 'Lock on', interact: 'Use',
+};
+const SCALE_MIN = 0.6, SCALE_MAX = 1.8;
+
+export class TouchControls {
+  constructor(controls) {
+    this.controls = controls;
+    this.game = controls.game;
+    this.root = document.getElementById('touch');
+    this.bar = document.getElementById('touch-edit-bar');
+    this.editing = false;
+    this.editLayout = {};
+    this.editScales = {};
+    this.selected = null;
+    this.stickEl = this.root.querySelector('[data-ctl="stick"]');
+    this.base = this.stickEl.querySelector('.joy-base');
+    this.knob = this.stickEl.querySelector('.joy-knob');
+    this._bindInput();
+    this._bindEditor();
+    addEventListener('resize', () => this.apply());
+    this.apply();
+  }
+
+  get settings() {
+    const s = this.game.save.settings;
+    if (!s.touch) s.touch = {};
+    const t = s.touch;
+    if (t.size == null) t.size = 1;
+    if (t.opacity == null) t.opacity = 0.85;
+    if (t.forceShow == null) t.forceShow = false;
+    if (!t.layout) t.layout = {};
+    if (!t.scales) t.scales = {};
+    return t;
+  }
+
+  // ---------------------------------------------------------------- input
+  _bindInput() {
+    const c = this.controls;
+    const joy = c.joy;
+    const stick = this.stickEl;
+    const look = document.getElementById('look-zone');
+    // The joystick re-centres under the thumb wherever it lands on the stick area.
+    stick.addEventListener('pointerdown', (e) => {
+      if (this.editing) return;
+      e.preventDefault();
+      c.usingTouch = true;
+      joy.id = e.pointerId;
+      const r = stick.getBoundingClientRect();
+      const ox = clamp(e.clientX, r.left + r.width * 0.25, r.right - r.width * 0.25);
+      const oy = clamp(e.clientY, r.top + r.height * 0.25, r.bottom - r.height * 0.25);
+      joy.ox = ox; joy.oy = oy; joy.x = 0; joy.y = 0;
+      this.base.style.left = `${ox - r.left}px`;
+      this.base.style.top = `${oy - r.top}px`;
+      this.base.classList.add('active');
+      try { stick.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+      this._moveStick(e);
+    });
+    stick.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) this._moveStick(e); });
+    const endStick = (e) => {
+      if (e.pointerId !== joy.id) return;
+      joy.id = null; joy.x = 0; joy.y = 0;
+      this.base.classList.remove('active');
+      this.base.style.left = '';
+      this.base.style.top = '';
+      this.updateKnob();
+    };
+    stick.addEventListener('pointerup', endStick);
+    stick.addEventListener('pointercancel', endStick);
+
+    // Dragging anywhere that isn't a control turns the camera.
+    const lt = c.lookTouch;
+    look.addEventListener('pointerdown', (e) => {
+      if (this.editing) return;
+      c.usingTouch = true;
+      lt.id = e.pointerId; lt.x = e.clientX; lt.y = e.clientY;
+      try { look.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    });
+    look.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== lt.id) return;
+      c.look.x += (e.clientX - lt.x) * 1.6;
+      c.look.y += (e.clientY - lt.y) * 1.6;
+      lt.x = e.clientX; lt.y = e.clientY;
+    });
+    const endLook = (e) => { if (e.pointerId === lt.id) lt.id = null; };
+    look.addEventListener('pointerup', endLook);
+    look.addEventListener('pointercancel', endLook);
+
+    this.root.querySelectorAll('.t-btn[data-action]').forEach((btn) => {
+      const action = btn.dataset.action;
+      btn.addEventListener('pointerdown', (e) => {
+        if (this.editing) return;
+        e.preventDefault();
+        c.usingTouch = true;
+        try { btn.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+        btn.classList.add('down');
+        c.press(action);
+        if (action === 'dodge') c.press('sprint');
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) { /* not allowed */ }
+      });
+      const up = () => {
+        btn.classList.remove('down');
+        c.release(action);
+        if (action === 'dodge') c.release('sprint');
+      };
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+      btn.addEventListener('lostpointercapture', up);
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+  }
+
+  _moveStick(e) {
+    const joy = this.controls.joy;
+    const R = (this.base.offsetWidth || 120) * 0.5;
+    let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
+    joy.x = dx / R; joy.y = -dy / R;
+    this.updateKnob();
+  }
+
+  updateKnob() {
+    const R = (this.base.offsetWidth || 120) * 0.36;
+    this.knob.style.transform = `translate(${this.controls.joy.x * R}px, ${-this.controls.joy.y * R}px)`;
+  }
+
+  // ---------------------------------------------------------------- layout
+  layout() {
+    const saved = this.settings.layout;
+    const out = {};
+    for (const k of Object.keys(TOUCH_DEFAULTS)) {
+      const s = saved[k];
+      out[k] = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? s : TOUCH_DEFAULTS[k];
+    }
+    return this.editing ? Object.assign(out, this.editLayout) : out;
+  }
+  scales() {
+    const saved = this.settings.scales;
+    const out = {};
+    for (const k of Object.keys(TOUCH_DEFAULTS)) out[k] = clamp(Number(saved[k]) || 1, SCALE_MIN, SCALE_MAX);
+    return this.editing ? Object.assign(out, this.editScales) : out;
+  }
+
+  apply() {
+    const t = this.settings;
+    this.root.style.setProperty('--t-size', t.size);
+    this.root.style.setProperty('--t-opacity', t.opacity);
+    const lay = this.layout(), sc = this.scales();
+    this.root.querySelectorAll('.t-ctl').forEach((el) => {
+      const k = el.dataset.ctl;
+      const p = lay[k];
+      if (p) { el.style.left = `${p.x * 100}%`; el.style.top = `${p.y * 100}%`; }
+      el.style.setProperty('--t-scale', sc[k] || 1);
+      el.classList.toggle('selected', this.editing && this.selected === k);
+    });
+    this.root.classList.toggle('editing', this.editing);
+  }
+
+  // Shown during play on touch screens, or always when the player asks for it.
+  get wanted() {
+    return this.controls.usingTouch || this.settings.forceShow;
+  }
+
+  // ---------------------------------------------------------------- layout editor
+  _bindEditor() {
+    this.root.querySelectorAll('.t-ctl').forEach((el) => {
+      el.addEventListener('pointerdown', (e) => {
+        if (!this.editing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.select(el.dataset.ctl);
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+        const move = (ev) => {
+          const x = clamp(ev.clientX / innerWidth, 0.04, 0.96);
+          const y = clamp(ev.clientY / innerHeight, 0.14, 0.96);
+          this.editLayout[el.dataset.ctl] = { x, y };
+          el.style.left = `${x * 100}%`;
+          el.style.top = `${y * 100}%`;
+        };
+        const up = () => {
+          el.removeEventListener('pointermove', move);
+          el.removeEventListener('pointerup', up);
+          el.removeEventListener('pointercancel', up);
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', up);
+      });
+    });
+    this.bar.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-te]');
+      if (!b || !this.editing) return;
+      this.game.audio.sfx('ui');
+      const a = b.dataset.te;
+      if (a === 'smaller' || a === 'bigger') this.setSelectedScale(this.selectedScale() + (a === 'bigger' ? 0.1 : -0.1));
+      else if (a === 'defaults') { this.editLayout = { ...TOUCH_DEFAULTS }; this.editScales = {}; for (const k of Object.keys(TOUCH_DEFAULTS)) this.editScales[k] = 1; this.apply(); this._renderBar(); }
+      else if (a === 'save') this.endEdit(true);
+      else if (a === 'cancel') this.endEdit(false);
+    });
+  }
+
+  select(k) {
+    this.selected = k;
+    this.apply();
+    this._renderBar();
+  }
+  selectedScale() { return this.selected ? this.scales()[this.selected] : 1; }
+  setSelectedScale(s) {
+    if (!this.selected) return;
+    this.editScales[this.selected] = clamp(Math.round(s * 10) / 10, SCALE_MIN, SCALE_MAX);
+    this.apply();
+    this._renderBar();
+  }
+
+  startEdit(onDone) {
+    this.onDone = onDone;
+    this.editing = true;
+    this.editLayout = {};
+    this.editScales = {};
+    this.selected = 'light';
+    this.controls.releaseAll();
+    this.root.classList.remove('hidden');
+    this.bar.classList.remove('hidden');
+    this.apply();
+    this._renderBar();
+  }
+
+  endEdit(save) {
+    if (save) {
+      const t = this.settings;
+      t.layout = { ...this.layout() };
+      t.scales = { ...this.scales() };
+      this.game.save.save();
+      this.game.ui.toast('Touch layout saved');
+    }
+    this.editing = false;
+    this.selected = null;
+    this.bar.classList.add('hidden');
+    this.root.classList.add('hidden');
+    this.apply();
+    const cb = this.onDone;
+    this.onDone = null;
+    if (cb) cb();
+  }
+
+  resetLayout() {
+    const t = this.settings;
+    t.layout = {};
+    t.scales = {};
+    this.game.save.save();
+    this.apply();
+  }
+
+  _renderBar() {
+    const k = this.selected;
+    this.bar.innerHTML = `
+      <p class="te-hint">Drag any control to move it. Tap one to select it, then change its size.</p>
+      <div class="te-row">
+        <span class="te-sel">Selected: <b>${k ? TOUCH_LABELS[k] : 'None'}</b></span>
+        <span class="te-size"><button type="button" class="btn small" data-te="smaller" aria-label="Smaller">−</button><b>${Math.round(this.selectedScale() * 100)}%</b><button type="button" class="btn small" data-te="bigger" aria-label="Bigger">+</button></span>
+        <span class="te-actions"><button type="button" class="btn small" data-te="defaults">Defaults</button><button type="button" class="btn small ghost" data-te="cancel">Cancel</button><button type="button" class="btn small save" data-te="save">Save</button></span>
+      </div>`;
+  }
+}

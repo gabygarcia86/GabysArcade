@@ -38,16 +38,20 @@
       <div id="touch" hidden>
         <div class="stick" id="stick-move"><div class="knob"></div></div>
         <div class="stick aim" id="stick-aim"><div class="knob"></div></div>
-        <div class="t-btns">
-          <button class="t-btn pulse" data-act="pulse" type="button">PULSE</button>
-          <button class="t-btn nova" data-act="nova" type="button">NOVA</button>
-          <button class="t-btn dodge" data-act="dodge" type="button">ROLL</button>
-          <button class="t-btn swap" data-act="swap" type="button">SWAP</button>
-        </div>
+        <button class="t-btn pulse" data-act="pulse" type="button">PULSE</button>
+        <button class="t-btn nova" data-act="nova" type="button">NOVA</button>
+        <button class="t-btn dodge" data-act="dodge" type="button">ROLL</button>
+        <button class="t-btn swap" data-act="swap" type="button">SWAP</button>
         <p class="t-hint">Left side: move · Right side: aim and fire</p>
       </div>
 
-      <button id="pause-btn" type="button" aria-label="Pause" hidden><i></i><i></i></button>
+      <div id="hud-btns" hidden>
+        <button id="fs-btn" class="hud-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+          <svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+          <svg class="fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+        </button>
+        <button id="pause-btn" class="hud-btn" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
+      </div>
 
       <div id="ui" hidden></div>
 
@@ -82,6 +86,7 @@
     <script src="audio/music-config.js"></script>
     <script src="js/audio.js"></script>
     <script src="js/input.js"></script>
+    <script src="js/touch-layout.js"></script>
     <script src="js/collision.js"></script>
     <script src="js/procedural-art.js"></script>
     <script src="js/art-robots.js"></script>

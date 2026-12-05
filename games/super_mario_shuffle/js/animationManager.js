@@ -172,7 +172,11 @@ export class Background {
       c.moveTo(px + pr, py);
       c.arc(px, py, pr, 0, TAU);
     }
-    c.rect(x - (puffs / 2) * r * 0.9, y - r * 0.1, puffs * r * 0.9, r * 0.6);
+    // Base: spans the end puffs' centres and reaches their bottoms, so the cloud gets a
+    // flat underside with round ends and nothing pokes out past the puffs.
+    const end = pts[pts.length - 1];
+    const er = pts[0][2];
+    c.rect(pts[0][0], y - r * 0.3, end[0] - pts[0][0], r * 0.3 + er);
     if (outline) {
       c.lineWidth = 6;
       c.strokeStyle = "rgba(29,26,51,0.25)";
@@ -180,8 +184,10 @@ export class Background {
     }
     c.fillStyle = "#fff";
     c.fill();
+    // Soft shading along the underside, clipped to the cloud's own outline.
+    c.clip();
     c.fillStyle = "rgba(160,210,255,0.45)";
-    c.fillRect(x - (puffs / 2) * r * 0.9, y + r * 0.25, puffs * r * 0.9, r * 0.25);
+    c.fillRect(pts[0][0] - er, y + er * 0.45, end[0] - pts[0][0] + er * 2, er);
     c.restore();
   }
 
@@ -202,14 +208,6 @@ export class Background {
         c.lineWidth = 4;
         c.strokeStyle = shade;
         c.stroke();
-        c.fillStyle = shade;
-        for (let k = 0; k < 4; k++) {
-          const ax = x + Math.cos(k * 1.7 + x) * R * 0.45;
-          const ay = base - hh * (0.35 + 0.15 * Math.sin(k * 2.3 + x));
-          c.beginPath();
-          c.ellipse(ax, ay, R * 0.05, R * 0.09, 0, 0, TAU);
-          c.fill();
-        }
       }
     }
     c.fillStyle = fill;

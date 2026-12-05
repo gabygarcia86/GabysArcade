@@ -73,7 +73,16 @@
           <div class="buffs" id="hud-buffs"></div>
         </div>
         <div class="hud-tr">
-          <div class="hud-score"><span class="hud-label">Score</span><b id="hud-score">0</b></div>
+          <div class="hud-top">
+            <div class="hud-btns">
+              <button id="fs-btn" class="hud-btn fs-btn" type="button" aria-label="Enter full screen" title="Full screen">
+                <svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+                <svg class="fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+              </button>
+              <button id="pause-btn" class="hud-btn pause-btn" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
+            </div>
+            <div class="hud-score"><span class="hud-label">Score</span><b id="hud-score">0</b></div>
+          </div>
           <div class="hud-combo" id="hud-combo"><b id="hud-combo-mult">x1.0</b><span id="hud-combo-hits">0 hits</span><i id="hud-combo-timer"></i></div>
           <div class="hud-counts">
             <span title="Enemies defeated">⚔ <b id="hud-kills">0</b></span>
@@ -96,24 +105,23 @@
         <div id="hud-messages" class="hud-messages"></div>
         <div class="damage-vignette" id="hud-vignette"></div>
         <div id="hud-fps" class="hud-fps hidden">60 fps</div>
-        <button id="pause-btn" class="pause-btn" type="button" aria-label="Pause"><i></i><i></i></button>
       </div>
 
-      <!-- Touch controls, shown on touch devices during play. -->
+      <!-- Touch controls, shown on touch devices during play. Each .t-ctl can be moved and
+           resized in Settings > Touch controls > Edit layout (see js/touchControls.js). -->
       <div id="touch" class="hidden">
-        <div class="joy-zone" id="joy-zone"><div class="joy-base" id="joy-base"><div class="joy-knob" id="joy-knob"></div></div></div>
         <div class="look-zone" id="look-zone"></div>
-        <div class="t-buttons">
-          <button type="button" class="t-btn t-light" data-action="light" aria-label="Attack">斬<small>Attack</small></button>
-          <button type="button" class="t-btn t-heavy" data-action="heavy" aria-label="Heavy attack">剛<small>Heavy</small></button>
-          <button type="button" class="t-btn t-dodge" data-action="dodge" aria-label="Dodge">避<small>Dodge</small></button>
-          <button type="button" class="t-btn t-jump" data-action="jump" aria-label="Jump">跳<small>Jump</small></button>
-          <button type="button" class="t-btn t-block" data-action="block" aria-label="Block">守<small>Block</small></button>
-          <button type="button" class="t-btn t-special" data-action="special" aria-label="Special ability">魂<small>Special</small></button>
-          <button type="button" class="t-btn t-lock" data-action="lock" aria-label="Lock on">◎<small>Lock</small></button>
-          <button type="button" class="t-btn t-interact hidden" data-action="interact" aria-label="Interact" id="t-interact">E<small>Use</small></button>
-        </div>
+        <div class="t-ctl t-stick" data-ctl="stick" style="--t-base: 150px"><div class="joy-base"><div class="joy-knob"></div></div></div>
+        <button type="button" class="t-ctl t-btn t-light" data-ctl="light" data-action="light" style="--t-base: 88px" aria-label="Attack"><span>Attack</span></button>
+        <button type="button" class="t-ctl t-btn t-heavy" data-ctl="heavy" data-action="heavy" style="--t-base: 70px" aria-label="Heavy attack"><span>Heavy</span></button>
+        <button type="button" class="t-ctl t-btn t-dodge" data-ctl="dodge" data-action="dodge" style="--t-base: 66px" aria-label="Dodge"><span>Dodge</span></button>
+        <button type="button" class="t-ctl t-btn t-jump" data-ctl="jump" data-action="jump" style="--t-base: 62px" aria-label="Jump"><span>Jump</span></button>
+        <button type="button" class="t-ctl t-btn t-block" data-ctl="block" data-action="block" style="--t-base: 64px" aria-label="Block"><span>Block</span></button>
+        <button type="button" class="t-ctl t-btn t-special" data-ctl="special" data-action="special" style="--t-base: 60px" aria-label="Special ability"><span>Special</span></button>
+        <button type="button" class="t-ctl t-btn t-lock" data-ctl="lock" data-action="lock" style="--t-base: 50px" aria-label="Lock on"><span>Lock</span></button>
+        <button type="button" class="t-ctl t-btn t-interact ghost" data-ctl="interact" data-action="interact" style="--t-base: 58px" aria-label="Interact" id="t-interact"><span>Use</span></button>
       </div>
+      <div id="touch-edit-bar" class="touch-edit-bar hidden" role="toolbar" aria-label="Touch layout editor"></div>
 
       <div id="letterbox" class="letterbox"><i></i><i></i></div>
       <div id="caption" class="caption hidden"><p id="caption-text"></p></div>
