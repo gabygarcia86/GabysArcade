@@ -1,0 +1,15 @@
+{
+  "name": "Super Mario Shuffle",
+  "short_name": "Mario Shuffle",
+  "description": "A strategic card battle: play characters, power-ups and coins face down at three locations, then reveal them to win the Coin Power battle.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#2f9bf0",
+  "theme_color": "#2f9bf0",
+  "icons": [
+    { "src": "icon/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "icon/icon-256.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

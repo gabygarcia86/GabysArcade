@@ -1,0 +1,201 @@
+/* Super Mario Shuffle: keyframes. Durations scale with --anim (Settings > Animation speed). */
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.82) translateY(10px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes letter-bob {
+  0%, 100% { transform: rotate(var(--rot, 0deg)) translateY(0); }
+  50% { transform: rotate(var(--rot, 0deg)) translateY(-0.06em); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(0.97); }
+}
+@keyframes fan-in {
+  from { opacity: 0; transform: translateX(-50%) rotate(0deg) translateY(60px) scale(0.6); }
+  to { opacity: 1; transform: translateX(-50%) rotate(var(--r)) translateY(var(--y, 0)); }
+}
+@keyframes float-card {
+  0%, 100% { transform: translateY(0) rotate(var(--r, -6deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, -6deg) + 4deg)); }
+}
+@keyframes stripes {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 28px 0, 0 0; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes code-pop {
+  from { opacity: 0; transform: translateY(-30px) rotate(-8deg) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+@keyframes calc-line {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-16px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(-12px) scale(0.95); }
+}
+@keyframes glow-gold {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 204, 41, 0)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 204, 41, 0.95)); }
+}
+@keyframes pulse-drop {
+  0%, 100% { outline-color: rgba(255, 255, 255, 1); }
+  50% { outline-color: rgba(255, 255, 255, 0.35); }
+}
+@keyframes pulse-target {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes deal-glow {
+  0% { box-shadow: 0 0 0 3px #fff, 0 0 24px 8px rgba(255, 255, 255, 0.95); }
+  100% { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 6px 10px rgba(0, 0, 0, 0.25); }
+}
+@keyframes verdict-in {
+  0% { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+  70% { opacity: 1; transform: scale(1.12) rotate(3deg); }
+  100% { transform: none; }
+}
+@keyframes count-pop {
+  0% { opacity: 0; transform: scale(2.4); }
+  35% { opacity: 1; transform: scale(0.9); }
+  55% { transform: scale(1.05); }
+  85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.7); }
+}
+@keyframes band-in {
+  from { opacity: 0; transform: scaleY(0.1) translateX(-30px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes band-out {
+  to { opacity: 0; transform: scaleY(0.2) translateX(40px); }
+}
+@keyframes pop-word {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.4) rotate(-10deg); }
+  25% { opacity: 1; transform: translate(-50%, -60%) scale(1.15) rotate(4deg); }
+  70% { opacity: 1; transform: translate(-50%, -90%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -130%) scale(0.9); }
+}
+
+/* Card flip when revealed: the card turns from edge-on to face-up while a card-back
+   layer fades out, so it reads as a flip without needing two DOM faces. */
+@keyframes flip-reveal {
+  0% { transform: perspective(700px) rotateY(180deg) scale(1.08); }
+  50% { transform: perspective(700px) rotateY(90deg) scale(1.18); }
+  100% { transform: perspective(700px) rotateY(0deg) scale(1); }
+}
+@keyframes flip-back-fade {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.card.flip-reveal {
+  animation: flip-reveal calc(0.7s * var(--anim)) cubic-bezier(0.3, 0.9, 0.4, 1) both;
+  z-index: 5;
+}
+.card.flip-reveal .flip-back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--ink);
+  background-size: cover;
+  background-position: center;
+  animation: flip-back-fade calc(0.7s * var(--anim)) linear both;
+  z-index: 4;
+  transform: scaleX(-1);
+}
+
+@keyframes hit-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-6px) rotate(-4deg); }
+  40% { transform: translateX(5px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(2px) rotate(1deg); }
+}
+.card.hit {
+  animation: hit-shake calc(0.5s * var(--anim)) ease-out;
+}
+@keyframes power-glow {
+  0% { box-shadow: 0 0 0 0 rgba(120, 255, 140, 0.9); }
+  100% { box-shadow: 0 0 0 16px rgba(120, 255, 140, 0); }
+}
+.card.powered {
+  animation: power-glow calc(0.8s * var(--anim)) ease-out;
+}
+@keyframes ghost-burst {
+  0% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(1.6) rotate(18deg); filter: brightness(3) blur(2px); }
+}
+.ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 56;
+  animation: ghost-burst calc(0.6s * var(--anim)) ease-in forwards;
+}
+.ghost img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  display: block;
+}
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 4px); }
+  30% { transform: translate(7px, -5px); }
+  45% { transform: translate(-6px, -3px); }
+  60% { transform: translate(5px, 4px); }
+  75% { transform: translate(-3px, 2px); }
+}
+.shake-screen {
+  animation: screen-shake 0.6s ease-out;
+}
+@keyframes white-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  z-index: 71;
+  pointer-events: none;
+  animation: white-flash 0.9s ease-out forwards;
+}
+@keyframes lane-crumble {
+  0% { transform: none; filter: none; }
+  30% { transform: translateY(4px) rotate(-1deg); }
+  100% { transform: translateY(0); filter: grayscale(1) brightness(0.55); }
+}
+.lane.crumble {
+  animation: lane-crumble 1s ease-out both;
+}

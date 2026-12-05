@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - Super Mario Shuffle</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#2f9bf0">
+    <meta name="description"
+      content="Super Mario Shuffle: a strategic card battle. Play characters, power-ups and coins face down at three locations, then reveal them in turn to win the Coin Power battle. Play the computer or a friend online.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114"
+      href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128"
+      href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256"
+      href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <!-- Icons, drawn as SVG so no image files are needed. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="#1d1a33" stroke-width="1.6" stroke-linejoin="round" d="M7 4.5v15l12.5-7.5z"/></symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="#1d1a33" stroke-width="1.6"/><rect x="9" y="9" width="6" height="6" rx="1" fill="#1d1a33"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.6" fill="currentColor" stroke="#1d1a33" stroke-width="1.5"/><circle cx="16.5" cy="9" r="3" fill="currentColor" stroke="#1d1a33" stroke-width="1.5"/><path d="M2 20c.6-4 3.3-6 6.5-6s5.9 2 6.5 6z" fill="currentColor" stroke="#1d1a33" stroke-width="1.5" stroke-linejoin="round"/><path d="M15.5 14.2c3 .1 5.2 1.9 5.8 5.8h-4.6" fill="currentColor" stroke="#1d1a33" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.4-6-1.4-9 .5-3-1.9-6-1.9-9-.5z" fill="currentColor" stroke="#1d1a33" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="#1d1a33" stroke-width="1.6"/></symbol>
+        <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-10 8 12)" fill="currentColor" stroke="#1d1a33" stroke-width="1.5"/><rect x="10" y="4" width="11" height="15" rx="2" transform="rotate(8 15 11)" fill="#fff" stroke="#1d1a33" stroke-width="1.5"/><circle cx="15.3" cy="11.3" r="2.6" fill="#ffcc29" stroke="#1d1a33" stroke-width="1.2"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" stroke="#1d1a33" stroke-width="1.4" stroke-linejoin="round" d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8z"/><circle cx="12" cy="12" r="3.3" fill="#fff" stroke="#1d1a33" stroke-width="1.4"/></symbol>
+        <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="currentColor" stroke="#1d1a33" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="currentColor" stroke="#1d1a33" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9l5 6M20.5 9l-5 6" stroke="#e52521" stroke-width="2.4" stroke-linecap="round"/></symbol>
+        <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-log" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+        <symbol id="i-host" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor" stroke="#1d1a33" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+        <symbol id="i-join" viewBox="0 0 24 24"><path d="M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 12h11M10 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffcc29" stroke="#1d1a33" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+        <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="9.5" fill="#ffcc29" stroke="#1d1a33" stroke-width="1.8"/><rect x="10.6" y="6.5" width="2.8" height="11" rx="1.2" fill="#fff6b0" stroke="#1d1a33" stroke-width="1.2"/></symbol>
+      </defs>
+    </svg>
+
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <div id="hud-buttons">
+      <button class="icon-btn" id="btn-mute" type="button" aria-label="Mute sound"><svg><use href="#i-sound"/></svg></button>
+      <button class="icon-btn" id="btn-fullscreen" type="button" aria-label="Toggle full screen"><svg><use href="#i-full"/></svg></button>
+    </div>
+
+    <main id="app">
+      <!-- Tap to start: the first tap unlocks audio and enters full screen. -->
+      <section class="screen active" id="screen-splash" aria-label="Start">
+        <h1 class="logo big" data-logo="SUPER MARIO|SHUFFLE">Super Mario Shuffle</h1>
+        <div class="splash-cards" id="splash-cards"></div>
+        <div class="press">TAP TO START</div>
+        <div class="note">Best with sound on · The game goes full screen</div>
+      </section>
+
+      <section class="screen" id="screen-loading" aria-label="Loading">
+        <h1 class="logo mid" data-logo="SUPER MARIO|SHUFFLE">Super Mario Shuffle</h1>
+        <div class="loader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="loader-fill"></div></div>
+        <div class="loader-text" id="loader-text">Shuffling the deck…</div>
+      </section>
+
+      <section class="screen" id="screen-menu" aria-label="Main menu">
+        <div class="menu-side-cards" id="menu-cards" aria-hidden="true"></div>
+        <h1 class="logo big" data-logo="SUPER MARIO|SHUFFLE">Super Mario Shuffle</h1>
+        <div class="resume-banner" id="resume-banner"></div>
+        <nav class="menu-wrap" aria-label="Main menu">
+          <button class="btn red" data-nav="difficulty" type="button"><svg class="ico"><use href="#i-cpu"/></svg>PLAY VS COMPUTER</button>
+          <button class="btn green" data-nav="multiplayer" type="button"><svg class="ico"><use href="#i-users"/></svg>MULTIPLAYER</button>
+          <button class="btn blue" data-nav="howto" type="button"><svg class="ico"><use href="#i-book"/></svg>HOW TO PLAY</button>
+          <button class="btn yellow" data-nav="collection" type="button"><svg class="ico"><use href="#i-cards"/></svg>CARD COLLECTION</button>
+          <button class="btn purple" data-nav="settings" type="button"><svg class="ico"><use href="#i-gear"/></svg>SETTINGS</button>
+        </nav>
+        <div class="menu-footer">
+          <a href="../../index.html">← Back to Gaby's Arcade</a>
+        </div>
+      </section>
+
+      <section class="screen scroll" id="screen-difficulty" aria-label="Choose difficulty">
+        <div class="sub-head">
+          <button class="icon-btn" data-nav="menu" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+          <div class="title-ribbon">PLAY VS COMPUTER</div>
+          <div class="spacer"></div>
+        </div>
+        <div class="sub-body" style="gap:18px;justify-content:center">
+          <div class="diff-grid" role="radiogroup" aria-label="Difficulty">
+            <button class="diff-card easy" data-diff="easy" type="button" role="radio">
+              <span class="badge">1</span><h3>EASY</h3>
+              <p>Plays every rule, but often misses the smartest move. Great for learning.</p>
+            </button>
+            <button class="diff-card medium" data-diff="medium" type="button" role="radio">
+              <span class="badge">2</span><h3>MEDIUM</h3>
+              <p>Reads the location totals, uses abilities sensibly and builds combos.</p>
+            </button>
+            <button class="diff-card hard" data-diff="hard" type="button" role="radio">
+              <span class="badge">3</span><h3>HARD</h3>
+              <p>Plans both plays together, aims shells at your best card and fights to win two locations.</p>
+            </button>
+          </div>
+          <button class="btn red" id="btn-start-cpu" type="button" style="min-width:240px"><svg class="ico"><use href="#i-play"/></svg>START MATCH</button>
+        </div>
+      </section>
+
+      <section class="screen scroll" id="screen-multiplayer" aria-label="Multiplayer">
+        <div class="sub-head">
+          <button class="icon-btn" data-nav="menu" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+          <div class="title-ribbon" style="--rb1:var(--green);--rb2:var(--green-dark)">MULTIPLAYER</div>
+          <div class="spacer"></div>
+        </div>
+        <div class="sub-body" style="gap:16px;justify-content:center">
+          <label class="field panel" style="padding:12px 16px">
+            Your name
+            <input type="text" id="mp-name" maxlength="16" autocomplete="nickname" placeholder="Player">
+          </label>
+          <div class="mp-grid">
+            <button class="btn red mp-big" id="btn-host" type="button"><svg class="ico"><use href="#i-host"/></svg>HOST GAME<small>Get a 4-digit code to share</small></button>
+            <button class="btn blue mp-big" id="btn-join" type="button"><svg class="ico"><use href="#i-join"/></svg>JOIN GAME<small>Enter your friend's code</small></button>
+          </div>
+          <div id="mp-rejoin"></div>
+          <div class="error-text" id="mp-error" role="alert"></div>
+          <div class="net-status" id="mp-status"></div>
+        </div>
+      </section>
+
+      <section class="screen scroll" id="screen-join" aria-label="Join game">
+        <div class="sub-head">
+          <button class="icon-btn" data-nav="multiplayer" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+          <div class="title-ribbon" style="--rb1:var(--blue);--rb2:var(--blue-dark)">JOIN GAME</div>
+          <div class="spacer"></div>
+        </div>
+        <div class="sub-body" style="justify-content:center">
+          <div class="panel dotted center" style="width:min(560px,100%)">
+            <div style="font-weight:900;font-size:18px">Enter the 4-digit room code</div>
+            <div class="code-inputs" id="code-inputs">
+              <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 1" autocomplete="off">
+              <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2" autocomplete="off">
+              <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3" autocomplete="off">
+              <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4" autocomplete="off">
+            </div>
+            <div class="actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              <button class="btn gray" data-nav="multiplayer" type="button">BACK</button>
+              <button class="btn green" id="btn-join-go" type="button">JOIN GAME</button>
+            </div>
+          </div>
+          <div class="error-text" id="join-error" role="alert" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <section class="screen scroll" id="screen-lobby" aria-label="Lobby">
+        <div class="sub-head">
+          <div class="spacer"></div>
+          <div class="title-ribbon" style="--rb1:var(--purple);--rb2:var(--purple-dark)">GAME LOBBY</div>
+          <div class="spacer"></div>
+        </div>
+        <div class="sub-body" style="justify-content:center">
+          <div class="panel dotted lobby-panel" id="lobby-panel"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-howto" aria-label="How to play">
+        <div class="sub-head">
+          <button class="icon-btn" data-nav="back" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+          <div class="title-ribbon" style="--rb1:var(--blue);--rb2:var(--blue-dark)">HOW TO PLAY</div>
+          <div class="spacer"></div>
+        </div>
+        <div class="panel dotted howto" id="howto"></div>
+      </section>
+
+      <section class="screen" id="screen-collection" aria-label="Card collection">
+        <div class="sub-head">
+          <button class="icon-btn" data-nav="menu" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+          <div class="title-ribbon" style="--rb1:var(--yellow);--rb2:var(--yellow-dark);color:var(--ink);text-shadow:0 2px 0 rgba(255,255,255,.6)">CARD COLLECTION</div>
+          <div class="spacer"></div>
+        </div>
+        <div class="sub-body">
+          <div class="tabs" id="coll-tabs"></div>
+          <div class="coll-summary" id="coll-summary"></div>
+          <div class="collection-grid" id="coll-grid"></div>
+        </div>
+      </section>
+
+      <section class="screen scroll" id="screen-settings" aria-label="Settings">
+        <div class="sub-head">
+          <button class="icon-btn" data-nav="back" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+          <div class="title-ribbon" style="--rb1:var(--purple);--rb2:var(--purple-dark)">SETTINGS</div>
+          <div class="spacer"></div>
+        </div>
+        <div class="sub-body">
+          <div class="panel dotted settings-panel" id="settings-panel"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-game" aria-label="Match"></section>
+    </main>
+
+    <div id="fx-layer" aria-hidden="true"></div>
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+    <div id="toasts" aria-live="polite"></div>
+    <div id="overlay-root"></div>
+
+    <noscript>
+      <p style="position:fixed;inset:auto 0 0 0;background:#fff;padding:16px;font-weight:bold;z-index:99">Super Mario Shuffle needs JavaScript turned on.</p>
+    </noscript>
+  </body>
+</html>

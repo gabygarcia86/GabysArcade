@@ -1,0 +1,26 @@
+{
+  "_help": "Put audio files in this folder and type each file name next to its sound below, e.g. \"menu\": \"menu-theme.mp3\". Leave a name empty to skip it. See README.txt.",
+  "music": {
+    "menu": "",
+    "game": "",
+    "victory": ""
+  },
+  "sfx": {
+    "button": "",
+    "place": "",
+    "draw": "",
+    "shuffle": "",
+    "reveal": "",
+    "coin": "",
+    "powerup": "",
+    "steal": "",
+    "discard": "",
+    "attack": "",
+    "combo": "",
+    "showdown": "",
+    "turn": "",
+    "error": "",
+    "victory": "",
+    "defeat": ""
+  }
+}
