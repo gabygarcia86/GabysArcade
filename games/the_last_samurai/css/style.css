@@ -48,6 +48,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper
 .panel.narrow { width: min(440px, 100%); text-align: center; }
 .panel h2 { font-family: var(--serif); font-weight: 600; font-size: 28px; letter-spacing: .08em; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
 .panel.narrow h2 { justify-content: center; }
+.panel.pause-panel { width: min(580px, 100%); }
 .panel h2 .kanji { display: inline-grid; place-items: center; width: 42px; height: 42px; background: var(--red); color: var(--paper); border-radius: 3px; font-size: 22px; box-shadow: 0 2px 0 var(--red-deep); }
 .panel h2.defeat { color: #ff8a7a; }
 .panel h3 { font-family: var(--serif); color: var(--gold); letter-spacing: .1em; font-size: 16px; margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }

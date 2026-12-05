@@ -420,7 +420,7 @@ export class UI {
   pauseMenu() {
     const g = this.game;
     const root = this.show('pause', `
-      <div class="panel narrow">
+      <div class="panel narrow pause-panel">
         <h2><span class="kanji">休</span> Paused</h2>
         <p class="sub">${escapeHtml(g.levelDef.chapter)}: ${escapeHtml(g.levelDef.name)}</p>
         <nav class="menu-list center">
