@@ -1,0 +1,20 @@
+{
+  "_readme": "GLB models exported from Blender (see blender/README.md). A listed file replaces that character's built-in model; leave a value empty to use the built-in one. hiroshi@1..3 are the battle-worn armour stages used from Chapters 3, 6 and 9. 'animations' is the shared clip library played on every rig.",
+  "animations": "assets/animations/player/samurai_rig_actions.glb",
+  "characters": {
+    "hiroshi": "assets/models/player/hiroshi_kage.glb",
+    "hiroshi@1": "assets/models/player/hiroshi_kage_worn1.glb",
+    "hiroshi@2": "assets/models/player/hiroshi_kage_worn2.glb",
+    "hiroshi@3": "assets/models/player/hiroshi_kage_worn3.glb",
+    "samurai": "assets/models/enemies/samurai.glb",
+    "ninja": "assets/models/enemies/ninja.glb",
+    "heavy": "assets/models/enemies/heavy_samurai.glb",
+    "sumo": "assets/models/enemies/sumo_warrior.glb",
+    "elite": "assets/models/enemies/elite_samurai.glb",
+    "shadow_assassin": "assets/models/bosses/shadow_assassin.glb",
+    "iron_warlord": "assets/models/bosses/iron_warlord.glb",
+    "crimson_blade": "assets/models/bosses/crimson_blade.glb",
+    "dragon_general": "assets/models/bosses/dragon_general.glb",
+    "lord_akuma": "assets/models/bosses/lord_akuma.glb"
+  }
+}

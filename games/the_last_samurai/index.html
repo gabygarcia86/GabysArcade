@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - The Last Samurai</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#0d0b0a">
+    <meta name="description"
+      content="The Last Samurai: a 3D samurai action-adventure. Fight through ten levels and five boss duels as Hiroshi Kage, hunting the warlord who burned his village.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114"
+      href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128"
+      href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256"
+      href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Three.js loads from a pinned CDN build, so the game needs internet access. -->
+    <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+    }
+  }
+  </script>
+    <script>
+    // If the module graph (including the CDN import) fails, explain instead of showing a blank screen.
+    window.showBootError = function (message) {
+      var box = document.getElementById('boot-error');
+      var load = document.getElementById('loading');
+      if (load) load.classList.add('hidden');
+      if (!box) return;
+      if (message) box.querySelector('p').textContent = message;
+      box.classList.remove('hidden');
+    };
+  </script>
+    <script src="config/supabase.js"></script>
+    <script src="assets/audio/music-config.js"></script>
+    <script type="module" src="js/main.js"
+      onerror="showBootError('The game scripts could not be loaded. The Last Samurai loads Three.js from cdn.jsdelivr.net, so it needs an internet connection, and it must be served over http(s) rather than opened as a file.')"></script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-host" aria-label="The Last Samurai game view"></div>
+
+      <!-- In-game HUD. ui.js fills it in. -->
+      <div id="hud" class="hidden" aria-live="off">
+        <div class="hud-tl">
+          <div class="hud-level">
+            <span class="hud-chapter" id="hud-chapter">Chapter One</span>
+            <span class="hud-level-name" id="hud-level-name">The Fallen Village</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" aria-hidden="true">命</span>
+            <div class="bar health"><i class="bar-lag" id="hud-hp-lag"></i><i class="bar-fill" id="hud-hp"></i></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label ki" aria-hidden="true">気</span>
+            <div class="bar ki"><i class="bar-fill" id="hud-ki"></i></div>
+            <span class="ki-ready hidden" id="hud-ki-ready">Q</span>
+          </div>
+          <div class="buffs" id="hud-buffs"></div>
+        </div>
+        <div class="hud-tr">
+          <div class="hud-score"><span class="hud-label">Score</span><b id="hud-score">0</b></div>
+          <div class="hud-combo" id="hud-combo"><b id="hud-combo-mult">x1.0</b><span id="hud-combo-hits">0 hits</span><i id="hud-combo-timer"></i></div>
+          <div class="hud-counts">
+            <span title="Enemies defeated">⚔ <b id="hud-kills">0</b></span>
+            <span title="Collectibles found">📜 <b id="hud-collect">0</b></span>
+            <span title="Coins">◎ <b id="hud-coins">0</b></span>
+          </div>
+        </div>
+        <div class="hud-objective" id="hud-objective"></div>
+        <div class="target-bar hidden" id="hud-target">
+          <span id="hud-target-name">Samurai</span>
+          <div class="bar enemy"><i class="bar-fill" id="hud-target-hp"></i></div>
+        </div>
+        <div class="boss-bar hidden" id="hud-boss">
+          <div class="boss-name"><span id="hud-boss-kanji">影</span><b id="hud-boss-name">The Shadow Assassin</b></div>
+          <div class="bar boss"><i class="bar-lag" id="hud-boss-lag"></i><i class="bar-fill" id="hud-boss-hp"></i><span class="phase-marks" id="hud-boss-phases"></span></div>
+        </div>
+        <div class="interact-prompt hidden" id="hud-interact"><kbd>E</kbd><span id="hud-interact-text">Interact</span></div>
+        <div id="hud-floaters" class="floaters"></div>
+        <div id="hud-enemy-bars" class="enemy-bars"></div>
+        <div id="hud-messages" class="hud-messages"></div>
+        <div class="damage-vignette" id="hud-vignette"></div>
+        <div id="hud-fps" class="hud-fps hidden">60 fps</div>
+        <button id="pause-btn" class="pause-btn" type="button" aria-label="Pause"><i></i><i></i></button>
+      </div>
+
+      <!-- Touch controls, shown on touch devices during play. -->
+      <div id="touch" class="hidden">
+        <div class="joy-zone" id="joy-zone"><div class="joy-base" id="joy-base"><div class="joy-knob" id="joy-knob"></div></div></div>
+        <div class="look-zone" id="look-zone"></div>
+        <div class="t-buttons">
+          <button type="button" class="t-btn t-light" data-action="light" aria-label="Attack">斬<small>Attack</small></button>
+          <button type="button" class="t-btn t-heavy" data-action="heavy" aria-label="Heavy attack">剛<small>Heavy</small></button>
+          <button type="button" class="t-btn t-dodge" data-action="dodge" aria-label="Dodge">避<small>Dodge</small></button>
+          <button type="button" class="t-btn t-jump" data-action="jump" aria-label="Jump">跳<small>Jump</small></button>
+          <button type="button" class="t-btn t-block" data-action="block" aria-label="Block">守<small>Block</small></button>
+          <button type="button" class="t-btn t-special" data-action="special" aria-label="Special ability">魂<small>Special</small></button>
+          <button type="button" class="t-btn t-lock" data-action="lock" aria-label="Lock on">◎<small>Lock</small></button>
+          <button type="button" class="t-btn t-interact hidden" data-action="interact" aria-label="Interact" id="t-interact">E<small>Use</small></button>
+        </div>
+      </div>
+
+      <div id="letterbox" class="letterbox"><i></i><i></i></div>
+      <div id="caption" class="caption hidden"><p id="caption-text"></p></div>
+      <div id="title-card" class="title-card hidden"></div>
+      <div id="flash" class="flash"></div>
+      <div id="fade" class="fade"></div>
+      <div id="screens"></div>
+      <div id="toasts" aria-live="polite"></div>
+
+      <div id="rotate-msg" class="hidden" role="alert">
+        <div class="rotate-card">
+          <div class="rotate-phone" aria-hidden="true"></div>
+          <h2>Turn your device sideways</h2>
+          <p>The Last Samurai plays best in landscape.</p>
+        </div>
+      </div>
+
+      <div id="loading">
+        <div class="load-sun" aria-hidden="true"></div>
+        <div class="load-logo"><span class="load-kanji" aria-hidden="true">最後の侍</span>THE LAST<br><span>SAMURAI</span></div>
+        <div class="load-bar"><i id="load-fill"></i></div>
+        <p id="load-text">Sharpening the blade...</p>
+      </div>
+
+      <div id="boot-error" class="hidden" role="alert">
+        <h2>The Last Samurai couldn't start</h2>
+        <p>Something went wrong while loading.</p>
+        <a href="../../index.html">Back to Gaby's Arcade</a>
+      </div>
+    </div>
+    <noscript>The Last Samurai needs JavaScript to run.</noscript>
+  </body>
+</html>

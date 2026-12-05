@@ -317,3 +317,9 @@ The `audio/` folder is empty on purpose. The game plays short built-in sound eff
 | "Can't start the game" | The page was opened as a file. Use a web server (see [Run it on your computer](#run-it-on-your-computer)). |
 | The page jumps back to the arcade | That's the Coming Soon guard. Open the game from its card on the home page with the PIN. |
 | Not full screen | Browsers only allow full screen after a tap, so it starts on the first tap of the title screen. iPhone Safari doesn't support full screen for web pages; use **Share → Add to Home Screen** for a full-screen app. Toggle it any time with the button in the top corner or in **Settings**. |
+
+## TODO
+
+- Fix toggle button art
+- fix main menu background art animations
+- Update multiplier, with thirst option to join a public game. In host you get 2 choices public or private, private will be via the code and then a public can be joined by anyone.
