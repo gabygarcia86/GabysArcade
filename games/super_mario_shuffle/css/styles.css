@@ -82,7 +82,6 @@ body {
 
 /* Outlined text: draw the stroke underneath the fill so it reads as a clean outline,
    never as lines crossing the letters. Stroke widths are doubled to compensate. */
-.logo .ltr,
 .howto-page h2,
 .results .verdict,
 .countdown span,
@@ -200,11 +199,18 @@ img {
 .logo .ltr {
   display: inline-block;
   color: var(--c, var(--red));
-  -webkit-text-stroke: 0.07em var(--ink);
+  /* Layers, drawn as shadows so their order is fixed in every browser (earlier shadows
+     sit on top): thin black outline, then the white outline, then the dark drop shadow. */
   text-shadow:
-    0.06em 0 0 #fff, -0.06em 0 0 #fff, 0 0.06em 0 #fff, 0 -0.06em 0 #fff,
-    0.045em 0.045em 0 #fff, -0.045em 0.045em 0 #fff, 0.045em -0.045em 0 #fff, -0.045em -0.045em 0 #fff,
-    0.09em 0.09em 0 var(--ink), 0.1em 0.12em 0 var(--ink);
+    0.032em 0em 0 var(--ink), 0.03em 0.012em 0 var(--ink), 0.023em 0.023em 0 var(--ink), 0.012em 0.03em 0 var(--ink),
+    0em 0.032em 0 var(--ink), -0.012em 0.03em 0 var(--ink), -0.023em 0.023em 0 var(--ink), -0.03em 0.012em 0 var(--ink),
+    -0.032em 0em 0 var(--ink), -0.03em -0.012em 0 var(--ink), -0.023em -0.023em 0 var(--ink), -0.012em -0.03em 0 var(--ink),
+    0em -0.032em 0 var(--ink), 0.012em -0.03em 0 var(--ink), 0.023em -0.023em 0 var(--ink), 0.03em -0.012em 0 var(--ink),
+    0.082em 0em 0 #fff, 0.076em 0.031em 0 #fff, 0.058em 0.058em 0 #fff, 0.031em 0.076em 0 #fff,
+    0em 0.082em 0 #fff, -0.031em 0.076em 0 #fff, -0.058em 0.058em 0 #fff, -0.076em 0.031em 0 #fff,
+    -0.082em 0em 0 #fff, -0.076em -0.031em 0 #fff, -0.058em -0.058em 0 #fff, -0.031em -0.076em 0 #fff,
+    0em -0.082em 0 #fff, 0.031em -0.076em 0 #fff, 0.058em -0.058em 0 #fff, 0.076em -0.031em 0 #fff,
+    0.11em 0.11em 0 var(--ink), 0.12em 0.14em 0 var(--ink);
   transform: rotate(var(--rot, 0deg)) translateY(var(--dy, 0));
   animation: letter-bob calc(2.6s * var(--anim)) ease-in-out infinite;
   animation-delay: var(--delay, 0s);
