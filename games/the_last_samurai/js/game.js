@@ -308,7 +308,7 @@ export class Game {
     if (!c) return;
     c.t += dt;
     while (c.i < c.events.length && c.t >= c.events[c.i].at) c.events[c.i++].fn();
-    const skip = c.skippable && c.t > 0.6 && (this.controls.pressed('pause') || this.controls.pressed('jump') || this.controls.pressed('light') || this.controls.pressed('interact'));
+    const skip = c.skippable && c.t > 0.6 && (this.controls.pressed('pause') || this.controls.pressed('jump') || this.controls.pressed('light') || this.controls.pressed('interact') || this.controls.pressed('skip'));
     if (c.t >= c.end || skip) {
       if (skip) for (; c.i < c.events.length; c.i++) if (c.events[c.i].essential) c.events[c.i].fn();
       this.cine = null;

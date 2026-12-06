@@ -176,6 +176,8 @@ export class Controls {
       this.lastTouchAt = performance.now();
       if (e.type !== 'pointerdown') return;
       if (document.pointerLockElement) this.exitLock();
+      // A tap anywhere skips a cutscene (the touch buttons are hidden while one plays).
+      if (this.game.cinematic) this.pressedSet.add('skip');
       if (this.usingTouch) return;
       this.usingTouch = true;
       if (this.game.ui) this.game.ui.refreshTouch();

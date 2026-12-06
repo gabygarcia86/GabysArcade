@@ -103,7 +103,7 @@ export class Player extends Character {
   _control(dt, input) {
     const mv = input.readMove();
     const cam = this.game.cam;
-    const f = cam.moveForward, r = cam.moveRight;
+    const f = cam.forward, r = cam.right;
     const wish =_v.set(f.x * mv.y + r.x * mv.x, 0, f.z * mv.y + r.z * mv.x);
     const mag = Math.min(1, wish.length());
     if (mag > 0.001) wish.divideScalar(Math.max(mag, 1e-3));
