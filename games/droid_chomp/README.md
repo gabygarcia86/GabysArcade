@@ -37,11 +37,12 @@ Then open <http://localhost:8000/>, select the game in the Coming Soon section, 
 | Action             | Keyboard           | Touch                               |
 | ------------------ | ------------------ | ----------------------------------- |
 | Move               | Arrow keys or WASD | Direction pad, or swipe on the maze |
+| EMP                | Space or E         | Lightning button by the pad or HUD  |
 | Pause              | Esc                | Pause button                        |
 | Start or confirm   | Enter              | Tap the button                      |
 | Back out of a menu | Esc                | Back button                         |
 
-Menus also work with the arrow keys. The pad appears automatically on touch screens, and Options can force it on or off. The game fits portrait and landscape. In landscape, Options can put the pad on the left or the right (the default). On short screens, the score column takes the other side.
+Menus also work with the arrow keys. On the main menu, tap or click any droid under the logo and it does one of ten silly tricks, a few of them fart jokes. The pad appears automatically on touch screens, and Options can force it on or off. The game fits portrait and landscape. In landscape, Options can put the pad on the left or the right (the default). The EMP button goes with the pad. In landscape it sits on the opposite side, for the other thumb. In portrait it stands beside the pad, and Options puts it at the pad's top left or top right (the default). On short screens, the score column takes the other side.
 
 On phones and tablets, Play Game and Restart switch to full screen where the browser allows it. iPhone browsers don't, so the game runs in the normal window there.
 
@@ -60,6 +61,8 @@ Collect every gear to clear the level. Enemies hunt you the whole time, and one 
 | All ten levels          | 5,000                |
 
 Leftover power cells don't block a level from ending. Only gears count.
+
+The EMP freezes every enemy on the board for 6 seconds. Frozen enemies can't hurt you, and they flicker just before they wake up. A frozen enemy that is also blue can still be defeated. You start each game with one EMP and earn another every 7,500 points. The lightning button's badge shows how many you have.
 
 ## The droids
 
@@ -136,6 +139,8 @@ It reports dead ends, open rooms, unreachable tiles, the wrong number of power c
 
 **Change a dance:** the `DANCES` table in `js/AnimationManager.js`.
 
+**Change the menu gags:** `js/MenuGags.js`. `GAGS` holds the 24 tricks, `LISTS` gives each droid its ten, and `SAY` holds each droid's own speech-bubble lines.
+
 **Change the music:** the song tables at the top of `js/AudioManager.js`. Melodies are written as scale degrees.
 
 ## Saved data
@@ -171,6 +176,7 @@ games/droid_chomp/
     ├── DroidArt.js         All twelve droids, and the baked Sprites cache
     ├── ThemeArt.js         The ten planets
     ├── AnimationManager.js Particles, popups, idles and dances
+    ├── MenuGags.js         The silly tricks the menu droids do when tapped
     ├── GameRenderer.js     Draws each frame
     ├── UIManager.js        Screens, HUD and banners
     ├── GameManager.js      Main loop and game flow
@@ -178,6 +184,3 @@ games/droid_chomp/
 ```
 
 ## TODO
-
-- Fix rebel sign graphic
-- add back button

@@ -7,6 +7,7 @@
   const { LevelManager } = D;
 
   const icon = {
+    emp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
     music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v11.6A3.5 3.5 0 1 0 11 18V8h8V4z"/></svg>',
     sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM15.5 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.3 3.3 0 0 0 0-4.6z"/></svg>',
@@ -39,6 +40,7 @@
         <div class="stat"><span>Cycle</span><b id="hud-cycle">1</b></div>
         <div class="stat lives"><span>Lives</span><canvas id="hud-lives" aria-label="Lives remaining"></canvas></div>
         <div class="hud-buttons">
+          <button type="button" id="hud-emp" aria-label="EMP" title="EMP: freeze the enemies (Space)">${icon.emp}<span class="emp-count" id="hud-emp-count">0</span></button>
           <button type="button" id="hud-music" aria-label="Toggle music" title="Music">${icon.music}</button>
           <button type="button" id="hud-sound" aria-label="Toggle all sound" title="Sound">${icon.sound}</button>
           <button type="button" id="hud-pause" aria-label="Pause" title="Pause (Esc)">${icon.pause}</button>
@@ -50,8 +52,21 @@
         cycle: document.getElementById("hud-cycle"),
         lives: document.getElementById("hud-lives"),
       };
+      // The HUD has one EMP button, and the touch pad has another beside it.
+      this.empButtons = [document.getElementById("hud-emp"), document.getElementById("pad-emp")];
 
       document.getElementById("hud-pause").addEventListener("click", () => this.game.togglePause());
+      this.empButtons[0].addEventListener("click", (event) => {
+        this.game.useEmp();
+        event.currentTarget.blur();
+      });
+      // The pad's button fires on touch down, like the pad itself, without waiting for a click.
+      const padEmp = this.empButtons[1];
+      padEmp.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        this.game.useEmp();
+      });
+      padEmp.addEventListener("contextmenu", (event) => event.preventDefault());
       document.getElementById("hud-music").addEventListener("click", (event) => {
         this.toggleOption("musicOn");
         event.currentTarget.blur();
@@ -94,6 +109,7 @@
 
     show(name) {
       this.current = name;
+      this.stopGags();
       this.previews.length = 0;
       this.screens.innerHTML = this.templates[name].call(this);
       this.screens.scrollTop = 0;
@@ -107,6 +123,7 @@
 
     hide() {
       this.current = null;
+      this.stopGags();
       this.previews.length = 0;
       this.screens.innerHTML = "";
     }
@@ -125,17 +142,46 @@
       this.banner.innerHTML = "";
     }
 
+    stopGags() {
+      for (const preview of this.previews) if (preview.gag) D.MenuGags.stop(preview);
+    }
+
     collectPreviews(root) {
       root.querySelectorAll("canvas[data-art]").forEach((canvas) => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const box = canvas.getBoundingClientRect();
-        canvas.width = Math.max(1, Math.round(box.width * dpr));
-        canvas.height = Math.max(1, Math.round(box.height * dpr));
-        const context = canvas.getContext("2d");
-        const entry = { canvas, context, art: canvas.dataset.art, dpr, w: box.width, h: box.height };
+        const entry = { canvas, context: canvas.getContext("2d"), art: canvas.dataset.art };
+        if (canvas.dataset.cast !== undefined) {
+          entry.cast = canvas.dataset.cast;
+          entry.say = canvas.parentElement.querySelector(".cast-say");
+          entry.gag = null;
+        }
+        this.measure(entry);
         if (entry.art === "gear" || entry.art === "power") this.paintIcon(entry);
         else this.previews.push(entry);
       });
+    }
+
+    // Fits a preview's canvas to its box. Runs again on every resize, as turning a phone
+    // reflows the menu.
+    measure(entry) {
+      const { canvas } = entry;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const box = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(box.width * dpr));
+      canvas.height = Math.max(1, Math.round(box.height * dpr));
+      entry.dpr = dpr;
+      entry.w = box.width;
+      entry.h = box.height;
+      // A menu droid's canvas spills well past its button, so it has room to fool around.
+      if (entry.cast !== undefined) {
+        const button = canvas.parentElement.getBoundingClientRect();
+        entry.cx = button.left + button.width / 2 - box.left;
+        entry.cy = button.top + button.height / 2 - box.top;
+        entry.unit = Math.min(button.width, button.height);
+      }
+    }
+
+    measurePreviews() {
+      for (const preview of this.previews) this.measure(preview);
     }
 
     paintIcon({ context: c, art, dpr, w, h }) {
@@ -152,6 +198,12 @@
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, canvas.width, canvas.height);
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (preview.cast !== undefined) {
+          if (!preview.gag || !D.MenuGags.draw(c, preview, t, anim)) {
+            anim.drawPortrait(c, art, preview.cx, preview.cy, preview.unit * 0.44, t + (D.SPRITE_INDEX[art] || 0), false);
+          }
+          continue;
+        }
         const size = Math.min(w, h) * 0.44;
         const active = canvas.closest(".picked");
         if (active) anim.drawDancer(c, art, w / 2, h / 2, size * 0.86, t);
@@ -382,6 +434,14 @@
       set("high", score.high, this.hudEls.high, D.fmt(score.high));
       set("level", levels.number, this.hudEls.level, `${levels.number}/10`);
       set("cycle", levels.cycle, this.hudEls.cycle, String(levels.cycle));
+      if (state.emps !== score.emps) {
+        state.emps = score.emps;
+        for (const button of this.empButtons) {
+          button.querySelector(".emp-count").textContent = String(score.emps);
+          button.classList.toggle("empty", score.emps <= 0);
+          button.setAttribute("aria-label", `EMP, ${score.emps} left`);
+        }
+      }
       const livesKey = `${score.lives}:${droidId}`;
       if (state.lives !== livesKey) {
         state.lives = livesKey;
@@ -466,6 +526,11 @@
       this.show(name);
     },
     back() { this.back(); },
+    // A menu droid was tapped: it does something silly.
+    gag(index) {
+      const entry = this.previews.find((preview) => preview.cast === index);
+      if (entry) D.MenuGags.start(entry, performance.now() / 1000, this.game.audio);
+    },
     leaderboard() {
       const { levels, save, audio } = this.game;
       audio.sfx("select");
@@ -515,12 +580,19 @@
       this.game.audio.sfx("select");
       this.markChoice("touch", value);
       document.getElementById("pad-side").hidden = !this.touchEnabled;
+      document.getElementById("emp-side").hidden = !this.touchEnabled;
       this.game.resize();
     },
     padSide(value) {
       this.game.save.setOption("padSide", value);
       this.game.audio.sfx("select");
       this.markChoice("padSide", value);
+      this.game.resize();
+    },
+    empSide(value) {
+      this.game.save.setOption("empSide", value);
+      this.game.audio.sfx("select");
+      this.markChoice("empSide", value);
       this.game.resize();
     },
     mute() {
@@ -561,13 +633,17 @@
   UIManager.prototype.templates = {
     menu() {
       const { data } = this.game.save;
+      const names = Object.fromEntries([...D.DROIDS, ...D.ENEMIES].map((droid) => [droid.id, droid.name]));
+      const cast = [data.droid, ...D.ENEMY_IDS].map((id, i) => `
+            <button type="button" class="cast-btn" data-action="gag:${i}" aria-label="${names[id]}: do something silly">
+              <canvas data-art="${id}" data-cast="${i}" aria-hidden="true"></canvas>
+              <span class="cast-say" aria-hidden="true"></span>
+            </button>`).join("");
       return `
         <div class="panel menu">
           <h1 class="logo" aria-label="Droid-Chomp">DROID<span>-</span>CHOMP</h1>
           <p class="tagline">Collect the gears. Dodge the Empire. Dance about it.</p>
-          <div class="menu-cast" aria-hidden="true">
-            <canvas data-art="${data.droid}"></canvas>
-            ${D.ENEMY_IDS.map((id) => `<canvas data-art="${id}"></canvas>`).join("")}
+          <div class="menu-cast">${cast}
           </div>
           <div class="menu-body">
             <div class="menu-buttons">
@@ -626,9 +702,11 @@
                 <li><canvas data-art="gear" aria-hidden="true"></canvas><div><b>Gear</b><span>10 points</span></div></li>
                 <li><canvas data-art="power" aria-hidden="true"></canvas><div><b>Power Cell</b><span>50 points. Enemies turn blue and can be defeated, for about 8 seconds.</span></div></li>
               </ul>
+              <p class="muted">EMP: freezes every enemy for 6 seconds, and frozen enemies can't hurt you. You start with one and earn another every ${D.fmt(D.ScoreManager.EMP_EVERY)} points.</p>
               <h3>Controls</h3>
               <table class="keys">
                 <tr><th>Move</th><td>Arrow keys or WASD. On touch screens, the pad or a swipe.</td></tr>
+                <tr><th>EMP</th><td>Space or E, or a lightning button: in the HUD, or beside the touch pad</td></tr>
                 <tr><th>Pause</th><td>Esc, or the pause button</td></tr>
                 <tr><th>Confirm</th><td>Enter</td></tr>
               </table>
@@ -669,6 +747,8 @@
             ${choice("touch", "auto", "Auto")}${choice("touch", "on", "On")}${choice("touch", "off", "Off")}</div></div>
           <div class="option-row" id="pad-side" ${this.touchEnabled ? "" : "hidden"}><span>Pad side in landscape</span><div class="chips">
             ${choice("padSide", "left", "Left")}${choice("padSide", "right", "Right")}</div></div>
+          <div class="option-row" id="emp-side" ${this.touchEnabled ? "" : "hidden"}><span>EMP button in portrait</span><div class="chips">
+            ${choice("empSide", "left", "Top left")}${choice("empSide", "right", "Top right")}</div></div>
           <div class="row"><button type="button" class="btn primary" data-primary data-action="back">Back</button></div>
         </div>`;
     },

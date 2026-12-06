@@ -144,12 +144,12 @@ window.ARCADE_CATALOG = {
     },
     {
       folder: "latke_toss",
-      title: "Coming Soon - Latke Toss",
+      title: "Latke Toss",
       description:
         "A 60-second 3D Hanukkah challenge. Toss as many latkes as you can into a pot of hot oil.",
       categories: ["Arcade", "Holiday"],
       tags: ["holiday", "hanukkah", "3d", "timed", "leaderboard", "touch"],
-      added: "",
+      added: "2026-12-06",
     },
     {
       folder: "man_vs_machine",

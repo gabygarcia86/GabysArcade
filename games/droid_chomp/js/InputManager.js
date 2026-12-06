@@ -20,6 +20,7 @@
       this.onPress = null; // (dir) when a direction is first pressed.
       this.onPause = null;
       this.onConfirm = null;
+      this.onEmp = null; // (repeat) for Space or E. Returns true when the game used the key.
 
       window.addEventListener("keydown", (event) => {
         if (event.code === "Escape") {
@@ -29,6 +30,11 @@
         }
         if (event.code === "Enter" || event.code === "NumpadEnter") {
           if (!event.repeat && this.onConfirm && this.onConfirm(event)) event.preventDefault();
+          return;
+        }
+        if (event.code === "Space" || event.code === "KeyE") {
+          if (event.target && event.target.tagName === "INPUT") return;
+          if (this.onEmp && this.onEmp(event.repeat)) event.preventDefault();
           return;
         }
         const dir = KEYS[event.code];

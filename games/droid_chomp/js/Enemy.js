@@ -6,7 +6,8 @@
  *   active   patrols and chases under EnemyAI
  *   returning  defeated: races back to its start tile as a pair of eyes
  *
- * `frightened` is a flag on top of those states, set while a power-up runs.
+ * `frightened` is a flag on top of those states, set while a power-up runs. `frozenLeft`
+ * counts down an EMP: a frozen enemy stands still and can't hurt the droid.
  */
 (function (D) {
   const PERSONALITY = { probe: "hunter", droideka: "predictor", kx: "patroller", ig: "wildcard" };
@@ -19,6 +20,7 @@
       this.game = null;
       this.state = "waiting";
       this.frightened = false;
+      this.frozenLeft = 0;
       this.reversePending = false;
       this.releaseLeft = 0;
       this.pursuitLeft = 0;
@@ -39,6 +41,7 @@
       this.startY = y;
       this.homeField = game.maze.fieldTo({ x, y });
       this.frightened = false;
+      this.frozenLeft = 0;
       this.reversePending = false;
       this.beat = 0;
       this.pursuitLeft = 0;
@@ -52,8 +55,18 @@
       return this.maze.isPassable(x, y);
     }
 
-    // True when a touch from the droid counts for anything.
-    get solid() { return this.state === "active" || this.state === "leaving"; }
+    get frozen() { return this.frozenLeft > 0; }
+
+    // True when a touch from the droid counts for anything. A frozen enemy is harmless,
+    // but a frozen blue one can still be defeated.
+    get solid() {
+      return (this.state === "active" || this.state === "leaving") && (!this.frozen || this.frightened);
+    }
+
+    // An EMP hit. Defeated enemies, already just eyes, are left alone.
+    freeze(time) {
+      if (this.state !== "returning") this.frozenLeft = time;
+    }
 
     setFrightened(on) {
       if (this.state === "returning") return;
@@ -63,6 +76,7 @@
 
     defeat() {
       this.frightened = false;
+      this.frozenLeft = 0;
       this.reversePending = false;
       this.state = "returning";
     }
@@ -110,6 +124,10 @@
 
     update(dt) {
       const { maze, tuning } = this.game;
+      if (this.frozenLeft > 0) {
+        this.frozenLeft = Math.max(0, this.frozenLeft - dt);
+        return;
+      }
       this.bob += dt * 6;
 
       if (this.state === "waiting") {

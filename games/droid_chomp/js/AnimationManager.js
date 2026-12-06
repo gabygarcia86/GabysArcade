@@ -306,5 +306,6 @@
     }
   }
 
+  AnimationManager.DANCES = DANCES; // MenuGags borrows them for its boogie.
   D.AnimationManager = AnimationManager;
 })(window.DROID);
