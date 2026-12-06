@@ -37,6 +37,7 @@ Then open <http://localhost:8000/>, select the game in the Coming Soon section, 
 | Action             | Keyboard           | Touch                               |
 | ------------------ | ------------------ | ----------------------------------- |
 | Move               | Arrow keys or WASD | Direction pad, or swipe on the maze |
+| EMP                | Space or E         | Lightning button in the HUD         |
 | Pause              | Esc                | Pause button                        |
 | Start or confirm   | Enter              | Tap the button                      |
 | Back out of a menu | Esc                | Back button                         |
@@ -60,6 +61,8 @@ Collect every gear to clear the level. Enemies hunt you the whole time, and one 
 | All ten levels          | 5,000                |
 
 Leftover power cells don't block a level from ending. Only gears count.
+
+The EMP freezes every enemy on the board for 6 seconds. Frozen enemies can't hurt you, and they flicker just before they wake up. A frozen enemy that is also blue can still be defeated. You start each game with one EMP and earn another every 7,500 points. The lightning button's badge shows how many you have.
 
 ## The droids
 

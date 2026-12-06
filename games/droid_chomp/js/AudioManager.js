@@ -156,6 +156,20 @@
           }
           this.noise({ at: 0.7, dur: 0.5, vol: 0.28, filter: "lowpass", f: 1800, to: 80 });
           break;
+        case "emp":
+          // A heavy pulse that drops away, with static crackling after it.
+          this.tone({ type: "sawtooth", f: 1600, to: 55, dur: 0.55, vol: 0.2 });
+          this.tone({ type: "square", f: 220, to: 40, at: 0.04, dur: 0.6, vol: 0.1 });
+          this.noise({ dur: 0.7, vol: 0.24, f: 4200, to: 260, q: 1.4 });
+          for (let i = 0; i < 7; i++) {
+            this.tone({ type: "square", f: 1400 + r() * 2200, at: 0.18 + i * 0.07 + r() * 0.03, dur: 0.025, vol: 0.06 });
+          }
+          break;
+        case "reboot":
+          // The enemies power back up.
+          this.tone({ type: "sawtooth", f: 90, to: 520, dur: 0.4, vol: 0.12 });
+          this.tone({ type: "square", f: 660, at: 0.38, dur: 0.06, vol: 0.08 });
+          break;
         case "ready":
           [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => {
             this.tone({ f: midi(67 + n), at: i * 0.11, dur: 0.1, vol: 0.12 });

@@ -6,6 +6,8 @@
   const { TAU } = D;
   const { NORMAL, FRIGHT, FRIGHT_FLASH } = D.Sprites;
   const FLASH_WINDOW = 2.2; // Seconds of warning before a power-up ends.
+  const EMP_WARN = 1.5; // Seconds of warning before frozen enemies wake up.
+  const EMP_WAVE = 0.6; // Seconds the EMP's shock wave takes to cross the board.
   const STAR_COUNT = 150;
 
   class GameRenderer {
@@ -64,6 +66,7 @@
         this.drawDanceFloor();
       } else {
         this.drawActors();
+        this.drawEmpWave();
       }
       c.restore();
       c.restore();
@@ -135,8 +138,12 @@
             c.fill();
             c.globalAlpha = 1;
           }
-          const wobble = enemy.frightened ? Math.sin(enemy.bob * 2) * s * 0.05 : 0;
-          sprites.draw(c, enemy.id, px + wobble, py + bob, enemy.facing, enemy.walk, enemy.dir >= 0, variant);
+          const frozen = enemy.frozen;
+          const wobble = enemy.frightened && !frozen ? Math.sin(enemy.bob * 2) * s * 0.05 : 0;
+          if (frozen) c.globalAlpha = 0.7;
+          sprites.draw(c, enemy.id, px + wobble, py + bob, enemy.facing, enemy.walk, enemy.dir >= 0 && !frozen, variant);
+          c.globalAlpha = 1;
+          if (frozen) this.drawStatic(px, py + bob, s, enemy.frozenLeft);
         });
       }
 
@@ -151,6 +158,58 @@
         c.fill();
         sprites.draw(c, game.droidId, px, py, player.facing, player.walk, player.moving, NORMAL);
       });
+    }
+
+    // A frozen enemy: a cold glow with sparks crackling over it. It flickers before waking.
+    drawStatic(px, py, s, left) {
+      const { c } = this;
+      const waking = left < EMP_WARN && Math.floor(left * 8) % 2 === 0;
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      const r = s * 0.85;
+      const glow = c.createRadialGradient(px, py, 0, px, py, r);
+      glow.addColorStop(0, "rgba(125,249,255,.32)");
+      glow.addColorStop(1, "rgba(125,249,255,0)");
+      c.globalAlpha = waking ? 0.35 : 1;
+      c.fillStyle = glow;
+      c.fillRect(px - r, py - r, r * 2, r * 2);
+      if (!waking) {
+        c.strokeStyle = "#c8f8ff";
+        c.lineWidth = Math.max(1, s * 0.06);
+        c.lineJoin = "round";
+        for (let i = 0; i < 2; i++) {
+          let a = Math.random() * TAU;
+          c.beginPath();
+          c.moveTo(px + Math.cos(a) * s * 0.55, py + Math.sin(a) * s * 0.55);
+          for (let k = 0; k < 4; k++) {
+            a += 0.35 + Math.random() * 0.3;
+            const d = s * (0.3 + Math.random() * 0.4);
+            c.lineTo(px + Math.cos(a) * d, py + Math.sin(a) * d);
+          }
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+
+    // A ring that races out from the droid when an EMP goes off.
+    drawEmpWave() {
+      const { game, c } = this;
+      const t = (game.clock - game.empAt) / EMP_WAVE;
+      if (game.empAt < 0 || t < 0 || t > 1) return;
+      const { view, player } = game;
+      const s = view.tile;
+      const px = (player.x + 0.5) * s;
+      const py = (player.y + 0.5) * s;
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = 1 - t;
+      c.strokeStyle = "#7df9ff";
+      c.lineWidth = s * (0.6 - t * 0.4);
+      c.beginPath();
+      c.arc(px, py, D.ease(t) * Math.hypot(view.boardW, view.boardH), 0, TAU);
+      c.stroke();
+      c.restore();
     }
 
     // The droid shorts out, spins down and collapses.

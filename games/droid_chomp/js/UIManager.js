@@ -7,6 +7,7 @@
   const { LevelManager } = D;
 
   const icon = {
+    emp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
     music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v11.6A3.5 3.5 0 1 0 11 18V8h8V4z"/></svg>',
     sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM15.5 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.3 3.3 0 0 0 0-4.6z"/></svg>',
@@ -39,6 +40,7 @@
         <div class="stat"><span>Cycle</span><b id="hud-cycle">1</b></div>
         <div class="stat lives"><span>Lives</span><canvas id="hud-lives" aria-label="Lives remaining"></canvas></div>
         <div class="hud-buttons">
+          <button type="button" id="hud-emp" aria-label="EMP" title="EMP: freeze the enemies (Space)">${icon.emp}<span id="hud-emp-count">0</span></button>
           <button type="button" id="hud-music" aria-label="Toggle music" title="Music">${icon.music}</button>
           <button type="button" id="hud-sound" aria-label="Toggle all sound" title="Sound">${icon.sound}</button>
           <button type="button" id="hud-pause" aria-label="Pause" title="Pause (Esc)">${icon.pause}</button>
@@ -49,9 +51,15 @@
         level: document.getElementById("hud-level"),
         cycle: document.getElementById("hud-cycle"),
         lives: document.getElementById("hud-lives"),
+        emp: document.getElementById("hud-emp"),
+        empCount: document.getElementById("hud-emp-count"),
       };
 
       document.getElementById("hud-pause").addEventListener("click", () => this.game.togglePause());
+      this.hudEls.emp.addEventListener("click", (event) => {
+        this.game.useEmp();
+        event.currentTarget.blur();
+      });
       document.getElementById("hud-music").addEventListener("click", (event) => {
         this.toggleOption("musicOn");
         event.currentTarget.blur();
@@ -382,6 +390,12 @@
       set("high", score.high, this.hudEls.high, D.fmt(score.high));
       set("level", levels.number, this.hudEls.level, `${levels.number}/10`);
       set("cycle", levels.cycle, this.hudEls.cycle, String(levels.cycle));
+      if (state.emps !== score.emps) {
+        state.emps = score.emps;
+        this.hudEls.empCount.textContent = String(score.emps);
+        this.hudEls.emp.classList.toggle("empty", score.emps <= 0);
+        this.hudEls.emp.setAttribute("aria-label", `EMP, ${score.emps} left`);
+      }
       const livesKey = `${score.lives}:${droidId}`;
       if (state.lives !== livesKey) {
         state.lives = livesKey;
@@ -626,9 +640,11 @@
                 <li><canvas data-art="gear" aria-hidden="true"></canvas><div><b>Gear</b><span>10 points</span></div></li>
                 <li><canvas data-art="power" aria-hidden="true"></canvas><div><b>Power Cell</b><span>50 points. Enemies turn blue and can be defeated, for about 8 seconds.</span></div></li>
               </ul>
+              <p class="muted">EMP: freezes every enemy for 6 seconds, and frozen enemies can't hurt you. You start with one and earn another every ${D.fmt(D.ScoreManager.EMP_EVERY)} points.</p>
               <h3>Controls</h3>
               <table class="keys">
                 <tr><th>Move</th><td>Arrow keys or WASD. On touch screens, the pad or a swipe.</td></tr>
+                <tr><th>EMP</th><td>Space or E, or the lightning button</td></tr>
                 <tr><th>Pause</th><td>Esc, or the pause button</td></tr>
                 <tr><th>Confirm</th><td>Enter</td></tr>
               </table>

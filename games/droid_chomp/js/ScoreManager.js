@@ -1,4 +1,4 @@
-/* ScoreManager keeps the score, lives and high-score table. */
+/* ScoreManager keeps the score, lives, EMP charges and high-score table. */
 (function (D) {
   const POINTS = {
     gear: 10,
@@ -8,6 +8,8 @@
   };
   const FIRST_DEFEAT = 200;
   const TABLE_SIZE = 5;
+  const EMP_START = 1;
+  const EMP_EVERY = 7500; // Points per extra EMP.
 
   class ScoreManager {
     constructor(save) {
@@ -16,6 +18,9 @@
       this.lives = 0;
       this.chain = 0; // Enemies defeated on the current power-up.
       this.newHigh = false;
+      this.emps = 0;
+      this.nextEmpAt = EMP_EVERY;
+      this.onEmpEarned = null; // () each time the score earns an EMP.
     }
 
     start(lives) {
@@ -23,12 +28,19 @@
       this.lives = lives;
       this.chain = 0;
       this.newHigh = false;
+      this.emps = EMP_START;
+      this.nextEmpAt = EMP_EVERY;
     }
 
     get high() { return Math.max(this.save.data.highScore, this.score); }
 
     add(points) {
       this.score += points;
+      while (this.score >= this.nextEmpAt) {
+        this.nextEmpAt += EMP_EVERY;
+        this.emps++;
+        if (this.onEmpEarned) this.onEmpEarned();
+      }
     }
 
     // 200, 400, 800, 1600. A fresh power-up restarts the chain.
@@ -58,5 +70,6 @@
   }
 
   ScoreManager.POINTS = POINTS;
+  ScoreManager.EMP_EVERY = EMP_EVERY;
   D.ScoreManager = ScoreManager;
 })(window.DROID);

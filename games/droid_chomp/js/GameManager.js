@@ -26,6 +26,7 @@
   const SPRITE_SCALE = 1.62;
   const MAX_DPR = 2;
   const UNLOCK_B1_LEVEL = 5;
+  const EMP_TIME = 6; // Seconds an EMP freezes the enemies.
   const { POINTS } = D.ScoreManager;
   const COLORS = Object.fromEntries(D.ENEMIES.map((enemy) => [enemy.id, enemy.color]));
 
@@ -60,6 +61,8 @@
       this.maze = null;
       this.tuning = null;
       this.powerLeft = 0;
+      this.empLeft = 0;
+      this.empAt = -1; // Clock time of the last EMP, for its shock wave.
       this.confettiLeft = 0;
       this.showLevelName = false;
       this.dancers = [];
@@ -87,6 +90,13 @@
         else ui.back();
       };
       input.onConfirm = () => (ui.open || this.state === "galaxy" ? ui.confirm() : false);
+      // Space and E belong to the menus while one is open.
+      input.onEmp = (repeat) => {
+        if (ui.open || this.paused || !this.isInPlayLayout || this.state === "galaxy") return false;
+        if (!repeat) this.useEmp();
+        return true;
+      };
+      this.score.onEmpEarned = () => this.empEarned();
       input.bindPad(ui.pad);
       input.bindSwipe(this.canvas);
 
@@ -243,6 +253,7 @@
       player.speed = tuning.playerSpeed;
       this.director.reset();
       this.powerLeft = 0;
+      this.empLeft = 0;
       this.score.chain = 0;
       let waiting = 0;
       enemies.forEach((enemy, i) => {
@@ -307,6 +318,10 @@
         this.powerLeft -= dt;
         if (this.powerLeft <= 0) this.endPower();
       }
+      if (this.empLeft > 0) {
+        this.empLeft -= dt;
+        if (this.empLeft <= 0) this.audio.sfx("reboot");
+      }
       this.director.update(dt, this, this.powerLeft > 0);
       for (const enemy of enemies) {
         const wasWaiting = enemy.state === "waiting";
@@ -335,6 +350,36 @@
       this.anim.burst(x, y, "#ffb48a", 22, 190);
     }
 
+    // Fires an EMP: every enemy on the board freezes and can't hurt the droid for a while.
+    useEmp() {
+      if (this.paused || (this.state !== "play" && this.state !== "defeat")) return;
+      if (this.score.emps <= 0) {
+        this.audio.sfx("back");
+        return;
+      }
+      this.score.emps--;
+      this.empLeft = EMP_TIME;
+      this.empAt = this.clock;
+      for (const enemy of this.enemies) {
+        enemy.freeze(EMP_TIME);
+        if (!enemy.frozen) continue;
+        const [x, y] = this.boardToScreen(enemy.x, enemy.y);
+        this.anim.burst(x, y, "#7df9ff", 14, 150);
+      }
+      this.audio.sfx("emp");
+      this.anim.flashScreen("#7df9ff", 0.38);
+      this.anim.shake = 6;
+      const [x, y] = this.boardToScreen(this.player.x, this.player.y);
+      this.anim.burst(x, y, "#bff4ff", 26, 240);
+      this.ui.updateHud();
+    }
+
+    empEarned() {
+      this.audio.sfx("unlock");
+      this.ui.toast("+1 EMP");
+      this.ui.updateHud();
+    }
+
     endPower() {
       this.powerLeft = 0;
       for (const enemy of this.enemies) enemy.setFrightened(false);
@@ -358,6 +403,7 @@
       this.audio.sfx("hurt");
       for (const enemy of this.enemies) enemy.frightened = false;
       this.powerLeft = 0;
+      this.empLeft = 0;
       this.anim.shake = 10;
       this.input.releaseAll();
       this.setState("dying");
@@ -385,6 +431,7 @@
     levelClear() {
       const { levels, save } = this;
       this.endPower();
+      this.empLeft = 0;
       this.maze.clearItems();
       this.score.add(POINTS.level);
       this.ui.updateHud();
