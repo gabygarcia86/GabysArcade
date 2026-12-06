@@ -20,12 +20,17 @@ export class CameraRig {
     this.shots = null;
     this.orbitCfg = null;
     this.idleLook = 0;
+    // The yaw movement input is read against. It follows the camera, except that on touch it
+    // holds still while the thumb is on the stick (see update).
+    this.inputYaw = 0;
     this.fovBase = 60;
     this.fovKick = 0;
   }
 
   get forward() { return new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   get right() { return new THREE.Vector3(-Math.cos(this.yaw), 0, Math.sin(this.yaw)); }
+  get moveForward() { return new THREE.Vector3(Math.sin(this.inputYaw), 0, Math.cos(this.inputYaw)); }
+  get moveRight() { return new THREE.Vector3(-Math.cos(this.inputYaw), 0, Math.sin(this.inputYaw)); }
 
   shake(amount) {
     const s = this.game.save.settings.shake ?? 1;
@@ -35,6 +40,7 @@ export class CameraRig {
 
   snapBehind(yaw) {
     this.yaw = yaw;
+    this.inputYaw = yaw;
     this.pitch = 0.3;
     const p = this.game.player;
     if (p) this.target.set(p.pos.x, p.pos.y + 1.55, p.pos.z);
@@ -116,12 +122,17 @@ export class CameraRig {
       this.yaw = dampAngle(this.yaw, want, 5, dt);
       const dd = p.distTo(tgt);
       this.pitch = damp(this.pitch, clamp(0.18 + (tgt.boss ? 0.1 : 0) + 3 / (dd + 4) * 0.1, 0.1, 0.5), 3, dt);
-    } else if (input.usingTouch && this.idleLook > 1.2 && p.speed > 3 && input.move.y > 0.4 && Math.abs(input.move.x) < input.move.y * 0.5) {
-      // Touch players get a gentle auto-follow behind the direction of travel, but only while
-      // pushing mostly forward: the stick is camera-relative, so following a sideways or
-      // backward run would turn the camera, which turns the run, and the player circles.
-      this.yaw = dampAngle(this.yaw, p.yaw, 0.9, dt);
+    } else if (input.usingTouch && this.idleLook > 1.2 && p.speed > 1.5 && Math.abs(angleDiff(this.yaw, p.yaw)) < 2.2) {
+      // On touch the camera keeps itself behind the player, so there's no need to steer it.
+      // Running back toward the camera is left alone, or the view would spin right round.
+      this.yaw = dampAngle(this.yaw, p.yaw, 3, dt);
     }
+    // While a thumb holds the touch stick, movement keeps the frame it had when the thumb went
+    // down. The camera swinging round behind the player then can't bend the run into a circle;
+    // lifting the thumb re-aims the stick at the camera's new view.
+    // Not while locked on: there the camera frames the target and circling it is the point.
+    const stickHeld = input.usingTouch && input.joy.id !== null && !(tgt && tgt.alive);
+    if (!stickHeld) this.inputYaw = this.yaw;
 
     const ty = p.pos.y + 1.55 * (p.crouchCam || 1);
     this.target.x = damp(this.target.x, p.pos.x, 14, dt);

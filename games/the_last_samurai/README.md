@@ -54,7 +54,9 @@ full screen off in Settings).
 | Mute, FPS | M, \` | | |
 
 **Touch controls** appear automatically on phones and tablets (and on any touch screen as soon
-as it's touched). In **Settings > Touch controls** players can change the button size and
+as it's touched). The move stick floats: a thumb anywhere on the left half of the screen (or on
+the resting stick) brings it up right under the thumb. The camera keeps itself behind the player,
+and dragging on the right half still turns it by hand. In **Settings > Touch controls** players can change the button size and
 transparency, force the controls to always show, and **Edit touch layout**: drag the joystick
 and every button anywhere, tap one to select it and resize it with − / +, then Save (or Cancel,
 or Defaults). Positions are stored as a share of the screen, so they survive rotation and

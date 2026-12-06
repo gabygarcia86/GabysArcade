@@ -381,7 +381,7 @@ export class UI {
           <div>
             <h3>${touch ? 'Touch' : 'Keyboard and mouse'}</h3>
             ${touch ? `
-            <p><b>Left stick</b> move · <b>drag right side</b> camera</p>
+            <p><b>Touch anywhere on the left</b> and drag to move: the stick appears under your thumb. The camera follows behind you (drag the right side to look around).</p>
             <p><b>Attack</b> · <b>Heavy</b> · <b>Dodge</b> (hold to sprint)</p>
             <p><b>Block</b> (tap just before a hit to parry) · <b>Jump</b> · <b>Special</b> · <b>Lock</b> on</p>
             <p>Move and resize every button in <b>Settings &gt; Touch controls &gt; Edit touch layout</b>.</p>` : `

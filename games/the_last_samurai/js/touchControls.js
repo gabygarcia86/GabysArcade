@@ -22,6 +22,7 @@ export const TOUCH_LABELS = {
 };
 const SCALE_MIN = 0.6, SCALE_MAX = 1.8;
 const STICK_DEAD = 0.12; // share of the stick's reach that reads as no input
+const STICK_ZONE = 0.5; // a touch on this share of the screen, from the left, takes the stick
 
 export class TouchControls {
   constructor(controls) {
@@ -33,9 +34,16 @@ export class TouchControls {
     this.editLayout = {};
     this.editScales = {};
     this.selected = null;
+    // The placed stick is only a resting hint. The working stick floats: it appears wherever the
+    // thumb lands and is positioned straight from the touch's screen coordinates.
     this.stickEl = this.root.querySelector('[data-ctl="stick"]');
-    this.base = this.stickEl.querySelector('.joy-base');
-    this.knob = this.stickEl.querySelector('.joy-knob');
+    this.float = document.createElement('div');
+    this.float.className = 'joy-float hidden';
+    this.float.innerHTML = '<div class="joy-base active"><div class="joy-knob"></div></div>';
+    this.root.appendChild(this.float);
+    this.base = this.float.querySelector('.joy-base');
+    this.knob = this.float.querySelector('.joy-knob');
+    this.stickPointer = null;
     this._bindInput();
     this._bindEditor();
     addEventListener('resize', () => this.apply());
@@ -60,38 +68,49 @@ export class TouchControls {
     const joy = c.joy;
     const stick = this.stickEl;
     const look = document.getElementById('look-zone');
-    // The joystick centres exactly under the thumb wherever it lands on the stick area, so the
-    // first touch never reads as a push.
-    const grab = (e) => {
+    // The stick centres exactly under the thumb, so the first touch never reads as a push.
+    const grab = (e, el) => {
       c.usingTouch = true;
       joy.id = e.pointerId;
+      this.stickPointer = e.pointerId;
       joy.ox = e.clientX; joy.oy = e.clientY; joy.x = 0; joy.y = 0;
-      this.base.classList.add('active');
+      const size = stick.offsetWidth || 150;
+      this.float.style.width = this.float.style.height = `${size}px`;
+      this.float.classList.remove('hidden');
+      stick.classList.add('in-use');
       this._placeBase();
-      try { stick.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+      this.updateKnob(0, 0);
+      if (el) try { el.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
     };
+    // A thumb anywhere on the left part of the screen, or on the resting stick wherever the
+    // player has placed it, takes the stick. Buttons sit above this layer and keep their touches.
     stick.addEventListener('pointerdown', (e) => {
       if (this.editing) return;
       e.preventDefault();
-      grab(e);
+      grab(e, stick);
     });
-    stick.addEventListener('pointermove', (e) => {
-      if (this.editing) return;
-      // A thumb still down after the stick was reset (a cutscene, the pause menu) takes it back
-      // on its next move instead of leaving the stick dead until it is lifted.
-      if (joy.id === null && (e.pointerType === 'touch' || e.buttons)) grab(e);
+    // Move and release are heard on the window, so they arrive wherever the thumb wanders and
+    // even while the controls are hidden for a cutscene or the pause menu.
+    addEventListener('pointermove', (e) => {
       if (e.pointerId === joy.id) this._moveStick(e);
+      // A thumb still down after the stick was reset (cutscene, pause) takes it back on its next
+      // move instead of leaving the stick dead until it is lifted.
+      else if (joy.id === null && e.pointerId === this.stickPointer && !this.editing) grab(e, null);
     });
-    const endStick = (e) => { if (e.pointerId === joy.id) this.resetStick(); };
-    stick.addEventListener('pointerup', endStick);
-    stick.addEventListener('pointercancel', endStick);
-    stick.addEventListener('lostpointercapture', endStick);
+    const endStick = (e) => {
+      if (e.pointerId !== this.stickPointer) return;
+      this.stickPointer = null;
+      this.resetStick();
+    };
+    addEventListener('pointerup', endStick);
+    addEventListener('pointercancel', endStick);
 
-    // Dragging anywhere that isn't a control turns the camera.
+    // Dragging on the right part of the screen (anywhere that isn't a control) turns the camera.
     const lt = c.lookTouch;
     look.addEventListener('pointerdown', (e) => {
       if (this.editing) return;
       c.usingTouch = true;
+      if (joy.id === null && e.clientX < innerWidth * STICK_ZONE) { e.preventDefault(); grab(e, look); return; }
       lt.id = e.pointerId; lt.x = e.clientX; lt.y = e.clientY;
       try { look.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
     });
@@ -147,20 +166,20 @@ export class TouchControls {
     this.updateKnob(dx / R, -dy / R);
   }
 
+  // The floating stick is position: fixed, so the touch's own screen coordinates place it.
   _placeBase() {
-    const r = this.stickEl.getBoundingClientRect();
     const joy = this.controls.joy;
-    this.base.style.left = `${joy.ox - r.left}px`;
-    this.base.style.top = `${joy.oy - r.top}px`;
+    this.float.style.left = `${joy.ox}px`;
+    this.float.style.top = `${joy.oy}px`;
   }
 
-  // Back to rest: no input, knob and base centred. Also used when gameplay drops all input.
+  // Back to rest: no input, floating stick hidden, resting stick shown. Also used when gameplay
+  // drops all input (cutscenes, pause); the thumb, if still down, takes the stick back on its next move.
   resetStick() {
     const joy = this.controls.joy;
     joy.id = null; joy.x = 0; joy.y = 0;
-    this.base.classList.remove('active');
-    this.base.style.left = '';
-    this.base.style.top = '';
+    this.float.classList.add('hidden');
+    this.stickEl.classList.remove('in-use');
     this.updateKnob(0, 0);
   }
 
