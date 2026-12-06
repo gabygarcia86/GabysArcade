@@ -55,7 +55,7 @@ export class Controls {
     for (const a of [...this.down]) this.release(a);
     this.joy.id = null; this.joy.x = 0; this.joy.y = 0;
     this.lookTouch.id = null;
-    this._updateKnob();
+    if (this.touchUI) this.touchUI.resetStick();
   }
 
   // Movement vector: x = right, y = forward. Length 0..1.
@@ -170,10 +170,6 @@ export class Controls {
       this.usingTouch = true;
       if (this.game.ui) this.game.ui.refreshTouch();
     }, true);
-  }
-
-  _updateKnob() {
-    if (this.touchUI) this.touchUI.updateKnob();
   }
 
   // Many phones report built-in sensors or key devices as "gamepads" whose axes sit at -1,

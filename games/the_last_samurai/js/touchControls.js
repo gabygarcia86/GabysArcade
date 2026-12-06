@@ -21,6 +21,7 @@ export const TOUCH_LABELS = {
   block: 'Block', special: 'Special', lock: 'Lock on', interact: 'Use',
 };
 const SCALE_MIN = 0.6, SCALE_MAX = 1.8;
+const STICK_DEAD = 0.12; // share of the stick's reach that reads as no input
 
 export class TouchControls {
   constructor(controls) {
@@ -59,31 +60,29 @@ export class TouchControls {
     const joy = c.joy;
     const stick = this.stickEl;
     const look = document.getElementById('look-zone');
-    // The joystick re-centres under the thumb wherever it lands on the stick area.
+    // The joystick centres exactly under the thumb wherever it lands on the stick area, so the
+    // first touch never reads as a push.
+    const grab = (e) => {
+      c.usingTouch = true;
+      joy.id = e.pointerId;
+      joy.ox = e.clientX; joy.oy = e.clientY; joy.x = 0; joy.y = 0;
+      this.base.classList.add('active');
+      this._placeBase();
+      try { stick.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    };
     stick.addEventListener('pointerdown', (e) => {
       if (this.editing) return;
       e.preventDefault();
-      c.usingTouch = true;
-      joy.id = e.pointerId;
-      const r = stick.getBoundingClientRect();
-      const ox = clamp(e.clientX, r.left + r.width * 0.25, r.right - r.width * 0.25);
-      const oy = clamp(e.clientY, r.top + r.height * 0.25, r.bottom - r.height * 0.25);
-      joy.ox = ox; joy.oy = oy; joy.x = 0; joy.y = 0;
-      this.base.style.left = `${ox - r.left}px`;
-      this.base.style.top = `${oy - r.top}px`;
-      this.base.classList.add('active');
-      try { stick.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
-      this._moveStick(e);
+      grab(e);
     });
-    stick.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) this._moveStick(e); });
-    const endStick = (e) => {
-      if (e.pointerId !== joy.id) return;
-      joy.id = null; joy.x = 0; joy.y = 0;
-      this.base.classList.remove('active');
-      this.base.style.left = '';
-      this.base.style.top = '';
-      this.updateKnob();
-    };
+    stick.addEventListener('pointermove', (e) => {
+      if (this.editing) return;
+      // A thumb still down after the stick was reset (a cutscene, the pause menu) takes it back
+      // on its next move instead of leaving the stick dead until it is lifted.
+      if (joy.id === null && (e.pointerType === 'touch' || e.buttons)) grab(e);
+      if (e.pointerId === joy.id) this._moveStick(e);
+    });
+    const endStick = (e) => { if (e.pointerId === joy.id) this.resetStick(); };
     stick.addEventListener('pointerup', endStick);
     stick.addEventListener('pointercancel', endStick);
     stick.addEventListener('lostpointercapture', endStick);
@@ -135,14 +134,40 @@ export class TouchControls {
     const R = (this.base.offsetWidth || 120) * 0.5;
     let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
     const d = Math.hypot(dx, dy);
-    if (d > R) { dx *= R / d; dy *= R / d; }
-    joy.x = dx / R; joy.y = -dy / R;
-    this.updateKnob();
+    if (d > R) {
+      // Past the rim the base follows the thumb, so reversing direction responds at once.
+      joy.ox += dx * (1 - R / d); joy.oy += dy * (1 - R / d);
+      dx *= R / d; dy *= R / d;
+      this._placeBase();
+    }
+    // Small deadzone so a resting thumb doesn't creep the player along.
+    const n = Math.min(d, R) / R;
+    const k = n < STICK_DEAD ? 0 : (n - STICK_DEAD) / (1 - STICK_DEAD) / (n || 1);
+    joy.x = (dx / R) * k; joy.y = (-dy / R) * k;
+    this.updateKnob(dx / R, -dy / R);
   }
 
-  updateKnob() {
+  _placeBase() {
+    const r = this.stickEl.getBoundingClientRect();
+    const joy = this.controls.joy;
+    this.base.style.left = `${joy.ox - r.left}px`;
+    this.base.style.top = `${joy.oy - r.top}px`;
+  }
+
+  // Back to rest: no input, knob and base centred. Also used when gameplay drops all input.
+  resetStick() {
+    const joy = this.controls.joy;
+    joy.id = null; joy.x = 0; joy.y = 0;
+    this.base.classList.remove('active');
+    this.base.style.left = '';
+    this.base.style.top = '';
+    this.updateKnob(0, 0);
+  }
+
+  // x, y: the thumb's offset (-1..1, y up), drawn without the deadzone so the knob tracks the thumb.
+  updateKnob(x = this.controls.joy.x, y = this.controls.joy.y) {
     const R = (this.base.offsetWidth || 120) * 0.36;
-    this.knob.style.transform = `translate(${this.controls.joy.x * R}px, ${-this.controls.joy.y * R}px)`;
+    this.knob.style.transform = `translate(${x * R}px, ${-y * R}px)`;
   }
 
   // ---------------------------------------------------------------- layout

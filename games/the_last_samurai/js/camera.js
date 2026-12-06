@@ -116,8 +116,10 @@ export class CameraRig {
       this.yaw = dampAngle(this.yaw, want, 5, dt);
       const dd = p.distTo(tgt);
       this.pitch = damp(this.pitch, clamp(0.18 + (tgt.boss ? 0.1 : 0) + 3 / (dd + 4) * 0.1, 0.1, 0.5), 3, dt);
-    } else if (input.usingTouch && this.idleLook > 1.2 && p.speed > 3) {
-      // Touch players get a gentle auto-follow behind the direction of travel.
+    } else if (input.usingTouch && this.idleLook > 1.2 && p.speed > 3 && input.move.y > 0.4 && Math.abs(input.move.x) < input.move.y * 0.5) {
+      // Touch players get a gentle auto-follow behind the direction of travel, but only while
+      // pushing mostly forward: the stick is camera-relative, so following a sideways or
+      // backward run would turn the camera, which turns the run, and the player circles.
       this.yaw = dampAngle(this.yaw, p.yaw, 0.9, dt);
     }
 
