@@ -2,6 +2,8 @@
 // dodging, targeting, breakable crates and barrels, health pickups. Ends at the village gate.
 import { valley, palette, polyline, S, patrol } from './common.js';
 
+// Every house in the village burns; this scales the flames on them.
+const HOUSE_FIRE = 1.6;
 const MAIN = [[0, -6, 4], [0, 18, 3.5], [4, 42, 0.5], [5, 66, 0], [-4, 92, 0], [-6, 118, 0], [2, 146, 0], [9, 170, 0], [10, 190, 0], [11, 210, 0]];
 
 export default {
@@ -46,8 +48,9 @@ export default {
     L.terrain(valley(world, { rise: 7, start: 6, width: 30, noise: 2.2 }));
     L.start(0, -2, 0);
 
-    // ---- Hiroshi's house on the hill, still standing
-    L.prop('house', 12, 2, { rot: -Math.PI / 2, w: 7, d: 5.5, roof: 'thatch', lit: true, seed: 2 });
+    // ---- Hiroshi's house on the hill, still standing but alight
+    L.prop('house', 12, 2, { rot: -Math.PI / 2, w: 7, d: 5.5, roof: 'thatch', burning: true, fireScale: HOUSE_FIRE, seed: 2 });
+    L.smoke(12, 2, { height: 26, size: 5, count: 10, alpha: 0.55 });
     L.prop('stoneLantern', 6, 8, { lit: true });
     L.prop('pine', -9, -2, { seed: 3, size: 1.2 });
     L.prop('pine', 18, 12, { seed: 4 });
@@ -67,15 +70,19 @@ export default {
         const p = pl.at(s + r.range(-2, 2), off);
         if (!world.isWalkable(p.x, p.z, -3.5) && !world.isWalkable(p.x, p.z, -1)) {
           const kind = kinds[k++ % kinds.length];
-          L.prop('house', p.x, p.z, { rot: p.face, w: r.range(5.5, 7), d: r.range(4.5, 5.5), roof: r() < 0.25 ? 'tile' : 'thatch', burning: kind === 'burning', collapsed: kind === 'collapsed', smoldering: kind === 'collapsed', lit: kind === 'intact' && r() < 0.6, seed: r.int(1, 999) });
-          if (kind === 'burning') L.smoke(p.x, p.z, { height: 22, size: 4, count: 10, alpha: 0.55 });
+          // `kind` now only picks standing or collapsed: every house burns. The lit roll stays so
+          // the random sequence, and with it the rest of the layout, is unchanged.
+          L.prop('house', p.x, p.z, { rot: p.face, w: r.range(5.5, 7), d: r.range(4.5, 5.5), roof: r() < 0.25 ? 'tile' : 'thatch', burning: true, fireScale: HOUSE_FIRE, collapsed: kind === 'collapsed', lit: kind === 'intact' && r() < 0.6, seed: r.int(1, 999) });
+          L.smoke(p.x, p.z, { height: 26, size: 5, count: 10, alpha: 0.55 });
         }
       }
     }
     // Second row of rooftops for depth.
     for (let s = 50; s < pl.length - 30; s += 17) for (const side of [-1, 1]) {
       const p = pl.at(s, side * r.range(22, 28));
-      L.prop('house', p.x, p.z, { rot: p.face + r.range(-0.3, 0.3), w: 6, d: 5, roof: 'thatch', burning: r() < 0.5, collapsed: r() < 0.2, seed: r.int(1, 999) });
+      const rot = p.face + r.range(-0.3, 0.3);
+      r(); // was the roll for whether it burns; kept so the rest of the layout is unchanged
+      L.prop('house', p.x, p.z, { rot, w: 6, d: 5, roof: 'thatch', burning: true, fireScale: HOUSE_FIRE, collapsed: r() < 0.2, seed: r.int(1, 999) });
     }
     // Burning trees and smoke on the hillsides.
     for (const [x, z] of [[-16, 40], [20, 58], [-20, 100], [24, 120], [-18, 160], [26, 176]]) {
@@ -107,8 +114,9 @@ export default {
     L.collectible('scroll', -15, 75, 1);
     L.breakables([['pot', -13, 73], ['crate', -12, 77]]);
     L.chest(22, 152, { treasureId: 1, rot: -Math.PI / 2 });
-    L.prop('house', 25, 160, { rot: Math.PI, w: 5, d: 4, roof: 'thatch', seed: 77 });
-    L.collectible('scroll', 20, 148, 2);
+    L.prop('house', 25, 160, { rot: Math.PI, w: 5, d: 4, roof: 'thatch', burning: true, fireScale: HOUSE_FIRE, seed: 77 });
+    L.smoke(25, 160, { height: 26, size: 5, count: 10, alpha: 0.55 });
+    L.collectible('scroll', 19, 150.4, 2);
     L.collectible('scroll', -26, 130, 3);
     L.destructible('crate', -24, 132);
 

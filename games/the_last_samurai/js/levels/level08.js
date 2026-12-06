@@ -55,7 +55,11 @@ export default {
     for (const [x, z] of [[-7, 24], [7, 24]]) L.prop('brazier', x, z);
 
     // Outer bailey walls and watchtowers.
-    for (const s of [-1, 1]) L.prop('castleWall', s * 21, 56, { len: 36, h: 3, stoneH: 3, rot: Math.PI / 2 });
+    L.prop('castleWall', -21, 56, { len: 36, h: 3, stoneH: 3, rot: Math.PI / 2 });
+    // The east wall has a breach (z 48.5 to 53.5) where the side path runs out to the hidden chest.
+    L.prop('castleWall', 21, 43.25, { len: 10.5, h: 3, stoneH: 3, rot: Math.PI / 2 });
+    L.prop('castleWall', 21, 63.75, { len: 20.5, h: 3, stoneH: 3, rot: Math.PI / 2 });
+    L.prop('debris', 21.6, 48.2, { seed: 8, color: 0x6d685f, noCollide: true });
     L.prop('watchtower', -15, 44, { torch: true });
     L.prop('watchtower', 15, 68, { torch: true });
     L.prop('house', 10, 46, { rot: -Math.PI / 2, w: 6, d: 5, roof: 'tile', burning: true, seed: 81 });

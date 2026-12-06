@@ -98,9 +98,11 @@ export default {
     L.chest(24, 34, { treasureId: 1, rot: -Math.PI / 2 });
     L.collectible('scroll', -28, 92, 1);
     L.collectible('scroll', -18, 160, 2);
-    L.collectible('scroll', 13, 120, 3, { y: 1.2 });
+    // Tucked behind the cuttable bamboo ring around the shrine clearing.
+    L.collectible('scroll', -2.5, 121, 3);
     L.collectible('emblem', 22, 236, 1);
-    L.area(22, 236, 3, 1.2);
+    // Overlaps the end of the main path enough to walk in (it used to touch it by a hair).
+    L.area(20.5, 236, 3, 1.2);
     L.item('health', -12, 118);
     L.item('ki', 12, 172);
 

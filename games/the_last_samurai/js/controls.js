@@ -27,6 +27,7 @@ export class Controls {
     this.lookTouch = { id: null, x: 0, y: 0 };
     this.pad = null;
     this.padPrev = [];
+    this.padSeen = new Map();
     this.lastInput = 'keyboard';
     this._bind();
   }
@@ -66,11 +67,12 @@ export class Controls {
     if (this.down.has('down')) y -= 1;
     const kl = Math.hypot(x, y);
     if (kl > 1) { x /= kl; y /= kl; }
-    if (this.joy.id !== null) { x = this.joy.x; y = this.joy.y; }
     if (this.pad) {
       const ax = this.pad.axes[0] || 0, ay = this.pad.axes[1] || 0;
       if (Math.hypot(ax, ay) > 0.18) { x = ax; y = -ay; }
     }
+    // The on-screen stick wins while a thumb is on it.
+    if (this.joy.id !== null) { x = this.joy.x; y = this.joy.y; }
     this.move.x = x; this.move.y = y;
     return this.move;
   }
@@ -174,11 +176,30 @@ export class Controls {
     if (this.touchUI) this.touchUI.updateKnob();
   }
 
+  // Many phones report built-in sensors or key devices as "gamepads" whose axes sit at -1,
+  // which would hold the player at full up-left. A pad only counts once a button or axis
+  // has moved away from how it looked when first seen.
+  _padTrusted(p) {
+    const key = `${p.index}:${p.id}`;
+    let s = this.padSeen.get(key);
+    if (!s) {
+      s = { trusted: false, axes: p.axes.map((a) => a || 0), buttons: p.buttons.map((b) => !!(b && (b.pressed || b.value > 0.5))) };
+      this.padSeen.set(key, s);
+      return false;
+    }
+    if (!s.trusted) {
+      const moved = p.axes.some((a, i) => Math.abs((a || 0) - (s.axes[i] || 0)) > 0.35);
+      const pressed = p.buttons.some((b, i) => !!(b && (b.pressed || b.value > 0.5)) !== !!s.buttons[i]);
+      if (moved || pressed) s.trusted = true;
+    }
+    return s.trusted;
+  }
+
   // ---------------------------------------------------------------- per-frame polling (gamepad)
   poll(dt) {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     this.pad = null;
-    for (const p of pads) if (p && p.connected) { this.pad = p; break; }
+    for (const p of pads) if (p && p.connected && this._padTrusted(p)) { this.pad = p; break; }
     if (!this.pad) return;
     const p = this.pad;
     const map = { 0: 'jump', 1: 'dodge', 2: 'light', 3: 'heavy', 5: 'block', 4: 'lock', 7: 'special', 6: 'block', 9: 'pause', 11: 'lock', 12: 'interact' };

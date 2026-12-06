@@ -86,6 +86,7 @@ export class TouchControls {
     };
     stick.addEventListener('pointerup', endStick);
     stick.addEventListener('pointercancel', endStick);
+    stick.addEventListener('lostpointercapture', endStick);
 
     // Dragging anywhere that isn't a control turns the camera.
     const lt = c.lookTouch;

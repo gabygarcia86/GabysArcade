@@ -174,12 +174,16 @@ export const Props = {
         P.add(xf(G.box(ww + 0.1, 0.16, 0.18), [sx, 0.45 + h, sz], [0, rot, 0]), dark);
       }
       // Shoji screens on the front, glowing when lit.
+      // The screens sit between the mid beam (the sill) and the top beam. They used to overlap the
+      // mid beam, whose front face shared their plane: a dark bar and z-fighting across the window.
       const shoji = o.lit ? 0xffc88a : mix(0xe8dcc0, plaster, 0.3);
+      const winY0 = 0.45 + h * 0.44 + 0.07, winY1 = 0.45 + h - 0.08;
+      const winH = winY1 - winY0, winY = (winY0 + winY1) / 2;
       for (const sx of [-w / 3, 0, w / 3]) {
-        if (sx === 0 && o.door !== false) { P.add(xf(G.box(w / 3.6, h * 0.8, 0.12), [0, 0.45 + h * 0.4, d / 2 + 0.02]), o.burning ? 0xff7a2a : 0x14100c, o.burning ? 'glow' : 'solid'); continue; }
-        P.add(xf(G.box(w / 4, h * 0.5, 0.06), [sx, 0.45 + h * 0.6, d / 2 + 0.05]), o.burning ? 0xff8a3a : shoji, o.lit || o.burning ? 'glow' : 'solid');
-        for (let k = -1; k <= 1; k++) P.add(xf(G.box(0.03, h * 0.5, 0.08), [sx + k * w / 12, 0.45 + h * 0.6, d / 2 + 0.07]), dark);
-        P.add(xf(G.box(w / 4, 0.03, 0.08), [sx, 0.45 + h * 0.6, d / 2 + 0.07]), dark);
+        if (sx === 0 && o.door !== false) { P.add(xf(G.box(w / 3.6, h * 0.8, 0.12), [0, 0.45 + h * 0.4, d / 2 + 0.035]), o.burning ? 0xff7a2a : 0x14100c, o.burning ? 'glow' : 'solid'); continue; }
+        P.add(xf(G.box(w / 4, winH, 0.06), [sx, winY, d / 2 + 0.05]), o.burning ? 0xff8a3a : shoji, o.lit || o.burning ? 'glow' : 'solid');
+        for (let k = -1; k <= 1; k++) P.add(xf(G.box(0.03, winH, 0.08), [sx + k * w / 12, winY, d / 2 + 0.07]), dark);
+        P.add(xf(G.box(w / 4, 0.03, 0.08), [sx, winY, d / 2 + 0.07]), dark);
       }
     }
     // Gable roof.
@@ -213,11 +217,15 @@ export const Props = {
       for (let k = 0; k < 6; k++) P.add(xf(G.box(0.18, 0.18, r.range(1.5, 3)), [r.range(-w / 2, w / 2), 0.6, r.range(-d / 2, d / 2 + 1)], [r.range(-10, 10), r.range(0, 180), 0]), col(dark, 0.7));
     }
     const fires = [];
-    if (o.burning) {
-      fires.push([0, ridgeY - 0.2, 0.4, 1.6], [w * 0.3, ridgeY - 0.8, half * 0.6, 1.2], [-w * 0.3, 0.45 + h * 0.7, d / 2 + 0.2, 1.0]);
-      if (r() < 0.6) fires.push([-w * 0.25, ridgeY - 0.6, -half * 0.5, 1.3]);
+    const fs = o.fireScale || 1;
+    if (o.burning && o.collapsed) {
+      // The roof is down, so the flames sit on the rubble instead of up at the ridge.
+      fires.push([0, 1.0, 0, 1.6 * fs], [w * 0.3, 0.8, d * 0.2, 1.2 * fs], [-w * 0.3, 0.8, -d * 0.2, 1.2 * fs]);
+    } else if (o.burning) {
+      fires.push([0, ridgeY - 0.2, 0.4, 1.6 * fs], [w * 0.3, ridgeY - 0.8, half * 0.6, 1.2 * fs], [-w * 0.3, 0.45 + h * 0.7, d / 2 + 0.2, 1.0 * fs]);
+      if (r() < 0.6) fires.push([-w * 0.25, ridgeY - 0.6, -half * 0.5, 1.3 * fs]);
     }
-    if (o.collapsed && o.smoldering) fires.push([0, 0.9, 0, 1.0]);
+    else if (o.collapsed && o.smoldering) fires.push([0, 0.9, 0, 1.0]);
     return { box: [w / 2 + 0.3, d / 2 + 0.4], fires, height: ridgeY, lights: o.burning ? [[0, h, d / 2 + 1.5]] : [] };
   },
 

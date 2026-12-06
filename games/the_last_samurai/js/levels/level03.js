@@ -71,13 +71,14 @@ export default {
     L.prop('blossomTree', 10, 94, { leaves: [0xd8602a, 0xc0392b, 0xe08a30, 0xb02a20], seed: 5 });
 
     // Upper courtyard: main hall, pagoda, bell towers.
-    L.prop('temple', 0, 166, { w: 16, d: 10, lit: true });
+    // West of the path, so the way up to the sanctum gate runs past the hall instead of into it.
+    L.prop('temple', -11, 166, { w: 16, d: 10, lit: true });
     L.prop('pagoda', -24, 140, { tiers: 5, base: 7 });
     L.prop('bellTower', 28, 131, { rot: -Math.PI / 2 });
     L.prop('bellTower', -24, 84, { rot: Math.PI / 2 });
     for (const [x, z] of [[-10, 130], [10, 130], [-10, 148], [10, 148]]) L.prop('stoneLantern', x, z, { moss: 0x5a6a3a, size: 1.2 });
     L.prop('blossomTree', 16, 146, { leaves: [0xd8602a, 0xc0392b, 0xe08a30], seed: 9 });
-    L.prop('blossomTree', -14, 156, { leaves: [0xd8602a, 0xe0a030, 0xc0392b], seed: 10 });
+    L.prop('blossomTree', -16, 152, { leaves: [0xd8602a, 0xe0a030, 0xc0392b], seed: 10 });
     L.prop('zenGarden', 10, 156, { w: 7, d: 4, rot: 0 });
 
     // The bell puzzle: three bells open the sanctum gate.
@@ -116,7 +117,9 @@ export default {
     L.collectible('scroll', 16, 210, 3);
     L.chest(-24, 146, { treasureId: 1, rot: Math.PI / 2 });
     L.area(-22, 146, 4, 12);
-    L.collectible('emblem', 0, 176, 1, { y: 13.5 });
+    L.path([[-14, 143, 12], [-22, 146, 12]], 3.4, { blend: 4 });
+    // Behind the temple's back corner, past the sanctum gate.
+    L.collectible('emblem', 3.8, 174, 1);
     L.item('health', 0, 98);
 
     // Encounters.
