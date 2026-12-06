@@ -47,6 +47,17 @@ export class TouchControls {
     this._bindInput();
     this._bindEditor();
     addEventListener('resize', () => this.apply());
+    // Entering or leaving full screen, or turning the device, can strand a touch mid-gesture:
+    // start the controls afresh so the next touch is clean.
+    const fresh = () => {
+      this.stickPointer = null;
+      this.controls.lookTouch.id = null;
+      this.resetStick();
+      this.apply();
+    };
+    document.addEventListener('fullscreenchange', fresh);
+    document.addEventListener('webkitfullscreenchange', fresh);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fresh);
     this.apply();
   }
 

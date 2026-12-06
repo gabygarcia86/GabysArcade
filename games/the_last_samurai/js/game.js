@@ -168,15 +168,15 @@ export class Game {
   }
 
   isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  // Automatic full screen on the first tap. It makes exactly the same request as the full screen
+  // button. It used to also lock the screen to landscape, which on tablets left the touch stick
+  // dropping every touch until full screen was toggled; the rotate message covers portrait instead.
   async requestFullscreen() {
     if (!this.save.settings.fullscreen || this.isFullscreen()) return;
     const el = document.documentElement;
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!req) return;
-    try {
-      await req.call(el, { navigationUI: 'hide' });
-      if (screen.orientation && screen.orientation.lock && isTouchDevice()) screen.orientation.lock('landscape').catch(() => {});
-    } catch (e) { /* the browser refused; keep playing windowed */ }
+    try { await req.call(el); } catch (e) { /* the browser refused; keep playing windowed */ }
   }
   async toggleFullscreen() {
     if (this.isFullscreen()) {
