@@ -141,7 +141,7 @@ export default {
 
     // ---- Encounters
     L.encounter({
-      id: 'street', x: 5, z: 62, r: 14, lock: false, message: 'Akuma clan samurai! Left Click to strike',
+      id: 'street', x: 5, z: 62, r: 14, lock: false, message: (g) => `Akuma clan samurai! ${g.controls.usingTouch ? 'Tap Attack' : g.controls.lastInput === 'gamepad' ? 'Press X' : 'Left Click'} to strike`,
       waves: [[patrol('samurai', [[3, 56], [7, 70]]), S('samurai', 2, 64, { yaw: Math.PI })]],
     });
     L.encounter({

@@ -673,7 +673,9 @@ export class Encounter {
     if (this.deferred && this.deferred.length) { const d = this.deferred; this.deferred = []; this._spawnWave(0, false, d); }
     if (this.lock) { this.lock.active = true; this.locked = true; this.game.level.showLock(this, true); }
     for (const m of this.members) if (m.alive && m.isUnaware()) m.alert(false);
-    if (this.cfg.message) this.game.ui.message(this.cfg.message);
+    // A message can be a function of the game, to name the right control for touch, pad or mouse.
+    const msg = typeof this.cfg.message === 'function' ? this.cfg.message(this.game) : this.cfg.message;
+    if (msg) this.game.ui.message(msg);
     this.game.audio.combat(true);
     if (this.cfg.onStart) this.cfg.onStart(this.game);
   }

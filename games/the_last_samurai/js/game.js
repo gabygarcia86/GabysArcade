@@ -354,7 +354,8 @@ export class Game {
     if (this.levelIndex !== 1 || this.save.data.seenIntro) return;
     const touch = this.controls.usingTouch;
     const hints = touch
-      ? ['Move with the left stick. Drag the right side to look around.', 'Tap 斬 to attack the training dummies.', 'Tap 避 to dodge. Hold 守 to block.', 'Break crates and barrels for coins and health.']
+      // Name the buttons exactly as they're labelled on screen.
+      ? ['Touch anywhere on the left side and drag to move. The camera follows behind you.', 'Tap Attack to strike the training dummies. Heavy is a stronger blow.', 'Tap Dodge to dodge (hold to sprint). Hold Block to block, and tap it just before a hit to parry.', 'Lock targets an enemy. Break crates and barrels for coins and health.']
       : ['Move with WASD. Click the screen to control the camera with the mouse.', 'Left Click to attack the training dummies. Right Click for a heavy strike.', 'Shift to dodge (hold to sprint). Hold F to block, and tap it just before a hit to parry.', 'R locks on to an enemy. Break crates and barrels for coins and health.'];
     hints.forEach((h, i) => setTimeout(() => { if (this.state === 'playing') this.ui.toast(h); }, i * 4200));
     this.save.data.seenIntro = true;
