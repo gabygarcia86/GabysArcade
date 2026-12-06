@@ -137,6 +137,8 @@
       // A left pad mirrors the landscape layout, so the HUD column moves to the right.
       const padLeft = !portrait && touch && this.save.options.padSide === "left";
       document.body.classList.toggle("pad-left", padLeft);
+      document.body.classList.toggle("emp-left", this.save.options.empSide === "left");
+      document.body.classList.toggle("touch-pad", this.isInPlayLayout && touch);
       document.body.classList.toggle("portrait", portrait);
       document.body.classList.toggle("compact", compact);
 
@@ -195,6 +197,7 @@
       }
       this.ui.hudState.lives = null;
       if (this.isInPlayLayout) this.ui.updateHud();
+      this.ui.measurePreviews();
     }
 
     get isInPlayLayout() {

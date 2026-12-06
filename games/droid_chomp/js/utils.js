@@ -42,6 +42,7 @@ window.DROID = {};
       difficulty: "normal", // cadet | normal | master
       touch: "auto", // auto | on | off
       padSide: "right", // left | right, in landscape
+      empSide: "right", // left | right: the EMP button's side of the touch pad, in portrait
     },
   });
 
