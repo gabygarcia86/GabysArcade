@@ -104,6 +104,13 @@ export class TouchControls {
     };
     addEventListener('pointerup', endStick);
     addEventListener('pointercancel', endStick);
+    // Keep the browser's own gestures (scroll, zoom, pull-to-refresh, text selection) off the
+    // controls. touch-action should already do this, but some tablets start a gesture anyway, and
+    // a browser gesture cancels the touch, which would drop the stick the moment it appears.
+    const block = (e) => { if (!this.editing && e.cancelable && e.target.closest && e.target.closest('#touch')) e.preventDefault(); };
+    document.addEventListener('touchstart', block, { passive: false });
+    document.addEventListener('touchmove', block, { passive: false });
+    if (/[?&]touchdebug\b/.test(location.search)) this._debug();
 
     // Dragging on the right part of the screen (anywhere that isn't a control) turns the camera.
     const lt = c.lookTouch;
@@ -164,6 +171,29 @@ export class TouchControls {
     const k = n < STICK_DEAD ? 0 : (n - STICK_DEAD) / (1 - STICK_DEAD) / (n || 1);
     joy.x = (dx / R) * k; joy.y = (-dy / R) * k;
     this.updateKnob(dx / R, -dy / R);
+  }
+
+  // Add ?touchdebug to the URL to see the raw pointer events and the stick's state on screen.
+  _debug() {
+    const box = document.createElement('div');
+    box.className = 'touch-debug';
+    document.body.appendChild(box);
+    const lines = [];
+    const log = (e) => {
+      const t = e.target;
+      lines.push(`${e.type.replace('pointer', '')} #${e.pointerId} ${e.pointerType} (${Math.round(e.clientX)},${Math.round(e.clientY)}) ${t.id || t.className || t.tagName}`);
+      if (lines.length > 12) lines.shift();
+    };
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(type, log, true);
+    let lastMove = 0;
+    addEventListener('pointermove', (e) => { if (performance.now() - lastMove > 250) { lastMove = performance.now(); log(e); } }, true);
+    addEventListener('blur', () => { lines.push('window blur'); });
+    const tick = () => {
+      const j = this.controls.joy;
+      box.textContent = `stick #${j.id} x ${j.x.toFixed(2)} y ${j.y.toFixed(2)} | held by #${this.stickPointer} | float ${this.float.classList.contains('hidden') ? 'hidden' : 'shown'} | ${innerWidth}x${innerHeight}\n${lines.join('\n')}`;
+      requestAnimationFrame(tick);
+    };
+    tick();
   }
 
   // The floating stick is position: fixed, so the touch's own screen coordinates place it.

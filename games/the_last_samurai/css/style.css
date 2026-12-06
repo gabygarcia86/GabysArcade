@@ -301,7 +301,9 @@ select { font: inherit; color: var(--paper); background: #0d0b0a; border: 1px so
 .joy-base.active { opacity: 1; }
 /* The working stick: fixed at the touch point (left/top are the touch's screen coordinates). */
 .joy-float { position: fixed; left: 0; top: 0; width: 150px; height: 150px; transform: translate(-50%, -50%); pointer-events: none; opacity: var(--t-opacity); z-index: 1; }
-.t-stick.in-use .joy-base { visibility: hidden; }
+/* Faded, never hidden: hiding the element under a thumb can make a touch screen cancel the touch. */
+.t-ctl.t-stick.in-use { opacity: 0; }
+.touch-debug { position: fixed; left: 8px; top: 120px; z-index: 80; max-width: 46vw; font: 11px/1.35 monospace; color: #9f9; background: rgba(0, 0, 0, .7); padding: 6px 8px; border-radius: 4px; pointer-events: none; white-space: pre-wrap; }
 .joy-knob { width: 44%; height: 44%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(239, 230, 210, .9), rgba(196, 32, 44, .8)); box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
 .t-btn { border-radius: 50%; border: 2px solid rgba(239, 230, 210, .4); background: rgba(14, 10, 9, .55); color: var(--paper); font-family: var(--sans); font-weight: 700; font-size: max(9px, calc(var(--t-px) * .19)); letter-spacing: .02em; display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0; text-shadow: 0 1px 3px #000; }
 .t-light { font-size: max(10px, calc(var(--t-px) * .2)); }
