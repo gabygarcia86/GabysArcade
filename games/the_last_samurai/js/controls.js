@@ -77,13 +77,16 @@ export class Controls {
     return this.move;
   }
 
+  // Mouse-look capture, for real mice only. On a touch screen a pointer lock reroutes every touch
+  // to the canvas at (0,0), which leaves the touch controls dead until full screen is toggled.
   requestLock() {
-    if (this.usingTouch || this.locked || !this.canvas.requestPointerLock) return;
+    if (this.usingTouch || this._touchedRecently() || this.locked || !this.canvas.requestPointerLock) return;
     try {
       const p = this.canvas.requestPointerLock({ unadjustedMovement: false });
       if (p && p.catch) p.catch(() => {});
     } catch (e) { /* not available */ }
   }
+  _touchedRecently() { return performance.now() - (this.lastTouchAt || -1e9) < 1500; }
   exitLock() {
     if (document.pointerLockElement) document.exitPointerLock();
   }
@@ -112,7 +115,9 @@ export class Controls {
     const c = this.canvas;
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     c.addEventListener('mousedown', (e) => {
-      if (this.usingTouch && e.pointerType === 'touch') return;
+      // Browsers follow a tap with a made-up mouse click. Mouse events carry no pointerType, so
+      // spot those by their source or by a touch just before; a real mouse is never that close.
+      if ((e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) || this._touchedRecently()) return;
       this.usingTouch = false;
       this.lastInput = 'mouse';
       if (this.game.state === 'playing' && !this.locked && !this.game.cinematic) {
@@ -164,12 +169,20 @@ export class Controls {
     document.addEventListener('fullscreenchange', sync);
     document.addEventListener('webkitfullscreenchange', sync);
     sync();
-    // Any touch on the page switches to touch controls (some touch laptops report a fine pointer).
-    addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'touch' || this.usingTouch) return;
+    // Any touch on the page switches to touch controls (some touch laptops report a fine pointer),
+    // and lets go of a mouse-look pointer lock, which would otherwise swallow every touch.
+    const touched = (e) => {
+      if (e.pointerType !== 'touch') return;
+      this.lastTouchAt = performance.now();
+      if (e.type !== 'pointerdown') return;
+      if (document.pointerLockElement) this.exitLock();
+      if (this.usingTouch) return;
       this.usingTouch = true;
       if (this.game.ui) this.game.ui.refreshTouch();
-    }, true);
+    };
+    addEventListener('pointerdown', touched, true);
+    addEventListener('pointerup', touched, true);
+    addEventListener('pointercancel', touched, true);
   }
 
   // Many phones report built-in sensors or key devices as "gamepads" whose axes sit at -1,
