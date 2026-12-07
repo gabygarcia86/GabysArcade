@@ -87,6 +87,7 @@ export class Player extends Character {
     }
     if (this.alive && this.state !== 'dead') this.ki = Math.min(this.maxKi, this.ki + this.stats.kiRegen * dt);
 
+    this.guarding = false;
     if (this.scripted) this._scripted(dt);
     else if (this.alive && this.game.state === 'playing' && !this.game.cinematic) this._control(dt, input);
     else { this.vel.set(0, 0, 0); }
@@ -108,6 +109,8 @@ export class Player extends Character {
     const mag = Math.min(1, wish.length());
     if (mag > 0.001) wish.divideScalar(Math.max(mag, 1e-3));
 
+    // Holding block guards against any hit that lands this frame, whatever state we are in.
+    this.guarding = input.held('block');
     if (input.pressed('lock')) this.toggleLock();
     if (input.pressed('interact')) this.game.interact();
 
@@ -121,6 +124,12 @@ export class Player extends Character {
       case 'special': this._stateSpecial(dt); break;
       case 'hit': case 'stagger': case 'land': case 'parry': case 'blockHit':
         this.vel.multiplyScalar(Math.exp(-dt * 10));
+        // Block straight out of a flinch, so the rest of an enemy combo is stopped. A blocked hit
+        // plays its short recoil, then holds the guard instead of dropping it.
+        if (input.held('block') && this.state !== 'parry' && (this.state !== 'blockHit' || this.stateTime >= this.reactTime)) {
+          this._startBlock(input.pressed('block'));
+          break;
+        }
         // Allow dodging out of a light flinch.
         if (this.state !== 'stagger' && this.stateTime > 0.15 && input.pressed('dodge')) { this._startDodge(wish, mag); break; }
         if (this.state === 'parry' && (input.pressed('light') || input.pressed('heavy'))) { this._startAttack(input.pressed('heavy') ? 'heavy' : 'light', wish, mag); break; }
@@ -288,7 +297,8 @@ export class Player extends Character {
     const def = a.def;
     // Allow dodge-cancel once the hit window has passed.
     if (t > def.hit[1] && input.pressed('dodge') && this.dodgeCd <= 0) { this.comboIndex = 0; return this._startDodge(wish, mag); }
-    if (t > def.hit[1] && input.held('block')) { this.comboIndex = 0; return this._startBlock(input.pressed('block')); }
+    // Block can cancel a swing at any point.
+    if (input.held('block')) { this.comboIndex = 0; this.attack = null; return this._startBlock(input.pressed('block')); }
     // Slight steering before the strike.
     if (t < def.hit[0] && mag > 0.3 && !this.attackTarget) this.yaw = dampAngle(this.yaw, Math.atan2(wish.x, wish.z), 6, dt);
     if (this.attackTarget && this.attackTarget.alive && t < def.hit[1]) this.faceTo(this.attackTarget.pos.x, this.attackTarget.pos.z, 18, dt);
@@ -494,7 +504,8 @@ export class Player extends Character {
     if (this.invuln > 0 || this.state === 'knockdown') return 'immune';
     // Blocking stops every attack from any direction, unblockable ones included, for zero damage.
     // Unblockable (red flash) attacks can still be blocked, just not parried.
-    if (this.state === 'block' || this.state === 'blockHit' || this.state === 'parry') {
+    // Holding the button counts too, so a hit that arrives mid-flinch or mid-swing is still blocked.
+    if (this.state === 'block' || this.state === 'blockHit' || this.state === 'parry' || (this.guarding && this.state !== 'special')) {
       const sinceBlock = this.time - this.blockStart;
       const hitPos = this.chestPos.lerp(_v.set(src.x, this.pos.y + 1.2, src.z), 0.3);
       if (sinceBlock <= this.stats.parryWindow && this.state === 'block' && !info.unblockable) {
