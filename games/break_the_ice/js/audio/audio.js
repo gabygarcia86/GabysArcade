@@ -405,6 +405,199 @@ export class Audio {
     }
   }
 
+  // ---------------------------------------------------------------- Pebble's antics (main menu)
+  /*
+   * A fluttering buzz: a wobbly sawtooth chopped by a fast square-wave tremolo, through a
+   * filter. Low and lowpassed it's a toot; through a mouth-like bandpass it's a burp or a
+   * raspberry.
+   */
+  buzz(t, { f0 = 90, f1 = null, dur = 0.5, peak = 0.4, flutter = 30, wobble = 0.25, filter = "lowpass", freq = 700, q = 2, air = 0.2 } = {}) {
+    const c = this.ctx;
+    const o = c.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(f0, t);
+    const steps = Math.max(2, Math.round(dur * 10));
+    for (let i = 1; i <= steps; i++) {
+      const k = i / steps;
+      const base = f1 ? f0 + (f1 - f0) * k : f0;
+      o.frequency.linearRampToValueAtTime(Math.max(30, base * (1 + (Math.random() - 0.5) * 2 * wobble)), t + dur * k);
+    }
+    const trem = c.createOscillator();
+    trem.type = "square";
+    trem.frequency.setValueAtTime(flutter, t);
+    trem.frequency.linearRampToValueAtTime(flutter * (0.7 + Math.random() * 0.6), t + dur);
+    const depth = c.createGain();
+    depth.gain.value = 0.5;
+    const chop = c.createGain();
+    chop.gain.value = 0.5;
+    trem.connect(depth).connect(chop.gain);
+    const f = c.createBiquadFilter();
+    f.type = filter;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.025);
+    g.gain.setValueAtTime(peak, t + dur * 0.75);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(chop).connect(g).connect(this.sfxBus);
+    o.start(t);
+    trem.start(t);
+    o.stop(t + dur + 0.05);
+    trem.stop(t + dur + 0.05);
+    if (air) this.noiseBurst(t, dur * 0.9, peak * air, { type: "lowpass", freq: freq * 0.9, q: 0.8, attack: 0.02 });
+  }
+
+  // kind: tiny, normal, squeaky, long, thunder, or note (with freq) for a toot tune
+  sfx_fart(t, { kind = "normal", freq = 0 } = {}) {
+    const K = {
+      tiny: { f0: 170, f1: 210, dur: 0.22, peak: 0.32, flutter: 38, freq: 900 },
+      normal: { f0: 95, f1: 80, dur: 0.6, peak: 0.45, flutter: 30, freq: 650 },
+      squeaky: { f0: 240, f1: 420, dur: 0.7, peak: 0.3, flutter: 44, freq: 1400, q: 4, wobble: 0.15 },
+      long: { f0: 110, f1: 70, dur: 1.4, peak: 0.42, flutter: 26, freq: 600, wobble: 0.35 },
+      thunder: { f0: 62, f1: 48, dur: 1.6, peak: 0.6, flutter: 22, freq: 420, air: 0.45, wobble: 0.3 },
+      note: { f0: freq || 130, dur: 0.26, peak: 0.38, flutter: 34, freq: 900, wobble: 0.04, air: 0.12 },
+    }[kind] || {};
+    this.buzz(t, K);
+    if (kind === "thunder") {
+      this.tone("sine", 48, t, 1.5, 0.5, { to: 32 });
+      this.noiseBurst(t + 0.05, 1.3, 0.3, { type: "lowpass", freq: 300, q: 0.7 });
+    }
+  }
+
+  sfx_burp(t, { big = false } = {}) {
+    this.buzz(t, { f0: big ? 85 : 110, f1: big ? 70 : 95, dur: big ? 0.9 : 0.5, peak: 0.45, flutter: 19, wobble: 0.2, filter: "bandpass", freq: 520, q: 1.6, air: 0.15 });
+  }
+
+  sfx_raspberry(t) {
+    this.buzz(t, { f0: 150, f1: 130, dur: 0.8, peak: 0.35, flutter: 34, wobble: 0.12, filter: "bandpass", freq: 1300, q: 0.9, air: 0.4 });
+  }
+
+  sfx_boing(t, { pitch = 1 } = {}) {
+    const c = this.ctx;
+    const o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(150 * pitch, t);
+    o.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.45);
+    const vib = c.createOscillator();
+    const vg = c.createGain();
+    vib.frequency.setValueAtTime(14, t);
+    vg.gain.setValueAtTime(70 * pitch, t);
+    vg.gain.exponentialRampToValueAtTime(4, t + 0.5);
+    vib.connect(vg).connect(o.frequency);
+    const g = c.createGain();
+    this.env(g, t, 0.005, 0.35, 0.55);
+    o.connect(g).connect(this.sfxBus);
+    o.start(t);
+    vib.start(t);
+    o.stop(t + 0.65);
+    vib.stop(t + 0.65);
+  }
+
+  sfx_gulp(t) {
+    this.tone("sine", 520, t, 0.1, 0.4, { to: 170 });
+    this.tone("sine", 380, t + 0.12, 0.12, 0.35, { to: 120 });
+    this.noiseBurst(t + 0.1, 0.03, 0.15, { type: "bandpass", freq: 900, q: 3 });
+  }
+
+  sfx_chomp(t) {
+    this.noiseBurst(t, 0.05, 0.35, { type: "bandpass", freq: 1800, q: 1.5 });
+    this.tone("square", 220, t, 0.05, 0.08, { to: 120 });
+  }
+
+  sfx_snore(t) {
+    this.buzz(t, { f0: 70, f1: 85, dur: 1.0, peak: 0.3, flutter: 21, wobble: 0.1, freq: 500, air: 0.6 });
+    this.tone("sine", 1100, t + 1.15, 0.55, 0.12, { to: 1600, attack: 0.08 });
+  }
+
+  sfx_kiss(t) {
+    this.noiseBurst(t, 0.03, 0.4, { type: "highpass", freq: 2500, q: 1 });
+    this.tone("sine", 700, t + 0.02, 0.14, 0.22, { to: 1500 });
+  }
+
+  sfx_drum(t, { pitch = 1 } = {}) {
+    this.tone("sine", 150 * pitch, t, 0.22, 0.6, { to: 55 * pitch, attack: 0.002 });
+    this.noiseBurst(t, 0.05, 0.25, { type: "lowpass", freq: 500, q: 0.8 });
+  }
+
+  sfx_cymbal(t) {
+    this.noiseBurst(t, 0.55, 0.28, { type: "highpass", freq: 6500, q: 0.6 });
+  }
+
+  // a slide whistle; down for falls, up for jumps
+  sfx_slide(t, { up = true, dur = 0.6 } = {}) {
+    const [a, b] = up ? [500, 1500] : [1500, 380];
+    const c = this.ctx;
+    const o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(a, t);
+    o.frequency.exponentialRampToValueAtTime(b, t + dur);
+    const vib = c.createOscillator();
+    const vg = c.createGain();
+    vib.frequency.value = 6;
+    vg.gain.value = 18;
+    vib.connect(vg).connect(o.frequency);
+    const g = c.createGain();
+    this.env(g, t, 0.04, 0.2, dur);
+    o.connect(g).connect(this.sfxBus);
+    o.start(t);
+    vib.start(t);
+    o.stop(t + dur + 0.1);
+    vib.stop(t + dur + 0.1);
+  }
+
+  // an innocent little whistled tune
+  sfx_whistle(t) {
+    const notes = [1046, 1318, 1174, 1568, 1318];
+    notes.forEach((f, i) => this.tone("sine", f, t + i * 0.17, 0.15, 0.13, { attack: 0.02, to: f * 1.02 }));
+  }
+
+  sfx_giggle(t) {
+    for (let i = 0; i < 4; i++) this.voice(t + i * 0.09, [880 + i * 60, 1250 + i * 60], 0.07, 0.15, 10);
+  }
+
+  sfx_strain(t) {
+    this.voice(t, [260, 300, 280, 320], 0.9, 0.13, 16);
+  }
+
+  sfx_yawn(t) {
+    this.voice(t, [520, 900, 340], 1.0, 0.16, 4);
+  }
+
+  sfx_ah(t, { n = 0 } = {}) {
+    this.voice(t, [560 + n * 90, 700 + n * 120], 0.3, 0.15, 5);
+  }
+
+  sfx_achoo(t) {
+    this.voice(t, [1000, 420], 0.18, 0.2);
+    this.noiseBurst(t + 0.03, 0.35, 0.5, { type: "highpass", freq: 2000, to: 900, q: 0.8 });
+  }
+
+  sfx_hic(t) {
+    this.voice(t, [480, 1150], 0.08, 0.24, 1);
+  }
+
+  sfx_pop(t) {
+    this.tone("sine", 380, t, 0.06, 0.35, { to: 1100 });
+  }
+
+  sfx_sparkle(t) {
+    [2093, 2637, 3136, 4186].forEach((f, i) => this.tone("triangle", f, t + i * 0.05, 0.14, 0.07));
+  }
+
+  // a four-beat disco groove (about 2 seconds)
+  sfx_beat(t) {
+    const out = this.sfxBus;
+    const bass = [55, 55, 82.4, 73.4, 55, 55, 98, 82.4];
+    for (let i = 0; i < 8; i++) {
+      const s = t + i * 0.25;
+      if (i % 2 === 0) this.kick(s, out);
+      if (i % 4 === 2) this.clap(s, out);
+      this.shaker(s + 0.125, 0.08, out);
+      this.pluck(bass[i] * 2, s, 0.22, 0.25, out);
+    }
+  }
+
   // ---------------------------------------------------------------- loops
   startAmbience() {
     const c = this.ctx;

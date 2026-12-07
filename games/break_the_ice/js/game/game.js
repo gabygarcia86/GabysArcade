@@ -20,6 +20,7 @@ import { waveHeight } from "../render/water.js";
 import { storeSave } from "../core/storage.js";
 import { Pickups, PICKUPS } from "./pickups.js";
 import { Hazards, HAZARDS } from "./hazards.js";
+import { Antics } from "./antics.js";
 
 const DEG = Math.PI / 180;
 const INPUT_TILT = 13; // degrees of floe tilt at full input
@@ -68,6 +69,8 @@ export class Game {
     this.pickups = new Pickups(this.platform.group, this.extras);
     this.pickups.onLost = (it) => this.onPickupLost(it);
     this.hazards = new Hazards(this, this.extras);
+    // tap Pebble on the main menu for something silly
+    this.antics = new Antics(this);
   }
 
   // ================================================================ helpers
@@ -546,6 +549,7 @@ export class Game {
       }
     }
     const step = this.paused ? 0 : dt;
+    this.antics.update(step);
     if (this.state === "run" && this.run) this.updateRun(step);
     else this.updateMenu(step);
     this.hammers.update(step);
@@ -583,7 +587,15 @@ export class Game {
     this.tiltVec.multiplyScalar(Math.exp(-dt * 3));
     this.applyFloe(dt, true);
     const faceYaw = this.state === "collection" ? Math.sin(this.time * 0.5) * 0.8 : -this.yaw;
-    this.penguin.update(dt, { vel: new THREE.Vector2(), menu: true, faceYaw });
+    const a = this.state === "menu" && this.antics.active ? this.antics : null;
+    this.penguin.update(dt, {
+      vel: new THREE.Vector2(),
+      menu: true,
+      faceYaw: a ? a.cameraYaw() + a.yaw : faceYaw,
+      override: a?.clip,
+      spin: a ? a.spin : 0,
+      after: this.antics.applyPose,
+    });
     this.penguin.setShadow(true, 0.8);
   }
 

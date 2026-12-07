@@ -39,5 +39,27 @@ export const AUDIO_FILES = {
     wind: null, // a gust of wind
     wave: null, // a big wave crashes into the floe
     bump: null, // an iceberg rams the floe
+    // Pebble's antics when you tap it on the main menu
+    fart: null, // every kind of toot (tiny, squeaky, long, thunder and the toot tune)
+    burp: null,
+    raspberry: null, // "pbbbt!"
+    boing: null,
+    gulp: null,
+    chomp: null,
+    snore: null,
+    kiss: null,
+    drum: null, // belly drum
+    cymbal: null,
+    slide: null, // slide whistle
+    whistle: null, // innocent whistling
+    giggle: null,
+    strain: null,
+    yawn: null,
+    ah: null, // "ah... ah..." before a sneeze
+    achoo: null,
+    hic: null,
+    pop: null,
+    sparkle: null,
+    beat: null, // disco groove
   },
 };

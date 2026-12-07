@@ -240,15 +240,20 @@ export class UI {
     setTimeout(() => el.remove(), 1200);
   }
 
-  bubble(text, x, y) {
-    for (const old of $$("#popups .bubble")) old.remove();
+  // A speech bubble over Pebble. A duration over 1.4 s (for jokes) keeps it up longer
+  // and lets it wrap. `front` lifts it above the menu screens (Pebble's menu antics).
+  bubble(text, x, y, dur = 1.4, { front = false } = {}) {
+    for (const old of $$(".bubble")) old.remove();
     const el = document.createElement("div");
-    el.className = "bubble";
+    el.className = (dur > 1.4 ? "bubble long" : "bubble") + (front ? " front" : "");
     el.textContent = text;
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
-    $("#popups").appendChild(el);
-    setTimeout(() => el.remove(), 1400);
+    // keep wide bubbles on screen
+    const half = dur > 1.4 ? 120 : 0;
+    el.style.left = `${Math.min(window.innerWidth - half - 8, Math.max(half + 8, x))}px`;
+    el.style.top = `${Math.max(40, y)}px`;
+    if (dur > 1.4) el.style.animationDuration = `${dur}s`;
+    (front ? document.body : $("#popups")).appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000 + 100);
   }
 
   toast(text) {

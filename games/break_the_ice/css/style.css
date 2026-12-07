@@ -1218,6 +1218,40 @@ a.btn {
   border-bottom: 0;
   border-top-color: #fff;
 }
+.bubble.front {
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+}
+.bubble.long {
+  white-space: normal;
+  width: max-content;
+  max-width: 230px;
+  text-align: center;
+  line-height: 1.25;
+  animation-name: bubble-long;
+}
+@keyframes bubble-long {
+  0% {
+    scale: 0.2;
+    opacity: 0;
+  }
+  7% {
+    scale: 1.08;
+    opacity: 1;
+  }
+  12% {
+    scale: 1;
+  }
+  88% {
+    opacity: 1;
+    margin-top: 0;
+  }
+  100% {
+    opacity: 0;
+    margin-top: -10px;
+  }
+}
 @keyframes bubble {
   0% {
     scale: 0.2;

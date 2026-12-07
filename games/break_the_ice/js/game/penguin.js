@@ -70,6 +70,9 @@ export class Penguin {
     this.model.traverse((o) => {
       if (o.isBone) this.bones[o.name] = o;
     });
+    // rest pose, restored every frame so procedural poses (menu antics) never pile up
+    this.rest = Object.values(this.bones).map((b) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
+    this.modelRest = [this.model.position.clone(), this.model.quaternion.clone(), this.model.scale.clone()];
 
     // blob shadow for low quality (and to ground Pebble softly everywhere)
     this.blob = new THREE.Mesh(
@@ -170,13 +173,16 @@ export class Penguin {
 
   /*
    * ctx: { vel: Vector2 (floe x/z), grounded, teeter, edge (distance to the nearest drop),
-   *        slippery, falling, celebrate, menu, faceYaw (yaw that faces the camera) }
+   *        slippery, falling, celebrate, menu, faceYaw (yaw that faces the camera),
+   *        override (a clip to hold), spin (extra yaw, applied directly),
+   *        after (called with the penguin once the frame's animation is applied) }
    */
   update(dt, ctx) {
     const speed = ctx.vel ? ctx.vel.length() : 0;
     let want = "Idle";
     let ts = 1;
-    if (ctx.falling) want = "Fall";
+    if (ctx.override) want = ctx.override;
+    else if (ctx.falling) want = "Fall";
     else if (ctx.celebrate) want = "Celebrate";
     else if (ctx.teeter) want = "Wobble";
     else if (ctx.slippery && speed > 0.9) want = "Slip";
@@ -194,7 +200,10 @@ export class Penguin {
     }
 
     // idle personality: glance around now and then, shiver if left alone a long time
-    if (want === "Idle") {
+    if (ctx.override) {
+      this.idleTime = 0;
+      this.shiverTime = 0;
+    } else if (want === "Idle") {
       this.idleTime += dt;
       if (this.shiverTime > 0) {
         this.shiverTime -= dt;
@@ -230,13 +239,14 @@ export class Penguin {
     let d = this.targetYaw - this.yaw;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     this.yaw += d * Math.min(1, dt * (speed > 0.25 ? 9 : 3));
-    this.pivot.rotation.y = this.yaw;
+    this.pivot.rotation.y = this.yaw + (ctx.spin || 0);
 
     // lean against acceleration, a little top-heavy wobble
     const leanTarget = ctx.lean || 0;
     this.lean.x += (leanTarget - this.lean.x) * Math.min(1, dt * 6);
     this.pivot.rotation.x = this.lean.x;
 
+    this.restorePose();
     this.mixer.update(dt);
 
     // procedural blink on top of whatever is playing
@@ -257,6 +267,27 @@ export class Penguin {
     }
     // hats would poke through Pebble's head tuft, so tuck it away
     if (this.bones.tuft) this.bones.tuft.scale.setScalar(this.hat ? 0.001 : 1);
+    ctx.after?.(this);
+  }
+
+  restorePose() {
+    for (const [b, p, q, s] of this.rest) {
+      b.position.copy(p);
+      b.quaternion.copy(q);
+      b.scale.copy(s);
+    }
+    const [p, q, s] = this.modelRest;
+    this.model.position.copy(p);
+    this.model.quaternion.copy(q);
+    this.model.scale.copy(s);
+  }
+
+  // Slerps the eyelids toward closed: 0 open, 1 shut.
+  setLids(l, r = l) {
+    for (const [n, v] of [["lidL", l], ["lidR", r]]) {
+      const b = this.bones[n];
+      if (b && this.closedLid[n] && v > 0) b.quaternion.slerp(this.closedLid[n], Math.min(1, v));
+    }
   }
 
   setShadow(visible, opacity = 1) {

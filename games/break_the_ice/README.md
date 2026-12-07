@@ -93,6 +93,8 @@ From Classic round 2 (Time Attack wave 1), the sea joins in. One hazard at a tim
 
 Six looks for Pebble, unlocked by playing: Classic, Explorer (clear round 3), Pirate (break 150 blocks in total), Snowboard (a x5 combo), Royal (20,000 in one game) and Astronaut (8 challenges).
 
+Tap Pebble on the main menu for one of 24 silly bits: toots (including a thunderous one, a frozen one and a toot tune), belly jiggles and drum solos, a food coma, sneezes, hiccups, a disco, a tantrum and more. They come from a shuffled bag, so you see every one before any repeats. They're in `js/game/antics.js`, and each is a short timeline of poses, sounds, speech bubbles and effects.
+
 ## Controls
 
 | | Phone | Computer |
@@ -138,7 +140,8 @@ css/style.css            All styling
 js/main.js               Start-up, settings, full screen, menus and leaderboard glue
 js/game/                 Rules: game.js (modes, rounds, tilt, scoring flow), levels.js
                          (round generator and challenges), iceTypes.js, scoring.js,
-                         skins.js, platform.js (the floe), penguin.js, hammer.js,
+                         skins.js, platform.js (the floe), penguin.js, antics.js
+                         (menu gags), hammer.js,
                          pickups.js (power-ups), hazards.js
 js/physics/world.js      cannon-es world, Pebble's body and traction
 js/controls/             input.js (touch, mouse, keyboard, joystick), gyro.js (tilt)
@@ -152,3 +155,34 @@ leaderboard.sql          Supabase table and access rules
 ```
 
 Progress and settings are saved in the browser's localStorage under `breakTheIce.save` and `breakTheIce.settings`. **Settings > Reset progress** clears progress but keeps settings.
+
+## TODO
+
+- Improve the quality of the game logo, make it in 3D using blender and make it match the theme, make it high quality with the ICE looking like its cracking
+- Add more penguins that can be unlocked through out the game. Make it all in 3D in blender like the other assets. Here's a list of peguins : Regular Penguins (20)
+1. Superhero Penguin – Superhero suit, cape, mask, and chest emblem.
+2. Ninja Penguin – Black ninja outfit, red headband, and tiny sword.
+3. Firefighter Penguin – Firefighter helmet, jacket, and oxygen tank.
+4. Construction Penguin – Yellow hard hat, safety vest, and tool belt.
+5. Chef Penguin – Giant chef hat, apron, and wooden spoon.
+6. Detective Penguin – Trench coat, detective hat, and magnifying glass.
+7. Vampire Penguin – Black cape, red lining, fangs, and slicked-back feathers.
+8. Wizard Penguin – Purple robes, magical staff, and glowing stars.
+9. Knight Penguin – Shiny armor, helmet, shield, and tiny sword.
+10. Cowboy Penguin – Cowboy hat, bandana, boots, and sheriff badge.
+11. Rockstar Penguin – Leather jacket, sunglasses, and miniature guitar.
+12. Mad Scientist Penguin – Lab coat, goggles, crazy hair, and bubbling flask.
+13. Mummy Penguin – Wrapped bandages, glowing eyes, and dangling strips.
+14. Dragon Penguin – Dragon scales, little horns, wings, and spiky tail.
+15. Robot Penguin – Metallic body armor, glowing eyes, and mechanical details.
+16. Zombie Penguin – Green-tinted feathers, torn clothes, and goofy expression.
+17. Bumblebee Penguin – Yellow-and-black stripes, antennae, and tiny wings.
+18. Dinosaur Penguin – Green dinosaur suit, spikes, and little tail.
+19. Basketball Penguin – Basketball jersey, sneakers, wristbands, and basketball.
+20. Disco Penguin – Colorful disco outfit, oversized sunglasses, and platform shoes.
+Legendary Penguins (5)
+21. Golden Penguin – Entirely golden with shimmering particles and a metallic finish.
+22. Crystal Penguin – Translucent ice body with glowing blue crystal details.
+23. Shadow Penguin – Dark feathers with purple smoke effects and glowing eyes.
+24. Lava Penguin – Volcanic rock texture with glowing orange cracks.
+25. Alien Penguin – Green alien features, antennae, oversized eyes, and futuristic suit.
