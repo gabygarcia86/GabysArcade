@@ -70,16 +70,24 @@ export class Penguin {
     for (const o of libs) o.visible = false;
     if (this.materials.PG_Body) makeTintable(this.materials.PG_Body);
     // see-through glacier ice: keep it writing depth so Pebble's insides don't show through
-    for (const n of ["PV_CrystalBody", "PV_CrystalDark", "PV_CrystalBelly", "PV_CrystalBright", "PS_Crystal"]) {
+    const clear = ["PV_CrystalBody", "PV_CrystalDark", "PV_CrystalBelly", "PV_CrystalBright", "PS_Crystal",
+      "PV_DiamondBody", "PV_DiamondDark", "PV_DiamondBelly", "PV_DiamondBright", "PS_Diamond"];
+    for (const n of clear) {
       const m = this.materials[n];
       if (!m) continue;
       m.transparent = true;
       m.depthWrite = true;
-      m.opacity = n === "PS_Crystal" ? 0.85 : 0.84;
+      m.opacity = n.startsWith("PS_") ? 0.85 : n.startsWith("PV_Diamond") ? 0.8 : 0.84;
       if (n === "PV_CrystalBody") m.color.set("#b4e2ff"); // a deeper glacier blue
       m.envMapIntensity = 2.2;
+      if (n.includes("Diamond")) {
+        // less sky reflection, or the diamond washes out to white against the ice
+        m.envMapIntensity = 1.1;
+        m.opacity = n.startsWith("PS_") ? 0.9 : 0.88;
+        if (n === "PV_DiamondBody") m.color.set("#d2ecff");
+      }
     }
-    for (const n of ["PS_Gold", "PS_Steel", "PS_Silver", "PV_RobotBody"]) {
+    for (const n of ["PS_Gold", "PS_Steel", "PS_Silver", "PV_RobotBody", "PS_Gunmetal", "PS_Blade", "PV_MechaBody", "PV_MechaBelly"]) {
       if (this.materials[n]) this.materials[n].envMapIntensity = 1.6;
     }
     // the sky is blue, and blue light on pure gold metal reads olive: give it a warm glow
@@ -91,6 +99,20 @@ export class Penguin {
       m.envMapIntensity = 1.5;
       m.emissive.set("#7a4500");
       m.emissiveIntensity = 0.55;
+    }
+    // chrome: keep it bright under a blue sky instead of going dark grey
+    for (const n of ["PV_SilverBody", "PV_SilverDark", "PV_SilverBelly", "PV_SilverBright"]) {
+      const m = this.materials[n];
+      if (!m) continue;
+      m.metalness = 0.85;
+      m.roughness = Math.max(m.roughness, 0.22);
+      m.envMapIntensity = 1.8;
+      m.emissive.set("#3c4656");
+      m.emissiveIntensity = 0.45;
+    }
+    if (this.materials.PS_GoldCloth) {
+      this.materials.PS_GoldCloth.emissive.set("#6a4200");
+      this.materials.PS_GoldCloth.emissiveIntensity = 0.35;
     }
     if (this.materials.PS_BeeWing) this.materials.PS_BeeWing.depthWrite = false;
     if (this.materials.PS_Glass) {
@@ -315,8 +337,21 @@ export class Penguin {
   }
 
   // A skin's held expression (zombie droop, alien eyes...), on top of the animation.
-  applySkinPose({ eyes, lids, jaw, brows, head }) {
+  applySkinPose({ eyes, lids, jaw, brows, head, fat }) {
     const b = this.bones;
+    // a rounder belly (sumo); the head keeps its size
+    if (fat && b.chest) {
+      const sx = 1 + fat;
+      const sy = 1 + fat * 0.25;
+      b.chest.scale.x *= sx;
+      b.chest.scale.y *= sy;
+      b.chest.scale.z *= sx;
+      if (b.head) b.head.scale.set(b.head.scale.x / sx, b.head.scale.y / sy, b.head.scale.z / sx);
+      if (b.hips) {
+        b.hips.scale.x *= 1 + fat * 0.5;
+        b.hips.scale.z *= 1 + fat * 0.5;
+      }
+    }
     if (eyes) {
       const [l, r] = Array.isArray(eyes) ? eyes : [eyes, eyes];
       if (b.eyeL) b.eyeL.scale.multiplyScalar(l);

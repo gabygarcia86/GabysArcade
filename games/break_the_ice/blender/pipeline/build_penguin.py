@@ -924,6 +924,11 @@ def export_penguin(sc, arm, body, accs):
     path = os.path.join(GAME, "assets", "models", "penguin.glb")  # noqa: F821
     for t in arm.animation_data.nla_tracks:
         t.mute = False
+    # accessories are plain colours, so their UVs would only add weight to the file
+    for ob in accs:
+        if ob.name.startswith("ACC_"):
+            while ob.data.uv_layers:
+                ob.data.uv_layers.remove(ob.data.uv_layers[0])
     size = export_glb(sc, path, [arm, body] + accs, animations=True)  # noqa: F821
     for t in arm.animation_data.nla_tracks:
         t.mute = True

@@ -40,7 +40,7 @@ Players submit a score from the Game Over screen, which then shows the top 10 wi
 | --- | --- |
 | Classic | Rounds with a set number of swings. Use them all and keep Pebble dry for two seconds to clear the round. Each round adds new ice types, a stronger lean, hazards (round 2+), rougher seas (round 5+), holes (round 7+) and a slowly turning floe (round 9+). |
 | Time Attack | 90 seconds and unlimited swings. Break the floe down to 14 blocks for a wave bonus and 8 extra seconds. Breaks less than a second apart score a speed bonus. |
-| Challenges | 14 hand-made puzzles: break counts, leave-N-blocks, flagged targets, survival, no tilting, rough seas and score goals. The first three are open; finishing challenges opens the rest. |
+| Challenges | 30 hand-made puzzles that get harder as you go: break counts, leave-N-blocks, flagged targets, survival, no tilting, rough seas, chain reactions and score goals. The later ones add hazards, power-ups, bigger floes and a spinning sea. The first three are open; finishing challenges opens the rest. |
 
 ### Ice
 
@@ -67,7 +67,7 @@ In Classic and Time Attack, power-ups pop up on the ice every few seconds (at mo
 
 ### Hazards
 
-From Classic round 2 (Time Attack wave 1), the sea joins in. One hazard at a time, each announced with a hint and an arrow on the water, and they come more often in later rounds. Challenges have none, so the puzzles stay fair.
+From Classic round 2 (Time Attack wave 1), the sea joins in. One hazard at a time, each announced with a hint and an arrow on the water, and they come more often in later rounds. The first fifteen challenges have none, so the puzzles stay fair; from challenge 16 on, some bring hazards in on purpose, and a challenge card says so.
 
 | Hazard | From | What it does |
 | --- | --- | --- |
@@ -91,9 +91,9 @@ From Classic round 2 (Time Attack wave 1), the sea joins in. One hazard at a tim
 
 ### Penguins
 
-31 penguins to collect: 26 regular ones and 5 legendary ones. Each is a different outfit or body on Pebble, all modelled in Blender: Construction, Explorer, Chef, Pirate, Bumblebee, Cowboy, Snowboard, Baller, Firefighter, Detective, Dino, Super, Royal, Ninja, Rockstar, Knight, Astronaut, Robo-Pebble, Zombie, Count Pebbula (vampire), Mad Scientist, Wizard, Mummy, Disco and Dragon. The legendary ones are Golden, Crystal, Shadow, Lava and Alien. Some leave a trail: gold glints, crystal sparkles, purple smoke, lava embers, wizard stars, flask bubbles and disco glitter.
+45 penguins to collect: 30 regular ones and 15 legendary ones. Each is a different outfit or body on Pebble, all modelled in Blender: Construction, Explorer, Chef, Pirate, Bumblebee, Cowboy, Viking, Snowboard, Baller, Firefighter, Detective, Pilot, Dino, Super, Royal, Ninja, Rockstar, Knight, Sumo, Astronaut, Robo-Pebble, Zombie, Count Pebbula (vampire), Rainbow, Mad Scientist, Wizard, Mummy, Disco and Dragon. The legendary ones are Golden, Silver, Shadow, Lava, Galaxy, Thunder, Diamond, Samurai, Cyber, Mecha Titan, Phoenix, Grim Reaper, Crystal, Emperor and Alien. Many carry an effect: gold glints, chrome glints, crystal and diamond sparkles, purple smoke, lava embers, flames, lightning sparks, a starfield, cherry blossom, neon pixels, steam, royal confetti, the reaper's smoke and green wisps, wizard stars, rainbow stars, flask bubbles and disco glitter.
 
-They unlock as you play, from easy to hard: games played, rounds reached, blocks broken, combos, best scores, power-ups collected, fish dodged, time on the ice, Time Attack waves, challenges, and lifetime points across all games. The legendary ones need the big goals: 500,000 lifetime points, every challenge, round 12, a x10 combo, and finally every other penguin for the Alien.
+They unlock as you play, from easy to hard: games played, rounds reached, blocks broken, combos, best scores, power-ups collected, fish dodged, time on the ice, Time Attack waves, challenges, and lifetime points across all games. The legendary ones need the big goals, such as 500,000 and then 1,000,000 lifetime points, 50,000 in one game, round 12, a x10 combo, 20, 25 and then all 30 challenges, 5,000 blocks, 25 fish dodged, Time Attack wave 7, eight minutes on the ice and 100 games. The Alien comes last: it needs every other penguin.
 
 The **Penguins** screen has a tab for regular and one for legendary penguins, a progress bar for each locked one ("3 / 5"), and NEW badges (also on the menu button) until you look at a new one. The results screen celebrates any penguin you unlocked that game, with a **Wear it!** button. Otherwise it shows the locked penguin you're closest to and what it needs. The list, with each penguin's outfit, colours, expression, effect and unlock rule, is in `js/game/skins.js`.
 
@@ -121,7 +121,7 @@ Everything in the scene is from four Blender-made files in `assets/models/`:
 
 | File | Contents |
 | --- | --- |
-| `penguin.glb` | Pebble: a rigged, skinned model with 11 animations (Idle, Walk, Slide, Slip, Fall, Wobble, Celebrate, LookAround, Shiver, Hop, Nervous), the outfits for every penguin, and their alternate body materials (gold, crystal, lava, robot and more) |
+| `penguin.glb` | Pebble: a rigged, skinned model with 11 animations (Idle, Walk, Slide, Slip, Fall, Wobble, Celebrate, LookAround, Shiver, Hop, Nervous), the outfits for every penguin, and their alternate body materials (gold, silver, crystal, diamond, lava, galaxy, robot and more) |
 | `ice.glb` | The seven ice blocks, crack overlays, shards and the ice mallet |
 | `environment.glb` | Icebergs, a glacier wall, drifting floes and an igloo camp |
 | `extras.glb` | The power-ups (golden fish, ice diamond, combo star, x2 coin) and the hazards (leaping fish, wave, iceberg) |
@@ -134,7 +134,7 @@ blender -b blender/break_the_ice.blend --python blender/pipeline/run.py
 
 Add `-- penguin`, `-- ice`, `-- environment`, `-- extras` or `-- logo` at the end to rebuild only one. Opening the .blend first keeps the scenes you don't rebuild. The scripts overwrite the files in `assets/models/` and `blender/break_the_ice.blend`, so commit or copy any hand edits first. In Blender itself, open `run.py` in the Scripting tab and choose **Run Script**.
 
-The penguin outfits are built by `build_skins.py`, which runs as part of the penguin build. Clothes that hug the body (coats, robes, armour, bandages) bend with Pebble the way the body does; held things (the spoon, staff, shield, guitar) follow the flippers, and shoes follow the feet. Each penguin that changes Pebble's whole body has its own texture, generated in the script and saved in `assets/textures/`.
+The penguin outfits are built by `build_skins.py` (the first set) and `build_skins_more.py` (Viking to Grim Reaper), which run as part of the penguin build. Clothes that hug the body (coats, robes, armour, bandages) bend with Pebble the way the body does; held things (the spoon, staff, shield, guitar) follow the flippers, and shoes follow the feet. Each penguin that changes Pebble's whole body has its own texture, generated in the script and saved in `assets/textures/`.
 
 The title logo is also built in Blender (`build_logo.py`, scene BTI_Logo). It's 3D text in Oxanium ExtraBold, the game's display font (a static copy is in `blender/fonts`). BREAK has snow drifts on top; ICE has real cracks cut through it, shifted chunks and flying shards. Cycles renders it to `assets/ui/logo.webp` (with `logo.png` as a fallback), trimmed to the logo; a GPU makes that take under a minute.
 
@@ -147,7 +147,8 @@ index.html               Page, screens and HUD
 css/style.css            All styling
 js/main.js               Start-up, settings, full screen, menus and leaderboard glue
 js/game/                 Rules: game.js (modes, rounds, tilt, scoring flow), levels.js
-                         (round generator and challenges), iceTypes.js, scoring.js,
+                         (round generator and challenges 1 to 14), moreChallenges.js
+                         (challenges 15 to 30), iceTypes.js, scoring.js,
                          skins.js (the penguins and their unlocks), skinfx.js
                          (their particle effects), platform.js (the floe),
                          penguin.js, antics.js (menu gags), hammer.js,
@@ -166,5 +167,3 @@ leaderboard.sql          Supabase table and access rules
 Progress and settings are saved in the browser's localStorage under `breakTheIce.save` and `breakTheIce.settings`. **Settings > Reset progress** clears progress but keeps settings.
 
 ## TODO
-
-- Viking, Pilot, Sumo, Rainbow

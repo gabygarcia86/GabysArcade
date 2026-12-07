@@ -1146,7 +1146,8 @@ export class Game {
   }
 
   extrasAllowed() {
-    return this.run && this.run.mode !== "challenge";
+    // power-ups drop in Classic and Time Attack, and in challenges that ask for them
+    return !!this.run && (this.run.mode !== "challenge" || !!this.run.level?.def?.pickups);
   }
 
   updatePickups(dt) {

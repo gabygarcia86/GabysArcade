@@ -93,7 +93,8 @@ export class Hazards {
   // ---------------------------------------------------------------- helpers
   level() {
     const run = this.g.run;
-    if (!run || run.mode === "challenge") return 0;
+    if (!run) return 0;
+    if (run.mode === "challenge") return run.level?.def?.hazards || 0; // most challenges have none
     return run.mode === "classic" ? run.round : run.round + 1;
   }
 

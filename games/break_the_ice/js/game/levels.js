@@ -14,6 +14,7 @@
  *   spin      the floe slowly turning, radians per second
  */
 import { LETTER_TO_TYPE } from "./iceTypes.js";
+import { MORE_CHALLENGES } from "./moreChallenges.js";
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -161,8 +162,9 @@ export function timeAttackWave(wave, seed = 1) {
  * Letters: S standard, C cracked, R reinforced, L slippery, B bonus, X explosive,
  * U unstable, T target (standard ice to break), P Pebble's start, . water.
  * objective: break N | remain N | targets | survive T seconds (+ breaks N) | score N
+ * The first fourteen are here; challenges 15 to 30 live in moreChallenges.js.
  */
-export const CHALLENGES = [
+const FIRST_CHALLENGES = [
   {
     id: "first_cracks",
     name: "First Cracks",
@@ -291,6 +293,8 @@ export const CHALLENGES = [
     map: ["SLCSCLS", "USRXRSU", "CSBSBSC", "SXSPSXS", "CSBSBSC", "USRXRSU", "SLCSCLS"],
   },
 ];
+
+export const CHALLENGES = [...FIRST_CHALLENGES, ...MORE_CHALLENGES];
 
 const DEFAULT_TUNING = { lean: 1.2, traction: 1, response: 6, grip: 0.9, waves: 0, spin: 0 };
 

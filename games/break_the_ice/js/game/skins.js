@@ -5,14 +5,17 @@
  *   tint         multiply the feather colours (1 = unchanged): { back, belly }
  *   swap         put other materials on the body: { PG_Body: "PV_GoldBody", ... }
  *                (the PV_* materials ride along in penguin.glb, made in Blender)
- *   pose         a held expression: { eyes: size, lids: 0..1, jaw: 0..1, brows: [raise, angry] }
- *   fx           particles around Pebble: gold | crystal | shadow | lava | stars | bubbles | disco
- *   tier         "legendary" for the five rarest
+ *   pose         a held expression: { eyes: size, lids: 0..1, jaw: 0..1, brows: [raise, angry] },
+ *                and fat: a rounder belly
+ *   fx           particles around Pebble, see KINDS in skinfx.js
+ *   tier         "legendary" for the fifteen rarest
  *   unlock       { type, value, text }, see unlockProgress() for the types
  *
  * The list runs roughly from easiest to hardest to unlock, so the Penguins screen
  * reads as a path through the game.
  */
+import { CHALLENGES } from "./levels.js";
+
 export const SKINS = [
   // ------------------------------------------------------------------ the originals
   {
@@ -73,6 +76,15 @@ export const SKINS = [
     unlock: { type: "round", value: 5, text: "Clear round 5 in Classic" },
   },
   {
+    id: "viking",
+    name: "Viking Pebble",
+    blurb: "Sails the frozen seas in search of glory. And herring.",
+    accessories: ["ACC_VikingHelmet", "ACC_VikingBeard", "ACC_VikingFur", "ACC_VikingShield", "ACC_VikingAxe"],
+    hat: true,
+    pose: { brows: [0, 0.15] },
+    unlock: { type: "games", value: 10, text: "Play 10 games" },
+  },
+  {
     id: "snowboard",
     name: "Snowboard Pebble",
     blurb: "Shreds powder. Board stays on at all times.",
@@ -102,6 +114,14 @@ export const SKINS = [
     accessories: ["ACC_DetectiveHat", "ACC_TrenchCoat", "ACC_MagnifyingGlass"],
     hat: true,
     unlock: { type: "dodges", value: 5, text: "Dodge 5 leaping fish" },
+  },
+  {
+    id: "pilot",
+    name: "Pilot Pebble",
+    blurb: "Ace of the skies. Technically a flightless bird.",
+    accessories: ["ACC_AviatorCap", "ACC_AviatorGoggles", "ACC_PilotScarf", "ACC_BomberJacket"],
+    hat: true,
+    unlock: { type: "wave", value: 3, text: "Clear wave 3 in Time Attack" },
   },
   {
     id: "dinosaur",
@@ -151,14 +171,23 @@ export const SKINS = [
     blurb: "Sworn to protect the realm. The realm is one ice floe.",
     accessories: ["ACC_KnightHelmet", "ACC_Armor", "ACC_Shield", "ACC_KnightSword"],
     hat: true,
-    unlock: { type: "challenges", value: 5, text: "Complete 5 challenges" },
+    unlock: { type: "challenges", value: 6, text: "Complete 6 challenges" },
+  },
+  {
+    id: "sumo",
+    name: "Sumo Pebble",
+    blurb: "Undefeated champion of the floe. Very hard to tip over.",
+    accessories: ["ACC_Mawashi", "ACC_Topknot"],
+    hat: true,
+    pose: { fat: 0.2, brows: [0, 0.2] },
+    unlock: { type: "blocks", value: 1000, text: "Break 1,000 ice blocks in total" },
   },
   {
     id: "astronaut",
     name: "Astronaut Pebble",
     blurb: "Trained for zero gravity. Unprepared for slippery ice.",
     accessories: ["ACC_Bubble", "ACC_JetPack"],
-    unlock: { type: "challenges", value: 8, text: "Complete 8 challenges" },
+    unlock: { type: "challenges", value: 10, text: "Complete 10 challenges" },
   },
   {
     id: "robot",
@@ -192,6 +221,16 @@ export const SKINS = [
     unlock: { type: "round", value: 8, text: "Clear round 8 in Classic" },
   },
   {
+    id: "rainbow",
+    name: "Rainbow Pebble",
+    blurb: "Every colour at once. Leaves a little sparkle wherever it slides.",
+    accessories: ["ACC_RainbowArc"],
+    hat: true,
+    swap: { PG_Body: "PV_RainbowBody", PG_Dark: "PV_RainbowDark", PG_Belly: "PV_RainbowBelly" },
+    fx: "rainbow",
+    unlock: { type: "challenges", value: 15, text: "Complete 15 challenges" },
+  },
+  {
     id: "scientist",
     name: "Mad Scientist Pebble",
     blurb: "It's not a mistake, it's an experiment! (It was a mistake.)",
@@ -221,7 +260,7 @@ export const SKINS = [
       PG_EyeWhite: "PV_EyeDark", PG_Pupil: "PV_GlowYellow", PG_Cheek: "PV_MummyBelly",
     },
     pose: { lids: 0.3 },
-    unlock: { type: "blocks", value: 1500, text: "Break 1,500 ice blocks in total" },
+    unlock: { type: "blocks", value: 2000, text: "Break 2,000 ice blocks in total" },
   },
   {
     id: "disco",
@@ -255,18 +294,14 @@ export const SKINS = [
     unlock: { type: "lifetime", value: 500000, text: "Score 500,000 points across all games" },
   },
   {
-    id: "crystal",
+    id: "silver",
     tier: "legendary",
-    name: "Crystal Pebble",
-    blurb: "Carved from a glacier's heart. Glows a little at night.",
-    accessories: ["ACC_Crystals"],
-    hat: true,
-    swap: {
-      PG_Body: "PV_CrystalBody", PG_Dark: "PV_CrystalDark", PG_Belly: "PV_CrystalBelly", PG_Beak: "PV_CrystalBright",
-      PG_Feet: "PV_CrystalBright", PG_Cheek: "PV_CrystalBright",
-    },
-    fx: "crystal",
-    unlock: { type: "challenges", value: 14, text: "Complete every challenge" },
+    name: "Silver Pebble",
+    blurb: "Polished chrome. You can see your face in it. You look cold.",
+    accessories: [],
+    swap: { PG_Body: "PV_SilverBody", PG_Dark: "PV_SilverDark", PG_Belly: "PV_SilverBelly", PG_Beak: "PV_SilverBright", PG_Feet: "PV_SilverBright" },
+    fx: "silver",
+    unlock: { type: "score", value: 50000, text: "Score 50,000 in one game" },
   },
   {
     id: "shadow",
@@ -294,6 +329,129 @@ export const SKINS = [
     },
     fx: "lava",
     unlock: { type: "combo", value: 10, text: "Hit a x10 combo" },
+  },
+  {
+    id: "galaxy",
+    tier: "legendary",
+    name: "Galaxy Pebble",
+    blurb: "Contains multitudes. Mostly stars. Some fish.",
+    accessories: ["ACC_GalaxyRing"],
+    swap: { PG_Body: "PV_GalaxyBody", PG_Dark: "PV_GalaxyDark", PG_Belly: "PV_GalaxyBelly" },
+    fx: "galaxy",
+    unlock: { type: "challenges", value: 20, text: "Complete 20 challenges" },
+  },
+  {
+    id: "thunder",
+    tier: "legendary",
+    name: "Thunder Pebble",
+    blurb: "Brings its own weather. The forecast: shocking.",
+    accessories: ["ACC_ThunderCloud", "ACC_ThunderBolts"],
+    hat: true,
+    swap: { PG_Body: "PV_ThunderBody", PG_Dark: "PV_ThunderDark", PG_Belly: "PV_ThunderBelly" },
+    pose: { brows: [0, 0.2] },
+    fx: "electric",
+    unlock: { type: "dodges", value: 25, text: "Dodge 25 leaping fish" },
+  },
+  {
+    id: "diamond",
+    tier: "legendary",
+    name: "Diamond Pebble",
+    blurb: "Harder than any ice. Shinier than any fish. Priceless.",
+    accessories: ["ACC_Diamonds"],
+    hat: true,
+    swap: {
+      PG_Body: "PV_DiamondBody", PG_Dark: "PV_DiamondDark", PG_Belly: "PV_DiamondBelly", PG_Beak: "PV_DiamondBright",
+      PG_Feet: "PV_DiamondBright", PG_Cheek: "PV_DiamondBright",
+    },
+    fx: "diamond",
+    unlock: { type: "blocks", value: 5000, text: "Break 5,000 ice blocks in total" },
+  },
+  {
+    id: "samurai",
+    tier: "legendary",
+    name: "Samurai Pebble",
+    blurb: "Walks the way of the floe. One swing, one block.",
+    accessories: ["ACC_Kabuto", "ACC_SamuraiArmor", "ACC_Katana"],
+    hat: true,
+    pose: { lids: 0.15, brows: [0, 0.28] },
+    fx: "sakura",
+    unlock: { type: "challenges", value: 25, text: "Complete 25 challenges" },
+  },
+  {
+    id: "cyberpunk",
+    tier: "legendary",
+    name: "Cyber Pebble",
+    blurb: "Jacked into the iceberg mainframe. Firewall: literally ice.",
+    accessories: ["ACC_NeonVisor", "ACC_CyberMohawk", "ACC_CyberJacket"],
+    hat: true,
+    swap: { PG_Body: "PV_CyberBody", PG_Dark: "PV_CyberDark", PG_Belly: "PV_CyberBelly" },
+    fx: "neon",
+    unlock: { type: "taScore", value: 50000, text: "Score 50,000 in Time Attack" },
+  },
+  {
+    id: "mecha",
+    tier: "legendary",
+    name: "Mecha Titan Pebble",
+    blurb: "Fifty tonnes of battle armour. Still slips on ice.",
+    accessories: ["ACC_MechaHelmet", "ACC_MechaArmor", "ACC_MechaCannons"],
+    hat: true,
+    swap: {
+      PG_Body: "PV_MechaBody", PG_Dark: "PV_MechaDark", PG_Belly: "PV_MechaBelly", PG_Beak: "PV_MechaBeak",
+      PG_EyeWhite: "PV_EyeDark", PG_Pupil: "PV_GlowYellow",
+    },
+    fx: "steam",
+    unlock: { type: "wave", value: 7, text: "Clear wave 7 in Time Attack" },
+  },
+  {
+    id: "phoenix",
+    tier: "legendary",
+    name: "Phoenix Pebble",
+    blurb: "Falls in the sea, rises from the waves. Every single time.",
+    accessories: ["ACC_PhoenixWings", "ACC_PhoenixCrest", "ACC_PhoenixTail"],
+    hat: true,
+    swap: { PG_Body: "PV_PhoenixBody", PG_Dark: "PV_PhoenixDark", PG_Belly: "PV_PhoenixBelly", PG_Beak: "PV_PhoenixBeak", PG_Feet: "PV_PhoenixBeak" },
+    fx: "fire",
+    unlock: { type: "survival", value: 480, text: "Stay dry for 8 minutes in one game" },
+  },
+  {
+    id: "reaper",
+    tier: "legendary",
+    name: "Grim Reaper Pebble",
+    blurb: "Has come for your fish. All of them.",
+    accessories: ["ACC_ReaperRobe", "ACC_ReaperHood", "ACC_Scythe"],
+    hat: true,
+    swap: {
+      PG_Body: "PV_ReaperBody", PG_Dark: "PV_ReaperDark", PG_Belly: "PV_ReaperBelly", PG_Beak: "PV_ReaperBeak",
+      PG_Feet: "PV_ReaperDark", PG_EyeWhite: "PV_EyeDark", PG_Pupil: "PV_GlowGreenEye", PG_Cheek: "PV_ReaperFace",
+    },
+    pose: { lids: 0.25 },
+    fx: "reaper",
+    unlock: { type: "games", value: 100, text: "Play 100 games" },
+  },
+  {
+    id: "crystal",
+    tier: "legendary",
+    name: "Crystal Pebble",
+    blurb: "Carved from a glacier's heart. Glows a little at night.",
+    accessories: ["ACC_Crystals"],
+    hat: true,
+    swap: {
+      PG_Body: "PV_CrystalBody", PG_Dark: "PV_CrystalDark", PG_Belly: "PV_CrystalBelly", PG_Beak: "PV_CrystalBright",
+      PG_Feet: "PV_CrystalBright", PG_Cheek: "PV_CrystalBright",
+    },
+    fx: "crystal",
+    unlock: { type: "challenges", value: CHALLENGES.length, text: "Complete every challenge" },
+  },
+  {
+    id: "emperor",
+    tier: "legendary",
+    name: "Emperor Pebble",
+    blurb: "Rules every floe in the Antarctic. Bow, or at least waddle respectfully.",
+    accessories: ["ACC_EmperorCrown", "ACC_EmperorRobe", "ACC_Sceptre"],
+    hat: true,
+    pose: { lids: 0.2, brows: [0.004, 0] },
+    fx: "royal",
+    unlock: { type: "lifetime", value: 1000000, text: "Score 1,000,000 points across all games" },
   },
   {
     id: "alien",

@@ -297,12 +297,13 @@ export class UI {
       card.className = `challenge-card${rec?.done ? " done" : ""}${open ? "" : " locked"}`;
       card.dataset.action = open ? "start-challenge" : "locked-challenge";
       card.dataset.index = i;
+      const extras = `${c.hazards ? " · ⚠️ Hazards" : ""}${c.pickups ? " · ✨ Power-ups" : ""}`;
       card.innerHTML = `
         <span class="num">#${i + 1}</span>
         <strong>${esc(c.name)}</strong>
         <p>${esc(c.brief)}</p>
         <span class="status">${
-          !open ? "🔒 Complete more challenges" : rec?.done ? `✔ Complete · best ${rec.best.toLocaleString()}` : `${esc(objectiveText(c.objective))} · ${c.actions} swings`
+          !open ? "🔒 Complete more challenges" : rec?.done ? `✔ Complete · best ${rec.best.toLocaleString()}` : `${esc(objectiveText(c.objective))} · ${c.actions} swings${extras}`
         }</span>`;
       list.appendChild(card);
     });

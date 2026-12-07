@@ -1,5 +1,5 @@
 """
-The 25 extra penguins: their outfits (accessory meshes) and their body looks (alternate
+The first 25 extra penguins (the rest are in build_skins_more.py): their outfits (accessory meshes) and their body looks (alternate
 body materials and textures).
 
 Loaded by run.py next to build_penguin.py and called from build_penguin(), so everything
@@ -311,6 +311,8 @@ def body_looks(mats, tex_dir, feather):
     plain("PV_GlowCyanEye", "#8ff7ff", rough=0.2, emit="#3ff0ff", strength=4.0)
     plain("PV_GlowPurpleEye", "#e3b0ff", rough=0.3, emit="#c25bff", strength=4.0)
     plain("PV_GlowOrangeEye", "#ffd08a", rough=0.3, emit="#ff8a1a", strength=4.0)
+    if "more_looks" in globals():  # the second set, from build_skins_more.py
+        more_looks(body, plain, tex_dir)  # noqa: F821
     return out
 
 
@@ -1561,4 +1563,6 @@ def build_skin_accessories(col, arm, mats):
             place(A, mk, wing_matrix(s) @ Matrix.Translation((0, 0, -0.02)))
             A.bind(A.since(mk), f"wing.{'L' if s > 0 else 'R'}")
 
+    if "more_outfits" in globals():  # the second set, from build_skins_more.py
+        more_outfits(acc)  # noqa: F821
     return out
