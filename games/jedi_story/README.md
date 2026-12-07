@@ -47,12 +47,13 @@ Then open <http://localhost:8000/>, select the game in the Coming Soon section, 
 | Deflect (hold)               | L                     | DEFLECT        |
 | Drop through a thin platform | S or Down + Space     | Not available  |
 | Pause                        | Esc                   | II button      |
+| Full screen on or off        | Not available         | ⛶ button       |
 | Advance a story screen       | Space, J or Enter     | Tap the game   |
 | Skip a story screen          | Esc                   | Tap through it |
 
-Menus also work with the arrow keys, Enter and Esc. Touch controls appear automatically on touch screens, and Options can force them on or off. On a phone the game plays best held sideways.
+Menus also work with the arrow keys, Enter and Esc. Touch controls appear automatically on touch screens, and Options can force them on or off. The game plays in landscape: a phone or tablet held upright shows a prompt to turn it sideways, and turning it upright mid-level pauses the game.
 
-On phones and tablets, starting, restarting or continuing a level switches to full screen where the browser allows it. iPhone browsers don't, so the game runs in the normal window there.
+The game opens on a start screen. The tap, click or key press that leaves it switches to full screen where the browser allows it, and on phones and tablets also locks landscape. On phones and tablets, starting, restarting or continuing a level returns to full screen. On a computer, Esc leaves full screen. During play, the button next to II leaves or re-enters full screen; after leaving with it, the game stays in the window until the button is pressed again. iPhone browsers don't allow full screen, so the game runs in the normal window there and the button is hidden.
 
 ## How to play
 
@@ -234,8 +235,3 @@ games/jedi_story/
     ├── game.js         GameEngine, GameStateManager and campaign flow
     └── main.js         Starts the game
 ```
-
-## TODO
-
-- Full screen support with a start screen before the main menu
-- In mobile portrait mode, have a popup that says to rotate to landscape mode
