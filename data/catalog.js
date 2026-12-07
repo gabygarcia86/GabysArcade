@@ -26,6 +26,30 @@
 window.ARCADE_CATALOG = {
   games: [
     {
+      folder: "break_the_ice",
+      title: "Coming Soon - Break The Ice",
+      description:
+        "Tilt your phone to keep Pebble the penguin balanced on a floating ice floe while you smash the blocks out from under it. Classic, Time Attack and 14 challenges.",
+      categories: ["Arcade", "Puzzle"],
+      tags: [
+        "3d",
+        "penguin",
+        "ice",
+        "arctic",
+        "tilt",
+        "gyro",
+        "physics",
+        "balance",
+        "combos",
+        "challenges",
+        "leaderboard",
+        "mobile",
+        "touch",
+        "keyboard",
+      ],
+      added: "2026-12-07",
+    },
+    {
       folder: "droid_chomp",
       title: "Coming Soon - Droid Chomp",
       description:

@@ -43,7 +43,7 @@ The game is **Coming Soon**: its `<title>` starts with "Coming Soon", so the arc
 | **Multiplayer** | Online 1-v-1 against real players (needs Supabase, see below). |
 | **My Droid Collection** | Up to 12 saved droids. Pick which one you take into battle. |
 | **Player Profile** | Account, level, statistics and match history. |
-| **Settings** | Graphics quality (Low, Medium, High, Ultra or Auto), volume, controls, full screen. |
+| **Settings** | Graphics quality (Low, Medium, High, Ultra or Auto), volume, controls, touch layout, full screen. |
 
 ### Controls
 
@@ -52,6 +52,7 @@ The game is **Coming Soon**: its `<title>` starts with "Coming Soon", so the arc
 | Move | W A S D | Left stick |
 | Aim | Mouse (click the arena to lock the pointer) | Right stick or drag |
 | Fire weapon 1 / 2 | Left / right mouse button (or J / K) | Fire buttons |
+| Auto fire (both weapons nonstop) | — | AUTO button (tap to switch on or off) |
 | Boost | Shift | Boost button |
 | Special ability | Space | Special button |
 | Reload | R | Reload button |
@@ -59,6 +60,10 @@ The game is **Coming Soon**: its `<title>` starts with "Coming Soon", so the arc
 | Full screen | F | Full-screen button (top right, next to pause) |
 
 The game goes full screen on the first tap (turn that off in Settings). On a phone held upright it asks you to rotate.
+
+On touch screens, aim assist locks on over a wider angle than with a mouse, and **Camera follows target** (Settings, on by default) turns the camera toward an enemy that's roughly ahead while you move, and makes your shots lead a moving target. It backs off while you use the aim stick or drag to look. With **AUTO** on, you can steer with one thumb and let the droid keep shooting. Auto fire uses energy like normal shots, so it leaves less for boost and specials.
+
+**Settings > Touch controls > Edit layout** opens the layout editor: drag any button or stick to a new place, tap one and use − / + to resize it, then press **SAVE** (or **CANCEL**, or **DEFAULTS** to start over). **Button size** and **Button opacity** change every control at once.
 
 ### Credits
 

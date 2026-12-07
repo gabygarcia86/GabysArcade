@@ -4,6 +4,8 @@
  *
  * Desktop: WASD/arrows move, mouse aims, left click weapon 1, right click weapon 2,
  *          Space special, Shift boost, R reload, Esc pause.
+ * Touch:   the AUTO button toggles auto fire (both weapons fire nonstop), so one thumb
+ *          can move while the other aims.
  */
 import { Settings } from "../core/settings.js";
 import { $ } from "../utilities/dom.js";
@@ -23,6 +25,7 @@ export class Input {
     this.sticks = {};
     this.handlers = [];
     this.onPauseRequest = null;
+    this.autoFire = false;
   }
 
   on(target, evt, fn, opts) {
@@ -137,6 +140,22 @@ export class Input {
     hold("#t-boost", (v) => { this.touch.boost = v; });
     hold("#t-special", (v) => { if (v) this.edges.special = true; });
     hold("#t-reload", (v) => { if (v) this.edges.reload = true; });
+    // auto fire: a toggle, remembered between matches
+    const auto = $("#t-auto", root);
+    const showAuto = () => {
+      auto.classList.toggle("on", this.autoFire);
+      auto.setAttribute("aria-pressed", String(this.autoFire));
+      auto.textContent = this.autoFire ? "AUTO ON" : "AUTO";
+    };
+    this.autoFire = !!Settings.get().autoFire;
+    showAuto();
+    this.on(auto, "pointerdown", (e) => {
+      e.preventDefault();
+      this.autoFire = !this.autoFire;
+      Settings.set({ autoFire: this.autoFire });
+      showAuto();
+    });
+    this.on(auto, "contextmenu", (e) => e.preventDefault());
     // free look: drag anywhere on the canvas's right half
     let lookId = null, lx = 0, ly = 0;
     this.on(this.canvas, "pointerdown", (e) => {
@@ -197,12 +216,15 @@ export class Input {
       move: [mx, my],
       yawD, pitchD,
       fire: [this.mouse[0] || this.touch.fire[0] || k.has("KeyJ"), this.mouse[1] || this.touch.fire[1] || k.has("KeyK")],
+      autoFire: this.usingTouch && this.autoFire,
       boost: k.has("ShiftLeft") || k.has("ShiftRight") || this.touch.boost,
       special: this.edges.special,
       reload: this.edges.reload,
       pause: this.edges.pause,
       aimStick: this.usingTouch && Math.hypot(this.touch.aim[0], this.touch.aim[1]) > 0.15,
     };
+    out.aiming = out.aimStick || Math.abs(lookX) + Math.abs(lookY) > 0.5;
+    if (out.autoFire) out.fire = [true, true];
     this.edges = { special: false, reload: false, pause: false };
     return out;
   }

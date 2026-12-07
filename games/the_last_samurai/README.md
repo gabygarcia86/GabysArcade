@@ -76,13 +76,14 @@ puts everything back.
   blades and lightning storms). Each has a cinematic introduction and finishing sequence.
 - **Combat**: light combos (3 hits, up to 5 with upgrades) with input buffering, heavy attacks
   that break guards and armour, sprint thrusts, plunging jump attacks, auto-targeting with
-  lunges, lock-on, blocking, perfect parries with counter windows, i-frame dodges with "perfect
+  lunges, lock-on, blocking (stops every attack for no damage), perfect parries with counter
+  windows, dodge rolls that take no damage, with "perfect
   dodge" slow motion, hitstop, camera shake, sword trails, sparks and weapon clashes. Silent
   strikes defeat unaware enemies from behind.
 - **Five enemy types** (samurai, ninja, heavy samurai, sumo, elite) on a state machine: patrol,
   investigate noises, chase, circle, attack, block, dodge, stagger and recover. An attack-token
   director stops them all swinging at once. Wind-ups show a white glint (parry it) or a red
-  flash (unblockable: dodge or jump).
+  flash (can't be parried: block or dodge it).
 - **Destruction**: crates, barrels, explosive barrels (chain reactions), pots, lanterns,
   fences, dummies, carts, chests, sheds, barricades and weapon racks shatter into pooled debris.
   Bamboo can be cut, and the top topples away from the blade.
@@ -251,5 +252,3 @@ current chapter. Settings > Reset progress clears it.
 
 ## TODO
 
-- Blocking stops all attacks no matter what and the user takes zero damage when blocking
-- The first boss is slightly too difficult and almost impossible to beat, just make him slightly easier to beat

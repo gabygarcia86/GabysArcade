@@ -11,7 +11,7 @@ export const UPGRADES = [
   // Defense
   { id: 'vitality', cat: 'defense', name: 'Iron Body', desc: 'Maximum health +15 per rank.', max: 5 },
   { id: 'armor', cat: 'defense', name: 'Hardened Armor', desc: 'Incoming damage -6% per rank.', max: 4 },
-  { id: 'guard', cat: 'defense', name: 'Steady Guard', desc: 'Blocking stops 5% more damage per rank and the parry window widens.', max: 4 },
+  { id: 'guard', cat: 'defense', name: 'Steady Guard', desc: 'The parry window widens with each rank.', max: 4 },
   // Agility
   { id: 'fleet', cat: 'agility', name: 'Fleet Foot', desc: 'Movement speed +5% per rank.', max: 4 },
   { id: 'windstep', cat: 'agility', name: 'Wind Step', desc: 'Dodge distance +12% per rank.', max: 3 },
