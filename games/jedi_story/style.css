@@ -244,6 +244,38 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   user-select: text; -webkit-user-select: text;
 }
 
+/* Phones: the menus scale with the game view, which leaves these too small to read or tap.
+   max() sets a floor in real pixels, so tablets keep their larger sizes. The options column
+   scrolls, fading out at the bottom to show there is more below. */
+@media (pointer: coarse) {
+  .custom { grid-template-columns: 40% 1fr; gap: .6em; }
+  .custom-preview { gap: max(6px, .35em); }
+  .custom-preview .anim-chips { gap: 5px; }
+  .custom-preview .anim-chips .chip { font-size: max(12px, .8em); padding: 0 .7em; min-height: max(30px, 2em); }
+  .custom-summary { font-size: max(10px, .7em); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .custom-actions { flex-wrap: nowrap; gap: 8px; }
+  .custom-actions .btn { flex: 1; min-width: 0; min-height: max(42px, 2.6em); padding: .4em .5em; font-size: max(14px, 1em); white-space: nowrap; }
+
+  .custom-opts {
+    gap: 6px;
+    padding: 0 10px 3em 2px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: auto;
+    scrollbar-color: var(--line-strong) rgba(120, 190, 255, .12);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+  }
+  .custom-opts::-webkit-scrollbar { width: 6px; }
+  .custom-opts::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+  .custom-opts .opt-title { font-size: max(12px, .75em); margin-top: 8px; margin-bottom: 4px; }
+  .custom-opts .chips { gap: 6px; }
+  .custom-opts .chip { font-size: max(15px, .9em); padding: 0 .75em; min-height: max(38px, 2.4em); gap: .45em; }
+  .custom-opts .swatch { width: 1.1em; height: 1.1em; }
+  /* 16px stops iPhones zooming the page in when the name box is tapped. */
+  .custom-opts .name-input { font-size: max(16px, .9em); min-height: max(40px, 2.4em); }
+}
+
 /* Options */
 .opt-row { display: grid; grid-template-columns: 11em 1fr; align-items: center; gap: .8em; padding: .28em 0; font-size: .9em; }
 .opt-row input[type=range] { width: 100%; accent-color: #6db9ff; }
@@ -352,18 +384,115 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   font-size: calc(40 * var(--unit));
 }
 
-#touch-pause {
+/* Full screen and pause, side by side in the top-right corner. */
+#touch-top {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
   right: max(8px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+#touch-top button {
   width: 46px; height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   border: 2px solid rgba(170, 215, 255, .55);
   background: rgba(10, 20, 40, .55);
   color: #eaf4ff;
   font: 800 15px var(--font);
   pointer-events: auto;
+  touch-action: manipulation;
 }
+#touch-top button[hidden] { display: none; }
+#touch-fullscreen svg {
+  width: 22px; height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#touch-fullscreen .fs-exit, #touch-fullscreen.on .fs-enter { display: none; }
+#touch-fullscreen.on .fs-exit { display: block; }
+
+/* ---------- Start screen ---------- */
+.splash { cursor: pointer; }
+.splash-prompt {
+  margin: 1.4em 0 .4em;
+  font-size: 1.5em;
+  font-weight: 800;
+  letter-spacing: .22em;
+  color: var(--gold);
+  text-shadow: 0 0 .6em rgba(255, 200, 80, .5);
+  animation: blink 1.4s ease-in-out infinite;
+}
+.splash-note { margin: 0; color: var(--muted); font-size: .85em; letter-spacing: .08em; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- Rotate-to-landscape prompt (phones and tablets held upright) ---------- */
+#rotate { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff8, transparent),
+      radial-gradient(1px 1px at 70% 15%, #fff6, transparent),
+      radial-gradient(1.5px 1.5px at 85% 60%, #fff7, transparent),
+      radial-gradient(1px 1px at 35% 80%, #fff5, transparent),
+      radial-gradient(1px 1px at 55% 45%, #fff4, transparent),
+      radial-gradient(circle at 50% 35%, #12204a, var(--bg) 70%);
+  }
+}
+.rotate-card {
+  max-width: 340px;
+  padding: 28px 22px 24px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 0 40px rgba(60, 130, 255, .3);
+}
+.rotate-card h2 {
+  margin: 22px 0 10px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 .5em rgba(255, 200, 80, .45);
+}
+.rotate-card p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.rotate-phone {
+  width: 64px; height: 112px;
+  margin: 6px auto 0;
+  padding: 8px 5px;
+  border: 4px solid var(--line-strong);
+  border-radius: 14px;
+  background: #0b1228;
+  animation: turn 2.6s ease-in-out infinite;
+}
+.rotate-screen {
+  width: 100%; height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 40%, #2c6fd0, #0a1a3a);
+}
+.rotate-screen svg {
+  width: 40px; height: 40px;
+  filter: drop-shadow(0 0 4px #6db9ff);
+  animation: unturn 2.6s ease-in-out infinite;
+}
+@keyframes turn { 0%, 20% { transform: rotate(0deg); } 45%, 75% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@keyframes unturn { 0%, 20% { transform: rotate(0deg); } 45%, 75% { transform: rotate(90deg); } 100% { transform: rotate(0deg); } }
 
 /* Portrait phones: put the game up top and let the controls sit under it. */
 @media (orientation: portrait) {
@@ -374,9 +503,9 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   #touch-move .touch-btn { width: min(84px, calc(153 * var(--unit))); height: min(84px, calc(153 * var(--unit))); }
   #touch-actions { right: max(14px, env(safe-area-inset-right)); }
   #touch-move, #touch-actions { bottom: max(14px, env(safe-area-inset-bottom)); }
-  #touch-pause { top: calc(env(safe-area-inset-top, 0px) + 56.25vw + 10px); }
+  #touch-top { top: calc(env(safe-area-inset-top, 0px) + 56.25vw + 10px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen { animation: none; }
+  .screen, .splash-prompt, .rotate-phone, .rotate-screen svg { animation: none; }
 }

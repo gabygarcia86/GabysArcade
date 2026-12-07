@@ -272,3 +272,5 @@ The tests cover the catalog and rewards, build validation, the combat simulation
 | A 3D model doesn't appear | Serve the folder from a web server (not `file://`), and check the browser console. |
 
 ## TODO
+
+- Auto fire toggle on mobile UI

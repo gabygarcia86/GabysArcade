@@ -223,6 +223,10 @@
     return node;
   }
 
+  // How many game units the customization preview fits into its height and its width.
+  const PREVIEW_TALL = 100;
+  const PREVIEW_WIDE = 120;
+
   const CONTROLS = [
     ["Move", "A / D or Left / Right", "Arrow buttons"],
     ["Jump (hold for height)", "Space", "JUMP"],
@@ -337,6 +341,33 @@
       b.type = "button";
       b.addEventListener("click", onClick);
       return b;
+    }
+
+    // ---------- Start screen ----------
+
+    // The first tap, click or key press goes full screen and opens the main menu.
+    // Browsers only allow full screen and audio after a press like this one.
+    showSplash() {
+      const { game } = this;
+      const s = el("div", "screen start splash");
+      s.append(el("div", "logo-spacer"));
+      s.append(el("p", "splash-prompt", game.touchActive ? "TAP TO BEGIN" : "CLICK OR PRESS ANY KEY TO BEGIN"));
+      s.append(el("p", "splash-note", game.touchActive ? "Plays in full screen and landscape." : "Plays in full screen. Press Esc to leave it."));
+      let done = false;
+      const begin = (event) => {
+        if (done || this.screen !== s) return;
+        if (event && event.type === "keydown" && ["Tab", "Escape"].includes(event.code)) return;
+        done = true;
+        window.removeEventListener("keydown", begin);
+        if (event) event.preventDefault();
+        game.audio.unlock();
+        game.enterFullscreen(true);
+        this.showMain();
+      };
+      // click, not pointerdown: a touch only counts as a user gesture once the finger lifts.
+      s.addEventListener("click", begin);
+      window.addEventListener("keydown", begin);
+      this.show(s);
     }
 
     // ---------- Main menu ----------
@@ -485,11 +516,11 @@
       const preview = el("div", "custom-preview");
       const canvas = el("canvas");
       preview.append(canvas);
-      const anims = el("div", "chips");
+      const anims = el("div", "chips anim-chips");
       preview.append(anims);
-      const summary = el("div", "opt-title");
+      const summary = el("div", "opt-title custom-summary");
       preview.append(summary);
-      const row = el("div", "row");
+      const row = el("div", "row custom-actions");
       const saveAndLeave = () => {
         jedi.name = JediCustomization.cleanName(nameInput.value);
         game.setJedi(jedi);
@@ -632,9 +663,14 @@
         g.addColorStop(1, "#050812");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
+        // The Jedi as big as the frame allows, left of center so a thrust has room. In a tall frame
+        // the figure sits in the middle rather than at the bottom under empty space.
+        const scale = Math.min(h / PREVIEW_TALL, w / PREVIEW_WIDE);
+        const footX = w * 0.38;
+        const footY = Math.min(h * 0.93, h * 0.5 + 48 * scale);
         ctx.fillStyle = "rgba(124,200,255,.12)";
         ctx.beginPath();
-        ctx.ellipse(w * 0.42, h * 0.84, w * 0.34, h * 0.04, 0, 0, J.TAU);
+        ctx.ellipse(w * 0.46, footY, w * 0.38, Math.min(h * 0.035, 4 * scale), 0, 0, J.TAU);
         ctx.fill();
 
         let anim = state.anim;
@@ -651,9 +687,8 @@
         const c = Math.cos(turn);
         const facing = c >= 0 ? 1 : -1;
         const squeeze = Math.max(0.3, Math.abs(c));
-        const scale = Math.min(h / 105, w / 125) * 0.8;
         ctx.save();
-        ctx.translate(w * 0.42, h * 0.84);
+        ctx.translate(footX, footY);
         ctx.scale(scale * squeeze * facing, scale);
         Art.jedi(ctx, state.skin, state.saber, 0, 0, 1, p, t, anim === "run" ? 0.8 : Math.sin(t * 1.3) * 0.1);
         ctx.restore();

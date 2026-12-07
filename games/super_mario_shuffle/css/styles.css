@@ -505,21 +505,36 @@ body.in-game #hud-buttons {
     display: none;
   }
 }
+/* Phones held sideways: logo and menu side by side. The buttons size off the screen height so all
+   six fit, and the right padding keeps the menu clear of the sound and full screen buttons. */
 @media (max-height: 520px) and (orientation: landscape) {
   #screen-menu {
     flex-direction: row;
     gap: 4vw;
+    padding-right: calc(12px + var(--safe-right) + 104px);
   }
   #screen-menu .logo.big {
-    font-size: clamp(34px, 11vh, 64px);
+    font-size: clamp(30px, 10vh, 60px);
   }
   .menu-wrap {
-    width: min(360px, 46vw);
-    gap: 8px;
+    width: min(340px, 42vw);
+    gap: clamp(6px, 2vh, 10px);
   }
   .menu-wrap .btn {
-    min-height: 44px;
-    font-size: 18px;
+    min-height: clamp(34px, 10.5vh, 50px);
+    padding: 0 14px;
+    gap: 8px;
+    font-size: clamp(14px, 4.4vh, 19px);
+    box-shadow: 0 4px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.4);
+  }
+  .menu-wrap .btn .ico {
+    width: 1.3em;
+    height: 1.3em;
+  }
+  .menu-wrap .btn.arcade-btn {
+    margin-top: 2px;
+    min-height: clamp(30px, 9vh, 44px);
+    font-size: clamp(12px, 3.8vh, 16px);
   }
 }
 
@@ -1795,6 +1810,8 @@ body.in-game #hud-buttons {
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 6px 10px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   touch-action: none;
+  /* Holding a card opens its details, so iPhones mustn't show their own image menu. */
+  -webkit-touch-callout: none;
   transition: box-shadow 0.15s, filter 0.15s;
 }
 .card > img.face {
@@ -2055,6 +2072,34 @@ body.in-game #hud-buttons {
   transform: translateY(-14px) scale(1.04);
   box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(255, 255, 255, 0.85);
   z-index: 3;
+}
+/* The details button on the selected hand card. Only short screens show it: elsewhere the
+   strip above the hand has a Details button. */
+.hand .card .card-info {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font: 900 15px/1 Georgia, "Times New Roman", serif;
+  font-style: italic;
+  box-shadow: 0 2px 0 var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* A bigger target than it looks. */
+.hand .card .card-info::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 .hand .card.unplayable {
   filter: grayscale(0.6) brightness(0.7);
@@ -2448,6 +2493,9 @@ body.in-game #hud-buttons {
   }
   .sel-strip {
     display: none;
+  }
+  .hand .card .card-info {
+    display: grid;
   }
   .action-zone .btn {
     min-height: 38px;

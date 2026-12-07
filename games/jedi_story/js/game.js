@@ -86,6 +86,21 @@
       this.scoreRight = W - 66;
 
       this.input.bindTouch(() => this.pause());
+      document.getElementById("touch-fullscreen").addEventListener("click", () => this.toggleFullscreen());
+      const onFullscreenChange = () => {
+        this.updateFullscreenButton();
+        this.resize();
+      };
+      document.addEventListener("fullscreenchange", onFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+      this.updateFullscreenButton();
+      // Turning a phone upright mid-level pauses the game behind the rotate prompt.
+      const portrait = window.matchMedia("(orientation: portrait) and (pointer: coarse)");
+      const onOrientation = () => {
+        if (portrait.matches) this.pause();
+      };
+      if (portrait.addEventListener) portrait.addEventListener("change", onOrientation);
+      else if (portrait.addListener) portrait.addListener(onOrientation);
       this.canvas.addEventListener("pointerdown", () => { this.tapped = true; });
       window.addEventListener("resize", () => this.resize());
       window.addEventListener("orientationchange", () => this.resize());
@@ -127,7 +142,7 @@
       this.applyQuality();
       this.resize();
       this.states.menu();
-      this.ui.showMain();
+      this.ui.showSplash();
       this.audio.playMusic("menu");
       requestAnimationFrame((time) => this.loop(time));
     }
@@ -158,23 +173,61 @@
     // While it's hidden the score stays where it was.
     placeScore() {
       if (this.touchRoot.hidden) return;
-      const button = document.getElementById("touch-pause").getBoundingClientRect();
+      const button = document.getElementById("touch-top").getBoundingClientRect();
       const stage = this.stage.getBoundingClientRect();
       const unit = stage.width / W;
       const overHud = button.top < stage.top + 60 * unit && button.bottom > stage.top; // The HUD's top 60 units.
       this.scoreRight = overHud ? Math.min(W - 66, (button.left - stage.left) / unit - 10) : W - 66;
     }
 
-    // Browsers only allow this just after a tap, so call it as soon as a start button is pressed.
-    enterFullscreen() {
-      if (!this.touchQuery.matches) return;
-      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    get isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+
+    get canFullscreen() {
+      const root = document.documentElement;
+      return !!(root.requestFullscreen || root.webkitRequestFullscreen); // iPhones only allow fullscreen video.
+    }
+
+    // Browsers only allow this just after a tap, click or key press, so call it as soon as one lands.
+    // Once the player leaves full screen with the in-game button, only `force` brings it back.
+    enterFullscreen(force = false) {
+      // Starting a level only does this on phones and tablets. The start screen and the
+      // in-game button pass `force` and work everywhere.
+      if (!this.touchQuery.matches && !force) return;
+      if (this.fullscreenOptOut && !force) return;
+      if (this.isFullscreen || !this.canFullscreen) return;
+      this.fullscreenOptOut = false;
       // The whole page, because the touch controls sit outside the stage.
       const root = document.documentElement;
       const request = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (!request) return; // iPhones only allow fullscreen video.
       // The prefixed version returns no promise. If refused, the game runs in the normal window.
-      Promise.resolve(request.call(root, { navigationUI: "hide" })).catch(() => {});
+      try {
+        Promise.resolve(request.call(root, { navigationUI: "hide" }))
+          .then(() => {
+            if (screen.orientation && screen.orientation.lock) return screen.orientation.lock("landscape");
+          })
+          .catch(() => {});
+      } catch (error) {
+        /* refused */
+      }
+    }
+
+    toggleFullscreen() {
+      if (this.isFullscreen) {
+        this.fullscreenOptOut = true;
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      } else {
+        this.enterFullscreen(true);
+      }
+    }
+
+    // The in-game button shows "expand" in a window and "shrink" in full screen.
+    updateFullscreenButton() {
+      const button = document.getElementById("touch-fullscreen");
+      button.hidden = !this.canFullscreen;
+      const on = this.isFullscreen;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
     }
 
     applyQuality() {

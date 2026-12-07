@@ -2,7 +2,7 @@
 
 A 2D side-scrolling lightsaber platformer. Build your own Jedi and cross ten worlds, from a burning Jedi Temple to the Emperor's throne room on Exegol, with a boss fight every second level.
 
-Built with HTML5 Canvas 2D, the Web Audio API and vanilla JavaScript. There are no libraries and no build step. Every character, planet, effect, sound and music cue is generated in code, apart from the site icons in `icon/` and the music tracks in `assets/audio/` for the menu, opening crawl, boss fights and ending. The menus use the arcade's Oxanium font when it's available.
+Built with HTML5 Canvas 2D, the Web Audio API and vanilla JavaScript. There are no libraries and no build step. Every character, planet, effect, sound and music cue is generated in code, apart from the site icons in `icon/`, the music tracks in `assets/audio/` for the menu, opening crawl, boss fights and ending, and Master Gale Garcian's dialogue portrait, which is the arcade's shared `assets/images/Gale.jpg`. Other portraits can use a picture too: add the speaker and path to `PORTRAITS` in `js/characters.js`. The menus use the arcade's Oxanium font when it's available.
 
 This is a free, non-commercial fan project. Star Wars and its names and characters belong to Lucasfilm Ltd. and The Walt Disney Company, and this game isn't affiliated with or endorsed by them.
 
@@ -47,12 +47,13 @@ Then open <http://localhost:8000/>, select the game in the Coming Soon section, 
 | Deflect (hold)               | L                     | DEFLECT        |
 | Drop through a thin platform | S or Down + Space     | Not available  |
 | Pause                        | Esc                   | II button      |
+| Full screen on or off        | Not available         | ⛶ button       |
 | Advance a story screen       | Space, J or Enter     | Tap the game   |
 | Skip a story screen          | Esc                   | Tap through it |
 
-Menus also work with the arrow keys, Enter and Esc. Touch controls appear automatically on touch screens, and Options can force them on or off. On a phone the game plays best held sideways.
+Menus also work with the arrow keys, Enter and Esc. Touch controls appear automatically on touch screens, and Options can force them on or off. The game plays in landscape: a phone or tablet held upright shows a prompt to turn it sideways, and turning it upright mid-level pauses the game.
 
-On phones and tablets, starting, restarting or continuing a level switches to full screen where the browser allows it. iPhone browsers don't, so the game runs in the normal window there.
+The game opens on a start screen. The tap, click or key press that leaves it switches to full screen where the browser allows it, and on phones and tablets also locks landscape. On phones and tablets, starting, restarting or continuing a level returns to full screen. On a computer, Esc leaves full screen. During play, the button next to II leaves or re-enters full screen; after leaving with it, the game stays in the window until the button is pressed again. iPhone browsers don't allow full screen, so the game runs in the normal window there and the button is hidden.
 
 ## How to play
 
@@ -234,8 +235,3 @@ games/jedi_story/
     ├── game.js         GameEngine, GameStateManager and campaign flow
     └── main.js         Starts the game
 ```
-
-## TODO
-
-- Full screen support with a start screen before the main menu
-- In mobile portrait mode, have a popup that says to rotate to landscape mode

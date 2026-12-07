@@ -61,6 +61,7 @@ export class BoardUI {
   }
 
   unmount() {
+    this.cancelLongPress();
     if (this.offUpdate) this.offUpdate();
     if (this.offPresence) this.offPresence();
     if (this.offStatus) this.offStatus();
@@ -103,6 +104,7 @@ export class BoardUI {
     this.$.deck.style.backgroundImage = `url("${encodeURI(this.db.backs.character)}")`;
     r.onclick = (e) => this.onClick(e);
     r.onpointerdown = (e) => this.onPointerDown(e);
+    r.oncontextmenu = (e) => this.onContextMenu(e);
     document.body.classList.toggle("no-badges", !Settings.get().showBadges);
 
     this.logDrawer = document.createElement("aside");
@@ -554,7 +556,9 @@ export class BoardUI {
           if (this.selected === c.uid) cls.push("selected");
           if (eligible) cls.push(eligible.has(c.uid) ? "eligible" : "unplayable");
           else if (this.canEditDraft() && this.draft.length < 2 && !this.rules.legalPlacements(dv, this.you, c).length) cls.push("unplayable");
-          return `<div class="${cls.join(" ")}" data-uid="${c.uid}" data-hand="1" role="button" tabindex="0" aria-label="${esc(d.name)}: ${esc(d.description)}"><img class="face" src="${this.art(c.id)}" alt="" draggable="false"></div>`;
+          // Where the selection strip is hidden (short screens), this is the way to the details.
+          const info = this.selected === c.uid ? `<button class="card-info" type="button" data-act="info" data-uid="${c.uid}" aria-label="Details: ${esc(d.name)}">i</button>` : "";
+          return `<div class="${cls.join(" ")}" data-uid="${c.uid}" data-hand="1" role="button" tabindex="0" aria-label="${esc(d.name)}: ${esc(d.description)}"><img class="face" src="${this.art(c.id)}" alt="" draggable="false">${info}</div>`;
         })
         .join("");
     }
@@ -770,13 +774,83 @@ export class BoardUI {
         }
         return;
       case "info":
-        return this.showCard({ id: el.dataset.id });
+        return this.showCard(el.dataset.uid ? { uid: el.dataset.uid } : { id: el.dataset.id });
       default:
     }
   }
 
+  // ---------------------------------------------------------------- card details by holding
+  // Holding any card for a moment (or right-clicking it) opens its details, since a tap on a
+  // hand card selects it for play instead.
+  cardUnder(target) {
+    const cardEl = target.closest(".card");
+    if (!cardEl || !cardEl.dataset.uid || target.closest("[data-act]")) return null;
+    const chip = target.closest(".chip");
+    return { uid: cardEl.dataset.uid, chip: chip ? chip.dataset.uid : null };
+  }
+
+  openHeldCard(hit, { held = false } = {}) {
+    this.cancelLongPress();
+    this.longPressed = true;
+    if (held) {
+      if (navigator.vibrate) navigator.vibrate(12);
+      // Lifting the finger still makes a tap, aimed at whatever is now under it: the details
+      // window's backdrop would close it, and a hand card would be selected. Swallow that one tap.
+      const swallow = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      const lifted = () => {
+        window.removeEventListener("pointerup", lifted, true);
+        window.removeEventListener("pointercancel", lifted, true);
+        setTimeout(() => window.removeEventListener("click", swallow, true), 400);
+      };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      window.addEventListener("pointerup", lifted, true);
+      window.addEventListener("pointercancel", lifted, true);
+    }
+    this.showCard(hit);
+  }
+
+  startLongPress(e) {
+    this.cancelLongPress();
+    this.longPressed = false;
+    const hit = this.cardUnder(e.target);
+    if (!hit || e.button > 0) return;
+    const start = { x: e.clientX, y: e.clientY };
+    const move = (ev) => {
+      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 10) this.cancelLongPress();
+    };
+    const end = () => this.cancelLongPress();
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    const timer = setTimeout(() => this.openHeldCard(hit, { held: true }), 450);
+    this.longPressCancel = () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+  }
+
+  cancelLongPress() {
+    if (this.longPressCancel) this.longPressCancel();
+    this.longPressCancel = null;
+  }
+
+  onContextMenu(e) {
+    const hit = this.cardUnder(e.target);
+    if (!hit) return;
+    e.preventDefault();
+    // Phones fire this on a long-press too, after the timer may already have opened the card.
+    if (!this.longPressed) this.openHeldCard(hit);
+  }
+
   // ---------------------------------------------------------------- drag and drop
   onPointerDown(e) {
+    this.startLongPress(e);
+    if (e.target.closest("[data-act]")) return;
     const cardEl = e.target.closest(".hand .card");
     if (!cardEl || e.button > 0) return;
     const uid = cardEl.dataset.uid;
@@ -787,6 +861,7 @@ export class BoardUI {
     let ghost = null;
     let hover = null;
     const move = (ev) => {
+      if (this.longPressed) return cleanup();
       const dx = ev.clientX - start.x;
       const dy = ev.clientY - start.y;
       if (!ghost) {

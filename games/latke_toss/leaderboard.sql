@@ -18,14 +18,15 @@ create table if not exists public.latke_toss_scores (
   constraint nickname_trimmed check (nickname = btrim(nickname)),
   constraint nickname_printable check (nickname !~ '[[:cntrl:]]'),
   -- Generous on purpose: streak tiers, dreidel boosts and the Final Fry all stack.
-  constraint score_range check (score between 1 and 100000000)
+  constraint score_range check (score between 1 and 1000000000)
 );
 
--- Tables made before the streak tiers allowed scores only up to 1,000,000. This raises
--- the cap on an existing table too (and is harmless on a new one).
+-- Older tables capped scores lower (1,000,000, then 100,000,000). This raises the cap on an
+-- existing table too (and is harmless on a new one). The column is an integer, so the cap
+-- can't go past 2,147,483,647 without changing it to bigint.
 alter table public.latke_toss_scores drop constraint if exists score_range;
 alter table public.latke_toss_scores
-  add constraint score_range check (score between 1 and 100000000);
+  add constraint score_range check (score between 1 and 1000000000);
 
 -- Keeps each difficulty's top 10 query fast as the table grows.
 create index if not exists latke_toss_scores_rank_idx

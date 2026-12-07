@@ -1277,6 +1277,21 @@
       torso: bossTorso({ robe: "#d8caae", long: 26, belt: "#5b3d24" }) },
   };
 
+  // ---------- Portrait pictures ----------
+
+  // Dialogue portraits that use a picture instead of the drawn bust, keyed by speaker id.
+  // Paths are from games/jedi_story/index.html. Square pictures fit best.
+  const PORTRAITS = {
+    mentor: "../../assets/images/Gale.jpg",
+  };
+  const portraitImages = {};
+  for (const [who, src] of Object.entries(PORTRAITS)) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+    portraitImages[who] = img;
+  }
+
   // ---------- Public drawing API ----------
 
   const Art = {
@@ -1324,14 +1339,25 @@
       return { x: x + lx * facing, y: y + ly };
     },
 
-    // A head-and-shoulders picture for dialogue boxes.
+    // A head-and-shoulders picture for dialogue boxes. A speaker in PORTRAITS shows that image
+    // once it has loaded, and the drawn bust until then or if it fails.
     bust(ctx, who, x, y, size, t, jedi) {
+      const sith = ["maul", "dooku", "ventress", "vader", "palpatine", "shadow"].includes(who);
+      const photo = portraitImages[who];
+      if (photo && photo.complete && photo.naturalWidth) {
+        // Crop to a centered square, so a picture that isn't square isn't stretched.
+        const side = Math.min(photo.naturalWidth, photo.naturalHeight);
+        ctx.drawImage(photo, (photo.naturalWidth - side) / 2, (photo.naturalHeight - side) / 2, side, side, x, y, size, size);
+        ctx.strokeStyle = sith ? "#ff5a55" : "#7cc8ff";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y, size, size);
+        return;
+      }
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, size, size);
       ctx.clip();
       const grd = ctx.createLinearGradient(x, y, x, y + size);
-      const sith = ["maul", "dooku", "ventress", "vader", "palpatine", "shadow"].includes(who);
       grd.addColorStop(0, sith ? "#3a0a10" : "#123058");
       grd.addColorStop(1, sith ? "#110306" : "#071426");
       ctx.fillStyle = grd;
