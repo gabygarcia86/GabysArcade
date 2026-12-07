@@ -1810,6 +1810,8 @@ body.in-game #hud-buttons {
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 6px 10px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   touch-action: none;
+  /* Holding a card opens its details, so iPhones mustn't show their own image menu. */
+  -webkit-touch-callout: none;
   transition: box-shadow 0.15s, filter 0.15s;
 }
 .card > img.face {
@@ -2070,6 +2072,34 @@ body.in-game #hud-buttons {
   transform: translateY(-14px) scale(1.04);
   box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(255, 255, 255, 0.85);
   z-index: 3;
+}
+/* The details button on the selected hand card. Only short screens show it: elsewhere the
+   strip above the hand has a Details button. */
+.hand .card .card-info {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font: 900 15px/1 Georgia, "Times New Roman", serif;
+  font-style: italic;
+  box-shadow: 0 2px 0 var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* A bigger target than it looks. */
+.hand .card .card-info::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 .hand .card.unplayable {
   filter: grayscale(0.6) brightness(0.7);
@@ -2463,6 +2493,9 @@ body.in-game #hud-buttons {
   }
   .sel-strip {
     display: none;
+  }
+  .hand .card .card-info {
+    display: grid;
   }
   .action-zone .btn {
     min-height: 38px;

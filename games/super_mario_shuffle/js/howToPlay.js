@@ -55,6 +55,7 @@ export function renderHowTo(container, db, { audio } = {}) {
       title: "6. Play 2 cards face down",
       text: `<p>Every round, <b>both players secretly play exactly 2 cards</b> at the same time.</p>
         <ul><li>Tap a card in your hand, then tap a glowing spot. Or drag it there.</li>
+        <li>To read a card, hold your finger on it (or right-click it on a computer). On a phone held sideways, you can also tap the <b>i</b> on the card you've picked.</li>
         <li>Characters go in an empty slot. Power-Ups go on one of your characters.</li>
         <li>Changed your mind? Tap a planned card to take it back, then tap <b>LOCK IN</b>.</li>
         <li>Your opponent sees only card backs until the reveal.</li></ul>`,
