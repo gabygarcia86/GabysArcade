@@ -34,7 +34,7 @@ export const LIMITS = {
   // distance / LAUNCH.maxSpeed. The margin keeps the check generous.
   targetMarginWorldUnits: 0.5,
   // The most the leaderboard table accepts (score_range in leaderboard.sql).
-  maxScore: 100_000_000,
+  maxScore: 1_000_000_000,
   // Wall-clock seconds the server allows for network delay when checking that a round
   // lasted as long as it should.
   clockSlackSeconds: 3,

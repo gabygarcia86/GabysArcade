@@ -38,6 +38,10 @@ export class UI {
     this.boardReturn = 'menu';
     this.boardDifficulty = 'easy';
     this.boardRequest = 0;
+    // Turning the phone changes the panel's width, so the final score is fitted again.
+    window.addEventListener('resize', () => {
+      if (!this.screens.over.classList.contains('hidden')) this._fitFinalScore();
+    });
     this.pendingScore = null;
     this.overRun = 0;
     this.submitting = false;
@@ -209,9 +213,9 @@ export class UI {
 
   showGameOver({ score, difficulty, difficultyLabel, best, isNewBest, stats, round }) {
     this._renderStats(stats);
-    $('final-score').textContent = String(score);
+    $('final-score').textContent = score.toLocaleString();
     $('final-difficulty').textContent = difficultyLabel;
-    $('final-best').textContent = String(best);
+    $('final-best').textContent = best.toLocaleString();
     $('final-new-best').classList.toggle('hidden', !isNewBest);
     // `round` ({ ticket, events }) is what the leaderboard checks before accepting the score.
     this.pendingScore = score > 0 ? { difficulty, score, round } : null;
@@ -220,7 +224,22 @@ export class UI {
     $('score-name').value = loadName();
     this.setScoreMessage('');
     this.showScreen('over');
+    this._fitFinalScore();
+    // The display font can arrive after the panel opens, and its digits are wider.
+    if (document.fonts) document.fonts.ready.then(() => this._fitFinalScore());
     $('btn-play-again').focus({ preventScroll: true });
+  }
+
+  // A big score is drawn smaller rather than running past the edge of the panel.
+  _fitFinalScore() {
+    const element = $('final-score');
+    element.style.fontSize = '';
+    const room = element.clientWidth;
+    const needed = element.scrollWidth;
+    if (room > 0 && needed > room) {
+      const size = parseFloat(getComputedStyle(element).fontSize);
+      element.style.fontSize = `${Math.floor(size * (room / needed) * 0.97)}px`;
+    }
   }
 
   // Accuracy, best streak and clean shots for the round, each with the personal best.

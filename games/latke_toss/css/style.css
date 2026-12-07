@@ -543,6 +543,8 @@ a.mid-btn {
   font-weight: 900;
   font-size: 84px;
   line-height: 1;
+  /* One line, so ui.js can measure it and shrink a score too wide for the panel. */
+  white-space: nowrap;
   color: var(--gold);
   text-shadow: 0 4px 0 var(--gold-deep), 0 0 24px rgba(255, 190, 70, 0.6);
 }
