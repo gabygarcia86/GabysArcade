@@ -44,6 +44,30 @@ window.ARCADE_CATALOG = {
       added: "",
     },
     {
+      folder: "droid_factory",
+      title: "Coming Soon - Droid Factory",
+      description:
+        "Build, paint and upgrade your own battle droid, then fight it in 3D arenas, climb five tournament tiers or take on friends online.",
+      categories: ["Shooter", "Arcade", "Strategy"],
+      tags: [
+        "3d",
+        "droids",
+        "robots",
+        "sci-fi",
+        "customization",
+        "builder",
+        "upgrades",
+        "tournament",
+        "multiplayer",
+        "online",
+        "third-person",
+        "keyboard",
+        "mouse",
+        "touch",
+      ],
+      added: "2026-12-06",
+    },
+    {
       folder: "galactic_squadron",
       title: "Galactic Squadron",
       description:
