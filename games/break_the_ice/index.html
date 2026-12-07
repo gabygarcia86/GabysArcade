@@ -18,6 +18,7 @@
     <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
     <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="assets/ui/logo.webp" as="image" type="image/webp" fetchpriority="high">
     <link rel="preload" href="../../assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <script type="importmap">
@@ -52,11 +53,10 @@
 
     <!-- ============================================================ loading -->
     <section id="loading" class="screen active">
-      <div class="logo" role="img" aria-label="Break The Ice">
-        <span class="logo-break" data-text="BREAK">BREAK</span>
-        <span class="logo-the" data-text="the">the</span>
-        <span class="logo-ice" data-text="ICE">ICE</span>
-      </div>
+      <picture class="logo">
+        <source srcset="assets/ui/logo.webp" type="image/webp">
+        <img src="assets/ui/logo.png" alt="Break The Ice" width="1545" height="1225" decoding="async" fetchpriority="high">
+      </picture>
       <div class="bar"><i id="load-bar"></i></div>
       <p id="load-text" class="load-text">Freezing the ocean…</p>
       <p id="boot-error" class="boot-error" hidden></p>
@@ -66,11 +66,10 @@
 
     <!-- ============================================================ main menu -->
     <section id="menu" class="screen">
-      <div class="logo small" role="img" aria-label="Break The Ice">
-        <span class="logo-break" data-text="BREAK">BREAK</span>
-        <span class="logo-the" data-text="the">the</span>
-        <span class="logo-ice" data-text="ICE">ICE</span>
-      </div>
+      <picture class="logo small">
+        <source srcset="assets/ui/logo.webp" type="image/webp">
+        <img src="assets/ui/logo.png" alt="Break The Ice" width="1545" height="1225" decoding="async">
+      </picture>
       <nav class="menu-buttons">
         <button class="btn primary big" data-action="play">Play Classic</button>
         <button class="btn" data-action="modes">Game Modes</button>
