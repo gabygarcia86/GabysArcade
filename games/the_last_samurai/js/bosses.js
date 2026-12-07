@@ -35,7 +35,7 @@ const shurikenFan = (b, p, count = 5, spread = 0.7) => {
 };
 
 const BOSS_INFO = {
-  shadow_assassin: { name: 'The Shadow Assassin', kanji: '影', title: 'Blade of the Unseen', hp: 720, dmg: 12, walk: 3.2, run: 8, phases: [0.6, 0.3], rim: 0x8a5ad0, trail: 0xb48aff },
+  shadow_assassin: { name: 'The Shadow Assassin', kanji: '影', title: 'Blade of the Unseen', hp: 620, dmg: 10, walk: 3.2, run: 8, phases: [0.6, 0.3], rim: 0x8a5ad0, trail: 0xb48aff },
   iron_warlord: { name: 'The Iron Warlord', kanji: '鉄', title: 'Wall of the Northern Pass', hp: 1250, dmg: 20, walk: 1.9, run: 4.2, phases: [0.66, 0.33], rim: 0xd08a4a, trail: 0xffc890 },
   crimson_blade: { name: 'The Crimson Blade', kanji: '紅', title: 'Commander of the Red Hand', hp: 1350, dmg: 15, walk: 2.8, run: 6.5, phases: [0.5], rim: 0xd03030, trail: 0xff4040 },
   dragon_general: { name: 'The Dragon General', kanji: '龍', title: 'Keeper of the Fortress of Ashes', hp: 1750, dmg: 18, walk: 2.2, run: 5.2, phases: [0.66, 0.33], rim: 0x4ad0a0, trail: 0x9affd8 },
@@ -142,7 +142,7 @@ export class Boss extends Enemy {
     if (p.state === 'attack' && d < 3.8 && !this._reacted && this.cooldown > 0.2) {
       this._reacted = true;
       const r = this.r();
-      if (this.type === 'shadow_assassin' && r < 0.45) return this._dodge(p);
+      if (this.type === 'shadow_assassin' && r < 0.3) return this._dodge(p);
       if (this.type === 'crimson_blade' && r < 0.25) return this._dodge(p);
       if (this.type === 'dragon_general' && r < 0.25) return this._startBlock(0.9);
       if (this.type === 'lord_akuma' && r < 0.2) return this._startBlock(0.6);
@@ -176,7 +176,8 @@ export class Boss extends Enemy {
     super._endAttack();
     // Bosses recover faster as the fight goes on, but always leave a punish window.
     const base = [1.0, 0.8, 0.6][this.phase - 1] || 0.6;
-    this.cooldown = base + this.r() * 0.6;
+    // The Shadow Assassin is the first boss, so he leaves a little more room to strike back.
+    this.cooldown = base + this.r() * 0.6 + (this.type === 'shadow_assassin' ? 0.25 : 0);
     this.reactT = 0.5 + (this.phase === 1 ? 0.3 : 0.1);
   }
 

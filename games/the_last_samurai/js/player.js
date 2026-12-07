@@ -479,10 +479,10 @@ export class Player extends Character {
   receiveHit(info) {
     if (!this.alive || this.state === 'dead' || this.scripted || this.game.cinematic) return 'immune';
     const src = info.pos || (info.source ? info.source.pos : this.pos);
-    const toSrc = Math.atan2(src.x - this.pos.x, src.z - this.pos.z);
-    if (this.dodgeInvuln) {
+    // A dodge takes no damage at any point of the roll; only the early window counts as "perfect".
+    if (this.state === 'dodge') {
       const id = info.id || info.source;
-      if (id && !this.perfectDodgeIds.has(id)) {
+      if (this.dodgeInvuln && id && !this.perfectDodgeIds.has(id)) {
         this.perfectDodgeIds.add(id);
         this.ki = Math.min(this.maxKi, this.ki + 10);
         this.game.combat.slowmo(0.35, 0.45);
@@ -492,11 +492,12 @@ export class Player extends Character {
       return 'dodged';
     }
     if (this.invuln > 0 || this.state === 'knockdown') return 'immune';
-    const facing = Math.abs(angleDiff(this.yaw, toSrc)) < 1.35;
-    if ((this.state === 'block' || this.state === 'blockHit' || this.state === 'parry') && facing && !info.unblockable) {
+    // Blocking stops every attack from any direction, unblockable ones included, for zero damage.
+    // Unblockable (red flash) attacks can still be blocked, just not parried.
+    if (this.state === 'block' || this.state === 'blockHit' || this.state === 'parry') {
       const sinceBlock = this.time - this.blockStart;
       const hitPos = this.chestPos.lerp(_v.set(src.x, this.pos.y + 1.2, src.z), 0.3);
-      if (sinceBlock <= this.stats.parryWindow && this.state === 'block') {
+      if (sinceBlock <= this.stats.parryWindow && this.state === 'block' && !info.unblockable) {
         // Perfect parry: no damage, the attacker is staggered and the next strike counters.
         this.game.particles.parryFlash(hitPos);
         this.game.audio.sfx('parry');
@@ -513,8 +514,6 @@ export class Player extends Character {
         this.play('parry', { fade: 0.03, restart: true });
         return 'parried';
       }
-      const chip = info.dmg * (1 - this.stats.blockReduce) * this.stats.dmgTaken;
-      this._loseHp(chip);
       this.game.particles.clash(hitPos);
       this.game.audio.sfx('block');
       this.game.cam.shake(0.12);
@@ -524,7 +523,6 @@ export class Player extends Character {
       this.reactTime = 0.28;
       this.blockStart = -10;
       this.play('blockHit', { fade: 0.03, restart: true });
-      if (this.hp <= 0) this.die();
       return 'blocked';
     }
     let dmg = info.dmg * this.stats.dmgTaken * (this.buffs.defense > 0 ? 0.5 : 1);

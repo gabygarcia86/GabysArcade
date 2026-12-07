@@ -395,7 +395,7 @@ export class UI {
             <h3>The way of the sword</h3>
             <p>Chain light attacks into combos. Heavy attacks break guards and armour.</p>
             <p>Watch for the <span class="glint">white glint</span> before an enemy strikes. Block just as it lands to <b>parry</b>: they stagger and your next strike counters for double damage.</p>
-            <p>A <span class="peril">red flash</span> means the attack can't be blocked. Dodge or jump it.</p>
+            <p>Blocking stops every attack and you take no damage, and so does a dodge roll. A <span class="peril">red flash</span> means the attack can't be parried, so block or dodge it.</p>
             <p>Strike an unaware enemy from behind for a silent kill.</p>
             <p>Hits build <b>Ki</b>. When the meter is full, press <b>Q</b> to unleash the Spirit Blade.</p>
             <p>Break crates, barrels, pots and bamboo for coins and power-ups. Hidden scrolls, emblems and treasure await off the main path.</p>
