@@ -307,6 +307,13 @@ a.btn {
   gap: 12px;
   width: min(360px, 86vw);
 }
+/* inside a panel, fit the panel rather than the screen (no sideways scrolling) */
+.panel .menu-buttons {
+  width: 100%;
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
 .btn-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1822,4 +1829,7 @@ a.btn {
   .skin-card .new {
     animation: none;
   }
+}
+#cr-unlock {
+  margin-bottom: 14px;
 }
