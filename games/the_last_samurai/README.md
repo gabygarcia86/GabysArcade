@@ -248,3 +248,8 @@ current chapter. Settings > Reset progress clears it.
   `js/destructibles.js`); only the characters come from Blender so far.
 - Heat distortion around fires was left out to keep the game fast on phones.
 - Scores are computed in the browser (see the leaderboard note above).
+
+## TODO
+
+- Blocking stops all attacks no matter what and the user takes zero damage when blocking
+- The first boss is slightly too difficult and almost impossible to beat, just make him slightly easier to beat

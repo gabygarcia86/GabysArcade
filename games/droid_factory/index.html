@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - Droid Factory</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Droid Factory: build your own battle droid from hundreds of combinations of 3D parts, paint it, arm it with two weapons and fight AI tournaments or friends online.">
+    <meta name="theme-color" content="#0b0f14">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114" href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+        }
+      }
+    </script>
+    <script>
+      window.showBootError = function (msg) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+        var l = document.getElementById("loading");
+        if (l) l.classList.add("failed");
+      };
+      window.addEventListener("error", function (e) {
+        if (!window.__dfBooted) window.showBootError("Droid Factory couldn't start: " + (e.message || "script error") + ". Reload to try again.");
+      });
+    </script>
+    <script type="module" src="src/main.js"
+      onerror="showBootError('The game scripts could not be loaded. Droid Factory loads Three.js from cdn.jsdelivr.net, so it needs an internet connection, and it must be served over http(s) rather than opened as a file.')"></script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Droid Factory 3D view"></canvas>
+    <div id="views" aria-hidden="true"></div>
+
+    <!-- ===================================================== loading -->
+    <section id="loading" class="screen active" aria-live="polite">
+      <div class="loading-core">
+        <div class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <h1 class="logo">DROID<b>FACTORY</b></h1>
+        <p class="tagline">Forgeworks Assembly Line 07</p>
+        <div class="bar"><i id="load-bar"></i></div>
+        <p id="load-text" class="load-text">Powering up the assembly line…</p>
+        <p id="boot-error" class="boot-error" hidden></p>
+        <button id="tap-start" class="btn primary big" hidden>TAP TO ENTER THE FACTORY</button>
+      </div>
+    </section>
+
+    <!-- ===================================================== top bar (menus) -->
+    <header id="topbar" class="topbar" hidden>
+      <button class="tb-back" id="btn-back" aria-label="Back to main menu" hidden>&#x2039; MENU</button>
+      <div class="tb-player" id="tb-player"></div>
+      <div class="tb-right">
+        <div class="credits" id="tb-credits" title="Credits"><i class="cr-icon" aria-hidden="true"></i><span>0</span></div>
+        <button class="icon-btn" id="btn-mute" aria-label="Mute sound" title="Mute">&#x1F50A;</button>
+        <button class="icon-btn" id="btn-fs" aria-label="Toggle full screen" title="Full screen">&#x26F6;</button>
+      </div>
+    </header>
+
+    <!-- ===================================================== main menu -->
+    <section id="menu" class="screen" aria-label="Main menu">
+      <div class="menu-col">
+        <h1 class="logo small">DROID<b>FACTORY</b></h1>
+        <nav class="menu-list" id="menu-list">
+          <button data-go="workshop"><b>01</b>BUILD YOUR DROID</button>
+          <button data-go="armory"><b>02</b>ARMORY</button>
+          <button data-go="quick"><b>03</b>QUICK MATCH</button>
+          <button data-go="tournament"><b>04</b>TOURNAMENT</button>
+          <button data-go="multiplayer"><b>05</b>MULTIPLAYER</button>
+          <button data-go="collection"><b>06</b>MY DROID COLLECTION</button>
+          <button data-go="profile"><b>07</b>PLAYER PROFILE</button>
+          <button data-go="settings"><b>08</b>SETTINGS</button>
+        </nav>
+        <a class="menu-exit" href="../../index.html" aria-label="Back to Gaby's Arcade">&#x2039; BACK TO GABY'S ARCADE</a>
+      </div>
+      <aside class="menu-droid-card" id="menu-droid-card"></aside>
+    </section>
+
+    <!-- ===================================================== workshop -->
+    <section id="workshop" class="screen" aria-label="Build your droid">
+      <div class="ws-left panel">
+        <div class="tabs" id="ws-tabs" role="tablist"></div>
+        <div class="ws-list" id="ws-list"></div>
+      </div>
+      <div class="ws-center">
+        <div class="ws-namebar">
+          <input id="ws-name" maxlength="24" aria-label="Droid name" spellcheck="false">
+          <span class="ws-dirty" id="ws-dirty" hidden>UNSAVED</span>
+        </div>
+        <div class="ws-hint">Drag to rotate · Scroll or pinch to zoom · Tap a part to inspect</div>
+        <div class="ws-actions">
+          <button class="btn" id="ws-reset">REVERT</button>
+          <button class="btn" id="ws-saveas">SAVE AS NEW</button>
+          <button class="btn primary" id="ws-save">SAVE DROID</button>
+        </div>
+      </div>
+      <div class="ws-right panel">
+        <h3>DROID STATISTICS</h3>
+        <div id="ws-stats" class="stats"></div>
+        <div id="ws-special" class="special-box"></div>
+        <div id="ws-inspect" class="inspect-box"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== armory -->
+    <section id="armory" class="screen" aria-label="Armory shop">
+      <div class="shop-left panel">
+        <div class="tabs vertical" id="shop-tabs" role="tablist"></div>
+      </div>
+      <div class="shop-grid panel" id="shop-grid"></div>
+      <div class="shop-detail panel" id="shop-detail"></div>
+    </section>
+
+    <!-- ===================================================== quick match -->
+    <section id="quick" class="screen" aria-label="Quick match">
+      <div class="panel center-panel wide">
+        <h2>QUICK MATCH</h2>
+        <p class="sub">Fight an AI droid in a random arena. Win the full reward, lose and still take half.</p>
+        <h4>DIFFICULTY</h4>
+        <div class="choice-row" id="qm-diff"></div>
+        <h4>ARENA</h4>
+        <div class="choice-row wrap" id="qm-arena"></div>
+        <div class="qm-foot">
+          <div id="qm-reward" class="reward-line"></div>
+          <button class="btn primary big" id="qm-start">FIGHT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== tournament -->
+    <section id="tournament" class="screen" aria-label="Tournament">
+      <div class="tour-left panel" id="tour-tiers"></div>
+      <div class="tour-main panel" id="tour-main"></div>
+    </section>
+
+    <!-- ===================================================== multiplayer -->
+    <section id="multiplayer" class="screen" aria-label="Multiplayer">
+      <div class="panel center-panel wide" id="mp-panel"></div>
+    </section>
+
+    <!-- ===================================================== collection -->
+    <section id="collection" class="screen" aria-label="My droid collection">
+      <div class="panel center-panel xwide">
+        <h2>MY DROID COLLECTION</h2>
+        <p class="sub" id="col-sub"></p>
+        <div class="col-grid" id="col-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== profile -->
+    <section id="profile" class="screen" aria-label="Player profile">
+      <div class="panel center-panel xwide profile-wrap" id="profile-panel"></div>
+    </section>
+
+    <!-- ===================================================== settings -->
+    <section id="settings" class="screen" aria-label="Settings">
+      <div class="panel center-panel wide" id="settings-panel"></div>
+    </section>
+
+    <!-- ===================================================== battle HUD -->
+    <section id="battle" class="screen hud" aria-label="Battle">
+      <div class="hud-top">
+        <div class="hud-fighter me" id="hud-me"></div>
+        <div class="hud-timer" id="hud-timer">3:00</div>
+        <div class="hud-fighter foe" id="hud-foe"></div>
+      </div>
+      <div class="hud-center">
+        <div class="crosshair" id="crosshair"><i></i><i></i><i></i><i></i></div>
+        <div class="hitmark" id="hitmark"></div>
+        <div class="dmg-dir" id="dmg-dir"></div>
+      </div>
+      <div class="hud-msg" id="hud-msg"></div>
+      <div class="hud-bottom">
+        <div class="hud-bars" id="hud-bars"></div>
+        <div class="hud-weapons" id="hud-weapons"></div>
+        <div class="hud-special" id="hud-special"></div>
+      </div>
+      <div id="dmg-numbers" class="dmg-numbers"></div>
+      <div class="touch" id="touch" hidden>
+        <div class="stick left" id="stick-move"><i></i></div>
+        <div class="stick right" id="stick-aim"><i></i></div>
+        <button class="tbtn fire1" id="t-fire1">W1</button>
+        <button class="tbtn fire2" id="t-fire2">W2</button>
+        <button class="tbtn reload" id="t-reload">&#x21BB;</button>
+        <button class="tbtn boost" id="t-boost">BOOST</button>
+        <button class="tbtn special" id="t-special">SPC</button>
+      </div>
+      <button class="icon-btn fs-btn" id="btn-fs-battle" aria-label="Toggle full screen" title="Full screen (F)">&#x26F6;</button>
+      <button class="icon-btn pause-btn" id="btn-pause" aria-label="Pause">&#x23F8;</button>
+      <div class="hud-help" id="hud-help"></div>
+    </section>
+
+    <!-- ===================================================== overlays -->
+    <div id="rotate-hint" class="rotate-hint" hidden>
+      <div><span class="rot-icon" aria-hidden="true">&#x21BB;</span><p>Turn your device sideways for the best battle view.</p>
+        <button class="btn" id="rotate-dismiss">PLAY IN PORTRAIT</button></div>
+    </div>
+    <div id="modal" class="modal" hidden role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+  </body>
+</html>

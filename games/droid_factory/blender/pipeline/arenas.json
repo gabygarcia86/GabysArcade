@@ -1,0 +1,747 @@
+[
+ {
+  "id": "factory",
+  "name": "Droid Factory",
+  "desc": "Assembly floor between the stamping presses.",
+  "half": 22,
+  "spawns": [
+   [
+    0,
+    -16,
+    0
+   ],
+   [
+    0,
+    16,
+    3.141592653589793
+   ]
+  ],
+  "look": {
+   "sky": "#0d1118",
+   "fog": "#141a24",
+   "fogNear": 30,
+   "fogFar": 90,
+   "ambient": "#8aa0c0",
+   "sun": "#ffe2b8",
+   "sunIntensity": 2.2,
+   "accent": "#ffae3d",
+   "exposure": 1.1
+  },
+  "obstacles": [
+   {
+    "t": "box",
+    "x": -9,
+    "z": 0,
+    "w": 3,
+    "d": 7,
+    "h": 2.6,
+    "style": "press"
+   },
+   {
+    "t": "box",
+    "x": 9,
+    "z": 0,
+    "w": 3,
+    "d": 7,
+    "h": 2.6,
+    "style": "press"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": -6,
+    "w": 6,
+    "d": 1.2,
+    "h": 1,
+    "style": "conveyor"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": 6,
+    "w": 6,
+    "d": 1.2,
+    "h": 1,
+    "style": "conveyor"
+   },
+   {
+    "t": "cyl",
+    "x": -14,
+    "z": -12,
+    "r": 1.4,
+    "h": 3.2,
+    "style": "tank"
+   },
+   {
+    "t": "cyl",
+    "x": 14,
+    "z": 12,
+    "r": 1.4,
+    "h": 3.2,
+    "style": "tank"
+   },
+   {
+    "t": "box",
+    "x": 14,
+    "z": -11,
+    "w": 2.4,
+    "d": 2.4,
+    "h": 1.6,
+    "style": "crate"
+   },
+   {
+    "t": "box",
+    "x": -14,
+    "z": 11,
+    "w": 2.4,
+    "d": 2.4,
+    "h": 1.6,
+    "style": "crate"
+   },
+   {
+    "t": "box",
+    "x": -4,
+    "z": -13,
+    "w": 2,
+    "d": 2,
+    "h": 1.4,
+    "style": "crate"
+   },
+   {
+    "t": "box",
+    "x": 4,
+    "z": 13,
+    "w": 2,
+    "d": 2,
+    "h": 1.4,
+    "style": "crate"
+   },
+   {
+    "t": "cyl",
+    "x": 0,
+    "z": 0,
+    "r": 1.2,
+    "h": 4,
+    "style": "pillar"
+   }
+  ]
+ },
+ {
+  "id": "scrapyard",
+  "name": "Scrap Yard",
+  "desc": "Junk piles and crushed haulers under a rust-colored sky.",
+  "half": 24,
+  "spawns": [
+   [
+    -17,
+    -17,
+    0.7853981633974483
+   ],
+   [
+    17,
+    17,
+    -2.356194490192345
+   ]
+  ],
+  "look": {
+   "sky": "#6b4a34",
+   "fog": "#8a6248",
+   "fogNear": 25,
+   "fogFar": 85,
+   "ambient": "#c99b78",
+   "sun": "#ffd1a0",
+   "sunIntensity": 2.6,
+   "accent": "#ff9f4a",
+   "exposure": 1
+  },
+  "obstacles": [
+   {
+    "t": "box",
+    "x": -6,
+    "z": -8,
+    "w": 5,
+    "d": 2.4,
+    "h": 2.2,
+    "style": "wreck"
+   },
+   {
+    "t": "box",
+    "x": 7,
+    "z": 7,
+    "w": 5,
+    "d": 2.4,
+    "h": 2.2,
+    "style": "wreck"
+   },
+   {
+    "t": "cyl",
+    "x": -12,
+    "z": 4,
+    "r": 2.2,
+    "h": 2,
+    "style": "junkpile"
+   },
+   {
+    "t": "cyl",
+    "x": 12,
+    "z": -5,
+    "r": 2.2,
+    "h": 2,
+    "style": "junkpile"
+   },
+   {
+    "t": "cyl",
+    "x": 0,
+    "z": 0,
+    "r": 2.6,
+    "h": 2.4,
+    "style": "junkpile"
+   },
+   {
+    "t": "box",
+    "x": -16,
+    "z": 12,
+    "w": 2,
+    "d": 6,
+    "h": 1.4,
+    "style": "barrier"
+   },
+   {
+    "t": "box",
+    "x": 16,
+    "z": -12,
+    "w": 2,
+    "d": 6,
+    "h": 1.4,
+    "style": "barrier"
+   },
+   {
+    "t": "box",
+    "x": 6,
+    "z": -15,
+    "w": 3,
+    "d": 3,
+    "h": 3,
+    "style": "crusher"
+   },
+   {
+    "t": "box",
+    "x": -6,
+    "z": 15,
+    "w": 3,
+    "d": 3,
+    "h": 3,
+    "style": "crusher"
+   },
+   {
+    "t": "cyl",
+    "x": -4,
+    "z": 5,
+    "r": 0.9,
+    "h": 1.1,
+    "style": "tire"
+   },
+   {
+    "t": "cyl",
+    "x": 4,
+    "z": -5,
+    "r": 0.9,
+    "h": 1.1,
+    "style": "tire"
+   }
+  ]
+ },
+ {
+  "id": "desert",
+  "name": "Desert Outpost",
+  "desc": "A sun-baked relay station on the dune flats.",
+  "half": 24,
+  "spawns": [
+   [
+    -18,
+    0,
+    1.5707963267948966
+   ],
+   [
+    18,
+    0,
+    -1.5707963267948966
+   ]
+  ],
+  "look": {
+   "sky": "#e7b97a",
+   "fog": "#e9c38f",
+   "fogNear": 35,
+   "fogFar": 110,
+   "ambient": "#ffd9a8",
+   "sun": "#fff0d0",
+   "sunIntensity": 3.2,
+   "accent": "#ffcf5a",
+   "exposure": 1
+  },
+  "obstacles": [
+   {
+    "t": "cyl",
+    "x": -8,
+    "z": -8,
+    "r": 1.8,
+    "h": 2.6,
+    "style": "rock"
+   },
+   {
+    "t": "cyl",
+    "x": 8,
+    "z": 8,
+    "r": 1.8,
+    "h": 2.6,
+    "style": "rock"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": 0,
+    "w": 4,
+    "d": 4,
+    "h": 3.2,
+    "style": "bunker"
+   },
+   {
+    "t": "box",
+    "x": -9,
+    "z": 9,
+    "w": 6,
+    "d": 1.2,
+    "h": 1.1,
+    "style": "sandbag"
+   },
+   {
+    "t": "box",
+    "x": 9,
+    "z": -9,
+    "w": 6,
+    "d": 1.2,
+    "h": 1.1,
+    "style": "sandbag"
+   },
+   {
+    "t": "cyl",
+    "x": -15,
+    "z": -15,
+    "r": 1.1,
+    "h": 5.5,
+    "style": "tower"
+   },
+   {
+    "t": "cyl",
+    "x": 15,
+    "z": 15,
+    "r": 1.1,
+    "h": 5.5,
+    "style": "tower"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": -14,
+    "w": 2.4,
+    "d": 2.4,
+    "h": 1.8,
+    "style": "container"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": 14,
+    "w": 2.4,
+    "d": 2.4,
+    "h": 1.8,
+    "style": "container"
+   },
+   {
+    "t": "cyl",
+    "x": 13,
+    "z": -6,
+    "r": 1.3,
+    "h": 1.8,
+    "style": "rock"
+   },
+   {
+    "t": "cyl",
+    "x": -13,
+    "z": 6,
+    "r": 1.3,
+    "h": 1.8,
+    "style": "rock"
+   }
+  ]
+ },
+ {
+  "id": "frozen",
+  "name": "Frozen Research Station",
+  "desc": "Iced-over labs and frozen machinery at the edge of the world.",
+  "half": 22,
+  "spawns": [
+   [
+    0,
+    -16,
+    0
+   ],
+   [
+    0,
+    16,
+    3.141592653589793
+   ]
+  ],
+  "look": {
+   "sky": "#b9d6ea",
+   "fog": "#d4e6f2",
+   "fogNear": 20,
+   "fogFar": 75,
+   "ambient": "#cfe6ff",
+   "sun": "#ffffff",
+   "sunIntensity": 2.4,
+   "accent": "#7ad7ff",
+   "exposure": 1,
+   "snow": true
+  },
+  "obstacles": [
+   {
+    "t": "box",
+    "x": -10,
+    "z": -4,
+    "w": 4,
+    "d": 4,
+    "h": 2.8,
+    "style": "lab"
+   },
+   {
+    "t": "box",
+    "x": 10,
+    "z": 4,
+    "w": 4,
+    "d": 4,
+    "h": 2.8,
+    "style": "lab"
+   },
+   {
+    "t": "cyl",
+    "x": -4,
+    "z": 6,
+    "r": 1.6,
+    "h": 3.6,
+    "style": "crystal"
+   },
+   {
+    "t": "cyl",
+    "x": 4,
+    "z": -6,
+    "r": 1.6,
+    "h": 3.6,
+    "style": "crystal"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": 0,
+    "w": 7,
+    "d": 1.2,
+    "h": 1.1,
+    "style": "snowbank"
+   },
+   {
+    "t": "cyl",
+    "x": -14,
+    "z": 13,
+    "r": 1.5,
+    "h": 2.2,
+    "style": "frozenmachine"
+   },
+   {
+    "t": "cyl",
+    "x": 14,
+    "z": -13,
+    "r": 1.5,
+    "h": 2.2,
+    "style": "frozenmachine"
+   },
+   {
+    "t": "box",
+    "x": 14,
+    "z": 10,
+    "w": 2,
+    "d": 5,
+    "h": 1.2,
+    "style": "snowbank"
+   },
+   {
+    "t": "box",
+    "x": -14,
+    "z": -10,
+    "w": 2,
+    "d": 5,
+    "h": 1.2,
+    "style": "snowbank"
+   },
+   {
+    "t": "cyl",
+    "x": 0,
+    "z": -11,
+    "r": 0.9,
+    "h": 2.8,
+    "style": "crystal"
+   },
+   {
+    "t": "cyl",
+    "x": 0,
+    "z": 11,
+    "r": 0.9,
+    "h": 2.8,
+    "style": "crystal"
+   }
+  ]
+ },
+ {
+  "id": "volcanic",
+  "name": "Volcanic Foundry",
+  "desc": "A smelting yard over open channels of molten metal.",
+  "half": 23,
+  "spawns": [
+   [
+    -16,
+    -16,
+    0.7853981633974483
+   ],
+   [
+    16,
+    16,
+    -2.356194490192345
+   ]
+  ],
+  "look": {
+   "sky": "#1a0c0a",
+   "fog": "#2a120c",
+   "fogNear": 22,
+   "fogFar": 80,
+   "ambient": "#ff8a5c",
+   "sun": "#ffb27a",
+   "sunIntensity": 1.6,
+   "accent": "#ff5a1a",
+   "exposure": 1.15,
+   "lava": true
+  },
+  "obstacles": [
+   {
+    "t": "cyl",
+    "x": 0,
+    "z": 0,
+    "r": 2.4,
+    "h": 4.5,
+    "style": "crucible"
+   },
+   {
+    "t": "box",
+    "x": -8,
+    "z": 8,
+    "w": 5,
+    "d": 1.6,
+    "h": 1.3,
+    "style": "slagwall"
+   },
+   {
+    "t": "box",
+    "x": 8,
+    "z": -8,
+    "w": 5,
+    "d": 1.6,
+    "h": 1.3,
+    "style": "slagwall"
+   },
+   {
+    "t": "box",
+    "x": -12,
+    "z": -6,
+    "w": 3,
+    "d": 3,
+    "h": 3.4,
+    "style": "furnace"
+   },
+   {
+    "t": "box",
+    "x": 12,
+    "z": 6,
+    "w": 3,
+    "d": 3,
+    "h": 3.4,
+    "style": "furnace"
+   },
+   {
+    "t": "cyl",
+    "x": -6,
+    "z": -14,
+    "r": 1.2,
+    "h": 2.4,
+    "style": "basalt"
+   },
+   {
+    "t": "cyl",
+    "x": 6,
+    "z": 14,
+    "r": 1.2,
+    "h": 2.4,
+    "style": "basalt"
+   },
+   {
+    "t": "cyl",
+    "x": 15,
+    "z": -14,
+    "r": 1.5,
+    "h": 2,
+    "style": "basalt"
+   },
+   {
+    "t": "cyl",
+    "x": -15,
+    "z": 14,
+    "r": 1.5,
+    "h": 2,
+    "style": "basalt"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": -9,
+    "w": 2,
+    "d": 2,
+    "h": 1.5,
+    "style": "ingots"
+   },
+   {
+    "t": "box",
+    "x": 0,
+    "z": 9,
+    "w": 2,
+    "d": 2,
+    "h": 1.5,
+    "style": "ingots"
+   }
+  ]
+ },
+ {
+  "id": "orbital",
+  "name": "Orbital Platform",
+  "desc": "A hangar deck open to space above a glowing planet.",
+  "half": 21,
+  "spawns": [
+   [
+    0,
+    -15,
+    0
+   ],
+   [
+    0,
+    15,
+    3.141592653589793
+   ]
+  ],
+  "look": {
+   "sky": "#03040a",
+   "fog": "#060914",
+   "fogNear": 40,
+   "fogFar": 140,
+   "ambient": "#7f8cff",
+   "sun": "#dfe6ff",
+   "sunIntensity": 2.4,
+   "accent": "#5cf2ff",
+   "exposure": 1.15,
+   "space": true
+  },
+  "obstacles": [
+   {
+    "t": "box",
+    "x": -7,
+    "z": 0,
+    "w": 2,
+    "d": 6,
+    "h": 2.4,
+    "style": "bulkhead"
+   },
+   {
+    "t": "box",
+    "x": 7,
+    "z": 0,
+    "w": 2,
+    "d": 6,
+    "h": 2.4,
+    "style": "bulkhead"
+   },
+   {
+    "t": "cyl",
+    "x": 0,
+    "z": -7,
+    "r": 1.3,
+    "h": 3,
+    "style": "reactor"
+   },
+   {
+    "t": "cyl",
+    "x": 0,
+    "z": 7,
+    "r": 1.3,
+    "h": 3,
+    "style": "reactor"
+   },
+   {
+    "t": "box",
+    "x": -13,
+    "z": -11,
+    "w": 3,
+    "d": 3,
+    "h": 1.4,
+    "style": "cargo"
+   },
+   {
+    "t": "box",
+    "x": 13,
+    "z": 11,
+    "w": 3,
+    "d": 3,
+    "h": 1.4,
+    "style": "cargo"
+   },
+   {
+    "t": "box",
+    "x": 13,
+    "z": -11,
+    "w": 3,
+    "d": 1.2,
+    "h": 1.2,
+    "style": "railing"
+   },
+   {
+    "t": "box",
+    "x": -13,
+    "z": 11,
+    "w": 3,
+    "d": 1.2,
+    "h": 1.2,
+    "style": "railing"
+   },
+   {
+    "t": "cyl",
+    "x": -14,
+    "z": 2,
+    "r": 1,
+    "h": 4.2,
+    "style": "pylon"
+   },
+   {
+    "t": "cyl",
+    "x": 14,
+    "z": -2,
+    "r": 1,
+    "h": 4.2,
+    "style": "pylon"
+   }
+  ]
+ }
+]

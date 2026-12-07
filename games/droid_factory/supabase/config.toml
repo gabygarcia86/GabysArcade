@@ -1,0 +1,9 @@
+# Used only if you deploy with the Supabase CLI (see README.md, "Deploy with the CLI").
+# The dashboard method doesn't need this file.
+project_id = "rhlwushiprnnivtksvlu"
+
+[functions.droid-factory]
+# The function checks the player's sign-in itself (supabase.auth.getUser), which works
+# with both the legacy JWT secret and the newer JWT signing keys.
+verify_jwt = false
+entrypoint = "./functions/droid-factory/index.ts"

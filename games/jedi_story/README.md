@@ -236,3 +236,6 @@ games/jedi_story/
 ```
 
 ## TODO
+
+- Full screen support with a start screen before the main menu
+- In mobile portrait mode, have a popup that says to rotate to landscape mode
