@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - Break The Ice</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Break The Ice: tilt your phone to keep Pebble the penguin balanced on a floating ice floe while you smash the blocks out from under it.">
+    <meta name="theme-color" content="#0d4c86">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114" href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="../../assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+          "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+        }
+      }
+    </script>
+    <script>
+      window.showBootError = function (msg) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+      };
+      window.addEventListener("error", function (e) {
+        if (!window.__btiBooted) window.showBootError("Break The Ice couldn't start: " + (e.message || "script error") + ". Reload to try again.");
+      });
+    </script>
+    <script type="module" src="js/main.js"
+      onerror="showBootError('The game scripts could not be loaded. Break The Ice loads Three.js and cannon-es from cdn.jsdelivr.net, so it needs an internet connection, and it must be served over http(s) rather than opened as a file.')"></script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Break The Ice 3D view"></canvas>
+    <div id="popups" aria-hidden="true"></div>
+    <div id="banner" class="banner" aria-live="polite"></div>
+    <div id="stick" class="stick" hidden aria-label="Tilt joystick"><div class="stick-knob"></div></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <!-- ============================================================ loading -->
+    <section id="loading" class="screen active">
+      <div class="logo" role="img" aria-label="Break The Ice">
+        <span class="logo-break" data-text="BREAK">BREAK</span>
+        <span class="logo-the" data-text="the">the</span>
+        <span class="logo-ice" data-text="ICE">ICE</span>
+      </div>
+      <div class="bar"><i id="load-bar"></i></div>
+      <p id="load-text" class="load-text">Freezing the ocean…</p>
+      <p id="boot-error" class="boot-error" hidden></p>
+      <button id="tap-start" class="btn primary big pulse" hidden>Tap to Start</button>
+      <p class="fine">Best with sound on · tilt your phone or use the keyboard</p>
+    </section>
+
+    <!-- ============================================================ main menu -->
+    <section id="menu" class="screen">
+      <div class="logo small" role="img" aria-label="Break The Ice">
+        <span class="logo-break" data-text="BREAK">BREAK</span>
+        <span class="logo-the" data-text="the">the</span>
+        <span class="logo-ice" data-text="ICE">ICE</span>
+      </div>
+      <nav class="menu-buttons">
+        <button class="btn primary big" data-action="play">Play Classic</button>
+        <button class="btn" data-action="modes">Game Modes</button>
+        <div class="btn-row">
+          <button class="btn" data-action="collection">Penguins</button>
+          <button class="btn" data-action="leaderboard">Leaderboard</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" data-action="scores">High Scores</button>
+          <button class="btn" data-action="howto">How to Play</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" data-action="settings">Settings</button>
+          <a class="btn ghost" href="../../index.html" title="Back to Gaby's Arcade">Back to Arcade</a>
+        </div>
+      </nav>
+      <div class="corner">
+        <button class="icon-btn fs-btn" data-action="fullscreen" aria-label="Full screen" title="Full screen">
+          <svg viewBox="0 0 24 24"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ modes -->
+    <section id="modes" class="screen panel-screen">
+      <div class="panel">
+        <header class="panel-head"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>Game Modes</h2></header>
+        <div class="mode-cards">
+          <button class="mode-card" data-action="start-classic">
+            <span class="mode-icon">🐧</span>
+            <strong>Classic</strong>
+            <span>Break ice round after round. Each round gives you a set number of mallet swings: use them all and keep Pebble dry.</span>
+            <em data-best="classic"></em>
+          </button>
+          <button class="mode-card" data-action="start-time">
+            <span class="mode-icon">⏱️</span>
+            <strong>Time Attack</strong>
+            <span>90 seconds, unlimited swings. Smash fast for speed bonuses; clear a floe for extra time.</span>
+            <em data-best="time_attack"></em>
+          </button>
+          <button class="mode-card" data-action="challenges">
+            <span class="mode-icon">🎯</span>
+            <strong>Challenges</strong>
+            <span>Hand-made puzzles: targets, tiny floes, rough seas, no-tilt balancing and more.</span>
+            <em id="challenge-progress"></em>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ challenges -->
+    <section id="challenges" class="screen panel-screen">
+      <div class="panel wide">
+        <header class="panel-head"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>Challenges</h2></header>
+        <div id="challenge-list" class="challenge-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ collection -->
+    <section id="collection" class="screen collection-screen">
+      <header class="panel-head floating"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>Penguins</h2></header>
+      <div class="skin-info">
+        <h3 id="skin-name">Classic Pebble</h3>
+        <p id="skin-blurb"></p>
+        <div id="skin-lock" class="skin-lock" hidden><span id="skin-lock-text"></span><div class="bar small"><i id="skin-lock-bar"></i></div></div>
+        <button id="skin-select" class="btn primary">Wear</button>
+      </div>
+      <div id="skin-list" class="skin-list"></div>
+    </section>
+
+    <!-- ============================================================ leaderboard -->
+    <section id="leaderboard" class="screen panel-screen">
+      <div class="panel">
+        <header class="panel-head"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>Leaderboard</h2></header>
+        <div class="tabs" role="tablist">
+          <button class="tab active" role="tab" data-board="classic">Classic</button>
+          <button class="tab" role="tab" data-board="time_attack">Time Attack</button>
+        </div>
+        <p id="board-status" class="board-status">Loading…</p>
+        <ol id="board-list" class="board-list"></ol>
+        <p class="fine">Top 10 scores from everyone who plays.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ personal high scores -->
+    <section id="scores" class="screen panel-screen">
+      <div class="panel">
+        <header class="panel-head"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>High Scores</h2></header>
+        <dl id="score-list" class="stat-grid"></dl>
+      </div>
+    </section>
+
+    <!-- ============================================================ settings -->
+    <section id="settings" class="screen panel-screen">
+      <div class="panel wide">
+        <header class="panel-head"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>Settings</h2></header>
+        <div class="settings-body">
+          <h3 id="settings-controls">Controls</h3>
+          <label class="row">Control scheme
+            <select data-setting="control">
+              <option value="auto">Automatic</option>
+              <option value="gyro">Tilt the phone</option>
+              <option value="drag">Drag on the screen</option>
+              <option value="stick">On-screen joystick</option>
+            </select>
+          </label>
+          <div class="row calibrate-row">
+            <div class="level" aria-hidden="true"><i id="level-bubble"></i></div>
+            <div>
+              <button class="btn small" data-action="calibrate">Calibrate tilt</button>
+              <p class="fine" id="gyro-status">Hold your phone the way you like to play, then calibrate.</p>
+            </div>
+          </div>
+          <label class="row">Tilt sensitivity <input type="range" min="0.4" max="2" step="0.05" data-setting="gyroSensitivity"></label>
+          <label class="row">Max phone tilt <span class="val" data-val="maxTilt"></span><input type="range" min="10" max="40" step="1" data-setting="maxTilt"></label>
+          <label class="row">Touch sensitivity <input type="range" min="0.4" max="2" step="0.05" data-setting="touchSensitivity"></label>
+          <label class="row check">Invert left / right <input type="checkbox" data-setting="invertX"></label>
+          <label class="row check">Invert forward / back <input type="checkbox" data-setting="invertY"></label>
+          <label class="row check">Tap twice to break (no accidental taps) <input type="checkbox" data-setting="confirmBreak"></label>
+          <p class="fine keys">Keyboard: arrow keys or WASD tilt the floe · click to break · P or Esc to pause</p>
+
+          <h3>Sound</h3>
+          <label class="row">Music <input type="range" min="0" max="1" step="0.05" data-setting="music"></label>
+          <label class="row">Sound effects <input type="range" min="0" max="1" step="0.05" data-setting="sfx"></label>
+
+          <h3>Display</h3>
+          <label class="row">Graphics quality
+            <select data-setting="quality">
+              <option value="auto">Automatic</option>
+              <option value="low">Low (fastest)</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label class="row">Camera motion <input type="range" min="0" max="2" step="0.1" data-setting="cameraSensitivity"></label>
+          <label class="row check">Vibration <input type="checkbox" data-setting="vibration"></label>
+          <button class="btn small" data-action="fullscreen">Toggle full screen</button>
+
+          <h3>Progress</h3>
+          <button class="btn small danger" data-action="reset-progress">Reset progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ how to play -->
+    <section id="howto" class="screen panel-screen">
+      <div class="panel wide">
+        <header class="panel-head"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>How to Play</h2></header>
+        <div class="howto-body">
+          <div class="howto-steps">
+            <div class="step"><b>1</b><p><strong>Tilt</strong> your phone (or drag, use the joystick, or the arrow keys) and the floe tips with you. Pebble slides downhill, for real.</p></div>
+            <div class="step"><b>2</b><p><strong>Tap a block</strong> to swing the mallet and smash it. Every swing uses one action, so pick your blocks wisely.</p></div>
+            <div class="step"><b>3</b><p><strong>Keep Pebble dry.</strong> The floe sinks toward Pebble's side, so balance it as the ice gets smaller. Pebble fights to stay on an edge, but not for long!</p></div>
+            <div class="step"><b>4</b><p><strong>Chain breaks quickly</strong> for combos up to x8. A slip over the edge drops your combo.</p></div>
+          </div>
+          <h3>Kinds of ice</h3>
+          <div id="ice-guide" class="ice-guide"></div>
+          <h3>Power-ups</h3>
+          <p class="guide-note">They pop up on the ice in Classic and Time Attack. Walk Pebble onto one before it melts. If its block breaks, it sinks!</p>
+          <div id="powerup-guide" class="ice-guide"></div>
+          <h3>Hazards</h3>
+          <p class="guide-note">From round 2 the sea fights back. Each hazard is announced just before it arrives.</p>
+          <div id="hazard-guide" class="ice-guide"></div>
+          <h3>Scoring</h3>
+          <ul class="score-guide">
+            <li>Standard 100 · Slippery 120 · Cracked 150 · Unstable 175 · Explosive 200 · Reinforced 250 · Bonus 300</li>
+            <li>Combo multiplier: x2, x3 … up to x8 for breaks less than a few seconds apart</li>
+            <li>Explosions: +100 for every extra block they take out</li>
+            <li>Classic: survival bonus every round, +1,000 for a round without a single slip</li>
+            <li>Time Attack: +50 speed bonus for breaks under a second apart, wave bonuses and extra time</li>
+            <li>Power-ups: Golden Fish +250, Ice Diamond +750, Double Points doubles everything for 10 seconds</li>
+            <li>Dodge a leaping fish: +100</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ HUD -->
+    <section id="hud" class="hud" hidden>
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-mode" id="hud-mode">ROUND 1</div>
+          <div class="hud-objective" id="hud-objective" hidden></div>
+        </div>
+        <div class="hud-center">
+          <div class="hud-score" id="hud-score">0</div>
+          <div class="hud-combo" id="hud-combo" hidden><span id="hud-combo-x">x2</span><i id="hud-combo-bar"></i></div>
+        </div>
+        <div class="hud-right">
+          <button class="icon-btn fs-btn" data-action="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg></button>
+          <button class="icon-btn" data-action="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg></button>
+        </div>
+      </div>
+      <div class="hud-chips">
+        <div class="chip" title="Mallet swings left"><svg viewBox="0 0 24 24"><path d="M4 20 13 11M10 5l6-2 5 5-2 6z" /></svg><span id="hud-actions">10</span></div>
+        <div class="chip" title="Ice blocks left"><svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" /></svg><span id="hud-blocks">49</span></div>
+        <div class="chip" title="Time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" /></svg><span id="hud-time">0:00</span></div>
+        <div class="chip boost" id="hud-boost" title="Double Points" hidden><b>x2</b><span id="hud-boost-time">10</span><i id="hud-boost-bar"></i></div>
+      </div>
+      <div class="hud-hint" id="hud-hint" hidden></div>
+      <button class="icon-btn calib-btn" data-action="calibrate" id="hud-calibrate" aria-label="Recalibrate tilt" title="Recalibrate tilt" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+      </button>
+    </section>
+
+    <!-- ============================================================ pause -->
+    <section id="pause" class="screen panel-screen dim">
+      <div class="panel narrow">
+        <h2>Paused</h2>
+        <div class="menu-buttons">
+          <button class="btn primary" data-action="resume">Resume</button>
+          <button class="btn" data-action="restart">Restart</button>
+          <button class="btn" data-action="controls">Controls</button>
+          <button class="btn" data-action="settings">Settings</button>
+          <button class="btn ghost" data-action="quit">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ results -->
+    <section id="results" class="screen panel-screen dim">
+      <div class="panel results-panel">
+        <h2 id="results-title">SPLASH!</h2>
+        <p id="results-sub" class="results-sub">Pebble went for an unplanned swim.</p>
+        <div class="final-score"><span id="results-score">0</span><em id="results-best" hidden>New best!</em></div>
+        <dl id="results-stats" class="stat-grid compact"></dl>
+        <form id="submit-form" class="submit-form" hidden>
+          <label for="player-name">Add your score to the leaderboard</label>
+          <div class="submit-row">
+            <input id="player-name" maxlength="16" autocomplete="nickname" placeholder="Your name" required>
+            <button class="btn primary small" type="submit" id="submit-btn">Submit</button>
+          </div>
+          <p id="submit-status" class="fine" aria-live="polite"></p>
+        </form>
+        <div class="results-buttons">
+          <button class="btn primary" data-action="again">Play Again</button>
+          <button class="btn" data-action="results-board">Leaderboard</button>
+          <button class="btn" data-action="share">Share Score</button>
+          <button class="btn ghost" data-action="quit">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ challenge result -->
+    <section id="challenge-result" class="screen panel-screen dim">
+      <div class="panel narrow">
+        <h2 id="cr-title">Challenge Complete!</h2>
+        <p id="cr-sub" class="results-sub"></p>
+        <div class="final-score"><span id="cr-score">0</span></div>
+        <div class="menu-buttons">
+          <button class="btn primary" data-action="cr-next" id="cr-next">Next Challenge</button>
+          <button class="btn" data-action="cr-retry">Try Again</button>
+          <button class="btn" data-action="challenges">All Challenges</button>
+          <button class="btn ghost" data-action="quit">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ modals -->
+    <section id="newice" class="screen panel-screen dim modal">
+      <div class="panel narrow newice-panel">
+        <p class="eyebrow">New ice!</p>
+        <img id="newice-img" alt="">
+        <h2 id="newice-name"></h2>
+        <p id="newice-text"></p>
+        <button class="btn primary" data-action="newice-ok">Got it</button>
+      </div>
+    </section>
+
+    <section id="tutorial" class="screen panel-screen dim modal">
+      <div class="panel narrow tutorial-panel">
+        <div class="tut-art" id="tut-art"></div>
+        <h2 id="tut-title"></h2>
+        <p id="tut-text"></p>
+        <div class="tut-dots" id="tut-dots"></div>
+        <button class="btn primary" data-action="tut-next" id="tut-next">Next</button>
+      </div>
+    </section>
+
+    <section id="gyro-prompt" class="screen panel-screen dim modal">
+      <div class="panel narrow">
+        <div class="tut-art phone-tilt" aria-hidden="true"><div class="phone"></div></div>
+        <h2>Tilt to play?</h2>
+        <p>Break The Ice is best when you tilt your phone to balance the floe. Your browser needs permission to read the motion sensors.</p>
+        <div class="menu-buttons">
+          <button class="btn primary" data-action="gyro-allow">Use tilt</button>
+          <button class="btn ghost" data-action="gyro-deny">Use touch instead</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="confirm" class="screen panel-screen dim modal">
+      <div class="panel narrow">
+        <h2 id="confirm-title">Are you sure?</h2>
+        <p id="confirm-text"></p>
+        <div class="menu-buttons">
+          <button class="btn danger" data-action="confirm-yes">Yes</button>
+          <button class="btn ghost" data-action="confirm-no">Cancel</button>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Break The Ice",
+  "short_name": "Break The Ice",
+  "description": "Tilt your phone to keep Pebble the penguin balanced on a floating ice floe while you smash the blocks out from under it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d4c86",
+  "theme_color": "#0d4c86",
+  "icons": [
+    { "src": "icon/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "icon/icon-256.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}
