@@ -2,7 +2,7 @@
 
 A 2D side-scrolling lightsaber platformer. Build your own Jedi and cross ten worlds, from a burning Jedi Temple to the Emperor's throne room on Exegol, with a boss fight every second level.
 
-Built with HTML5 Canvas 2D, the Web Audio API and vanilla JavaScript. There are no libraries and no build step. Every character, planet, effect, sound and music cue is generated in code, apart from the site icons in `icon/` and the music tracks in `assets/audio/` for the menu, opening crawl, boss fights and ending. The menus use the arcade's Oxanium font when it's available.
+Built with HTML5 Canvas 2D, the Web Audio API and vanilla JavaScript. There are no libraries and no build step. Every character, planet, effect, sound and music cue is generated in code, apart from the site icons in `icon/`, the music tracks in `assets/audio/` for the menu, opening crawl, boss fights and ending, and Master Gale Garcian's dialogue portrait, which is the arcade's shared `assets/images/Gale.jpg`. Other portraits can use a picture too: add the speaker and path to `PORTRAITS` in `js/characters.js`. The menus use the arcade's Oxanium font when it's available.
 
 This is a free, non-commercial fan project. Star Wars and its names and characters belong to Lucasfilm Ltd. and The Walt Disney Company, and this game isn't affiliated with or endorsed by them.
 
