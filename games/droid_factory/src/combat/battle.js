@@ -17,6 +17,7 @@ import { SPECIALS, ITEMS } from "../data/catalog.js";
 import { AIBrain } from "../ai/ai.js";
 import { Input } from "./input.js";
 import { Hud } from "./hud.js";
+import { applyTouchLayout } from "./touchLayout.js";
 import { audio, WEAPON_SOUND } from "../audio/audio.js";
 import { Settings } from "../core/settings.js";
 import { $, el, clamp, damp, isTouchDevice } from "../utilities/dom.js";
@@ -161,6 +162,7 @@ export class Battle {
     const myF = this.cfg.fighters[this.me];
     this.hud.setup([myF.name, this.cfg.fighters[this.foe].name], myF.build.weapons, myF.stats.specialId, this.touch);
     this.input = new Input(this.R.canvas, $("#touch"));
+    applyTouchLayout($("#touch"));
     this.input.onPauseRequest = () => { if (this.phase === "fight" || this.phase === "countdown") this.openPause(); };
     this.fxCtx = {
       rigs: this.rigs,
@@ -294,12 +296,16 @@ export class Battle {
     let dist = Math.hypot(px - m.x, pz - m.z);
     let yaw = dist > 2.5 ? Math.atan2(px - m.x, pz - m.z) : this.camYaw;
     if (dist < 3) dist = 3;
+    const wasLocked = this.lock;
     this.lock = false;
     const st = this.cfg.fighters[this.me].stats;
     if (Settings.get().aimAssist && this.driver.fighter(this.foe).alive) {
       const fy = Math.atan2(fo.x - m.x, fo.z - m.z);
       const fd = Math.hypot(fo.x - m.x, fo.z - m.z);
-      const cone = (this.touch ? 0.16 : 0.07) * (st.lockOn || 1) + Math.min(0.25, 0.9 / Math.max(1, fd));
+      // thumbs are less precise than a mouse: touch gets a wider cone, and once locked
+      // the lock holds through a wider one so it doesn't flicker while both droids strafe
+      let cone = (this.touch ? 0.26 : 0.07) * (st.lockOn || 1) + Math.min(0.25, 0.9 / Math.max(1, fd));
+      if (this.touch && wasLocked) cone *= 1.6;
       if (Math.abs(angleDiff(fy, yaw)) < cone && fd < 60 && hasLineOfSight(this.arena, m.x, m.z, fo.x, fo.z)) {
         yaw = fy;
         dist = fd;
@@ -308,6 +314,50 @@ export class Battle {
     }
     this.aimYaw = yaw;
     this.aimDist = dist;
+  }
+
+  /**
+   * Aim for one weapon. On touch with a lock, shots lead a moving target by the time the
+   * projectile needs to get there (instant weapons and mines don't need it).
+   */
+  aimFor(slot) {
+    const aim = { yaw: this.aimYaw, dist: this.aimDist };
+    if (!this.touch || !this.lock || !Settings.get().touchTrack) return aim;
+    const def = ITEMS[this.cfg.fighters[this.me].build.weapons[slot]];
+    if (!def || !(def.speed > 0) || def.kind === "mine") return aim;
+    const k = def.kind === "homing" ? 0.35 : def.kind === "lob" ? 0.85 : 0.95;
+    const m = this.mv[this.me], fo = this.mv[this.foe];
+    const vx = fo.vx || 0, vz = fo.vz || 0;
+    if (Math.hypot(vx, vz) < 0.3) return aim;
+    let tx = fo.x, tz = fo.z;
+    for (let n = 0; n < 2; n++) {
+      const tt = Math.min(1.5, Math.hypot(tx - m.x, tz - m.z) / def.speed);
+      tx = fo.x + vx * tt * k;
+      tz = fo.z + vz * tt * k;
+    }
+    if (!hasLineOfSight(this.arena, m.x, m.z, tx, tz)) return aim;
+    return { yaw: Math.atan2(tx - m.x, tz - m.z), dist: Math.max(3, Math.hypot(tx - m.x, tz - m.z)) };
+  }
+
+  /**
+   * Touch aim assist: turns the camera toward an enemy that is roughly ahead, so you can
+   * move with one thumb and keep the target on screen. Backs off while you aim yourself.
+   */
+  trackTarget(inp, dt) {
+    const s = Settings.get();
+    if (!this.touch || !s.aimAssist || !s.touchTrack || this.phase !== "fight") return;
+    const foeF = this.driver.fighter(this.foe), meF = this.driver.fighter(this.me);
+    if (!foeF || !foeF.alive || !meF || !meF.alive) return;
+    const m = this.mv[this.me], fo = this.mv[this.foe];
+    const fd = Math.hypot(fo.x - m.x, fo.z - m.z);
+    if (fd < 1.5 || fd > 60) return;
+    const off = angleDiff(Math.atan2(fo.x - m.x, fo.z - m.z), this.camYaw);
+    const win = 0.75 + (this.lock ? 0.25 : 0); // about 43 degrees, 57 once locked
+    if (Math.abs(off) > win || !hasLineOfSight(this.arena, m.x, m.z, fo.x, fo.z)) return;
+    let rate = this.lock ? 5 : 2.6;
+    if (inp.aiming) rate *= 0.2;
+    rate *= 1 - (Math.abs(off) / win) * 0.6; // weaker toward the edge of the window
+    this.camYaw += off * Math.min(1, rate * dt);
   }
 
   // ------------------------------------------------------------------ frame
@@ -350,6 +400,7 @@ export class Battle {
       const maxYaw = ((st.maneuver * 2.6) * Math.PI) / 180 * dtRaw + 0.002;
       this.camYaw -= clamp(inp.yawD, -maxYaw * 3, maxYaw * 3);
       this.camPitch = clamp(this.camPitch + inp.pitchD, -0.42, 0.55);
+      if (!this.paused) this.trackTarget(inp, dtRaw);
     }
     this.updateCamera(dtRaw);
     this.updateAim();
@@ -378,11 +429,11 @@ export class Battle {
         if (!ws) return;
         firingAny[slot] = true;
         if (ws.ready) {
-          const ok = this.driver.trigger(slot, t, { yaw: this.aimYaw, dist: this.aimDist });
+          const ok = this.driver.trigger(slot, t, this.aimFor(slot));
           if (ok && this.driver.predictShot) this.driver.predictShot(slot, wid);
         } else if (ws.ammo <= 0 && !ws.reloading) {
           this.driver.reload(slot, t);
-        } else if (ws.reloading && inp.fire[slot]) {
+        } else if (ws.reloading && inp.fire[slot] && !inp.autoFire) {
           audio.play("empty", { gap: 0.4, vol: 0.5 });
         }
       });

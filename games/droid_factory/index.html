@@ -192,13 +192,14 @@
       </div>
       <div id="dmg-numbers" class="dmg-numbers"></div>
       <div class="touch" id="touch" hidden>
-        <div class="stick left" id="stick-move"><i></i></div>
-        <div class="stick right" id="stick-aim"><i></i></div>
-        <button class="tbtn fire1" id="t-fire1">W1</button>
-        <button class="tbtn fire2" id="t-fire2">W2</button>
-        <button class="tbtn reload" id="t-reload">&#x21BB;</button>
-        <button class="tbtn boost" id="t-boost">BOOST</button>
-        <button class="tbtn special" id="t-special">SPC</button>
+        <div class="stick left" id="stick-move" data-ctl="move"><i></i></div>
+        <div class="stick right" id="stick-aim" data-ctl="aim"><i></i></div>
+        <button class="tbtn fire1" id="t-fire1" data-ctl="fire1">W1</button>
+        <button class="tbtn fire2" id="t-fire2" data-ctl="fire2">W2</button>
+        <button class="tbtn auto" id="t-auto" data-ctl="auto" aria-pressed="false" aria-label="Auto fire">AUTO</button>
+        <button class="tbtn reload" id="t-reload" data-ctl="reload">&#x21BB;</button>
+        <button class="tbtn boost" id="t-boost" data-ctl="boost">BOOST</button>
+        <button class="tbtn special" id="t-special" data-ctl="special">SPC</button>
       </div>
       <button class="icon-btn fs-btn" id="btn-fs-battle" aria-label="Toggle full screen" title="Full screen (F)">&#x26F6;</button>
       <button class="icon-btn pause-btn" id="btn-pause" aria-label="Pause">&#x23F8;</button>

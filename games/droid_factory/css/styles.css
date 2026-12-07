@@ -445,7 +445,7 @@ input[type="range"] { accent-color: var(--amber); }
 
 /* touch controls */
 .touch { position: absolute; inset: 0; pointer-events: none; }
-.touch > * { pointer-events: auto; touch-action: none; }
+.touch > * { pointer-events: auto; touch-action: none; opacity: var(--t-opacity, 1); transform-origin: center; -webkit-user-select: none; user-select: none; }
 .stick { position: absolute; bottom: calc(26px + var(--safe-b)); width: 150px; height: 150px; border-radius: 50%; background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.18); }
 .stick.left { left: calc(24px + var(--safe-l)); }
 .stick.right { right: calc(24px + var(--safe-r)); }
@@ -458,6 +458,26 @@ input[type="range"] { accent-color: var(--amber); }
 .tbtn.reload { right: calc(196px + var(--safe-r)); bottom: calc(28px + var(--safe-b)); width: 56px; height: 56px; font-size: 22px; }
 .tbtn.boost { left: calc(196px + var(--safe-l)); bottom: calc(40px + var(--safe-b)); }
 .tbtn.special { right: calc(36px + var(--safe-r)); bottom: calc(210px + var(--safe-b)); border-color: rgba(62, 232, 255, 0.7); }
+.tbtn.auto { left: calc(200px + var(--safe-l)); bottom: calc(126px + var(--safe-b)); width: 62px; height: 62px; padding: 0 6px; font-size: 12px; line-height: 1.1; border-color: rgba(255, 120, 80, 0.55); }
+.tbtn.auto.on { background: rgba(255, 77, 94, 0.6); border-color: #ff8a7a; color: #fff; box-shadow: 0 0 16px rgba(255, 77, 94, 0.7); animation: autoPulse 0.9s ease-in-out infinite alternate; }
+@keyframes autoPulse { from { box-shadow: 0 0 8px rgba(255, 77, 94, 0.5); } to { box-shadow: 0 0 22px rgba(255, 77, 94, 0.95); } }
+
+/* touch layout editor (Settings) */
+.touch-editor { position: fixed; inset: 0; z-index: 60; background: radial-gradient(ellipse at 50% 70%, #2a2f38 0%, #12161c 60%, #07090c 100%); overflow: hidden; touch-action: none; }
+.touch-editor::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 48px), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 48px); pointer-events: none; }
+.touch-editor .te-cross { position: absolute; left: 50%; top: 46%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; pointer-events: none; }
+.touch-editor .te-portrait { display: none; position: absolute; left: 50%; top: 40%; transform: translateX(-50%); width: min(320px, 90vw); text-align: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+@media (orientation: portrait) { .touch-editor .te-portrait { display: block; } }
+.touch.editing { z-index: 1; }
+.touch.editing > * { cursor: grab; outline: 2px dashed rgba(255, 255, 255, 0.45); outline-offset: 4px; }
+.touch.editing > .selected { outline: 3px solid var(--amber); }
+.touch.editing > .dragging { cursor: grabbing; }
+.touch-edit-bar { position: absolute; z-index: 2; left: 50%; top: calc(8px + var(--safe-t)); transform: translateX(-50%); width: min(780px, 96vw); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 8px 12px; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 12px; font-size: 13px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.touch-edit-bar .te-sel { display: inline-flex; align-items: center; gap: 8px; }
+.touch-edit-bar .te-sel b { color: var(--amber); min-width: 84px; }
+.touch-edit-bar .te-pct { min-width: 42px; text-align: center; font-family: var(--head); }
+.touch-edit-bar .te-acts { display: inline-flex; gap: 6px; }
+@media (max-height: 520px) { .touch-edit-bar .te-help { display: none; } }
 body.touch-ui .hud-bottom { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(8px + var(--safe-b)); width: auto; }
 body.touch-ui .hud-bars { display: none; }
 body.touch-ui .hud-special { display: none; }
@@ -544,6 +564,7 @@ body.touch-ui .hud-fighter.foe { margin-right: 100px; } /* clear of the full-scr
   .tbtn.reload { right: calc(160px + var(--safe-r)); bottom: calc(18px + var(--safe-b)); width: 48px; height: 48px; }
   .tbtn.boost { left: calc(150px + var(--safe-l)); bottom: calc(24px + var(--safe-b)); width: 58px; height: 58px; }
   .tbtn.special { right: calc(26px + var(--safe-r)); bottom: calc(160px + var(--safe-b)); width: 58px; height: 58px; }
+  .tbtn.auto { left: calc(152px + var(--safe-l)); bottom: calc(96px + var(--safe-b)); width: 54px; height: 54px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

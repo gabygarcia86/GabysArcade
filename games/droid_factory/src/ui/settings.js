@@ -4,6 +4,12 @@ import { Settings, QUALITY, detectQuality } from "../core/settings.js";
 import { isFullscreen, toggleFullscreen } from "../core/fullscreen.js";
 import { audio } from "../audio/audio.js";
 import { confirmBox } from "./ui.js";
+import { openTouchEditor } from "./touchEditor.js";
+
+function hasCustomLayout() {
+  const s = Settings.get();
+  return Object.keys(s.touchLayout || {}).length > 0 || Object.values(s.touchScales || {}).some((v) => Number(v) !== 1);
+}
 
 export function createSettings(app) {
   const panel = $("#settings-panel");
@@ -52,9 +58,24 @@ export function createSettings(app) {
       el("p.note", { text: "LOW: no shadows or glow, lower resolution. MEDIUM: shadows. HIGH: glow (bloom) and sharper image. ULTRA: maximum resolution and effects." }),
       el("h4", { text: "CONTROLS" }),
       slider("sensitivity", "Mouse sensitivity", "How fast the camera turns", 0.2, 3, 0.05),
-      slider("touchSensitivity", "Touch sensitivity", "Aim stick and screen-drag speed", 0.2, 3, 0.05),
       toggle("invertY", "Invert vertical look", "Push up to look down"),
       toggle("aimAssist", "Aim assist", "Gently snaps to targets near the crosshair"),
+      el("h4", { text: "TOUCH CONTROLS" }),
+      slider("touchSensitivity", "Touch sensitivity", "Aim stick and screen-drag speed", 0.2, 3, 0.05),
+      toggle("touchTrack", "Camera follows target", "With aim assist on, the camera turns toward the enemy while you move, and shots lead a moving target"),
+      toggle("autoFire", "Auto fire", "Both weapons fire nonstop. Also switches on and off with the AUTO button in battle"),
+      slider("touchSize", "Button size", "All touch buttons and sticks", 0.6, 1.5, 0.05),
+      slider("touchOpacity", "Button opacity", "How see-through the touch controls are", 0.25, 1, 0.05),
+      el("div.set-row", {}, el("label", {}, "Button layout", el("small", { text: hasCustomLayout() ? "Custom layout" : "Default layout" })),
+        el("div.seg", {},
+          el("button", { text: "EDIT LAYOUT", onclick: () => { audio.play("click"); openTouchEditor({ onClose: render }); } }),
+          el("button", { text: "RESET", onclick: async () => {
+            if (!hasCustomLayout()) return;
+            if (!(await confirmBox("Reset the touch layout?", "Every button and stick goes back to its default place and size."))) return;
+            Settings.set({ touchLayout: {}, touchScales: {} });
+            render();
+          } }))),
+      el("p.note", { text: "Edit layout: drag any button or stick where you want it, tap one and use − / + to resize it, then SAVE." }),
       el("h4", { text: "DISPLAY" }),
       toggle("showDamage", "Damage numbers", "Floating numbers on hits"),
       toggle("cameraShake", "Camera shake", "Explosions and hits shake the view"),

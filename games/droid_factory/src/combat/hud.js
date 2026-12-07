@@ -47,6 +47,8 @@ export class Hud {
     // an empty weapon slot gets no fire button
     if (t1) { t1.textContent = weapons[0] ? shortName(weapons[0]) : ""; t1.hidden = !weapons[0]; }
     if (t2) { t2.textContent = weapons[1] ? shortName(weapons[1]) : ""; t2.hidden = !weapons[1]; }
+    const ta = $("#t-auto");
+    if (ta) ta.hidden = !weapons[0] && !weapons[1];
     const tsp = $("#t-special");
     if (tsp && sp) tsp.textContent = sp.name.split(" ")[0].slice(0, 7).toUpperCase();
     this.help.textContent = touch ? "" : "WASD move · Mouse aim · LMB/RMB fire · Shift boost · Space special · R reload · Esc pause · F full screen";
