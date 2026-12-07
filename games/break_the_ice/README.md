@@ -166,3 +166,5 @@ leaderboard.sql          Supabase table and access rules
 Progress and settings are saved in the browser's localStorage under `breakTheIce.save` and `breakTheIce.settings`. **Settings > Reset progress** clears progress but keeps settings.
 
 ## TODO
+
+- Viking, Pilot, Sumo, Rainbow

@@ -14,6 +14,29 @@ const HALF_H = BLOCK_HEIGHT / 2;
 const MAX_CELLS = 81;
 const UP = new THREE.Vector3(0, 1, 0);
 
+// Each block type's own body material: cracks are laid on that, so they run under snow
+// and decorations rather than climbing over them.
+const BODY_MAT = {
+  standard: "BI_Ice",
+  cracked: "BI_IceCracked",
+  reinforced: "BI_IceDeep",
+  slippery: "BI_IceSlick",
+  bonus: "BI_IceClear",
+  explosive: "BI_IceClear",
+  unstable: "BI_Slush",
+};
+const CRACK_LIFT = { BI_Crack: 0.007, BI_CrackGlow: 0.004 }; // dark line above its pale band
+const TOP_N = 49; // height samples per side
+const TOP_R = 0.5; // they cover -0.5..0.5 in x and z
+
+// Cracks sit a few millimetres off the ice; this keeps them from flickering into it.
+function crackMaterial(m) {
+  if (!m || !/^BI_Crack/.test(m.name)) return;
+  m.polygonOffset = true;
+  m.polygonOffsetFactor = -1;
+  m.polygonOffsetUnits = -4;
+}
+
 const HIGHLIGHT = {
   hover: { color: new THREE.Color("#7fd8ff"), level: 0.22 },
   select: { color: new THREE.Color("#b5f4ff"), level: 0.75 },
@@ -86,10 +109,14 @@ export class Platform {
         m.material = upgradeIceMaterial(m.material, physical);
         m.castShadow = true;
         m.receiveShadow = true;
+        crackMaterial(m.material);
       });
       this.templates[type] = t;
     }
     this.crackTemplates = [1, 2, 3].map((i) => template(assets.ice.scene, `Crack_${i}`));
+    for (const t of this.crackTemplates) forEachMesh(t, (m) => crackMaterial(m.material));
+    this.tops = {}; // type -> height grid of the block's top
+    this.crackCache = new Map(); // "type|stage|turn" -> crack fitted to that block
     this.flagTemplate = makeFlag();
 
     this.cells = new Map();
@@ -334,9 +361,124 @@ export class Platform {
   // ---------------------------------------------------------------- damage
   showCrack(cell, stage) {
     if (cell.crack) cell.mesh.remove(cell.crack);
-    cell.crack = this.crackTemplates[Math.min(2, Math.max(0, stage - 1))].clone();
-    cell.crack.rotation.y = (cell.gx * 3 + cell.gz) * 1.3;
+    // quarter turns and a mirror for variety: any other angle would push cracks off the block
+    const turn = (((cell.gx * 5 + cell.gz * 3) % 8) + 8) % 8;
+    cell.crack = this.crackFor(cell.type, Math.min(3, Math.max(1, stage)), turn).clone();
     cell.mesh.add(cell.crack);
+  }
+
+  // A damage crack laid onto this block type's top: every vertex is dropped onto the
+  // surface, so it follows the bumps and rolls over the bevelled edges. Built once per
+  // type, stage and turn.
+  crackFor(type, stage, turn) {
+    const key = `${type}|${stage}|${turn}`;
+    let crack = this.crackCache.get(key);
+    if (crack) return crack;
+    const top = this.topOf(type);
+    crack = this.crackTemplates[stage - 1].clone();
+    const rot = (turn & 3) * (Math.PI / 2);
+    const cos = Math.round(Math.cos(rot));
+    const sin = Math.round(Math.sin(rot));
+    const mirror = turn >= 4;
+    forEachMesh(crack, (m) => {
+      const g = m.geometry.clone();
+      const pos = g.attributes.position;
+      const lift = CRACK_LIFT[m.material.name] ?? 0.005;
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i);
+        const z = pos.getZ(i);
+        if (mirror) x = -x;
+        const rx = x * cos - z * sin;
+        const rz = x * sin + z * cos;
+        const h = this.heightAt(top, rx, rz);
+        pos.setXYZ(i, rx, h === null ? -0.03 : h + lift, rz); // off the block: tuck it inside
+      }
+      if (mirror && g.index) {
+        // mirroring turns the triangles inside out: flip them back
+        const idx = g.index;
+        for (let i = 0; i < idx.count; i += 3) {
+          const b = idx.getX(i + 1);
+          idx.setX(i + 1, idx.getX(i + 2));
+          idx.setX(i + 2, b);
+        }
+      }
+      g.computeVertexNormals();
+      g.computeBoundingSphere();
+      m.geometry = g;
+      m.castShadow = false;
+      m.receiveShadow = true;
+    });
+    this.crackCache.set(key, crack);
+    return crack;
+  }
+
+  // Heights of a block type's top on a grid (NaN off the block), from its body triangles.
+  topOf(type) {
+    if (this.tops[type]) return this.tops[type];
+    const grid = new Float32Array(TOP_N * TOP_N).fill(NaN);
+    const tris = [];
+    const t = this.templates[type];
+    t.updateMatrixWorld(true);
+    const body = BODY_MAT[type];
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const c = new THREE.Vector3();
+    forEachMesh(t, (m) => {
+      if (body && m.material.name !== body) return;
+      const pos = m.geometry.attributes.position;
+      const idx = m.geometry.index;
+      const n = idx ? idx.count : pos.count;
+      for (let i = 0; i < n; i += 3) {
+        const at = (k, v) => v.fromBufferAttribute(pos, idx ? idx.getX(i + k) : i + k).applyMatrix4(m.matrixWorld);
+        at(0, a);
+        at(1, b);
+        at(2, c);
+        // facing up only (the top and the bevels, not the sides or the bottom)
+        const ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
+        if (ny <= 1e-7) continue;
+        tris.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z]);
+      }
+    });
+    for (let iz = 0; iz < TOP_N; iz++) {
+      for (let ix = 0; ix < TOP_N; ix++) {
+        const x = -TOP_R + (2 * TOP_R * ix) / (TOP_N - 1);
+        const z = -TOP_R + (2 * TOP_R * iz) / (TOP_N - 1);
+        let best = NaN;
+        for (const [ax, ay, az, bx, by, bz, cx, cy, cz] of tris) {
+          if (x < Math.min(ax, bx, cx) || x > Math.max(ax, bx, cx) || z < Math.min(az, bz, cz) || z > Math.max(az, bz, cz)) continue;
+          const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+          if (Math.abs(d) < 1e-12) continue;
+          const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d;
+          const v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
+          if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+          const y = u * ay + v * by + (1 - u - v) * cy;
+          // the top is near y = 0; anything else (a raised emblem) is ignored
+          if (Number.isNaN(best) || Math.abs(y) < Math.abs(best)) best = y;
+        }
+        grid[iz * TOP_N + ix] = best;
+      }
+    }
+    this.tops[type] = grid;
+    return grid;
+  }
+
+  heightAt(grid, x, z) {
+    const f = (v) => ((v + TOP_R) / (2 * TOP_R)) * (TOP_N - 1);
+    const fx = Math.max(0, Math.min(TOP_N - 1.001, f(x)));
+    const fz = Math.max(0, Math.min(TOP_N - 1.001, f(z)));
+    const ix = Math.floor(fx);
+    const iz = Math.floor(fz);
+    const tx = fx - ix;
+    const tz = fz - iz;
+    let sum = 0;
+    let wsum = 0;
+    for (const [dx, dz, w] of [[0, 0, (1 - tx) * (1 - tz)], [1, 0, tx * (1 - tz)], [0, 1, (1 - tx) * tz], [1, 1, tx * tz]]) {
+      const h = grid[(iz + dz) * TOP_N + ix + dx];
+      if (Number.isNaN(h)) continue;
+      sum += h * w;
+      wsum += w;
+    }
+    return wsum > 0.25 ? sum / wsum : null;
   }
 
   // One mallet strike. Returns true when the block should shatter.

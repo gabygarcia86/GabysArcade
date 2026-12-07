@@ -8,6 +8,7 @@ moves each template back to the origin before cloning it.
 import bpy, bmesh, math, random
 import numpy as np
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
 
 BLOCK = 0.96
 HEIGHT = 0.55
@@ -152,6 +153,113 @@ def crack_paths(seed, count, length, start=(0, 0)):
     return paths
 
 
+# ----------------------------------------------------------------------------- cracks
+# A crack is a thin dark core line inside a wider pale band (the fracture catching the
+# light). Both are ribbons laid onto the block itself: every vertex is dropped onto the
+# surface below it, so a crack dips into bumps, rolls over the bevelled edge and stops
+# where the block ends instead of hanging in the air.
+def crack_tree(seed, count, length, start=(0, 0), limit=0.47):
+    """Branching crack paths from start. A path that reaches the block's edge ends there."""
+    rnd = random.Random(seed)
+    paths = []
+    for k in range(count):
+        ang = math.tau * k / count + rnd.uniform(-0.4, 0.4)
+        p = Vector(start)
+        pts = [p.copy()]
+        steps = rnd.randint(3, 5)
+        for _ in range(steps):
+            ang += rnd.uniform(-0.6, 0.6)
+            q = p + Vector((math.cos(ang), math.sin(ang))) * length / steps
+            over = max(abs(q.x), abs(q.y))
+            if over > limit:
+                # stop exactly at the edge
+                t = (limit - max(abs(p.x), abs(p.y))) / max(1e-6, over - max(abs(p.x), abs(p.y)))
+                pts.append(p + (q - p) * max(0.0, min(1.0, t)))
+                break
+            p = q
+            pts.append(p.copy())
+        if len(pts) < 2:
+            continue
+        paths.append(pts)
+        if rnd.random() < 0.6 and len(pts) > 2:
+            mid = pts[len(pts) // 2]
+            a2 = ang + rnd.choice((-1, 1)) * rnd.uniform(0.7, 1.2)
+            end = mid + Vector((math.cos(a2), math.sin(a2))) * length * 0.35
+            end.x = max(-limit, min(limit, end.x))
+            end.y = max(-limit, min(limit, end.y))
+            paths.append([mid.copy(), end])
+    return paths
+
+
+def jagged(pts, seed, step=0.018, jag=0.0055):
+    """Resample a path every step metres with a little sideways zig-zag."""
+    rnd = random.Random(seed)
+    out = [Vector(pts[0][:2])]
+    for a, b in zip(pts, pts[1:]):
+        a, b = Vector(a[:2]), Vector(b[:2])
+        d = b - a
+        n = max(1, int(d.length / step))
+        perp = Vector((-d.y, d.x)).normalized() if d.length > 1e-6 else Vector((0, 0))
+        for k in range(1, n + 1):
+            q = a + d * (k / n)
+            if k < n:
+                q = q + perp * rnd.uniform(-jag, jag)
+            out.append(q)
+    return out
+
+
+def surface_of(bm):
+    """surf(x, y) -> (point, normal) on the top of what's in bm so far, or None off the block."""
+    bm.normal_update()
+    tree = BVHTree.FromBMesh(bm)
+
+    def surf(x, y):
+        loc, nrm, _, _ = tree.ray_cast(Vector((x, y, 1.0)), Vector((0, 0, -1)))
+        if loc is None or nrm.z < 0.15:
+            return None
+        return loc, nrm
+    return surf
+
+
+def crack_ribbon(bm, pts, width, mat, surf, lift):
+    """A ribbon along pts, tapering to a point, laid on surf. Stops where it leaves the block."""
+    n = len(pts)
+    rows = []
+    for i, p in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]
+        d = b - a
+        d = d.normalized() if d.length > 1e-9 else Vector((1, 0))
+        side = Vector((-d.y, d.x))
+        t = i / max(1, n - 1)
+        w = max(width * 0.06, width * (1 - t) ** 0.8)
+        row = []
+        for sgn in (1, -1):
+            q = p + side * w * sgn
+            hit = surf(q.x, q.y)
+            if hit is None:
+                break
+            row.append(hit[0] + hit[1] * lift)
+        if len(row) < 2:
+            break
+        rows.append(row)
+    vs = [[bm.verts.new(c) for c in r] for r in rows]
+    faces = []
+    for i in range(len(vs) - 1):
+        f = bm.faces.new((vs[i][0], vs[i][1], vs[i + 1][1], vs[i + 1][0]))
+        f.material_index = mat
+        faces.append(f)
+    box_uv(bm, faces, 1.0)  # noqa: F821
+    return faces
+
+
+def lay_cracks(bm, paths, surf, core, halo, I, seed):
+    """Each path as a pale fracture band with a dark line down its middle."""
+    for k, pts in enumerate(paths):
+        line = jagged(pts, seed * 100 + k)
+        crack_ribbon(bm, line, halo, I["BI_CrackGlow"], surf, 0.004)
+        crack_ribbon(bm, line, core, I["BI_Crack"], surf, 0.007)
+
+
 # ----------------------------------------------------------------------------- blocks
 def build_blocks(col, M):
     objs = []
@@ -174,8 +282,8 @@ def build_blocks(col, M):
 
     def cracked(bm):
         base_block(bm, 2, mat=I["BI_IceCracked"], chip=(1, -1), top_jitter=0.02)
-        for pts in crack_paths(21, 4, 0.42, start=(0.05, 0.02)):
-            strip(bm, pts, 0.016, 0.0, I["BI_Crack"])
+        surf = surface_of(bm)
+        lay_cracks(bm, crack_tree(21, 4, 0.46, start=(0.05, 0.02)), surf, 0.012, 0.036, I, 21)
         blob(bm, (-0.22, 0.2), 0.08, 0.0, I["BI_Snow"], 8)
 
     def reinforced(bm):
@@ -240,10 +348,10 @@ def build_blocks(col, M):
         base_block(bm, 7, size=0.92, height=0.5, mat=I["BI_Slush"], top_jitter=0.03, bevel=0.06)
         # tilt the whole block slightly: it doesn't sit square
         bmesh.ops.transform(bm, matrix=rot(4, -3, 6), verts=bm.verts[:])  # noqa: F821
+        surf = surface_of(bm)
         blob(bm, (0.15, 0.1), 0.2, 0.0, I["BI_SlushDark"], 13, lift=0.01, wobble=0.35)
         blob(bm, (-0.25, -0.22), 0.11, 0.0, I["BI_SlushDark"], 14, lift=0.012, wobble=0.35)
-        for pts in crack_paths(31, 2, 0.8, start=(-0.42, 0.0)):
-            strip(bm, pts, 0.022, 0.0, I["BI_Crack"], lift=0.02)
+        lay_cracks(bm, crack_tree(31, 2, 0.8, start=(-0.4, 0.0), limit=0.43), surf, 0.014, 0.04, I, 31)
         # bubbles of slush on the sides
         rnd = random.Random(17)
         for k in range(10):
@@ -279,16 +387,22 @@ def build_shards(col):
 
 
 def build_cracks(col):
-    """Damage overlays for the top face: three stages, each adding to the last."""
+    """Damage overlays for the top face: three stages, each adding to the last.
+    They're laid on a standard block here; the game re-fits them to each block type's own
+    top (see Platform.crackFor) and turns them in quarter turns so they stay on the block."""
     I = {n: i for i, n in enumerate(MAT_NAMES)}
+    ref = new_bm()  # noqa: F821
+    base_block(ref, 1, mat=I["BI_Ice"])
+    surf = surface_of(ref)
     objs = []
     seeds = [(51, 3, 0.3), (52, 5, 0.42), (53, 7, 0.5)]
     acc = []
     for stage, (seed, count, ln) in enumerate(seeds):
-        acc += crack_paths(seed, count, ln, start=(random.Random(seed).uniform(-0.05, 0.05), 0.0))
+        acc.append(crack_tree(seed, count, ln, start=(random.Random(seed).uniform(-0.05, 0.05), 0.0)))
         bm = new_bm()  # noqa: F821
-        for pts in acc:
-            strip(bm, pts, 0.02 + stage * 0.004, 0.0, I["BI_CrackGlow"], lift=0.016)
+        for k, paths in enumerate(acc):
+            # older cracks widen as the block takes more hits
+            lay_cracks(bm, paths, surf, 0.01 + stage * 0.003, 0.03 + stage * 0.007, I, 50 + k)
         ob = bm_to_object(bm, f"Crack_{stage + 1}", col, MATS_LIST, smooth=False)  # noqa: F821
         ob.location = (stage * 1.3 - 1.3, -2.0, 0)
         objs.append(ob)
