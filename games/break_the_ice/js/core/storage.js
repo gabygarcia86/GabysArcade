@@ -28,6 +28,11 @@ export const DEFAULT_SAVE = Object.freeze({
   bestCombo: 0,
   totalBlocks: 0,
   gamesPlayed: 0,
+  totalPickups: 0, // power-ups collected, all games
+  totalDodges: 0, // hazards ridden out, all games
+  totalScore: 0, // points scored, all games
+  bestWave: 0, // Time Attack waves cleared in one game
+  newSkins: [], // unlocked penguins not looked at yet (NEW badge)
   challenges: {}, // id -> { done: true, best: score }
   skin: "classic",
   unlocked: ["classic"],

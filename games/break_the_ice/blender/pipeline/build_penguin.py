@@ -905,6 +905,11 @@ def build_penguin():
     body.parent = arm
 
     accs = build_accessories(col, arm, mats)
+    if "build_skin_accessories" in globals():  # build_skins.py: the 25 unlockable penguins
+        skin_materials(mats)  # noqa: F821
+        looks = body_looks(mats, tex_dir, feather)  # noqa: F821
+        accs += build_skin_accessories(col, arm, mats)  # noqa: F821
+        accs.append(material_library(col, arm, looks, mats))  # noqa: F821
 
     # animations
     clips = animations(arm)

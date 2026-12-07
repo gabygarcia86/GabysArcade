@@ -12,6 +12,9 @@ import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { makeTintable } from "../core/assets.js";
 import { SKINS, ALL_ACCESSORIES } from "./skins.js";
 
+const _e = new THREE.Euler();
+const _q = new THREE.Quaternion();
+
 const ONE_SHOTS = new Set(["LookAround", "Hop"]);
 const NAVY = new THREE.Color("#1f2b48");
 
@@ -40,7 +43,15 @@ export class Penguin {
 
     this.accessories = {};
     this.materials = {};
+    this.bodyMeshes = [];
+    const libs = [];
     this.model.traverse((o) => {
+      // PG_MatLib only carries the alternate body materials (PV_*) for skins to swap in
+      if (o.name.startsWith("PG_MatLib")) libs.push(o);
+      if (o.isMesh && !Array.isArray(o.material) && o.material?.name?.startsWith("PG_")) {
+        o.userData.baseMat = o.material; // swapped per Pebble, so a portrait never re-skins the real one
+        this.bodyMeshes.push(o);
+      }
       if (o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
@@ -56,7 +67,32 @@ export class Penguin {
         if (!this.accessories[name]) this.accessories[name] = o;
       }
     });
+    for (const o of libs) o.visible = false;
     if (this.materials.PG_Body) makeTintable(this.materials.PG_Body);
+    // see-through glacier ice: keep it writing depth so Pebble's insides don't show through
+    for (const n of ["PV_CrystalBody", "PV_CrystalDark", "PV_CrystalBelly", "PV_CrystalBright", "PS_Crystal"]) {
+      const m = this.materials[n];
+      if (!m) continue;
+      m.transparent = true;
+      m.depthWrite = true;
+      m.opacity = n === "PS_Crystal" ? 0.85 : 0.84;
+      if (n === "PV_CrystalBody") m.color.set("#b4e2ff"); // a deeper glacier blue
+      m.envMapIntensity = 2.2;
+    }
+    for (const n of ["PS_Gold", "PS_Steel", "PS_Silver", "PV_RobotBody"]) {
+      if (this.materials[n]) this.materials[n].envMapIntensity = 1.6;
+    }
+    // the sky is blue, and blue light on pure gold metal reads olive: give it a warm glow
+    for (const n of ["PV_GoldBody", "PV_GoldDark", "PV_GoldBelly", "PV_GoldBright"]) {
+      const m = this.materials[n];
+      if (!m) continue;
+      m.metalness = 0.82;
+      m.roughness = Math.max(m.roughness, 0.26);
+      m.envMapIntensity = 1.5;
+      m.emissive.set("#7a4500");
+      m.emissiveIntensity = 0.55;
+    }
+    if (this.materials.PS_BeeWing) this.materials.PS_BeeWing.depthWrite = false;
     if (this.materials.PS_Glass) {
       this.materials.PS_Glass.transparent = true;
       this.materials.PS_Glass.opacity = 0.22;
@@ -145,8 +181,15 @@ export class Penguin {
       body.userData.tintBelly.value.setRGB(...belly);
     }
     if (this.materials.PG_Dark) this.materials.PG_Dark.color.copy(NAVY).multiply(new THREE.Color(...back));
+    for (const o of this.bodyMeshes) {
+      const base = o.userData.baseMat;
+      const want = skin.swap?.[base.name];
+      o.material = (want && this.materials[want]) || base;
+    }
     this.hat = !!skin.hat;
+    this.skinPose = skin.pose || null;
     this.skin = skin.id;
+    this.skinDef = skin;
   }
 
   play(name, fade = 0.22, timeScale = 1) {
@@ -267,7 +310,28 @@ export class Penguin {
     }
     // hats would poke through Pebble's head tuft, so tuck it away
     if (this.bones.tuft) this.bones.tuft.scale.setScalar(this.hat ? 0.001 : 1);
+    if (this.skinPose) this.applySkinPose(this.skinPose);
     ctx.after?.(this);
+  }
+
+  // A skin's held expression (zombie droop, alien eyes...), on top of the animation.
+  applySkinPose({ eyes, lids, jaw, brows, head }) {
+    const b = this.bones;
+    if (eyes) {
+      const [l, r] = Array.isArray(eyes) ? eyes : [eyes, eyes];
+      if (b.eyeL) b.eyeL.scale.multiplyScalar(l);
+      if (b.eyeR) b.eyeR.scale.multiplyScalar(r);
+    }
+    if (lids) this.setLids(lids);
+    if (jaw && b.jaw) b.jaw.quaternion.premultiply(_q.setFromEuler(_e.set(jaw * 1.6, 0, 0)));
+    if (brows) {
+      for (const [n, s] of [["browL", 1], ["browR", -1]]) {
+        if (!b[n]) continue;
+        b[n].position.y += brows[0];
+        b[n].quaternion.premultiply(_q.setFromEuler(_e.set(0, 0, brows[1] * s)));
+      }
+    }
+    if (head && b.head) b.head.quaternion.premultiply(_q.setFromEuler(_e.set(0, 0, head)));
   }
 
   restorePose() {

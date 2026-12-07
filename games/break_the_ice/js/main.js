@@ -26,7 +26,7 @@ import { UI } from "./ui/ui.js";
 import * as board from "./ui/leaderboard.js";
 import { capturePage, copyCanvas } from "./ui/snapshot.js";
 import { TYPE_ORDER } from "./game/iceTypes.js";
-import { SKINS } from "./game/skins.js";
+import { SKINS, checkUnlocks } from "./game/skins.js";
 import { CHALLENGES } from "./game/levels.js";
 
 const isTouch = matchMedia("(pointer: coarse)").matches;
@@ -106,6 +106,9 @@ async function boot() {
   ui.bindSettings(onSettingChange);
   ui.renderSettings(settings);
   ui.renderIceGuide();
+  // penguins added after this save was made may already be earned: hand them over now
+  if (checkUnlocks(save).length) storeSave(save);
+  ui.renderNewSkins(save);
   bindLeaderboardUi();
   setupFullscreen();
 
@@ -360,10 +363,14 @@ function onRunEnd(results) {
   game.ui.showHud(false);
   if (results.mode === "challenge") {
     ui.showChallengeResult(results);
+    ui.renderUnlockBox("#cr-unlock", save, results.unlocked);
+    if (results.unlocked?.length) setTimeout(() => audio.play("victory"), 500);
     return;
   }
   ui.showResults(results, { name: board.loadName(), canSubmit: results.score > 0 && board.MODES.includes(results.mode) });
+  ui.renderUnlockBox("#results-unlock", save, results.unlocked);
   if (results.newBest) setTimeout(() => audio.play("unlock"), 600);
+  if (results.unlocked?.length) setTimeout(() => audio.play("victory"), 900);
 }
 
 // Share Score: a screenshot of the screen as it is now, copied to the clipboard as an image.
@@ -446,7 +453,7 @@ function bindLeaderboardUi() {
 // ================================================================ buttons
 async function onAction(action, el) {
   if (!game) return;
-  const quiet = new Set(["tut-next", "newice-ok", "preview-skin"]);
+  const quiet = new Set(["tut-next", "newice-ok", "preview-skin", "skin-tab", "wear-new"]);
   if (!quiet.has(action)) audio.play("click");
   switch (action) {
     case "play":
@@ -481,8 +488,30 @@ async function onAction(action, el) {
       ui.renderCollection(save, previewSkin);
       ui.show("collection");
       break;
+    case "skin-tab":
+      ui.skinTab = el.dataset.tier;
+      audio.play("select");
+      ui.renderCollection(save, previewSkin);
+      break;
+    case "wear-new":
+      if (!save.unlocked.includes(el.dataset.skin)) break;
+      save.skin = el.dataset.skin;
+      save.newSkins = save.newSkins.filter((id) => id !== el.dataset.skin);
+      storeSave(save);
+      game.penguin.setSkin(save.skin);
+      game.penguin.react("Hop");
+      audio.play("happy");
+      el.textContent = "Wearing ✔";
+      el.disabled = true;
+      el.classList.remove("primary");
+      ui.renderNewSkins(save);
+      break;
     case "preview-skin":
       previewSkin = el.dataset.skin;
+      if (save.newSkins.includes(previewSkin)) {
+        save.newSkins = save.newSkins.filter((id) => id !== previewSkin);
+        storeSave(save);
+      }
       game.penguin.setSkin(previewSkin);
       game.penguin.react("Hop");
       audio.play("select");
@@ -589,6 +618,7 @@ async function onAction(action, el) {
         game.save = save;
         previewSkin = save.skin;
         game.penguin.setSkin(save.skin);
+        ui.renderNewSkins(save);
         ui.toast("Progress reset. Fresh ice!");
       }
       break;

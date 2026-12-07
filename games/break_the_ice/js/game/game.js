@@ -21,6 +21,7 @@ import { storeSave } from "../core/storage.js";
 import { Pickups, PICKUPS } from "./pickups.js";
 import { Hazards, HAZARDS } from "./hazards.js";
 import { Antics } from "./antics.js";
+import { SkinFx } from "./skinfx.js";
 
 const DEG = Math.PI / 180;
 const INPUT_TILT = 13; // degrees of floe tilt at full input
@@ -71,6 +72,8 @@ export class Game {
     this.hazards = new Hazards(this, this.extras);
     // tap Pebble on the main menu for something silly
     this.antics = new Antics(this);
+    // sparkles, smoke and embers for the fancier penguins
+    this.skinFx = new SkinFx(this.penguin);
   }
 
   // ================================================================ helpers
@@ -192,6 +195,7 @@ export class Game {
       pickupT: 0,
       pickupCount: 0,
       dodges: 0,
+      unlockedSkins: [],
     };
     this.run = run;
     this.state = "run";
@@ -552,6 +556,7 @@ export class Game {
     this.antics.update(step);
     if (this.state === "run" && this.run) this.updateRun(step);
     else this.updateMenu(step);
+    this.skinFx.update(step);
     this.hammers.update(step);
     this.platform.update(step, time, this.state === "run" ? this.standCell : null);
     this.fx.debris.update(step, time);
@@ -915,6 +920,10 @@ export class Game {
     this.ui.banner(`WAVE ${run.round} CLEAR!`, `+${bonus.toLocaleString()} · +${TIME_ATTACK.waveBonusTime}s`, "warm");
     this.audio.play("victory");
     this.say("Yay!", true);
+    if (run.roundsCleared > this.save.bestWave) {
+      this.save.bestWave = run.roundsCleared;
+      this.checkUnlocks();
+    }
     run.round += 1;
     this.startTransition(this.levelFor(run));
   }
@@ -1061,6 +1070,9 @@ export class Game {
     const save = this.save;
     save.gamesPlayed += 1;
     save.totalBlocks += run.blocks;
+    save.totalPickups += run.pickupCount;
+    save.totalDodges += run.dodges;
+    save.totalScore += sc.score;
     save.bestCombo = Math.max(save.bestCombo, sc.bestCombo);
     const prevLongest = save.longestSurvival;
     save.longestSurvival = Math.max(save.longestSurvival, run.survival);
@@ -1102,16 +1114,20 @@ export class Game {
       results.best = save.best[key];
       if (reason === "fall") this.audio.play("gameOver");
     }
-    const unlocked = this.checkUnlocks();
+    this.checkUnlocks(true); // the results screen celebrates these, no toasts needed
+    const unlocked = run.unlockedSkins;
+    results.unlocked = unlocked;
     storeSave(save);
     this.camRig.setMode("results");
     this.audio.playMusic("menu");
     this.later(0.2, () => this.onRunEnd?.(results, unlocked));
   }
 
-  checkUnlocks() {
+  checkUnlocks(quiet = false) {
     const fresh = checkUnlocks(this.save);
-    for (const skin of fresh) {
+    if (this.run) this.run.unlockedSkins.push(...fresh); // celebrated again on the results screen
+    if (fresh.length) this.ui.renderNewSkins(this.save);
+    for (const skin of quiet ? [] : fresh) {
       this.ui.toast(`🐧 New penguin unlocked: ${skin.name}!`);
       this.audio.play("unlock");
     }

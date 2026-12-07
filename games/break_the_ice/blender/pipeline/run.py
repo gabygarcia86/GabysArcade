@@ -28,7 +28,7 @@ import bpy, os, sys
 PIPELINE_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else bpy.path.abspath("//")
 GAME = os.path.normpath(os.path.join(PIPELINE_DIR, "..", ".."))
 G = {"__name__": "bti_build", "PIPELINE_DIR": PIPELINE_DIR, "GAME": GAME}
-for f in ("bti_lib.py", "build_penguin.py", "build_ice.py", "build_environment.py", "build_extras.py", "build_logo.py"):
+for f in ("bti_lib.py", "build_penguin.py", "build_skins.py", "build_ice.py", "build_environment.py", "build_extras.py", "build_logo.py"):
     p = os.path.join(PIPELINE_DIR, f)
     if os.path.exists(p):
         exec(compile(open(p, encoding="utf-8").read(), p, "exec"), G)

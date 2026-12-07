@@ -74,7 +74,7 @@
         <button class="btn primary big" data-action="play">Play Classic</button>
         <button class="btn" data-action="modes">Game Modes</button>
         <div class="btn-row">
-          <button class="btn" data-action="collection">Penguins</button>
+          <button class="btn" data-action="collection">Penguins<span id="new-skins-dot" class="new-dot" hidden>NEW</span></button>
           <button class="btn" data-action="leaderboard">Leaderboard</button>
         </div>
         <div class="btn-row">
@@ -132,12 +132,27 @@
     <section id="collection" class="screen collection-screen">
       <header class="panel-head floating"><button class="icon-btn" data-action="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><h2>Penguins</h2></header>
       <div class="skin-info">
+        <span id="skin-tier" class="skin-tier" hidden>✦ Legendary ✦</span>
         <h3 id="skin-name">Classic Pebble</h3>
         <p id="skin-blurb"></p>
-        <div id="skin-lock" class="skin-lock" hidden><span id="skin-lock-text"></span><div class="bar small"><i id="skin-lock-bar"></i></div></div>
+        <div id="skin-lock" class="skin-lock" hidden>
+          <span id="skin-lock-text"></span>
+          <div class="bar small"><i id="skin-lock-bar"></i></div>
+          <span id="skin-lock-num" class="skin-lock-num"></span>
+        </div>
         <button id="skin-select" class="btn primary">Wear</button>
       </div>
-      <div id="skin-list" class="skin-list"></div>
+      <div class="skin-panel">
+        <div class="skin-progress">
+          <span>Collected <b id="skin-count">1 / 31</b></span>
+          <div class="bar small"><i id="skin-count-bar"></i></div>
+        </div>
+        <div class="skin-tabs" role="tablist">
+          <button class="skin-tab active" role="tab" data-action="skin-tab" data-tier="regular">Penguins <b id="skin-tab-regular"></b></button>
+          <button class="skin-tab legendary" role="tab" data-action="skin-tab" data-tier="legendary">✦ Legendary <b id="skin-tab-legendary"></b></button>
+        </div>
+        <div id="skin-list" class="skin-list"></div>
+      </div>
     </section>
 
     <!-- ============================================================ leaderboard -->
@@ -296,6 +311,7 @@
         <p id="results-sub" class="results-sub">Pebble went for an unplanned swim.</p>
         <div class="final-score"><span id="results-score">0</span><em id="results-best" hidden>New best!</em></div>
         <dl id="results-stats" class="stat-grid compact"></dl>
+        <div id="results-unlock" class="results-unlock" hidden></div>
         <form id="submit-form" class="submit-form" hidden>
           <label for="player-name">Add your score to the leaderboard</label>
           <div class="submit-row">
@@ -319,6 +335,7 @@
         <h2 id="cr-title">Challenge Complete!</h2>
         <p id="cr-sub" class="results-sub"></p>
         <div class="final-score"><span id="cr-score">0</span></div>
+        <div id="cr-unlock" class="results-unlock" hidden></div>
         <div class="menu-buttons">
           <button class="btn primary" data-action="cr-next" id="cr-next">Next Challenge</button>
           <button class="btn" data-action="cr-retry">Try Again</button>

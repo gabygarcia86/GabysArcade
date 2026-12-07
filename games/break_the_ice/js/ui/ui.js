@@ -4,7 +4,7 @@
  * The UI never changes game state itself; buttons are reported to `onAction`.
  */
 import { ICE_TYPES, TYPE_ORDER } from "../game/iceTypes.js";
-import { SKINS, unlockProgress } from "../game/skins.js";
+import { SKINS, REGULAR, LEGENDARY, unlockProgress, progressText, nextSkin } from "../game/skins.js";
 import { CHALLENGES, objectiveText } from "../game/levels.js";
 import { PICKUPS, PICKUP_ORDER } from "../game/pickups.js";
 import { HAZARDS, HAZARD_ORDER } from "../game/hazards.js";
@@ -309,35 +309,78 @@ export class UI {
   }
 
   renderCollection(save, previewId) {
+    const skin = SKINS.find((s) => s.id === previewId) || SKINS[0];
+    const tierOf = (s) => (s.tier === "legendary" ? "legendary" : "regular");
+    // follow the previewed penguin to its tab, unless the player just picked a tab
+    if (!this.skinTab || this._skinTabFor !== previewId) this.skinTab = tierOf(skin);
+    this._skinTabFor = previewId;
+    const tab = this.skinTab;
+    const has = (s) => save.unlocked.includes(s.id);
+    const count = (list) => `${list.filter(has).length}/${list.length}`;
+    const total = SKINS.filter(has).length;
+    $("#skin-count").textContent = `${total} / ${SKINS.length}`;
+    $("#skin-count-bar").style.width = `${Math.round((total / SKINS.length) * 100)}%`;
+    $("#skin-tab-regular").textContent = count(REGULAR);
+    $("#skin-tab-legendary").textContent = count(LEGENDARY);
+    for (const b of $$(".skin-tab")) {
+      b.classList.toggle("active", b.dataset.tier === tab);
+      b.setAttribute("aria-selected", b.dataset.tier === tab);
+    }
+
     const list = $("#skin-list");
     list.innerHTML = "";
-    for (const skin of SKINS) {
-      const unlocked = save.unlocked.includes(skin.id);
+    for (const s of tab === "legendary" ? LEGENDARY : REGULAR) {
+      const unlocked = has(s);
       const card = document.createElement("button");
-      card.className = `skin-card${unlocked ? "" : " locked"}${skin.id === previewId ? " selected" : ""}`;
+      card.className = `skin-card${unlocked ? "" : " locked"}${s.tier === "legendary" ? " legendary" : ""}${s.id === previewId ? " selected" : ""}`;
       card.dataset.action = "preview-skin";
-      card.dataset.skin = skin.id;
-      card.setAttribute("aria-label", skin.name + (unlocked ? "" : " (locked)"));
-      card.innerHTML = `${this.thumbs.skins[skin.id] ? `<img src="${this.thumbs.skins[skin.id]}" alt="">` : ""}${esc(skin.name.replace(" Pebble", ""))}${
-        save.skin === skin.id ? '<span class="wearing">✔</span>' : ""
-      }`;
+      card.dataset.skin = s.id;
+      card.setAttribute("aria-label", s.name + (unlocked ? "" : " (locked)"));
+      const thumb = this.thumbs.skins[s.id] ? `<img src="${this.thumbs.skins[s.id]}" alt="">` : "";
+      const bar = unlocked ? "" : `<span class="mini"><i style="width:${Math.round(unlockProgress(s, save) * 100)}%"></i></span>`;
+      const badge = save.skin === s.id ? '<span class="wearing">✔</span>' : save.newSkins.includes(s.id) ? '<span class="new">NEW</span>' : "";
+      const label = unlocked || s.tier !== "legendary" ? s.name.replace(/ Pebble$/, "") : "???";
+      card.innerHTML = `${thumb}<span class="nm">${esc(label)}</span>${bar}${badge}`;
       list.appendChild(card);
     }
-    const skin = SKINS.find((s) => s.id === previewId) || SKINS[0];
-    const unlocked = save.unlocked.includes(skin.id);
-    $("#skin-name").textContent = skin.name;
-    $("#skin-blurb").textContent = skin.blurb;
+
+    const unlocked = has(skin);
+    const secret = !unlocked && skin.tier === "legendary";
+    $(".skin-info").classList.toggle("legendary", skin.tier === "legendary");
+    $("#skin-tier").hidden = skin.tier !== "legendary";
+    $("#skin-name").textContent = secret ? "??? Pebble" : skin.name;
+    $("#skin-blurb").textContent = secret ? "A legendary penguin. Who could it be?" : skin.blurb;
     $("#skin-lock").hidden = unlocked;
     if (!unlocked) {
       $("#skin-lock-text").textContent = `🔒 ${skin.unlock.text}`;
       $("#skin-lock-bar").style.width = `${Math.round(unlockProgress(skin, save) * 100)}%`;
+      $("#skin-lock-num").textContent = progressText(skin, save);
     }
     const btn = $("#skin-select");
     btn.disabled = !unlocked || save.skin === skin.id;
     btn.textContent = save.skin === skin.id ? "Wearing" : unlocked ? "Wear" : "Locked";
     btn.dataset.action = "wear-skin";
     btn.dataset.skin = skin.id;
-    list.querySelector(".selected")?.scrollIntoView({ block: "nearest", inline: "center" });
+    if (this._listTab !== tab) {
+      list.scrollLeft = 0;
+      list.scrollTop = 0;
+      this._listTab = tab;
+    }
+    const sel = list.querySelector(".selected");
+    if (sel) {
+      // scroll the picker only, never the page
+      const lr = list.getBoundingClientRect();
+      const cr = sel.getBoundingClientRect();
+      if (cr.left < lr.left || cr.right > lr.right) list.scrollLeft += cr.left - lr.left - (lr.width - cr.width) / 2;
+      if (cr.top < lr.top || cr.bottom > lr.bottom) list.scrollTop += cr.top - lr.top - (lr.height - cr.height) / 2;
+    }
+    this.renderNewSkins(save);
+  }
+
+  // The NEW badge on the main menu's Penguins button.
+  renderNewSkins(save) {
+    const dot = $("#new-skins-dot");
+    if (dot) dot.hidden = !save.newSkins.length;
   }
 
   renderScores(save) {
@@ -349,6 +392,10 @@ export class UI {
       ["Longest survival", formatTime(save.longestSurvival)],
       ["Best combo", save.bestCombo ? `x${save.bestCombo}` : "–"],
       ["Ice broken", save.totalBlocks.toLocaleString()],
+      ["Lifetime points", save.totalScore.toLocaleString()],
+      ["Power-ups collected", save.totalPickups.toLocaleString()],
+      ["Fish dodged", save.totalDodges.toLocaleString()],
+      ["Best Time Attack wave", save.bestWave || "–"],
       ["Games played", save.gamesPlayed.toLocaleString()],
       ["Challenges", `${done} / ${CHALLENGES.length}`],
       ["Penguins", `${save.unlocked.length} / ${SKINS.length}`],
@@ -487,6 +534,42 @@ export class UI {
     $("#submit-btn").disabled = false;
     this.show("results", { push: false });
     this.stack = [];
+  }
+
+  /*
+   * Under the results: a celebration for penguins unlocked this game, otherwise the
+   * locked penguin that is closest, with how far there is to go.
+   */
+  renderUnlockBox(sel, save, fresh = []) {
+    const box = $(sel);
+    if (!box) return;
+    const thumb = (s) => (this.thumbs.skins[s.id] ? `<img src="${this.thumbs.skins[s.id]}" alt="">` : "");
+    if (fresh.length) {
+      const s = fresh[fresh.length - 1];
+      const more = fresh.length > 1 ? `<small>+${fresh.length - 1} more in Penguins</small>` : "";
+      const wearing = save.skin === s.id;
+      box.className = `results-unlock fresh${s.tier === "legendary" ? " legendary" : ""}`;
+      box.innerHTML = `<div class="ru-art">${thumb(s)}</div><div class="ru-text"><em>${
+        s.tier === "legendary" ? "✦ Legendary penguin unlocked! ✦" : "New penguin unlocked!"
+      }</em><strong>${esc(s.name)}</strong>${more}</div><button class="btn small ${wearing ? "" : "primary"}" data-action="wear-new" data-skin="${s.id}" ${
+        wearing ? "disabled" : ""
+      }>${wearing ? "Wearing ✔" : "Wear it!"}</button>`;
+      box.hidden = false;
+      return;
+    }
+    const next = nextSkin(save);
+    if (!next) {
+      box.hidden = true;
+      return;
+    }
+    const secret = next.tier === "legendary";
+    box.className = `results-unlock next${secret ? " legendary" : ""}`;
+    box.innerHTML = `<div class="ru-art locked">${thumb(next)}</div><div class="ru-text"><em>Next penguin</em><strong>${esc(
+      secret ? "??? (Legendary)" : next.name,
+    )}</strong><span>${esc(next.unlock.text)} · ${esc(progressText(next, save))}</span><span class="mini"><i style="width:${Math.round(
+      unlockProgress(next, save) * 100,
+    )}%"></i></span></div>`;
+    box.hidden = false;
   }
 
   setSubmitState(state, text) {
