@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "tracks": {
+    "menu": [],
+    "faction": [],
+    "battle": [],
+    "victory": [],
+    "defeat": []
+  }
+}

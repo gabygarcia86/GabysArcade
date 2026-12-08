@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - Rise of Empires</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114" href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Rise of Empires: a 3D medieval fantasy strategy board game. Build your army, command your kingdom and conquer the realms against the computer or other players online.">
+    <meta name="theme-color" content="#140f0a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Battlefield"></canvas>
+
+    <div id="ui">
+      <!-- loading and title -->
+      <section id="boot" class="boot">
+        <div class="boot-inner">
+          <div class="logo">
+            <div class="logo-crest" aria-hidden="true"></div>
+            <h1 class="logo-title">RISE OF EMPIRES</h1>
+            <p class="logo-tag">BUILD YOUR ARMY. COMMAND YOUR KINGDOM. CONQUER THE REALMS.</p>
+          </div>
+          <div class="boot-progress" id="boot-progress">
+            <div class="bar"><i id="boot-bar"></i></div>
+            <p id="boot-text">Forging the realms…</p>
+          </div>
+          <button class="tap-start" id="tap-start" hidden>TAP TO BEGIN</button>
+          <p class="boot-note" id="boot-note"></p>
+        </div>
+      </section>
+
+      <!-- menus are rendered into here -->
+      <main id="screen" hidden></main>
+
+      <!-- in-battle interface -->
+      <div id="hud" hidden></div>
+      <div id="floaters" aria-hidden="true"></div>
+    </div>
+
+    <div id="modal" class="modal" hidden><div id="modal-card" class="modal-card" role="dialog" aria-modal="true"></div></div>
+    <div id="toasts" aria-live="polite"></div>
+    <noscript><p class="noscript">Rise of Empires needs JavaScript to run.</p></noscript>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
