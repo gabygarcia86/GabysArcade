@@ -326,6 +326,32 @@ window.ARCADE_CATALOG = {
       added: "",
     },
     {
+      folder: "rise_of_empires",
+      title: "Coming Soon - Rise of Empires",
+      description:
+        "Build an army from 60 fantasy miniatures across 10 factions, deploy in secret on a 3D board and roll the dice to conquer the realms, against the computer or online.",
+      categories: ["Strategy", "Board Game"],
+      tags: [
+        "3d",
+        "medieval",
+        "fantasy",
+        "board game",
+        "turn-based",
+        "tactics",
+        "army builder",
+        "dice",
+        "knights",
+        "dragons",
+        "factions",
+        "multiplayer",
+        "online",
+        "ai",
+        "mouse",
+        "touch",
+      ],
+      added: "2026-12-07",
+    },
+    {
       folder: "sk8_free",
       title: "Sk8 Free",
       description:

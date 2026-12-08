@@ -1,0 +1,12 @@
+{
+  "name": "rise-of-empires",
+  "private": true,
+  "type": "module",
+  "description": "Rise of Empires: 3D medieval fantasy strategy board game. Static site; tools and tests run with Node 20+.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:edge": "node tools/build-edge.mjs",
+    "build:seed": "node tools/build-seed.mjs",
+    "simulate": "node tools/simulate.mjs 20 hard"
+  }
+}
