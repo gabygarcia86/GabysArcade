@@ -133,7 +133,8 @@ export class Hud {
     this.endBtn.textContent = myTurn ? "END TURN" : "ENEMY TURN";
     if (abilityLabel) {
       this.abilityBtn.hidden = false;
-      this.abilityBtn.textContent = abilityOn ? "CANCEL" : abilityLabel.text;
+      // a self ability waiting for its second press shows "USE …", not CANCEL
+      this.abilityBtn.textContent = abilityOn && !abilityLabel.use ? "CANCEL" : abilityLabel.text;
       this.abilityBtn.disabled = !!abilityLabel.disabled && !abilityOn;
       this.abilityBtn.title = abilityLabel.title || "";
       this.abilityBtn.classList.toggle("on", abilityOn);

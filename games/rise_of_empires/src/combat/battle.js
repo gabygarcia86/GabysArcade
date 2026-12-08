@@ -595,6 +595,12 @@ export class Battle {
         this.act({ type: "ability", unit: sel.id, x: cell.x, y: cell.y });
         return;
       }
+      if (this.pending && this.pending.kind === "ability-self") {
+        // tapping anywhere else cancels a self ability (its button reads USE, not CANCEL)
+        this.abilityMode = false; this.pending = null; this.hud.setMessage("");
+        this.refreshHighlights(); this.refreshHud();
+        return;
+      }
       audio.play("error");
       this.hud.setMessage("Choose a highlighted square for the ability, or press CANCEL.");
       return;
@@ -693,6 +699,8 @@ export class Battle {
     if (!this.myTurn() || !this.sel) return;
     const u = unitById(this.state, this.sel);
     if (!u || u.side !== this.mySide) return;
+    // second press of a self ability (Shield Wall, Rally, …) uses it
+    if (this.abilityMode && this.pending && this.pending.kind === "ability-self") { this.act({ type: "ability", unit: u.id, x: u.x, y: u.y }); return; }
     if (this.abilityMode) { this.abilityMode = false; this.pending = null; this.hud.setMessage(""); this.refreshHighlights(); this.refreshHud(); return; }
     const why = abilityBlock(this.state, u);
     if (why) { audio.play("error"); toast(why, "err"); return; }
@@ -704,7 +712,7 @@ export class Battle {
       this.pending = { kind: "ability-self" };
       this.abilityMode = true;
       this.showAbilityArea(u, { x: u.x, y: u.y });
-      this.hud.setMessage(`Press USE again to activate ${a.name}`);
+      this.hud.setMessage(`Press USE again to activate ${a.name}, or tap anywhere else to cancel`);
       this.refreshHud();
       return;
     }
@@ -789,7 +797,8 @@ export class Battle {
       const a = abilityInfo(u);
       if (a) {
         const why = abilityBlock(s, u);
-        abilityLabel = { text: this.pending && this.pending.kind === "ability-self" ? `USE ${a.name.toUpperCase()}` : a.name.toUpperCase(), disabled: !!why, title: why || a.desc };
+        const use = !!(this.pending && this.pending.kind === "ability-self");
+        abilityLabel = { text: use ? `USE ${a.name.toUpperCase()}` : a.name.toUpperCase(), use, disabled: !!why, title: why || a.desc };
       }
     }
     const anyLeft = myTurn && s.units.some((x) => x.side === this.mySide && (legalMoves(s, x).size > 0 || attackTargets(s, x).length > 0));
