@@ -250,6 +250,32 @@ window.ARCADE_CATALOG = {
       added: "",
     },
     {
+      folder: "now_loading",
+      title: "Coming Soon - Now Loading...",
+      description:
+        "50 mini-games about loading screens: chase the 99%, tame spinners, survive installers and battle the 100% Boss. Play All, Challenge and Endless modes.",
+      categories: ["Arcade", "Puzzle"],
+      tags: [
+        "minigames",
+        "collection",
+        "loading",
+        "progress bar",
+        "spinner",
+        "retro",
+        "3d",
+        "rhythm",
+        "reaction",
+        "boss fights",
+        "endless",
+        "humor",
+        "leaderboard",
+        "mobile",
+        "touch",
+        "keyboard",
+      ],
+      added: "2026-12-08",
+    },
+    {
       folder: "photo_scavenger_hunt_halloween",
       title: "Halloween Photo Scavenger Hunt",
       description:

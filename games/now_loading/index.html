@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - Now Loading...</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="Now Loading...: 50 silly arcade mini-games about loading screens, progress bars, spinners and buffering. 50 Games. 50 Ways to Wait.">
+    <meta name="theme-color" content="#0b0820">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114" href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/gameplay.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
+    </script>
+    <script>
+      window.showBootError = function (msg) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
+      };
+      window.addEventListener("error", function (e) {
+        if (!window.__nlBooted) window.showBootError("Now Loading... couldn't start: " + (e.message || "script error") + ". (Ironic.) Reload to try again.");
+      });
+    </script>
+    <script type="module" src="js/main.js"
+      onerror="showBootError('The game scripts could not be loaded. Now Loading... must be served over http(s) rather than opened as a file.')"></script>
+  </head>
+  <body>
+    <canvas id="bg" aria-hidden="true"></canvas>
+
+    <!-- ============================================================ boot -->
+    <section id="scr-boot" class="screen active" aria-labelledby="boot-title">
+      <div class="boot">
+        <h1 id="boot-title" class="logo"><span class="logo-now">NOW</span> <span class="logo-loading">LOADING</span><span class="logo-dots"><i>.</i><i>.</i><i>.</i></span></h1>
+        <p class="tagline">50 Games. 50 Ways to Wait.</p>
+        <div class="boot-bar" aria-hidden="true"><i id="boot-fill"></i></div>
+        <p id="boot-msg" class="boot-msg" aria-live="polite">Loading loading screen...</p>
+        <button id="boot-start" class="btn big glow" type="button" hidden>Press to continue loading</button>
+        <p id="boot-error" class="boot-error" hidden></p>
+      </div>
+    </section>
+
+    <!-- ============================================================ main menu -->
+    <section id="scr-menu" class="screen" aria-labelledby="menu-title">
+      <div class="menu-wrap">
+        <header class="menu-head">
+          <h1 id="menu-title" class="logo small"><span class="logo-now">NOW</span> <span class="logo-loading">LOADING</span><span class="logo-dots"><i>.</i><i>.</i><i>.</i></span></h1>
+          <p class="tagline">50 Games. 50 Ways to Wait.</p>
+          <p id="menu-quip" class="quip" aria-live="polite"></p>
+        </header>
+        <nav class="menu-grid" aria-label="Main menu">
+          <button class="btn menu-btn hero" data-action="play-all" type="button"><b>▶ Play All</b><small id="play-all-sub">All 50 games in order</small></button>
+          <button class="btn menu-btn" data-action="select" type="button"><b>▦ Mini-Games</b><small id="select-sub">0 / 50 completed</small></button>
+          <button class="btn menu-btn" data-action="random" type="button"><b>🎲 Random Game</b><small>Surprise me</small></button>
+          <button class="btn menu-btn" data-action="challenge" type="button"><b>⚡ Challenge Mode</b><small>5 random games, no mistakes</small></button>
+          <button class="btn menu-btn" data-action="endless" type="button"><b>∞ Endless Mode</b><small id="endless-sub">How long can you load?</small></button>
+          <button class="btn menu-btn" data-action="leaderboard" type="button"><b>🏆 Leaderboard</b><small>Online top 10</small></button>
+          <button class="btn menu-btn" data-action="settings" type="button"><b>⚙ Settings</b><small>Sound, motion, controls</small></button>
+          <button class="btn menu-btn" data-action="stats" type="button"><b>📊 Statistics</b><small>Your loading history</small></button>
+          <button class="btn menu-btn" data-action="credits" type="button"><b>✦ Credits</b><small>Who to blame</small></button>
+        </nav>
+        <footer class="menu-foot">
+          <a class="btn ghost" href="../../index.html">← Gaby's Arcade</a>
+          <button class="btn ghost" data-action="fullscreen" type="button" aria-label="Toggle full screen">⛶ Full screen</button>
+          <button class="btn ghost" data-action="mute" type="button" aria-label="Mute or unmute"><span class="mute-label">🔊 Sound on</span></button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ============================================================ game select -->
+    <section id="scr-select" class="screen" aria-labelledby="select-title">
+      <div class="page">
+        <header class="page-head">
+          <button class="btn ghost back" data-action="back" type="button">← Back</button>
+          <h2 id="select-title">Mini-Games</h2>
+          <span id="select-count" class="pill"></span>
+        </header>
+        <div class="toolbar">
+          <input id="f-search" type="search" placeholder="Search games..." aria-label="Search games by name" autocomplete="off">
+          <select id="f-cat" aria-label="Filter by category"><option value="">All categories</option></select>
+          <select id="f-status" aria-label="Filter by completion">
+            <option value="">All games</option>
+            <option value="done">Completed</option>
+            <option value="todo">Not completed</option>
+          </select>
+          <select id="f-sort" aria-label="Sort games">
+            <option value="num">Sort: Number</option>
+            <option value="az">Sort: A to Z</option>
+            <option value="diff">Sort: Easiest first</option>
+            <option value="diff-desc">Sort: Hardest first</option>
+            <option value="best">Sort: Best score</option>
+          </select>
+        </div>
+        <div id="game-grid" class="game-grid" role="list"></div>
+        <p id="grid-empty" class="empty" hidden>No games match. Try loading a different search.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ settings -->
+    <section id="scr-settings" class="screen" aria-labelledby="settings-title">
+      <div class="page narrow">
+        <header class="page-head">
+          <button class="btn ghost back" data-action="back" type="button">← Back</button>
+          <h2 id="settings-title">Settings</h2>
+        </header>
+        <div class="panel settings">
+          <h3>Audio</h3>
+          <label class="row"><span>Master volume</span><input type="range" min="0" max="100" data-set="master"></label>
+          <label class="row"><span>Music volume</span><input type="range" min="0" max="100" data-set="music"></label>
+          <label class="row"><span>Sound effects</span><input type="range" min="0" max="100" data-set="sfx"></label>
+          <label class="row"><span>Mute everything</span><input type="checkbox" data-set="muted"></label>
+          <h3>Comfort</h3>
+          <label class="row"><span>Screen shake</span><input type="range" min="0" max="100" data-set="shake"></label>
+          <label class="row"><span>Reduced motion <small>Fewer particles, gentle transitions</small></span><input type="checkbox" data-set="reducedMotion"></label>
+          <label class="row"><span>Vibration <small>On phones that support it</small></span><input type="checkbox" data-set="haptics"></label>
+          <h3>Display &amp; controls</h3>
+          <label class="row"><span>Graphics quality</span>
+            <select data-set="quality"><option value="auto">Automatic</option><option value="low">Low (faster)</option><option value="high">High</option></select></label>
+          <label class="row"><span>On-screen controls</span>
+            <select data-set="touchControls"><option value="auto">Automatic</option><option value="always">Always show</option><option value="never">Never show</option></select></label>
+          <label class="row"><span>Show controls before each game</span><input type="checkbox" data-set="showGuide"></label>
+          <div class="row"><span>Full screen</span><button class="btn small" data-action="fullscreen" type="button">⛶ Toggle</button></div>
+          <h3>Progress</h3>
+          <div class="row"><span>Erase all scores and statistics</span><button class="btn small danger" data-action="reset" type="button">Reset progress</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ statistics -->
+    <section id="scr-stats" class="screen" aria-labelledby="stats-title">
+      <div class="page narrow">
+        <header class="page-head">
+          <button class="btn ghost back" data-action="back" type="button">← Back</button>
+          <h2 id="stats-title">Statistics</h2>
+        </header>
+        <div id="stats-body" class="stats"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ credits -->
+    <section id="scr-credits" class="screen" aria-labelledby="credits-title">
+      <div class="page narrow">
+        <header class="page-head">
+          <button class="btn ghost back" data-action="back" type="button">← Back</button>
+          <h2 id="credits-title">Credits</h2>
+        </header>
+        <div class="panel credits">
+          <p class="big-quip">Thank you for waiting.</p>
+          <dl>
+            <dt>Game design &amp; direction</dt><dd>Gaby's Arcade</dd>
+            <dt>Code, art, music and sound</dt><dd>Generated live in your browser with Canvas 2D, WebGL (Three.js) and the Web Audio API. No images or audio files were harmed.</dd>
+            <dt>Fonts</dt><dd>Oxanium and Sora (SIL Open Font License)</dd>
+            <dt>3D engine</dt><dd>Three.js (MIT)</dd>
+            <dt>Head of Waiting</dt><dd>You</dd>
+            <dt>Chief Progress Bar Officer</dt><dd>A progress bar stuck at 99%</dd>
+            <dt>Potato Wrangler</dt><dd>The Spinning Potato</dd>
+            <dt>Toolbar Installation Team</dt><dd>47 unnecessary toolbars</dd>
+            <dt>Quality Assurance</dt><dd>A spinner that never stopped spinning</dd>
+          </dl>
+          <p class="fine">No loading screens were skipped in the making of this game.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ leaderboard -->
+    <section id="scr-board" class="screen" aria-labelledby="board-title">
+      <div class="page narrow">
+        <header class="page-head">
+          <button class="btn ghost back" data-action="back" type="button">← Back</button>
+          <h2 id="board-title">Leaderboard</h2>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Leaderboards" id="board-tabs"></div>
+        <select id="board-game" class="board-game" aria-label="Choose a mini-game" hidden></select>
+        <div id="board-list" class="board-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ intro / control guide -->
+    <section id="scr-intro" class="screen" aria-labelledby="intro-name">
+      <div class="intro-card" id="intro-card">
+        <div class="intro-top">
+          <img id="intro-icon" class="intro-icon" alt="" width="96" height="96">
+          <div>
+            <p id="intro-meta" class="intro-meta"></p>
+            <h2 id="intro-name"></h2>
+            <p id="intro-run" class="intro-run"></p>
+          </div>
+        </div>
+        <p id="intro-text" class="intro-text"></p>
+        <div class="intro-goal"><b>Objective</b><p id="intro-goal"></p></div>
+        <div class="intro-controls"><b id="intro-ctl-title">Controls</b><ul id="intro-ctl"></ul></div>
+        <p id="intro-rotate" class="intro-rotate" hidden>↻ This one plays best with your phone turned sideways.</p>
+        <p id="intro-status" class="intro-status" aria-live="polite"></p>
+        <div class="intro-actions">
+          <button id="intro-back" class="btn ghost" type="button">← Back</button>
+          <button id="intro-start" class="btn big glow" type="button">Start loading ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ gameplay -->
+    <section id="scr-play" class="screen play" aria-label="Mini-game">
+      <header class="hud">
+        <button class="hud-btn" data-action="pause" type="button" aria-label="Pause">❚❚</button>
+        <div class="hud-title"><span id="hud-num"></span><b id="hud-name"></b></div>
+        <div class="hud-stats">
+          <span class="hud-item" id="hud-lives" hidden></span>
+          <span class="hud-item" id="hud-status" hidden></span>
+          <span class="hud-item hud-progress" id="hud-progress-wrap" hidden><i id="hud-progress"></i><em id="hud-progress-txt"></em></span>
+          <span class="hud-item" id="hud-timer" hidden></span>
+          <span class="hud-item hud-score"><small>SCORE</small><b id="hud-score">0</b></span>
+        </div>
+        <button class="hud-btn" data-action="restart" type="button" aria-label="Restart">↻</button>
+        <button class="hud-btn" data-action="exit" type="button" aria-label="Exit">✕</button>
+      </header>
+      <div class="play-body" id="play-body">
+        <div id="pad-left" class="pad pad-left"></div>
+        <div id="stage" class="stage">
+          <canvas id="gl" class="gl-canvas" hidden></canvas>
+          <canvas id="game" class="game-canvas" tabindex="-1" aria-label="Game area"></canvas>
+          <div id="countdown" class="countdown" aria-live="assertive"></div>
+          <div id="game-banner" class="game-banner" aria-live="polite"></div>
+        </div>
+        <div id="pad-right" class="pad pad-right"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ pause -->
+    <div id="pause" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="dialog">
+        <h2 id="pause-title">Paused</h2>
+        <p id="pause-quip" class="quip"></p>
+        <div class="dialog-actions col">
+          <button class="btn big" data-action="resume" type="button">▶ Resume</button>
+          <button class="btn" data-action="restart" type="button">↻ Restart</button>
+          <button class="btn" data-action="howto" type="button">? Controls</button>
+          <label class="row compact"><span>Music</span><input type="range" min="0" max="100" data-set="music"></label>
+          <label class="row compact"><span>Effects</span><input type="range" min="0" max="100" data-set="sfx"></label>
+          <button class="btn ghost" data-action="exit" type="button">✕ Exit to menu</button>
+        </div>
+        <ul id="pause-ctl" class="pause-ctl" hidden></ul>
+      </div>
+    </div>
+
+    <!-- ============================================================ results -->
+    <section id="scr-results" class="screen" aria-labelledby="res-title">
+      <div class="results-card" id="results-card">
+        <p id="res-kicker" class="res-kicker"></p>
+        <h2 id="res-title"></h2>
+        <p id="res-msg" class="res-msg"></p>
+        <div class="res-main">
+          <img id="res-icon" class="res-icon" alt="" width="72" height="72">
+          <div class="res-score"><small>SCORE</small><b id="res-total">0</b><span id="res-best" class="badge" hidden>NEW BEST!</span></div>
+        </div>
+        <ul id="res-lines" class="res-lines"></ul>
+        <div id="res-run" class="res-run" hidden></div>
+        <div id="res-submit" class="res-submit" hidden>
+          <h3 id="res-submit-title">Submit your score</h3>
+          <form id="submit-form" class="submit-form" autocomplete="off">
+            <input id="submit-name" maxlength="16" placeholder="Your name" aria-label="Your name for the leaderboard" required>
+            <button id="submit-btn" class="btn" type="submit">Submit</button>
+          </form>
+          <p id="submit-status" class="submit-status" aria-live="polite"></p>
+          <div id="res-board" class="board-list mini"></div>
+          <button id="res-view-board" class="btn ghost small" type="button">View top 10</button>
+        </div>
+        <div id="res-actions" class="res-actions"></div>
+      </div>
+    </section>
+
+    <div id="confirm" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-text">
+      <div class="dialog">
+        <p id="confirm-text"></p>
+        <div class="dialog-actions">
+          <button class="btn ghost" id="confirm-no" type="button">Cancel</button>
+          <button class="btn danger" id="confirm-yes" type="button">Yes</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <canvas id="transition" class="transition" hidden aria-hidden="true"></canvas>
+  </body>
+</html>
