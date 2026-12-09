@@ -1,0 +1,15 @@
+{
+  "name": "Now Loading...",
+  "short_name": "Now Loading",
+  "description": "50 mini-games about loading screens. 50 games. 50 ways to wait.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0820",
+  "theme_color": "#0b0820",
+  "icons": [
+    { "src": "icon/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "icon/icon-256.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}
