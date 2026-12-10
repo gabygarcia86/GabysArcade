@@ -10,7 +10,7 @@
     // write { file: "assets/audio/song.mp3", loop: false }. Add volume: 1.5 to make
     // a quiet track louder (1 is normal).
     music: {
-      menu: { file: "assets/audio/Music - Menu.mp3", volume: 1.6 },
+      menu: { file: "assets/audio/Music - Menu.mp3", volume: 1.5 },
       crawl: { file: "assets/audio/Music - Opening Crawl.mp3", loop: false }, // Opening crawl
       cinematic: null, // Level title cards
       ending: "assets/audio/Music - Ending.mp3",
