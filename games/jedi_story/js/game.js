@@ -70,6 +70,7 @@
       this.paused = false;
       this.stats = this.freshStats();
       this.storyMode = false;
+      this.runBase = 0; // Story Mode: the playthrough score from every other level.
       this.levelIndex = 0;
       this.t = 0;
       this.lastTime = 0;
@@ -322,6 +323,7 @@
       this.particles.clear();
       this.bg = new J.Background(level.def.theme);
       this.stats = this.freshStats();
+      this.runBase = this.storyMode ? this.save.runTotal(index) : 0;
       this.stats.totalCrystals = level.totalCrystals;
       this.stats.totalHolocrons = level.totalHolocrons;
       const { camera } = this;
@@ -391,18 +393,15 @@
 
     addScore(points) { this.stats.score += points; }
 
-    // The leaderboard's campaign score: each cleared level's best score, plus the
-    // score in the level being played now (if it beats that level's best).
+    // The score shown in game: in Story Mode it keeps adding up from level to level.
+    get totalScore() { return this.runBase + this.stats.score; }
+
+    // The leaderboard's campaign score: the playthrough total. `current` is the level being
+    // played when the last life is lost, whose score counts in place of any earlier one.
     leaderboardRun(current = null) {
-      const { completed } = this.save.data;
-      let score = 0;
-      let levels = 0;
-      J.LEVELS.forEach((def, i) => {
-        let best = completed[i] ? completed[i].score : 0;
-        if (completed[i]) levels++;
-        if (current && i === this.levelIndex) best = Math.max(best, current.score);
-        score += best;
-      });
+      const { save } = this;
+      const levels = save.runLevels;
+      const score = current && this.storyMode ? save.runTotal(this.levelIndex) + current.score : save.runTotal();
       return { score, levels, finished: levels === J.LEVELS.length, submitted: false };
     }
 
@@ -684,6 +683,10 @@
       stats.score += stats.holocrons * 500;
       if (stats.deaths === 0) stats.score += 1500;
       this.save.completeLevel(index, { ...stats }, J.LEVELS.length);
+      // Story Mode adds every level to the playthrough. A level first cleared from Level Select
+      // counts too, so a playthrough that switches between the two has no gaps.
+      if (this.storyMode || !this.save.hasRun(index)) this.save.recordRun(index, stats.score);
+      const total = this.storyMode ? this.save.runTotal() : null;
       this.audio.stopHum();
       this.audio.stopAmbient();
       this.audio.stopAllLoops();
@@ -694,13 +697,13 @@
           this.states.menu();
           this.level = null;
           this.player = null;
-          this.ui.showComplete(stats, index, this.leaderboardRun());
+          this.ui.showComplete(stats, index, this.leaderboardRun(), total);
         }));
         return;
       }
       this.audio.playMusic("menu");
       this.states.gameOver();
-      this.ui.showComplete(stats, index);
+      this.ui.showComplete(stats, index, null, total);
     }
 
     // Lost a life: back to the checkpoint, or to the corner of a boss arena.

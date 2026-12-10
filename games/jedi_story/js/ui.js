@@ -128,9 +128,10 @@
       ctx.lineWidth = 3;
       ctx.strokeStyle = "rgba(0,0,0,.6)";
       const right = game.touchActive ? game.scoreRight : W - 16;
-      ctx.strokeText(String(stats.score).padStart(6, "0"), right, 32);
+      const score = String(game.totalScore).padStart(6, "0");
+      ctx.strokeText(score, right, 32);
       ctx.fillStyle = "#fff";
-      ctx.fillText(String(stats.score).padStart(6, "0"), right, 32);
+      ctx.fillText(score, right, 32);
       ctx.font = `600 13px ${J.FONT}`;
       const line = `◆ ${stats.crystals}   ▣ ${stats.holocrons}/${level.totalHolocrons}`;
       ctx.strokeText(line, right, 52);
@@ -972,21 +973,24 @@
     }
 
     // `run` is passed after the final level's credits, to offer a leaderboard entry.
-    showComplete(stats, index, run = null) {
+    // `total` is the Story Mode playthrough score so far.
+    showComplete(stats, index, run = null, total = null) {
       const { game } = this;
       const s = el("div", "screen dim");
       const last = index === J.LEVELS.length - 1;
-      const again = () => this.showComplete(stats, index, run);
+      const again = () => this.showComplete(stats, index, run, total);
       s.append(el("h2", "title", last ? "CAMPAIGN COMPLETE" : "LEVEL COMPLETE"));
       s.append(el("p", "sub", J.LEVELS[index].name));
       const grid = el("div", "stats");
       const rows = [
-        ["Score", stats.score.toLocaleString()],
+        [total === null ? "Score" : "Level score", stats.score.toLocaleString()],
         ["Enemies defeated", stats.enemies],
         ["Kyber crystals", `${stats.crystals} / ${stats.totalCrystals}`],
         ["Holocrons found", `${stats.holocrons} / ${stats.totalHolocrons}`],
         ["Time taken", formatTime(stats.time)],
       ];
+      // The final level's score panel already shows the total, as the campaign score.
+      if (total !== null && !run) rows.push(["Total score", total.toLocaleString()]);
       rows.forEach(([a, b]) => grid.append(el("span", null, a), el("span", null, String(b))));
       s.append(grid);
       if (run) s.append(this.submitPanel(run, again));
@@ -1012,7 +1016,7 @@
       const s = el("div", "screen dim");
       const again = () => this.showGameOver(run);
       s.append(el("h2", "title", "THE FORCE FADES"));
-      s.append(el("p", "sub", "No lives left. Continuing halves your score."));
+      s.append(el("p", "sub", "No lives left. Continuing halves your score for this level."));
       if (run) s.append(this.submitPanel(run, again));
       const menu = el("div", run ? "menu two-col" : "menu");
       menu.append(
