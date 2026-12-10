@@ -142,6 +142,18 @@ html, body {
 
 a.btn { display: block; text-align: center; text-decoration: none; }
 
+/* Phones and tablets: bigger buttons with more space between them, so they're easier to tap.
+   Sizes stay in em, so they scale with the game view like the rest of the menus. The main
+   menu has too many buttons for one column under the logo, so it switches to two. */
+@media (pointer: coarse) {
+  .btn { font-size: 1.08em; padding: 1.1em 1.2em; }
+  .menu { gap: .9em; width: 22em; }
+  .row { gap: 1em; }
+  .menu.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: .9em 1em; width: 44em; }
+  /* An odd button out at the end spans both columns. */
+  .menu.two-col > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -281,6 +293,12 @@ a.btn { display: block; text-align: center; text-decoration: none; }
 .opt-row input[type=range] { width: 100%; accent-color: #6db9ff; }
 .seg { display: flex; flex-wrap: wrap; gap: .25em; }
 .seg .chip { font-size: .8em; }
+/* Phones and tablets: bigger option toggles, easier to tap. */
+@media (pointer: coarse) {
+  .opt-row { padding: .22em 0; }
+  .seg { gap: .55em; }
+  .seg .chip { font-size: .88em; padding: .75em 1.1em; }
+}
 
 /* Stats */
 .stats { display: grid; grid-template-columns: auto auto; gap: .2em 2em; margin: .3em 0 1em; font-size: 1em; }

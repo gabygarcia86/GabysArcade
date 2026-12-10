@@ -376,7 +376,7 @@
       const { game } = this;
       const s = el("div", "screen start");
       s.append(el("div", "logo-spacer"));
-      const menu = el("div", "menu");
+      const menu = el("div", "menu two-col");
       menu.append(
         this.button("STORY MODE", () => this.showStory(), "primary"),
         this.button("LEVEL SELECT", () => game.requireJedi(() => this.showLevels())),
@@ -990,7 +990,8 @@
       rows.forEach(([a, b]) => grid.append(el("span", null, a), el("span", null, String(b))));
       s.append(grid);
       if (run) s.append(this.submitPanel(run, again));
-      const menu = el("div", "menu");
+      // The score panel takes up room, so the buttons go in two columns on touch screens.
+      const menu = el("div", run ? "menu two-col" : "menu");
       if (!last) {
         menu.append(this.button("CONTINUE TO NEXT LEVEL", () => game.playLevel(index + 1, game.storyMode), "primary"));
       }
@@ -1013,7 +1014,7 @@
       s.append(el("h2", "title", "THE FORCE FADES"));
       s.append(el("p", "sub", "No lives left. Continuing halves your score."));
       if (run) s.append(this.submitPanel(run, again));
-      const menu = el("div", "menu");
+      const menu = el("div", run ? "menu two-col" : "menu");
       menu.append(
         this.button("CONTINUE FROM CHECKPOINT", () => game.continueFromCheckpoint(), "primary"),
         this.button("RESTART LEVEL", () => game.restartLevel()),
