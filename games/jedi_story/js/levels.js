@@ -1016,7 +1016,8 @@
       return this;
     }
 
-    // A sealed fight in a fixed-size room, with the camera locked to it.
+    // A sealed fight in a fixed-size room. With a keyboard the camera locks onto it; on touch
+    // screens it follows the Jedi (see GameEngine.aimBossCamera).
     bossArena(id, opts = {}) {
       const width = opts.width || J.VIEW_W;
       this.ground(180);
@@ -1029,7 +1030,8 @@
       this.solid({ x: right, y: y - wallH, w: 60, h: wallH, kind: "wall" });
       this.level.barriers.push(entry);
       this.x = right + 60;
-      this.ground(60);
+      // On touch screens the camera can look past the far wall, so there is floor to see there.
+      this.ground(260);
       for (const [dx, height, w] of opts.platforms || []) {
         this.solid({ x: left + dx, y: y - height, w, h: 18, oneway: true, kind: "float" });
       }

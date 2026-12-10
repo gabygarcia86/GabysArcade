@@ -7,6 +7,8 @@
   const { clamp, rand, pick } = J.U;
   const W = J.VIEW_W;
   const H = J.VIEW_H;
+  // How far past each boss arena wall the camera may look on touch screens, in game pixels.
+  const BOSS_CAMERA_MARGIN = 260;
 
   const DIFFICULTY = {
     padawan: { damage: 0.6, enemyHp: 0.85, bossHp: 0.8 },
@@ -238,6 +240,8 @@
     updateTouch() {
       this.touchRoot.hidden = !(this.touchActive && this.states.name === "play" && !this.paused);
       this.placeScore();
+      // Touch controls switched on or off in the middle of a boss fight.
+      if (this.boss && this.bossTrigger) this.aimBossCamera();
     }
 
     // ---------- Jedi ----------
@@ -562,9 +566,7 @@
       const { player, camera } = this;
       trigger.wall.active = true;
       this.bossTrigger = trigger;
-      camera.lock = { x: arena.left, y: arena.floor + 176 - H };
-      camera.bounds.left = arena.left;
-      camera.bounds.right = arena.right;
+      this.aimBossCamera();
       this.boss = J.createBoss(this, trigger.boss, arena.right - 200, arena.floor, arena);
       this.boss.y = this.boss.def.id === "palpatine" ? this.boss.y : arena.floor;
       player.frozen = true;
@@ -587,6 +589,24 @@
       const lines = trigger.seen ? [def.intro[def.intro.length - 1]] : def.intro;
       trigger.seen = true;
       this.scene = new J.Cinematics.DialogueScene(this, lines, begin, { top: true });
+    }
+
+    // With a keyboard the camera locks onto the arena, which is one screen wide. On touch screens
+    // the buttons cover the bottom corners, so a Jedi near a wall would end up behind them.
+    // There the camera follows the Jedi as in the rest of the level, and may look a little past
+    // each wall to keep the Jedi clear of the buttons.
+    aimBossCamera() {
+      const { camera, level } = this;
+      const { arena } = this.bossTrigger;
+      if (this.touchActive) {
+        camera.lock = null;
+        camera.bounds.left = Math.max(0, arena.left - BOSS_CAMERA_MARGIN);
+        camera.bounds.right = Math.min(level.width, arena.right + BOSS_CAMERA_MARGIN);
+      } else {
+        camera.lock = { x: arena.left, y: arena.floor + 176 - H };
+        camera.bounds.left = arena.left;
+        camera.bounds.right = arena.right;
+      }
     }
 
     onBossDefeated(boss) {
