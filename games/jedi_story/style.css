@@ -373,6 +373,10 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   letter-spacing: .04em;
   pointer-events: auto;
   touch-action: none;
+  /* A long press on iOS would otherwise open a callout and steal the finger mid-hold. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
