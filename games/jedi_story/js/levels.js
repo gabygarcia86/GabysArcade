@@ -12,6 +12,7 @@
   const DEPTH = 2200; // Ground columns run far below anything the camera will show.
   const PIT_DROP = 150; // How far below the floor a pit becomes fatal.
   const BUCKET = 256;
+  const BOSS_TRIGGER = 450; // How far into a boss arena the Jedi walks before the boss appears.
 
   class Level {
     constructor(def, index) {
@@ -1037,7 +1038,9 @@
       }
       const arena = { left, right, floor: y, perches: (opts.perches || [[160, 210], [800, 210]]).map(([dx, h]) => ({ x: left + dx, y: y - h })),
         spots: (opts.spots || [170, 480, 790]).map((dx) => left + dx) };
-      this.level.triggers.push({ x: left + 130, type: "boss", boss: id, arena, wall: entry, fired: false });
+      // The fight starts once the Jedi is near the middle of the room. On touch screens the camera
+      // follows the Jedi, and from there it shows the boss by the far wall, clear of the buttons.
+      this.level.triggers.push({ x: left + BOSS_TRIGGER, type: "boss", boss: id, arena, wall: entry, fired: false });
       this.level.arena = arena;
       return this;
     }
