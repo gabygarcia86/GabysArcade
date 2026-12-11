@@ -402,6 +402,45 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   font-size: calc(40 * var(--unit));
 }
 
+/* ---------- Touch layout (Options > Touch layout, see touch-layout.js) ---------- */
+/* --t-size scales every control, --s one control, --t-opacity sets how see-through they are. */
+#touch .touch-btn { opacity: var(--t-opacity, 1); }
+/* Default layout: each group grows from its corner, and each action button from its centre. */
+#touch:not(.custom) #touch-move { transform: scale(calc(var(--t-size, 1) * var(--s, 1))); transform-origin: left bottom; }
+#touch:not(.custom) #touch-actions { transform: scale(var(--t-size, 1)); transform-origin: right bottom; }
+#touch:not(.custom) #touch-actions .touch-btn { transform: scale(var(--s, 1)); }
+/* Moved layout: every control is placed by its centre, as a share of the screen. */
+#touch.custom #touch-actions { display: contents; }
+#touch.custom .t-ctl {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%) scale(calc(var(--t-size, 1) * var(--s, 1)));
+}
+/* The editor: dashed outlines to drag, gold on the one selected for resizing. */
+#touch.editing { z-index: 6; }
+#touch.editing .t-ctl { cursor: move; }
+#touch.editing .touch-btn { outline: 2px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
+#touch.editing .t-ctl.selected .touch-btn, #touch.editing .touch-btn.t-ctl.selected { outline: 3px solid var(--gold); }
+#touch.editing #touch-top { opacity: .4; pointer-events: none; }
+#touch.editing #touch-top button { pointer-events: none; }
+
+.screen.touch-edit { justify-content: flex-start; padding: .5em; background: rgba(2, 4, 12, .35); }
+.touch-bar { display: flex; flex-direction: column; align-items: center; gap: .45em; padding: .5em .8em; }
+.touch-bar .hint { margin: 0; color: var(--muted); font-size: .8em; letter-spacing: .06em; }
+.touch-bar .row { gap: .5em; flex-wrap: nowrap; }
+.touch-bar .btn { padding: .55em .9em; }
+.touch-bar .pick { min-width: 6.5em; text-align: center; color: var(--gold); font-weight: 700; letter-spacing: .08em; }
+.touch-bar .pct { min-width: 3.2em; text-align: center; font-weight: 700; }
+.touch-bar label { display: flex; align-items: center; gap: .5em; font-size: .85em; letter-spacing: .08em; color: var(--muted); }
+.touch-bar input[type=range] { width: 9em; accent-color: #6db9ff; }
+@media (pointer: coarse) {
+  .touch-bar .btn { font-size: 1em; padding: .8em 1em; }
+  .touch-bar input[type=range] { height: 2.2em; }
+}
+
 /* Full screen and pause, side by side in the top-right corner. */
 #touch-top {
   position: absolute;

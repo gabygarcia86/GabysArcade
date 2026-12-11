@@ -30,15 +30,15 @@
         <div id="ui"></div>
       </div>
       <div id="touch" hidden>
-        <div id="touch-move" aria-label="Move left or right">
+        <div id="touch-move" class="t-ctl" data-ctl="move" aria-label="Move left or right">
           <div class="touch-btn" data-dir="left">&#9664;</div>
           <div class="touch-btn" data-dir="right">&#9654;</div>
         </div>
         <div id="touch-actions">
-          <div class="touch-btn" data-action="push">PUSH</div>
-          <div class="touch-btn" data-action="deflect">DEFLECT</div>
-          <div class="touch-btn" data-action="attack">SABER</div>
-          <div class="touch-btn" data-action="jump">JUMP</div>
+          <div class="touch-btn t-ctl" data-ctl="push" data-action="push">PUSH</div>
+          <div class="touch-btn t-ctl" data-ctl="deflect" data-action="deflect">DEFLECT</div>
+          <div class="touch-btn t-ctl" data-ctl="attack" data-action="attack">SABER</div>
+          <div class="touch-btn t-ctl" data-ctl="jump" data-action="jump">JUMP</div>
         </div>
         <div id="touch-top">
           <button id="touch-fullscreen" type="button" aria-label="Full screen">
@@ -68,6 +68,7 @@
     <script src="js/audio-config.js"></script>
     <script src="js/audio.js"></script>
     <script src="js/input.js"></script>
+    <script src="js/touch-layout.js"></script>
     <script src="js/camera.js"></script>
     <script src="js/particles.js"></script>
     <script src="js/combat.js"></script>

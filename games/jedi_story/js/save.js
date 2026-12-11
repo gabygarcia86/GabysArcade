@@ -21,6 +21,7 @@
       touch: "auto", // auto | on | off
       difficulty: "knight", // padawan | knight | master
       quality: "high", // high | low
+      touchLayout: null, // Options > Touch layout. See touch-layout.js.
     },
   });
 

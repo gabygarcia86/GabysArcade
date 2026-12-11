@@ -89,6 +89,7 @@
       this.scoreRight = W - 66;
 
       this.input.bindTouch(() => this.pause());
+      this.touchLayout = new J.TouchLayout(this.save);
       document.getElementById("touch-fullscreen").addEventListener("click", () => this.toggleFullscreen());
       const onFullscreenChange = () => {
         this.updateFullscreenButton();
@@ -239,7 +240,8 @@
     }
 
     updateTouch() {
-      this.touchRoot.hidden = !(this.touchActive && this.states.name === "play" && !this.paused);
+      const editing = this.touchLayout && this.touchLayout.editing;
+      this.touchRoot.hidden = !(editing || (this.touchActive && this.states.name === "play" && !this.paused));
       this.placeScore();
       // Touch controls switched on or off in the middle of a boss fight.
       if (this.boss && this.bossTrigger) this.aimBossCamera();
