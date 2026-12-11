@@ -142,6 +142,18 @@ html, body {
 
 a.btn { display: block; text-align: center; text-decoration: none; }
 
+/* Phones and tablets: bigger buttons with more space between them, so they're easier to tap.
+   Sizes stay in em, so they scale with the game view like the rest of the menus. The main
+   menu has too many buttons for one column under the logo, so it switches to two. */
+@media (pointer: coarse) {
+  .btn { font-size: 1.08em; padding: 1.1em 1.2em; }
+  .menu { gap: .9em; width: 22em; }
+  .row { gap: 1em; }
+  .menu.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: .9em 1em; width: 44em; }
+  /* An odd button out at the end spans both columns. */
+  .menu.two-col > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -254,7 +266,19 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   .custom-preview .anim-chips .chip { font-size: max(12px, .8em); padding: 0 .7em; min-height: max(30px, 2em); }
   .custom-summary { font-size: max(10px, .7em); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .custom-actions { flex-wrap: nowrap; gap: 8px; }
-  .custom-actions .btn { flex: 1; min-width: 0; min-height: max(42px, 2.6em); padding: .4em .5em; font-size: max(14px, 1em); white-space: nowrap; }
+  /* Each button grows from its label's width, so CONFIRM JEDI gets the room it needs and both
+     labels sit centred, clear of the cut corners. The extra left padding balances the
+     letter-spacing after the last letter. */
+  .custom-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: max(42px, 2.6em);
+    padding: .4em .9em .4em calc(.9em + .06em);
+    font-size: max(14px, 1em);
+    letter-spacing: .06em;
+    white-space: nowrap;
+    text-align: center;
+  }
 
   .custom-opts {
     gap: 6px;
@@ -281,6 +305,12 @@ a.btn { display: block; text-align: center; text-decoration: none; }
 .opt-row input[type=range] { width: 100%; accent-color: #6db9ff; }
 .seg { display: flex; flex-wrap: wrap; gap: .25em; }
 .seg .chip { font-size: .8em; }
+/* Phones and tablets: bigger option toggles, easier to tap. */
+@media (pointer: coarse) {
+  .opt-row { padding: .22em 0; }
+  .seg { gap: .55em; }
+  .seg .chip { font-size: .88em; padding: .75em 1.1em; }
+}
 
 /* Stats */
 .stats { display: grid; grid-template-columns: auto auto; gap: .2em 2em; margin: .3em 0 1em; font-size: 1em; }
@@ -382,6 +412,45 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   width: calc(215 * var(--unit));
   height: calc(215 * var(--unit));
   font-size: calc(40 * var(--unit));
+}
+
+/* ---------- Touch layout (Options > Touch layout, see touch-layout.js) ---------- */
+/* --t-size scales every control, --s one control, --t-opacity sets how see-through they are. */
+#touch .touch-btn { opacity: var(--t-opacity, 1); }
+/* Default layout: each group grows from its corner, and each action button from its centre. */
+#touch:not(.custom) #touch-move { transform: scale(calc(var(--t-size, 1) * var(--s, 1))); transform-origin: left bottom; }
+#touch:not(.custom) #touch-actions { transform: scale(var(--t-size, 1)); transform-origin: right bottom; }
+#touch:not(.custom) #touch-actions .touch-btn { transform: scale(var(--s, 1)); }
+/* Moved layout: every control is placed by its centre, as a share of the screen. */
+#touch.custom #touch-actions { display: contents; }
+#touch.custom .t-ctl {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%) scale(calc(var(--t-size, 1) * var(--s, 1)));
+}
+/* The editor: dashed outlines to drag, gold on the one selected for resizing. */
+#touch.editing { z-index: 6; }
+#touch.editing .t-ctl { cursor: move; }
+#touch.editing .touch-btn { outline: 2px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
+#touch.editing .t-ctl.selected .touch-btn, #touch.editing .touch-btn.t-ctl.selected { outline: 3px solid var(--gold); }
+#touch.editing #touch-top { opacity: .4; pointer-events: none; }
+#touch.editing #touch-top button { pointer-events: none; }
+
+.screen.touch-edit { justify-content: flex-start; padding: .5em; background: rgba(2, 4, 12, .35); }
+.touch-bar { display: flex; flex-direction: column; align-items: center; gap: .45em; padding: .5em .8em; }
+.touch-bar .hint { margin: 0; color: var(--muted); font-size: .8em; letter-spacing: .06em; }
+.touch-bar .row { gap: .5em; flex-wrap: nowrap; }
+.touch-bar .btn { padding: .55em .9em; }
+.touch-bar .pick { min-width: 6.5em; text-align: center; color: var(--gold); font-weight: 700; letter-spacing: .08em; }
+.touch-bar .pct { min-width: 3.2em; text-align: center; font-weight: 700; }
+.touch-bar label { display: flex; align-items: center; gap: .5em; font-size: .85em; letter-spacing: .08em; color: var(--muted); }
+.touch-bar input[type=range] { width: 9em; accent-color: #6db9ff; }
+@media (pointer: coarse) {
+  .touch-bar .btn { font-size: 1em; padding: .8em 1em; }
+  .touch-bar input[type=range] { height: 2.2em; }
 }
 
 /* Full screen and pause, side by side in the top-right corner. */

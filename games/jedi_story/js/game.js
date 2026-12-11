@@ -7,6 +7,8 @@
   const { clamp, rand, pick } = J.U;
   const W = J.VIEW_W;
   const H = J.VIEW_H;
+  // How far past each boss arena wall the camera may look on touch screens, in game pixels.
+  const BOSS_CAMERA_MARGIN = 260;
 
   const DIFFICULTY = {
     padawan: { damage: 0.6, enemyHp: 0.85, bossHp: 0.8 },
@@ -68,6 +70,7 @@
       this.paused = false;
       this.stats = this.freshStats();
       this.storyMode = false;
+      this.runBase = 0; // Story Mode: the playthrough score from every other level.
       this.levelIndex = 0;
       this.t = 0;
       this.lastTime = 0;
@@ -84,10 +87,17 @@
       this.tapped = false;
       this.scale = 1;
       this.scoreRight = W - 66;
+      this.restoreFullscreen = false; // Put full screen back on the next tap (see visibilitychange).
+      this.fullscreenLostAt = -Infinity;
 
       this.input.bindTouch(() => this.pause());
+      this.touchLayout = new J.TouchLayout(this.save);
       document.getElementById("touch-fullscreen").addEventListener("click", () => this.toggleFullscreen());
       const onFullscreenChange = () => {
+        // Note when full screen ends without the player asking, as phones do when they switch
+        // apps or sleep (sometimes just before the page is hidden).
+        if (!this.isFullscreen && !this.fullscreenOptOut) this.fullscreenLostAt = performance.now();
+        if (this.isFullscreen) this.restoreFullscreen = false;
         this.updateFullscreenButton();
         this.resize();
       };
@@ -111,12 +121,25 @@
       safeArea.observe(document.getElementById("safe-corner"));
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
+          // Phones drop full screen when the player switches apps or the screen sleeps. If the
+          // game was in full screen, the first tap back puts it there again.
+          const justLost = performance.now() - this.fullscreenLostAt < 1500;
+          if ((this.isFullscreen || justLost) && !this.fullscreenOptOut) this.restoreFullscreen = true;
           this.pause();
           this.audio.suspend();
         } else {
           this.audio.resume();
         }
       });
+      // Browsers only allow full screen on a tap or key press, so the restore waits for one.
+      // touchend and pointerup count as one once the finger lifts; click and keydown cover the rest.
+      // The flag clears once full screen is back, so a refused try leaves the next event to retry.
+      const restore = () => {
+        if (!this.restoreFullscreen || document.hidden || this.fullscreenOptOut) return;
+        if (this.isFullscreen) this.restoreFullscreen = false;
+        else this.enterFullscreen(true);
+      };
+      for (const type of ["touchend", "pointerup", "click", "keydown"]) window.addEventListener(type, restore, true);
       // Browsers hold audio back until the first press or tap.
       const unlock = () => this.audio.unlock();
       window.addEventListener("pointerdown", unlock);
@@ -236,8 +259,11 @@
     }
 
     updateTouch() {
-      this.touchRoot.hidden = !(this.touchActive && this.states.name === "play" && !this.paused);
+      const editing = this.touchLayout && this.touchLayout.editing;
+      this.touchRoot.hidden = !(editing || (this.touchActive && this.states.name === "play" && !this.paused));
       this.placeScore();
+      // Touch controls switched on or off in the middle of a boss fight.
+      if (this.boss && this.bossTrigger) this.aimBossCamera();
     }
 
     // ---------- Jedi ----------
@@ -318,6 +344,7 @@
       this.particles.clear();
       this.bg = new J.Background(level.def.theme);
       this.stats = this.freshStats();
+      this.runBase = this.storyMode ? this.save.runTotal(index) : 0;
       this.stats.totalCrystals = level.totalCrystals;
       this.stats.totalHolocrons = level.totalHolocrons;
       const { camera } = this;
@@ -387,18 +414,15 @@
 
     addScore(points) { this.stats.score += points; }
 
-    // The leaderboard's campaign score: each cleared level's best score, plus the
-    // score in the level being played now (if it beats that level's best).
+    // The score shown in game: in Story Mode it keeps adding up from level to level.
+    get totalScore() { return this.runBase + this.stats.score; }
+
+    // The leaderboard's campaign score: the playthrough total. `current` is the level being
+    // played when the last life is lost, whose score counts in place of any earlier one.
     leaderboardRun(current = null) {
-      const { completed } = this.save.data;
-      let score = 0;
-      let levels = 0;
-      J.LEVELS.forEach((def, i) => {
-        let best = completed[i] ? completed[i].score : 0;
-        if (completed[i]) levels++;
-        if (current && i === this.levelIndex) best = Math.max(best, current.score);
-        score += best;
-      });
+      const { save } = this;
+      const levels = save.runLevels;
+      const score = current && this.storyMode ? save.runTotal(this.levelIndex) + current.score : save.runTotal();
       return { score, levels, finished: levels === J.LEVELS.length, submitted: false };
     }
 
@@ -562,9 +586,7 @@
       const { player, camera } = this;
       trigger.wall.active = true;
       this.bossTrigger = trigger;
-      camera.lock = { x: arena.left, y: arena.floor + 176 - H };
-      camera.bounds.left = arena.left;
-      camera.bounds.right = arena.right;
+      this.aimBossCamera();
       this.boss = J.createBoss(this, trigger.boss, arena.right - 200, arena.floor, arena);
       this.boss.y = this.boss.def.id === "palpatine" ? this.boss.y : arena.floor;
       player.frozen = true;
@@ -587,6 +609,24 @@
       const lines = trigger.seen ? [def.intro[def.intro.length - 1]] : def.intro;
       trigger.seen = true;
       this.scene = new J.Cinematics.DialogueScene(this, lines, begin, { top: true });
+    }
+
+    // With a keyboard the camera locks onto the arena, which is one screen wide. On touch screens
+    // the buttons cover the bottom corners, so a Jedi near a wall would end up behind them.
+    // There the camera follows the Jedi as in the rest of the level, and may look a little past
+    // each wall to keep the Jedi clear of the buttons.
+    aimBossCamera() {
+      const { camera, level } = this;
+      const { arena } = this.bossTrigger;
+      if (this.touchActive) {
+        camera.lock = null;
+        camera.bounds.left = Math.max(0, arena.left - BOSS_CAMERA_MARGIN);
+        camera.bounds.right = Math.min(level.width, arena.right + BOSS_CAMERA_MARGIN);
+      } else {
+        camera.lock = { x: arena.left, y: arena.floor + 176 - H };
+        camera.bounds.left = arena.left;
+        camera.bounds.right = arena.right;
+      }
     }
 
     onBossDefeated(boss) {
@@ -664,6 +704,10 @@
       stats.score += stats.holocrons * 500;
       if (stats.deaths === 0) stats.score += 1500;
       this.save.completeLevel(index, { ...stats }, J.LEVELS.length);
+      // Story Mode adds every level to the playthrough. A level first cleared from Level Select
+      // counts too, so a playthrough that switches between the two has no gaps.
+      if (this.storyMode || !this.save.hasRun(index)) this.save.recordRun(index, stats.score);
+      const total = this.storyMode ? this.save.runTotal() : null;
       this.audio.stopHum();
       this.audio.stopAmbient();
       this.audio.stopAllLoops();
@@ -674,13 +718,13 @@
           this.states.menu();
           this.level = null;
           this.player = null;
-          this.ui.showComplete(stats, index, this.leaderboardRun());
+          this.ui.showComplete(stats, index, this.leaderboardRun(), total);
         }));
         return;
       }
       this.audio.playMusic("menu");
       this.states.gameOver();
-      this.ui.showComplete(stats, index);
+      this.ui.showComplete(stats, index, null, total);
     }
 
     // Lost a life: back to the checkpoint, or to the corner of a boss arena.

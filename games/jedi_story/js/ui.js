@@ -128,9 +128,10 @@
       ctx.lineWidth = 3;
       ctx.strokeStyle = "rgba(0,0,0,.6)";
       const right = game.touchActive ? game.scoreRight : W - 16;
-      ctx.strokeText(String(stats.score).padStart(6, "0"), right, 32);
+      const score = String(game.totalScore).padStart(6, "0");
+      ctx.strokeText(score, right, 32);
       ctx.fillStyle = "#fff";
-      ctx.fillText(String(stats.score).padStart(6, "0"), right, 32);
+      ctx.fillText(score, right, 32);
       ctx.font = `600 13px ${J.FONT}`;
       const line = `◆ ${stats.crystals}   ▣ ${stats.holocrons}/${level.totalHolocrons}`;
       ctx.strokeText(line, right, 52);
@@ -330,6 +331,13 @@
 
     close() {
       this.stopPreview();
+      // Leaving the layout editor any other way throws the unsaved layout away.
+      const layout = this.game.touchLayout;
+      if (layout && layout.editing) {
+        layout.onSelect = null;
+        layout.endEdit(false);
+        this.game.updateTouch();
+      }
       if (this.screen) this.screen.remove();
       this.screen = null;
       this.backAction = null;
@@ -376,7 +384,7 @@
       const { game } = this;
       const s = el("div", "screen start");
       s.append(el("div", "logo-spacer"));
-      const menu = el("div", "menu");
+      const menu = el("div", "menu two-col");
       menu.append(
         this.button("STORY MODE", () => this.showStory(), "primary"),
         this.button("LEVEL SELECT", () => game.requireJedi(() => this.showLevels())),
@@ -766,6 +774,7 @@
       const row = el("div", "row");
       row.style.marginTop = ".8em";
       row.append(this.button("BACK", back));
+      row.append(this.button("TOUCH LAYOUT", () => this.showTouchLayout(() => this.showOptions(back))));
       row.append(this.button("RESET ALL PROGRESS", () => {
         this.confirm("Erase your Jedi, campaign and unlocks? This can't be undone.", () => {
           game.save.resetAll();
@@ -775,6 +784,75 @@
       }, "danger"));
       s.append(row);
       this.show(s, back);
+    }
+
+    // The touch layout editor: drag the buttons, resize them, then save or cancel. The game
+    // (or the menu) shows through, and Esc or the back gesture cancels.
+    showTouchLayout(back) {
+      const { game } = this;
+      const T = game.touchLayout;
+      const { SIZE, OPACITY } = J.TouchLayout;
+      const s = el("div", "screen touch-edit");
+      const bar = el("div", "panel touch-bar");
+      bar.append(el("p", "hint", "DRAG A BUTTON TO MOVE IT. TAP A BUTTON, THEN - OR + TO RESIZE IT."));
+
+      const pick = el("span", "pick");
+      const pct = el("span", "pct");
+      const showPick = () => {
+        pick.textContent = T.label(T.selected);
+        pct.textContent = `${Math.round(T.scaleOf(T.selected) * 100)}%`;
+      };
+      const resize = el("div", "row");
+      resize.append(
+        pick,
+        this.button("-", () => { T.stepScale(-1); showPick(); }),
+        pct,
+        this.button("+", () => { T.stepScale(1); showPick(); }),
+      );
+
+      const slider = (label, range, value, set) => {
+        const wrap = el("label", null, label);
+        const input = el("input");
+        input.type = "range";
+        input.min = String(range.min);
+        input.max = String(range.max);
+        input.step = String(range.step);
+        input.value = String(value);
+        input.addEventListener("input", () => set(Number(input.value)));
+        wrap.append(input);
+        return { wrap, input };
+      };
+      const size = slider("ALL BUTTONS", SIZE, T.current.size, (v) => T.setSize(v));
+      const fade = slider("SEE-THROUGH", { ...OPACITY, min: -OPACITY.max, max: -OPACITY.min }, -T.current.opacity, (v) => T.setOpacity(-v));
+      resize.append(size.wrap, fade.wrap);
+      bar.append(resize);
+
+      const finish = (keep) => {
+        T.onSelect = null;
+        T.endEdit(keep);
+        game.updateTouch();
+        back();
+      };
+      const actions = el("div", "row");
+      actions.append(
+        this.button("DEFAULTS", () => {
+          T.resetEdit();
+          size.input.value = String(T.current.size);
+          fade.input.value = String(-T.current.opacity);
+          showPick();
+        }),
+        this.button("CANCEL", () => finish(false)),
+        this.button("SAVE", () => finish(true), "primary"),
+      );
+      bar.append(actions);
+      s.append(bar);
+
+      this.show(s, () => finish(false));
+      // After show(), which closes the Options screen (and would end an edit already running).
+      T.startEdit();
+      T.onSelect = showPick;
+      game.updateTouch();
+      showPick();
     }
 
     controlsTable() {
@@ -972,25 +1050,29 @@
     }
 
     // `run` is passed after the final level's credits, to offer a leaderboard entry.
-    showComplete(stats, index, run = null) {
+    // `total` is the Story Mode playthrough score so far.
+    showComplete(stats, index, run = null, total = null) {
       const { game } = this;
       const s = el("div", "screen dim");
       const last = index === J.LEVELS.length - 1;
-      const again = () => this.showComplete(stats, index, run);
+      const again = () => this.showComplete(stats, index, run, total);
       s.append(el("h2", "title", last ? "CAMPAIGN COMPLETE" : "LEVEL COMPLETE"));
       s.append(el("p", "sub", J.LEVELS[index].name));
       const grid = el("div", "stats");
       const rows = [
-        ["Score", stats.score.toLocaleString()],
+        [total === null ? "Score" : "Level score", stats.score.toLocaleString()],
         ["Enemies defeated", stats.enemies],
         ["Kyber crystals", `${stats.crystals} / ${stats.totalCrystals}`],
         ["Holocrons found", `${stats.holocrons} / ${stats.totalHolocrons}`],
         ["Time taken", formatTime(stats.time)],
       ];
+      // The final level's score panel already shows the total, as the campaign score.
+      if (total !== null && !run) rows.push(["Total score", total.toLocaleString()]);
       rows.forEach(([a, b]) => grid.append(el("span", null, a), el("span", null, String(b))));
       s.append(grid);
       if (run) s.append(this.submitPanel(run, again));
-      const menu = el("div", "menu");
+      // The score panel takes up room, so the buttons go in two columns on touch screens.
+      const menu = el("div", run ? "menu two-col" : "menu");
       if (!last) {
         menu.append(this.button("CONTINUE TO NEXT LEVEL", () => game.playLevel(index + 1, game.storyMode), "primary"));
       }
@@ -1011,9 +1093,9 @@
       const s = el("div", "screen dim");
       const again = () => this.showGameOver(run);
       s.append(el("h2", "title", "THE FORCE FADES"));
-      s.append(el("p", "sub", "No lives left. Continuing halves your score."));
+      s.append(el("p", "sub", "No lives left. Continuing halves your score for this level."));
       if (run) s.append(this.submitPanel(run, again));
-      const menu = el("div", "menu");
+      const menu = el("div", run ? "menu two-col" : "menu");
       menu.append(
         this.button("CONTINUE FROM CHECKPOINT", () => game.continueFromCheckpoint(), "primary"),
         this.button("RESTART LEVEL", () => game.restartLevel()),

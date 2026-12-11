@@ -10,6 +10,7 @@
     jedi: null, // Filled in by JediCustomization.
     unlockedLevel: 0, // Highest level index the player can start.
     completed: {}, // levelIndex -> { score, time, enemies, crystals, holocrons, totalHolocrons }
+    run: {}, // levelIndex -> score earned in that level during this playthrough
     abilities: [],
     seenOpening: false,
     campaignDone: false,
@@ -20,6 +21,7 @@
       touch: "auto", // auto | on | off
       difficulty: "knight", // padawan | knight | master
       quality: "high", // high | low
+      touchLayout: null, // Options > Touch layout. See touch-layout.js.
     },
   });
 
@@ -36,6 +38,10 @@
         const parsed = JSON.parse(raw);
         const base = defaults();
         this.data = { ...base, ...parsed, options: { ...base.options, ...(parsed.options || {}) } };
+        // Saves from before the playthrough total start it from their best level scores.
+        if (!parsed.run) {
+          for (const [index, stats] of Object.entries(this.data.completed)) this.data.run[index] = stats.score;
+        }
       } catch (error) {
         console.warn("Jedi Story: could not read the save, starting fresh.", error);
       }
@@ -91,6 +97,28 @@
       if (index === levelCount - 1) this.data.campaignDone = true;
       this.save();
     }
+
+    // ---------- Playthrough score ----------
+    // Each level's score in this playthrough adds up to the total shown in game and sent to the
+    // leaderboard. Replaying a level in Story Mode replaces its score instead of adding to it.
+
+    recordRun(index, score) {
+      this.data.run[index] = score;
+      this.save();
+    }
+
+    hasRun(index) { return this.data.run[index] !== undefined; }
+
+    // The playthrough total, leaving out one level (the one being played) when given.
+    runTotal(except = -1) {
+      let total = 0;
+      for (const [index, score] of Object.entries(this.data.run)) {
+        if (Number(index) !== except) total += score;
+      }
+      return total;
+    }
+
+    get runLevels() { return Object.keys(this.data.run).length; }
 
     // Keeps the Jedi and options, and wipes the campaign.
     resetCampaign() {
