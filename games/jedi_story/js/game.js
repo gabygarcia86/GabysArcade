@@ -87,11 +87,17 @@
       this.tapped = false;
       this.scale = 1;
       this.scoreRight = W - 66;
+      this.restoreFullscreen = false; // Put full screen back on the next tap (see visibilitychange).
+      this.fullscreenLostAt = -Infinity;
 
       this.input.bindTouch(() => this.pause());
       this.touchLayout = new J.TouchLayout(this.save);
       document.getElementById("touch-fullscreen").addEventListener("click", () => this.toggleFullscreen());
       const onFullscreenChange = () => {
+        // Note when full screen ends without the player asking, as phones do when they switch
+        // apps or sleep (sometimes just before the page is hidden).
+        if (!this.isFullscreen && !this.fullscreenOptOut) this.fullscreenLostAt = performance.now();
+        if (this.isFullscreen) this.restoreFullscreen = false;
         this.updateFullscreenButton();
         this.resize();
       };
@@ -115,12 +121,25 @@
       safeArea.observe(document.getElementById("safe-corner"));
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
+          // Phones drop full screen when the player switches apps or the screen sleeps. If the
+          // game was in full screen, the first tap back puts it there again.
+          const justLost = performance.now() - this.fullscreenLostAt < 1500;
+          if ((this.isFullscreen || justLost) && !this.fullscreenOptOut) this.restoreFullscreen = true;
           this.pause();
           this.audio.suspend();
         } else {
           this.audio.resume();
         }
       });
+      // Browsers only allow full screen on a tap or key press, so the restore waits for one.
+      // touchend and pointerup count as one once the finger lifts; click and keydown cover the rest.
+      // The flag clears once full screen is back, so a refused try leaves the next event to retry.
+      const restore = () => {
+        if (!this.restoreFullscreen || document.hidden || this.fullscreenOptOut) return;
+        if (this.isFullscreen) this.restoreFullscreen = false;
+        else this.enterFullscreen(true);
+      };
+      for (const type of ["touchend", "pointerup", "click", "keydown"]) window.addEventListener(type, restore, true);
       // Browsers hold audio back until the first press or tap.
       const unlock = () => this.audio.unlock();
       window.addEventListener("pointerdown", unlock);
