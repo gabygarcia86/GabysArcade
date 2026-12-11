@@ -266,7 +266,19 @@ a.btn { display: block; text-align: center; text-decoration: none; }
   .custom-preview .anim-chips .chip { font-size: max(12px, .8em); padding: 0 .7em; min-height: max(30px, 2em); }
   .custom-summary { font-size: max(10px, .7em); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .custom-actions { flex-wrap: nowrap; gap: 8px; }
-  .custom-actions .btn { flex: 1; min-width: 0; min-height: max(42px, 2.6em); padding: .4em .5em; font-size: max(14px, 1em); white-space: nowrap; }
+  /* Each button grows from its label's width, so CONFIRM JEDI gets the room it needs and both
+     labels sit centred, clear of the cut corners. The extra left padding balances the
+     letter-spacing after the last letter. */
+  .custom-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: max(42px, 2.6em);
+    padding: .4em .9em .4em calc(.9em + .06em);
+    font-size: max(14px, 1em);
+    letter-spacing: .06em;
+    white-space: nowrap;
+    text-align: center;
+  }
 
   .custom-opts {
     gap: 6px;
