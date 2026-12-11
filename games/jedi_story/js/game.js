@@ -310,7 +310,7 @@
       this.clearWorld();
       this.touchRoot.hidden = true;
       const card = this.grantAbilities(index);
-      this.states.cinema(new J.Cinematics.LevelIntro(this, index, card, () => this.loadLevel(index)));
+      this.states.cinema(new J.Cinematics.LevelIntro(this, index, () => this.loadLevel(index, card)));
     }
 
     clearWorld() {
@@ -333,7 +333,8 @@
       this.bossEnd = null;
     }
 
-    loadLevel(index) {
+    // `ability` is the unlock this level brings, shown once the level is on screen.
+    loadLevel(index, ability = null) {
       this.clearWorld();
       this.level = this.levels.build(index);
       const { level } = this;
@@ -360,6 +361,10 @@
       this.audio.startHum();
       this.player.saber.power = 0;
       this.states.play();
+      if (ability) {
+        // Play waits behind the popup. The level's name card starts once it closes.
+        this.scene = new J.Cinematics.AbilityPopup(this, ability, () => { this.hud.nameT = 4; });
+      }
       this.updateTouch();
     }
 
@@ -824,9 +829,12 @@
       const step = dt / steps;
       for (let i = 0; i < steps; i++) {
         this.update(step);
-        if (i === 0) this.input.endFrame();
+        // A press or tap counts once, not once per step, or one tap could skip two screens.
+        if (i === 0) {
+          this.input.endFrame();
+          this.tapped = false;
+        }
       }
-      this.tapped = false;
       this.render();
     }
 

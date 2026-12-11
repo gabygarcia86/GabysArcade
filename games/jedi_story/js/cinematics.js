@@ -109,11 +109,10 @@
   // ---------- Level title card ----------
 
   class LevelIntro {
-    constructor(game, index, abilityCard, onDone) {
+    constructor(game, index, onDone) {
       this.game = game;
       this.index = index;
       this.def = J.LEVELS[index];
-      this.ability = abilityCard;
       this.onDone = onDone;
       this.t = 0;
       this.stars = new J.Starfield();
@@ -176,26 +175,6 @@
       const typed = def.intro.slice(0, Math.floor(t * 46));
       wrapText(ctx, typed, 480).forEach((line, i) => ctx.fillText(line, 48, 200 + i * 25));
 
-      if (this.ability && t * 46 > this.textLength) {
-        const y = 370;
-        ctx.globalAlpha = clamp(t * 46 - this.textLength, 0, 20) / 20;
-        ctx.fillStyle = "rgba(14,24,50,.9)";
-        ctx.strokeStyle = "#ffd76a";
-        ctx.lineWidth = 1.5;
-        roundRect(ctx, 48, y, 470, 74, 5);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#ffd76a";
-        ctx.font = `700 12px ${J.FONT}`;
-        ctx.fillText("NEW ABILITY", 64, y + 22);
-        ctx.font = `800 18px ${J.FONT}`;
-        ctx.fillStyle = "#fff";
-        ctx.fillText(this.ability.name, 64, y + 44);
-        ctx.font = `500 13px ${J.FONT}`;
-        ctx.fillStyle = "#b8c8e0";
-        ctx.fillText(this.ability.desc, 64, y + 62);
-        ctx.globalAlpha = 1;
-      }
       prompt(ctx, this.game, t);
       fadeIn(ctx, t);
     }
@@ -510,6 +489,125 @@
     }
   }
 
+  // ---------- New ability popup ----------
+
+  const DELAY = 0.5; // Seconds of level before the popup shows.
+  const SCALE = 0.9;
+
+  // Shown over the level when it opens, if the level brings a new ability: a bright gold card
+  // in the middle of the screen, over a dimmed level with turning rays of light behind it.
+  // Play waits, like it does for dialogue, until the player taps or presses a key.
+  class AbilityPopup {
+    constructor(game, ability, onDone) {
+      this.game = game;
+      this.ability = ability;
+      this.onDone = onDone;
+      this.t = 0;
+      this.chimed = false;
+    }
+
+    update(dt) {
+      this.t += dt;
+      if (!this.chimed && this.t > DELAY) {
+        this.chimed = true;
+        this.game.audio.play("holocron");
+      }
+      if (this.game.input.pressed("pause")) {
+        this.finish();
+        return;
+      }
+      // A short wait, so a tap left over from the level intro can't close it unseen.
+      if (this.t > DELAY + 0.6 && wantsAdvance(this.game)) this.finish();
+    }
+
+    finish() {
+      const done = this.onDone;
+      this.onDone = null;
+      this.game.scene = null;
+      if (done) done();
+    }
+
+    draw(ctx) {
+      const a = this.t - DELAY;
+      if (a <= 0) return;
+      const { ability } = this;
+      const show = clamp(a / 0.25, 0, 1);
+      ctx.save();
+      ctx.fillStyle = `rgba(2,4,12,${0.62 * show})`;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W / 2;
+      const cy = H / 2 - 6;
+      const pop = a < 0.4 ? ease.back(clamp(a / 0.4, 0, 1)) : 1;
+      const pulse = 1 + Math.sin(a * 4) * 0.012;
+
+      // Rays.
+      ctx.globalAlpha = show * 0.55;
+      ctx.translate(cx, cy);
+      ctx.rotate(a * 0.35);
+      ctx.fillStyle = "rgba(255,214,90,.22)";
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(560, -60);
+        ctx.lineTo(560, 60);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(SCALE * pop * pulse, SCALE * pop * pulse);
+      ctx.globalAlpha = show;
+      const w = 620;
+      ctx.font = `600 19px ${J.FONT}`;
+      const lines = wrapText(ctx, ability.desc, w - 80);
+      const h = 180 + (lines.length - 1) * 26; // Grows with the description.
+
+      // Glow, then the gold panel with a white rim.
+      ctx.shadowColor = "rgba(255,200,60,.95)";
+      ctx.shadowBlur = 46 + Math.sin(a * 4) * 10;
+      const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      g.addColorStop(0, "#fff3a8");
+      g.addColorStop(0.45, "#ffd23f");
+      g.addColorStop(1, "#ff9f1a");
+      ctx.fillStyle = g;
+      roundRect(ctx, -w / 2, -h / 2, w, h, 16);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(150,80,0,.55)";
+      roundRect(ctx, -w / 2 + 9, -h / 2 + 9, w - 18, h - 18, 10);
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#7a3a00";
+      ctx.font = `800 20px ${J.FONT}`;
+      ctx.fillText("NEW ABILITY UNLOCKED!", 0, -h / 2 + 46);
+      ctx.fillStyle = "#1e0f00";
+      // As big as fits: the longer names step down from 46px.
+      const name = ability.name.toUpperCase();
+      let size = 46;
+      do {
+        ctx.font = `800 ${size}px ${J.FONT}`;
+        size -= 2;
+      } while (size > 26 && ctx.measureText(name).width > w - 60);
+      ctx.fillText(name, 0, -h / 2 + 104);
+      ctx.fillStyle = "#4a2600";
+      ctx.font = `600 19px ${J.FONT}`;
+      lines.forEach((line, i) => ctx.fillText(line, 0, -h / 2 + 144 + i * 26));
+      ctx.restore();
+
+      // The level shows through, so say how to go on.
+      prompt(ctx, this.game, this.t);
+    }
+  }
+
   // A name card for a boss, slammed on screen over the letterbox.
   function drawBossCard(ctx, name, title, t) {
     const k = clamp(t * 3, 0, 1);
@@ -528,5 +626,5 @@
     ctx.restore();
   }
 
-  J.Cinematics = { Crawl, LevelIntro, Ending, DialogueScene, drawDialogue, drawBossCard, PLANETS };
+  J.Cinematics = { Crawl, LevelIntro, Ending, DialogueScene, AbilityPopup, drawDialogue, drawBossCard, PLANETS };
 })(window.JEDI);
