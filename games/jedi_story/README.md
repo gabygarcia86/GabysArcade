@@ -27,13 +27,13 @@ The menu, opening crawl, ending and the Maul, Dooku, Vader and Palpatine boss fi
 
 The game uses plain scripts, not ES modules, so it runs from a web server or by opening `index.html` directly.
 
-**While the game is Coming Soon**, `coming-soon-guard.js` sends visitors without a pass back to the arcade, and that includes double-clicking `index.html`. To test it, start a server from the root of the GabysArcade repository:
+To test it through the arcade, start a server from the root of the GabysArcade repository:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000/>, select the game in the Coming Soon section, and enter the PIN.
+Then open <http://localhost:8000/> and select the game in the library.
 
 ## Controls
 
@@ -200,7 +200,7 @@ The online top 10 uses the arcade's Supabase project, with its own `jedi_story_s
 
 ## Publish it
 
-The game is in the Coming Soon section now. To release it, follow [Move a game from Coming Soon to the public library](../../README.md#move-a-game-from-coming-soon-to-the-public-library): remove `Coming Soon` from the `<title>` in `index.html` and from `title` in `data/catalog.js`, run `node tools/check-catalog.mjs`, and push. All paths are relative, so it works at any URL.
+The game is public in the arcade library. To move it back to Coming Soon, follow the note under [Move a game from Coming Soon to the public library](../../README.md#move-a-game-from-coming-soon-to-the-public-library): put `Coming Soon` back in the `<title>` in `index.html` and in `title` in `data/catalog.js`, add the `coming-soon-guard.js` line back under the title, run `node tools/check-catalog.mjs`, and push. All paths are relative, so it works at any URL.
 
 ## Code map
 

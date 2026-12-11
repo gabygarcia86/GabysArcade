@@ -149,7 +149,7 @@ window.ARCADE_CATALOG = {
     },
     {
       folder: "jedi_story",
-      title: "Coming Soon - Jedi Story",
+      title: "Jedi Story",
       description:
         "Build your Jedi and battle across ten worlds in a lightsaber platformer with five Sith boss fights.",
       categories: ["Arcade", "Platformer", "RPG"],
@@ -164,7 +164,7 @@ window.ARCADE_CATALOG = {
         "keyboard",
         "touch",
       ],
-      added: "",
+      added: "2026-12-11",
     },
     {
       folder: "jet_ski_paradise",
