@@ -431,6 +431,7 @@
         metal: "smashBell",
         cloth: "smashCloth",
         tree: "smashWood",
+        brick: "smashCrunch",
       }[d.mat];
       this.audio.play(sound || "smashPaper");
       this.shake(Math.min(10, 2 + b.bound / 12));
@@ -497,7 +498,7 @@
         if (!o.alive || o === t) continue;
         const b = o.body;
         const d = Math.hypot(b.x - x, b.y - y);
-        if (d > 320 || b.mass > 6) continue;
+        if (d > 320 || b.mass > 6 || b.isStatic) continue;
         const k = 1 - d / 320;
         b.wake();
         b.vy -= 300 + 360 * k;
@@ -519,6 +520,13 @@
       for (const h of hits) {
         const o = h.body.owner;
         if (o && !o.isProjectile && o.alive) this.damageThing(o, h.dv * 0.85, h.dv, null);
+      }
+      // The blast can't push fixed breakables, but it still hurts them.
+      for (const o of this.things) {
+        if (!o.alive || !o.def.fixed) continue;
+        const b = o.body;
+        const d = Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minY - y, 0, y - b.maxY));
+        if (d < radius) this.damageThing(o, power * (1 - d / radius) * 2, 0, null);
       }
       for (const l of this.lights) {
         if (!l.alive || l.tangle) continue;
@@ -901,8 +909,11 @@
           this.projectileHit(own, other, im);
           continue;
         }
-        if (!own || !own.alive || body.isStatic) continue;
-        const dv = im.J * body.im;
+        if (!own || !own.alive) continue;
+        // A fixed breakable (cloud island) can't move, so it's hurt by how hard the other
+        // body was stopped instead of by its own change of speed.
+        if (body.isStatic && (!own.def.fixed || other.isStatic)) continue;
+        const dv = body.isStatic ? im.J * other.im : im.J * body.im;
         const proj = oth && oth.isProjectile ? oth : null;
         let mult = G.MATERIALS[own.def.mat] === G.MATERIALS.glass ? 1.3 : 1;
         if (proj) {
@@ -1005,9 +1016,9 @@
           }
         }
         // Knocked over counts as smashed for snowmen, trees and gingerbread men.
-        if (t.def.topple) {
+        if (t.topple) {
           const a = Math.abs(Math.atan2(Math.sin(b.a), Math.cos(b.a)));
-          if (a > t.def.topple) {
+          if (a > t.topple) {
             t.toppleT += dt;
             if (t.toppleT > 0.3) this.destroy(t, "topple");
           } else {

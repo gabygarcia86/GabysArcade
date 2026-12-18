@@ -100,6 +100,10 @@
           spray(n + 6, { size: () => G.rand(3, 8), color: () => G.pick(["#b8733b", "#9a5a2a", "#d08a4a"]), shape: "circle" });
           spray(6, { size: () => G.rand(3, 6), color: () => "#ffffff", shape: "rect" });
           break;
+        case "brick":
+          spray(n + 4, { size: () => G.rand(5, 11), color: () => G.pick(["#a33b2b", "#c2513d", "#7e2a1f"]), shape: "rect" });
+          spray(6, { size: () => G.rand(10, 18), color: () => "rgba(220, 190, 170, 0.7)", shape: "puff", g: 120, drag: 2.6, life: () => G.rand(0.5, 0.9) });
+          break;
         case "candy":
           spray(n + 4, { size: () => G.rand(5, 10), color: () => G.pick(["#e0303a", "#ffffff", "#2fae5c"]), shape: "rect" });
           break;

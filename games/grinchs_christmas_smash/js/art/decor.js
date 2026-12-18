@@ -723,6 +723,108 @@
     ctx.stroke();
   };
 
+  // A breakable floating cloud island: a white slab with a row of puffs and a few sparkles.
+  P.cloudLedge = (ctx, t, w, h) => {
+    const x = -w / 2;
+    const y = -h;
+    const n = Math.max(2, Math.round(w / 40));
+    const step = (w - 40) / (n - 1);
+    for (let i = 0; i < n; i++) Art.ellipse(ctx, x + 20 + i * step, y + h / 2 + 4 + (i % 2) * 4, 30, h * 0.62, "rgba(255,255,255,0.96)");
+    for (let i = 0; i < n; i++) Art.ellipse(ctx, x + 20 + i * step, y + h * 0.95, 24, 7, "rgba(190, 215, 240, 0.8)");
+    ctx.fillStyle = "#ffffff";
+    Art.roundRect(ctx, x, y, w, h * 0.5, 6);
+    ctx.fill();
+    Art.sparkle(ctx, x + w * 0.2, y + h + 12, 5, "#ffffff");
+    Art.sparkle(ctx, x + w * 0.75, y + h + 16, 4, "#ffffff");
+  };
+
+  // A breakable floating ice ledge with icicles, drawn like the fixed ice ledges.
+  P.iceLedge = (ctx, t, w, h) => {
+    const x = -w / 2;
+    const y = -h;
+    const g = ctx.createLinearGradient(0, y, 0, 0);
+    g.addColorStop(0, "rgba(210, 245, 255, 0.95)");
+    g.addColorStop(1, "rgba(110, 185, 230, 0.9)");
+    ctx.fillStyle = g;
+    Art.roundRect(ctx, x, y, w, h, 5);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y + 5);
+    ctx.lineTo(x + w - 6, y + 5);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(200, 240, 255, 0.9)";
+    for (let i = 0; i < w / 26; i++) {
+      const ix = x + 12 + i * 26;
+      const len = 10 + ((i * 7) % 5) * 4;
+      ctx.beginPath();
+      ctx.moveTo(ix - 5, 0);
+      ctx.lineTo(ix + 5, 0);
+      ctx.lineTo(ix, len);
+      ctx.closePath();
+      ctx.fill();
+    }
+  };
+
+  // A breakable mantel shelf with a garland hanging under it, drawn like the fixed mantel.
+  P.mantel = (ctx, t, w, h) => {
+    const x = -w / 2;
+    const y = -h;
+    ctx.fillStyle = "#6b3f1f";
+    Art.roundRect(ctx, x, y, w, h, 4);
+    ctx.fill();
+    ctx.fillStyle = "#8a5530";
+    ctx.fillRect(x + 4, y + 3, w - 8, 6);
+    ctx.strokeStyle = "#2f9e4a";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const sx = x + (i / 6) * w;
+      ctx.moveTo(sx, 0);
+      ctx.quadraticCurveTo(sx + w / 12, 24, sx + w / 6, 0);
+    }
+    ctx.stroke();
+    for (let i = 0; i < 12; i++) Art.circle(ctx, x + 30 + (i * (w - 60)) / 11, 10 + (i % 2) * 6, 4, i % 2 ? "#ffd23f" : "#e0303a");
+  };
+
+  // A breakable section of train track (a wooden deck with a rail and sleepers).
+  P.track = (ctx, t, w, h) => {
+    const x = -w / 2;
+    const y = -h;
+    ctx.fillStyle = "#5a3a22";
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#9aa6bf";
+    ctx.fillRect(x, y - 3, w, 5);
+    ctx.fillStyle = "#3d2715";
+    for (let i = 0; i < w / 30; i++) ctx.fillRect(x + i * 30 + 4, y + 4, Math.min(14, x + w - (x + i * 30 + 4)), h - 6);
+  };
+
+  // A breakable block of bricks (the fireplace sides), drawn like the fixed brick pillars.
+  P.brick = (ctx, t, w, h) => {
+    const x = -w / 2;
+    const y = -h;
+    ctx.fillStyle = "#a33b2b";
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(255, 220, 200, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i * 18 < h; i++) {
+      ctx.moveTo(x, y + i * 18);
+      ctx.lineTo(x + w, y + i * 18);
+      for (let k = 0; k * 34 < w + 34; k++) {
+        const bx = x + k * 34 + (i % 2) * 17;
+        if (bx <= x || bx >= x + w) continue;
+        ctx.moveTo(bx, y + i * 18);
+        ctx.lineTo(bx, Math.min(y + h, y + i * 18 + 18));
+      }
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "#5e1f16";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  };
+
   P.candyBeam = (ctx, t, w, h) => {
     Art.roundRect(ctx, -w / 2, -h, w, h, Math.min(w, h) / 2);
     ctx.fillStyle = "#ffffff";
@@ -768,7 +870,8 @@
     }
     const padX = d.kind === "snowman" ? w * 0.45 : d.kind === "candyCane" ? w * 2.6 : d.kind === "star" ? 18 : 14;
     const padTop = d.kind === "present" || d.kind === "goldPresent" ? w * 0.3 + 10 : d.kind === "snowman" ? h * 0.2 : d.kind === "tree" ? 60 : d.kind === "boomPresent" ? 24 : 18;
-    return [-w / 2 - padX, -h - padTop, w + padX * 2, h + padTop + 8];
+    const padBottom = d.kind === "cloudLedge" ? h * 0.3 + 18 : d.kind === "iceLedge" ? 30 : d.kind === "mantel" ? 26 : 8;
+    return [-w / 2 - padX, -h - padTop, w + padX * 2, h + padTop + padBottom];
   }
 
   function spriteFor(t) {

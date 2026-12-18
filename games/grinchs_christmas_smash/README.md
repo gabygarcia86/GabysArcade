@@ -111,3 +111,10 @@ The whole 1920 x 1080 stage is always in view at the same proportions, so the ph
 | `js/art/` | Drawing code for the Grinch, launcher, snowballs, Max, decorations and scenery |
 
 Progress is saved in the browser under `grinchSmash.save`: settings (music and sound volume, mute, full screen, aim guide), best score, highest level completed, the best score and stars on each level, lifetime smashes, chain reactions, best combo, golden presents and unlocked snowballs. **Reset Progress** (in High Scores) clears progress but keeps settings.
+
+## TODO
+
+- Fix the santa hat on grinch so the art looks better
+- Add the sound and full screen icon buttons that are on the main menu to also exist during the game next to the pause button to the right of the pause button. 
+- On grinch's snow slinger, the text "Snow slinger" does not fit on the wood sign that its on, make the wood bigger so you can see / read all the text
+- On mobile, when you pause the game or finish a level, the first line of text is very close to the candy cane design, can you just increase the gap of the text from the top just a little bit. Make sure all the popups, on mobile, have good space between text and buttons. Provide a screen shot for me to review. 

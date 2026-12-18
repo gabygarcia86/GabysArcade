@@ -28,6 +28,7 @@
     ginger: { density: 0.001, friction: 0.7, restitution: 0.05, sound: "crunch", burst: "crumbs" },
     cloth: { density: 0.0006, friction: 0.85, restitution: 0.06, sound: "cloth", burst: "cloth" },
     gold: { density: 0.0011, friction: 0.6, restitution: 0.2, sound: "paper", burst: "goldConfetti" },
+    brick: { density: 0.0018, friction: 0.8, restitution: 0.04, sound: "wood", burst: "brick" },
   };
 
   // ---------------------------------------------------------------- Shape helpers
@@ -192,6 +193,14 @@
     plank: { name: "Wooden Plank", points: 25, mat: "wood", hp: 900, kind: "plank", sized: true },
     ice: { name: "Ice Block", points: 30, mat: "ice", hp: 620, kind: "ice", sized: true },
     candyBeam: { name: "Candy Beam", points: 25, mat: "candy", hp: 700, kind: "candyBeam", sized: true },
+    // A floating ice ledge: fixed in place like the cloud island, and shatters the same way.
+    iceLedge: { name: "Ice Ledge", points: 50, mat: "ice", hp: 2200, kind: "iceLedge", sized: true, fixed: true, friction: 0.05 },
+    mantel: { name: "Mantel Shelf", points: 50, mat: "wood", hp: 1200, kind: "mantel", sized: true, friction: 0.6 },
+    track: { name: "Train Track", points: 25, mat: "wood", hp: 1000, kind: "track", sized: true },
+    brick: { name: "Brick Block", points: 25, mat: "brick", hp: 1000, kind: "brick", sized: true },
+    // A floating cloud island: fixed in the sky (it never falls or gets pushed), but snowballs,
+    // crashes and blasts wear it down until it bursts and drops whatever sits on it.
+    cloudLedge: { name: "Cloud Island", points: 50, mat: "snow", hp: 2600, kind: "cloudLedge", sized: true, fixed: true, friction: 0.7 },
   };
 
   // Star: a pentagon for physics, drawn as a five-pointed star.
@@ -224,6 +233,7 @@
       this.body = body;
       body.owner = this;
       this.hp = def.hp * (opts.hpScale || 1);
+      this.topple = opts.topple || def.topple || 0; // lean (radians) past which it counts as knocked over
       this.maxHp = this.hp;
       this.alive = true;
       this.points = def.points;
@@ -267,11 +277,12 @@
       x,
       y: 0,
       angle: opts.angle || 0,
-      density: def.density || mat.density,
+      density: opts.density || def.density || mat.density,
       friction: def.friction == null ? mat.friction : def.friction,
       restitution: def.restitution == null ? mat.restitution : def.restitution,
       angularDamping: def.angularDamping == null ? (def.radius ? 3.5 : 0.15) : def.angularDamping,
       sleeping: opts.awake ? false : true,
+      isStatic: !!def.fixed,
     };
     let body;
     if (def.sized) {
