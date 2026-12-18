@@ -53,7 +53,9 @@
       if (game.state !== "menu" && game.state !== "over") {
         this.drawScore(ctx, game, u, 12 * dpr + safeL, 10 * dpr + safeT);
         this.drawGoal(ctx, game, u, W / 2, 10 * dpr + safeT);
-        if (game.mode === "campaign" && game.run) this.drawLives(ctx, game, u, W - 70 * dpr - safeR, 33 * dpr + safeT);
+        // Lives sit just left of the pause / sound / full screen buttons.
+        const right = (20 + (game.hudRightW || 50)) * dpr;
+        if (game.mode === "campaign" && game.run) this.drawLives(ctx, game, u, W - right - safeR, 33 * dpr + safeT);
         this.drawCombo(ctx, game, u, W / 2, 104 * u + safeT);
       }
       this.drawBanners(ctx, u, W, H);
