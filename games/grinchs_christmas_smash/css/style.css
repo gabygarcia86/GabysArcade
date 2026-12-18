@@ -1104,8 +1104,9 @@ table.board {
     grid-template-columns: 1fr;
   }
 
+  /* Keep the first line clear of the candy-cane stripe (it ends 18px down). */
   .panel {
-    padding: 18px 16px;
+    padding: 30px 16px 18px;
   }
 }
 
@@ -1156,7 +1157,7 @@ table.board {
   }
 
   .panel {
-    padding: 14px 16px;
+    padding: 30px 16px 16px;
   }
 
   .result-top .grinch-pic {
@@ -1239,8 +1240,10 @@ table.board {
     padding: 6px 10px;
   }
 
-  .btn-row {
-    margin-top: 10px;
+  /* A clear gap between the text and the buttons below it. */
+  .btn-row,
+  .btn-col {
+    margin-top: 16px;
   }
 }
 

@@ -113,5 +113,3 @@ The whole 1920 x 1080 stage is always in view at the same proportions, so the ph
 Progress is saved in the browser under `grinchSmash.save`: settings (music and sound volume, mute, full screen, aim guide), best score, highest level completed, the best score and stars on each level, lifetime smashes, chain reactions, best combo, golden presents and unlocked snowballs. **Reset Progress** (in High Scores) clears progress but keeps settings.
 
 ## TODO
-
-- On mobile, when you pause the game or finish a level, the first line of text is very close to the candy cane design, can you just increase the gap of the text from the top just a little bit. Make sure all the popups, on mobile, have good space between text and buttons. Provide a screen shot for me to review. 
