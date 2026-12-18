@@ -174,7 +174,7 @@
       const g = this.game;
       let hit = 0;
       for (const t of g.things) {
-        if (!t.alive) continue;
+        if (!t.alive || t.body.isStatic) continue;
         const b = t.body;
         if (b.minX < x + 10 && b.maxX > x - 160 && b.maxY > G.GROUND_Y - 160) {
           b.wake();

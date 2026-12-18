@@ -1227,29 +1227,58 @@
       ctx.rotate(p.hatRot);
       ctx.translate(12, 44);
     }
+    // One smooth cone that rises off the brim and droops back to the left, so the tip
+    // swings with `flop` while the crown stays put on his head.
     const flop = Math.sin(time * 3) * 0.08 + (p.jump ? 0.25 : 0);
+    const tipX = -50 + flop * 34;
+    const tipY = -40 - flop * 10;
     ctx.fillStyle = COAT;
     ctx.beginPath();
-    ctx.moveTo(-24, -24);
-    ctx.quadraticCurveTo(0, -78, -36 + flop * 30, -64);
-    ctx.quadraticCurveTo(-54 + flop * 40, -50, -60 + flop * 30, -30);
-    ctx.lineTo(-52 + flop * 30, -26);
-    ctx.quadraticCurveTo(-36, -50, -6, -48);
-    ctx.quadraticCurveTo(26, -50, 34, -26);
+    ctx.moveTo(-24, -30);
+    ctx.bezierCurveTo(-22, -58, 2, -76, 20, -64);
+    ctx.bezierCurveTo(30, -56, 36, -44, 38, -30);
     ctx.closePath();
     ctx.fill();
+    // The floppy part: from the top of the crown over and down to the tip.
+    ctx.beginPath();
+    ctx.moveTo(18, -65);
+    ctx.bezierCurveTo(0, -78, -30, -74, tipX, tipY);
+    ctx.bezierCurveTo(tipX + 10, tipY - 10, -26, -50, -20, -46);
+    ctx.closePath();
+    ctx.fill();
+    // Shading on the underside of the fold.
     ctx.fillStyle = COAT_DARK;
     ctx.beginPath();
-    ctx.moveTo(-36 + flop * 30, -64);
-    ctx.quadraticCurveTo(-54 + flop * 40, -50, -60 + flop * 30, -30);
-    ctx.lineTo(-52 + flop * 30, -26);
-    ctx.quadraticCurveTo(-44, -48, -36 + flop * 30, -64);
+    ctx.moveTo(tipX, tipY);
+    ctx.bezierCurveTo(tipX + 10, tipY - 10, -26, -50, -20, -46);
+    ctx.bezierCurveTo(-26, -56, tipX + 18, tipY - 20, tipX, tipY);
     ctx.fill();
-    Art.fluff(ctx, -62 + flop * 30, -26, 10, 10, 8, 0.2, "#ffffff");
-    Art.roundRect(ctx, -30, -34, 68, 14, 7);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    for (let i = 0; i < 6; i++) Art.circle(ctx, -26 + i * 12, -27 + (i % 2), 6, "#ffffff");
+    // A soft highlight down the crown.
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(22, -36);
+    ctx.quadraticCurveTo(22, -54, 10, -64);
+    ctx.stroke();
+    // Round fluffy pompom on the tip.
+    Art.circle(ctx, tipX - 1, tipY + 3, 10, "#e6edf6");
+    Art.circle(ctx, tipX - 2, tipY + 1.5, 9, "#ffffff");
+    // Fluffy white brim that curves over the top of his head.
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(-26, -24);
+    ctx.quadraticCurveTo(6, -38, 38, -26);
+    ctx.stroke();
+    ctx.lineCap = "butt";
+    for (let i = 0; i < 6; i++) {
+      const k = i / 5;
+      const bx = -26 + k * 64;
+      const by = -24 * (1 - k) * (1 - k) - 76 * k * (1 - k) - 26 * k * k;
+      Art.circle(ctx, bx, by + 1.5, 5, "#eef3f9");
+      Art.circle(ctx, bx, by, 5, "#ffffff");
+    }
     ctx.restore();
     if (p.steam) {
       for (let i = 0; i < 2; i++) {
@@ -1386,17 +1415,35 @@
     // Snow on top of the prongs and a wooden sign.
     Art.ellipse(ctx, L.tipFront.x, L.tipFront.y - 6, 10, 5, "#ffffff");
     Art.ellipse(ctx, L.tipBack.x, L.tipBack.y - 6, 9, 4, "#f0f6fc");
+    // The board is sized to its text so the whole name always fits.
     ctx.save();
     ctx.translate(340, 786);
     ctx.rotate(0.05);
-    Art.roundRect(ctx, -34, -11, 68, 22, 4);
+    ctx.font = "800 11px Oxanium, 'Trebuchet MS', sans-serif";
+    const label = "SNOW-SLINGER";
+    const sw = Math.ceil(ctx.measureText(label).width) + 22;
+    const shh = 24;
+    Art.roundRect(ctx, -sw / 2, -shh / 2, sw, shh, 5);
     ctx.fillStyle = "#a8692f";
     ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "800 10px Oxanium, 'Trebuchet MS', sans-serif";
+    ctx.strokeStyle = "#6e3f16";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // A grain line and two nails.
+    ctx.strokeStyle = "rgba(110, 63, 22, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-sw / 2 + 4, 7);
+    ctx.lineTo(sw / 2 - 4, 6);
+    ctx.stroke();
+    Art.circle(ctx, -sw / 2 + 5, 0, 1.6, "#4a2a10");
+    Art.circle(ctx, sw / 2 - 5, 0, 1.6, "#4a2a10");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("SNOW-SLINGER", 0, 0);
+    ctx.fillStyle = "rgba(60, 30, 8, 0.6)";
+    ctx.fillText(label, 0.8, 1.2);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(label, 0, 0);
     ctx.restore();
   };
 

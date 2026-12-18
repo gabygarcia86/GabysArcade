@@ -34,7 +34,12 @@
 
       <div id="ammo" class="ammo" hidden aria-label="Snowballs"></div>
       <button id="finish-btn" class="btn primary finish" type="button" hidden>&#10004; Finish Level</button>
-      <button id="pause-btn" type="button" aria-label="Pause" hidden><i></i><i></i></button>
+      <!-- Top-right corner: pause, then sound and full screen (the same toggles as the main menu). -->
+      <div id="hud-btns" class="hud-btns" hidden>
+        <button id="pause-btn" class="hud-btn" type="button" aria-label="Pause" title="Pause"><i></i><i></i></button>
+        <button id="mute-btn" class="hud-btn icon" type="button" aria-label="Turn sound off" title="Sound">&#128266;</button>
+        <button id="fs-btn" class="hud-btn icon" type="button" aria-label="Full screen" title="Full screen" hidden>&#9974;</button>
+      </div>
       <div id="safe-probe" aria-hidden="true"></div>
       <div id="rotate-hint" class="rotate-hint" hidden>&#8635; Turn your device sideways for a bigger view</div>
 

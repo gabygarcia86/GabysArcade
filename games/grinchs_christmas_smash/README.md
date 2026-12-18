@@ -111,3 +111,5 @@ The whole 1920 x 1080 stage is always in view at the same proportions, so the ph
 | `js/art/` | Drawing code for the Grinch, launcher, snowballs, Max, decorations and scenery |
 
 Progress is saved in the browser under `grinchSmash.save`: settings (music and sound volume, mute, full screen, aim guide), best score, highest level completed, the best score and stars on each level, lifetime smashes, chain reactions, best combo, golden presents and unlocked snowballs. **Reset Progress** (in High Scores) clears progress but keeps settings.
+
+## TODO

@@ -148,6 +148,18 @@
       return y;
     }
 
+    // A floating cloud island with its top edge at y. Unlike a ledge it can be smashed.
+    cloud(x, y, w, h = 40) {
+      this.add("cloudLedge", x + w / 2, y + h, { w, h });
+      return y;
+    }
+
+    // A floating ice ledge with its top edge at y. Unlike a ledge it can be smashed.
+    iceLedge(x, y, w, h = 30) {
+      this.add("iceLedge", x + w / 2, y + h, { w, h });
+      return y;
+    }
+
     // A fixed platform standing on the ground on a pillar.
     pillarLedge(x, y, w, style = "stone") {
       this.statics.push({ kind: "pillar", x: x + w / 2 - 22, y: y + 30, w: 44, h: GY - y - 30, style });
@@ -332,7 +344,8 @@
       b.add("gingerHouse", 900);
       b.add("gumdrop", 1000);
       b.add("gumdrop", 800);
-      b.pillarLedge(1180, 850, 240, "stone");
+      // A breakable wooden T (post + board), so it can be smashed to reach what's behind it.
+      b.plank(1180, 1420, b.post(1300, GY, GY - 850 - 20, 48), 20);
       b.add("gingerHouse", 1300, 850);
       b.add("gumdrop", 1210, 850);
       b.add("gumdrop", 1390, 850);
@@ -501,16 +514,16 @@
     sky: "aurora",
     ammo: ["normal", "bouncy", "split", "rainbow", "normal", "normal"],
     build(b) {
-      b.ledge(820, 560, 200, 40, "cloud");
+      b.cloud(820, 560, 200);
       b.stack(880, 560, ["presentM", "ornamentS"]);
       b.add("star", 960, 560);
-      b.ledge(1110, 780, 240, 40, "cloud");
+      b.cloud(1110, 780, 240);
       b.add("snowmanS", 1150, 780);
       b.stack(1260, 780, ["presentL", "presentS"]);
-      b.ledge(1390, 420, 220, 40, "cloud");
+      b.cloud(1390, 420, 220);
       b.add("tree", 1510, 420);
       b.add("ornamentL", 1420, 420);
-      b.ledge(1620, 640, 260, 40, "cloud");
+      b.cloud(1620, 640, 260);
       const y = b.shelf(1750, 640, 180, 90);
       b.add("bell", 1750, y);
       b.add("presentS", 1645, 640);
@@ -547,10 +560,10 @@
     sky: "night",
     ammo: ["normal", "split", "normal", "bouncy", "explosive"],
     build(b) {
-      // Fireplace: two brick sides and a mantel shelf.
-      b.statics.push({ kind: "pillar", x: 1100, y: 746, w: 70, h: GY - 746, style: "brick" });
-      b.statics.push({ kind: "pillar", x: 1650, y: 746, w: 70, h: GY - 746, style: "brick" });
-      b.ledge(1060, 720, 700, 26, "mantel");
+      // Fireplace: two sides of breakable brick blocks with a breakable mantel shelf resting
+      // on them, so knocking the bricks out brings the mantel (and the stockings) down.
+      for (const x of [1135, 1685]) b.stack(x, GY, ["brick", "brick", "brick"], { w: 70, h: (GY - 746) / 3 });
+      b.plank(1060, 1760, 746, 26, "mantel");
       const socks = [];
       for (let i = 0; i < 7; i++) socks.push(b.add("stocking", 1110 + i * 85, 720));
       b.add("star", socks[2].x, b.top(socks[2]));
@@ -661,13 +674,14 @@
     build(b) {
       b.ledge(820, 930, 1060, 24, "ice");
       for (let i = 0; i < 6; i++) b.add("snowmanS", 860 + i * 58, 930);
-      b.pillarLedge(1220, 760, 260, "ice");
+      // A breakable ice T (post + slab) standing on the long ice shelf.
+      b.plank(1220, 1480, b.post(1350, 930, 930 - 760 - 24, 44, "ice"), 24, "ice");
       b.add("goldenBell", 1350, 760);
       b.add("snowmanS", 1260, 760);
       b.add("snowmanS", 1440, 760);
       b.add("snowmanG", 1600, 930);
       for (let i = 0; i < 4; i++) b.add("snowmanS", 1690 + i * 54, 930);
-      b.ledge(1640, 600, 220, 30, "ice");
+      b.iceLedge(1640, 600, 220);
       b.add("snowmanS", 1690, 600);
       b.add("snowmanS", 1760, 600);
       b.add("ornamentL", 1824, 600);
@@ -682,8 +696,11 @@
     sky: "night",
     ammo: ["normal", "split", "normal", "mega", "rainbow"],
     build(b) {
-      for (const x of [900, 1360, 1820]) b.statics.push({ kind: "pillar", x, y: 774, w: 40, h: GY - 774, style: "wood" });
-      b.ledge(860, 750, 1020, 24, "track");
+      // A breakable wooden bridge: three posts and two track sections that meet over the
+      // middle post, so knocking a post out drops that part of the train.
+      for (const x of [920, 1380, 1840]) b.post(x, GY, GY - 774, 40);
+      b.plank(860, 1380, 774, 24, "track");
+      b.plank(1380, 1880, 774, 24, "track");
       const cars = ["presentL", "presentM", "presentM", "presentL", "presentM", "presentS", "presentM", "presentL"];
       let x = 930;
       for (const key of cars) {
@@ -708,7 +725,9 @@
     sky: "aurora",
     ammo: ["mega", "explosive", "split", "rainbow", "bouncy", "normal", "mega"],
     build(b) {
-      b.add("treeMega", 1560);
+      // Lighter, weaker and quicker to topple than level 10's mega tree, since here it's
+      // boxed in by everything else and only gets glancing hits.
+      b.add("treeMega", 1560, GY, { density: 0.0006, hpScale: 0.5, topple: 0.3 });
       b.add("gingerHouse", 860);
       let y = b.shelf(1050, GY, 200, 160);
       b.add("presentBoom", 1015, y);

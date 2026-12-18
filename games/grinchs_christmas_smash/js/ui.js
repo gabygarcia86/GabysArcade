@@ -15,7 +15,10 @@
     constructor(game, deps) {
       this.game = game;
       this.root = document.getElementById("ui");
+      this.hudBtns = document.getElementById("hud-btns");
       this.pauseBtn = document.getElementById("pause-btn");
+      this.muteBtn = document.getElementById("mute-btn");
+      this.fsBtn = document.getElementById("fs-btn");
       this.ammoBox = document.getElementById("ammo");
       this.finishBtn = document.getElementById("finish-btn");
       this.storage = deps.storage;
@@ -52,13 +55,28 @@
         this.audio.play("click");
         this.game.pause();
       });
+      // Sound and full screen, the same toggles as the main menu's corner buttons.
+      this.muteBtn.addEventListener("click", () => {
+        this.audio.setMuted(!this.storage.data.settings.muted);
+        this.storage.save();
+        this.audio.play("click");
+        this.updateHudButtons();
+        this.muteBtn.blur(); // so Space (split/detonate) doesn't press it again
+      });
+      this.fsBtn.addEventListener("click", () => {
+        this.audio.play("click");
+        this.fs.toggle();
+        this.fsBtn.blur();
+      });
+      for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, () => this.updateHudButtons());
+      window.addEventListener("resize", () => this.updateHudButtons()); // the buttons shrink on small screens
       this.finishBtn.addEventListener("click", () => {
         this.audio.play("click");
         this.game.requestFinish();
         this.finishBtn.hidden = true;
       });
       // Keep taps on the HUD buttons from starting an aim on the canvas below.
-      for (const el of [this.pauseBtn, this.finishBtn, this.ammoBox]) {
+      for (const el of [this.hudBtns, this.finishBtn, this.ammoBox]) {
         el.addEventListener("pointerdown", (e) => e.stopPropagation());
       }
     }
@@ -108,9 +126,21 @@
     }
 
     setHud(on) {
-      this.pauseBtn.hidden = !on;
+      this.hudBtns.hidden = !on;
+      if (on) this.updateHudButtons();
       this.ammoBox.hidden = !on;
       if (!on) this.finishBtn.hidden = true;
+    }
+
+    // Keeps the in-game sound and full screen buttons in step with the settings.
+    updateHudButtons() {
+      const muted = this.storage.data.settings.muted;
+      this.muteBtn.innerHTML = muted ? "&#128263;" : "&#128266;";
+      this.muteBtn.setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
+      this.fsBtn.hidden = !this.fs.supported();
+      this.fsBtn.setAttribute("aria-label", this.fs.isOn() ? "Exit full screen" : "Full screen");
+      // The canvas HUD puts the lives just left of this row.
+      this.game.hudRightW = this.hudBtns.hidden ? 50 : this.hudBtns.offsetWidth || 50;
     }
 
     showHud() {

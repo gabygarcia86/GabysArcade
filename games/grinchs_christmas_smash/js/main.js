@@ -168,6 +168,7 @@
       audio.setMuted(!settings.muted);
       storage.save();
       if (ui.current === "title") ui.showTitle();
+      ui.updateHudButtons();
     } else if (key === "f" || key === "F") {
       fs.toggle();
     } else if (key === " ") {

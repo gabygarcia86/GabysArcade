@@ -553,6 +553,18 @@
           this.manifolds.delete(key);
         }
       }
+      // Sleeping pairs keep no manifold, so also wake anything resting against it, e.g. a
+      // sleeping board on a post that was smashed before the stack ever woke up.
+      if (!body.noCollide) {
+        body.updateGeometry();
+        for (const b of this.bodies) {
+          if (!b.sleeping || b.noCollide) continue;
+          b.updateGeometry();
+          if (b.minX > body.maxX + MARGIN || b.maxX < body.minX - MARGIN) continue;
+          if (b.minY > body.maxY + MARGIN || b.maxY < body.minY - MARGIN) continue;
+          b.wake();
+        }
+      }
       for (const rope of this.ropes) {
         if (rope.a === body || rope.b === body) {
           rope.broken = true;
