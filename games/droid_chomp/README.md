@@ -24,7 +24,7 @@ This is a free, non-commercial fan project. Star Wars and its names and characte
 
 The game uses plain scripts, not ES modules, so it runs from a web server or by opening `index.html` directly.
 
-**While the game is Coming Soon**, `coming-soon-guard.js` sends visitors without a pass back to the arcade, and that includes double-clicking `index.html`. To test it, start a server from the root of the GabysArcade repository:
+**If the game is ever moved back to Coming Soon**, `coming-soon-guard.js` sends visitors without a pass back to the arcade, and that includes double-clicking `index.html`. To test it, start a server from the root of the GabysArcade repository:
 
 ```bash
 python -m http.server 8000
@@ -149,7 +149,7 @@ Everything lives in one localStorage record, `droidChomp.save.v1`: the top five 
 
 ## Publish it
 
-The game is in the Coming Soon section now. To release it, follow [Move a game from Coming Soon to the public library](../../README.md#move-a-game-from-coming-soon-to-the-public-library): remove `Coming Soon` from the `<title>` in `index.html` and from `title` in `data/catalog.js`, run `node tools/check-catalog.mjs`, and push. All paths are relative, so it works at any URL.
+The game is released and public. To move it back to Coming Soon, see [Move a game from Coming Soon to the public library](../../README.md#move-a-game-from-coming-soon-to-the-public-library) and reverse it: put `Coming Soon` back in the `<title>` in `index.html` and in `title` in `data/catalog.js`, keep the guard line, and run `node tools/check-catalog.mjs`.
 
 ## Code map
 

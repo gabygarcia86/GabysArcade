@@ -51,7 +51,7 @@ window.ARCADE_CATALOG = {
     },
     {
       folder: "droid_chomp",
-      title: "Coming Soon - Droid Chomp",
+      title: "Droid Chomp",
       description:
         "Pick a droid, collect every gear and dodge the Empire's finest across ten maze worlds. Then dance.",
       categories: ["Arcade"],
@@ -65,7 +65,7 @@ window.ARCADE_CATALOG = {
         "keyboard",
         "touch",
       ],
-      added: "",
+      added: "2026-12-18",
     },
     {
       folder: "droid_factory",
