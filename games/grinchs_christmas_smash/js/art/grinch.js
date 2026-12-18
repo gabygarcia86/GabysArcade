@@ -1415,17 +1415,35 @@
     // Snow on top of the prongs and a wooden sign.
     Art.ellipse(ctx, L.tipFront.x, L.tipFront.y - 6, 10, 5, "#ffffff");
     Art.ellipse(ctx, L.tipBack.x, L.tipBack.y - 6, 9, 4, "#f0f6fc");
+    // The board is sized to its text so the whole name always fits.
     ctx.save();
     ctx.translate(340, 786);
     ctx.rotate(0.05);
-    Art.roundRect(ctx, -34, -11, 68, 22, 4);
+    ctx.font = "800 11px Oxanium, 'Trebuchet MS', sans-serif";
+    const label = "SNOW-SLINGER";
+    const sw = Math.ceil(ctx.measureText(label).width) + 22;
+    const shh = 24;
+    Art.roundRect(ctx, -sw / 2, -shh / 2, sw, shh, 5);
     ctx.fillStyle = "#a8692f";
     ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "800 10px Oxanium, 'Trebuchet MS', sans-serif";
+    ctx.strokeStyle = "#6e3f16";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // A grain line and two nails.
+    ctx.strokeStyle = "rgba(110, 63, 22, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-sw / 2 + 4, 7);
+    ctx.lineTo(sw / 2 - 4, 6);
+    ctx.stroke();
+    Art.circle(ctx, -sw / 2 + 5, 0, 1.6, "#4a2a10");
+    Art.circle(ctx, sw / 2 - 5, 0, 1.6, "#4a2a10");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("SNOW-SLINGER", 0, 0);
+    ctx.fillStyle = "rgba(60, 30, 8, 0.6)";
+    ctx.fillText(label, 0.8, 1.2);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(label, 0, 0);
     ctx.restore();
   };
 
