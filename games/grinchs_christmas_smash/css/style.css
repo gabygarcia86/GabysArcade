@@ -1050,11 +1050,13 @@ table.board {
   color: var(--gold);
 }
 
+/* Top right, under the pause button: only sky up there, so it never hides the targets. */
 .finish {
   position: absolute;
-  right: calc(var(--safe-r) + 14px);
-  bottom: calc(var(--safe-b) + 14px);
+  top: calc(var(--safe-t) + 72px);
+  right: calc(var(--safe-r) + 10px);
   z-index: 5;
+  transform-origin: top right;
   animation: throb 1.2s ease-in-out infinite;
 }
 
