@@ -12,6 +12,7 @@ import { UIManager } from "./uiManager.js";
 import { GameManager } from "./gameManager.js";
 import { GAMES, byId } from "./registry.js";
 import { warmIcons } from "./icons.js";
+import { setupKeyboardView } from "./keyboardView.js";
 import { BOOT_STEPS } from "./messages.js";
 import { TAU, spinner, ringSpinner, hourglass, progressBar, circle, rand, pick } from "./draw.js";
 
@@ -36,6 +37,7 @@ async function boot() {
   ui.bindSettings(onSettingChange);
   audio.setVolumes(save.settings);
   setupFullscreen();
+  setupKeyboardView(".screen");
   startBackground();
   window.__nlBooted = true;
 

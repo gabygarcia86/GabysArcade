@@ -107,6 +107,7 @@ Every game has an online leaderboard on Supabase.
 
 - **Main menu:** a Leaderboard button opens it.
 - **Game over:** the player can submit their score, then sees the leaderboard with their entry highlighted.
+- **Name entry:** the name field and Submit button follow 5.6.
 - **Size:** it shows the top 10 scores.
 - **SQL:** provide every script needed to set it up (tables, row-level security policies, functions) in `games/<folder>/leaderboard.sql`. Visitors may only read the board and insert scores. Reject impossible scores in SQL, and include commented-out queries for deleting entries. It must be safe to run again.
 - **Naming:** prefix every table, function and policy with the game's slug (for example `grinch_smash_scores`), because all games share one Supabase project.
@@ -125,6 +126,20 @@ Every game has an online leaderboard on Supabase.
 
 - Create a `games/<folder>/audio/` folder with a `README.md` that explains how to add or replace custom music and sound effects later: the expected file names, formats, where each file is used, and where in the code to change volume or add a track.
 - Games keep working when an audio file is missing: log a warning and stay silent, don't crash.
+
+### 5.6 Text fields and the on-screen keyboard
+
+Applies to every field a player types in: leaderboard name, profile, sign-in, match PIN, search. On a phone **the player must always see the field and what they're typing while the keyboard is open**, in portrait, in landscape and in full screen.
+
+- **Don't rely on the browser to do it.** Games use a fixed, non-scrolling page and full screen, where the browser may not scroll the field into view or even report that the keyboard opened.
+- When a field gets focus on a touch device, move it into the **top part of the screen** (its bottom edge within the top 25–30%), whether or not a keyboard is detected. Use `visualViewport` (`height`, `offsetTop`, `resize`) to fine-tune the position, never as the only signal.
+- The field must sit inside a container that can scroll, with extra space added at the bottom while typing so that even the last field can reach the top. A fixed or centered dialog must move up or scroll too.
+- Repeat the positioning while the keyboard slides in, and when the player taps a field that already has focus. Restore the layout shortly after the field loses focus, not immediately, or a tap on Submit can miss.
+- Blur the field on submit, so the keyboard closes and the result is visible. Don't focus a text field automatically on a touch device.
+- Opening the keyboard must not restart, resize or break the game, and typing must not trigger game controls.
+- **Forms must fit their box** at 320 px wide. Give inputs in a flex or grid row `min-width: 0`, because they otherwise refuse to shrink and overflow. Use a field font size of at least 16 px, or iPhones zoom in.
+- `games/now_loading/js/keyboardView.js` is a working example. Copy it into the game's own folder and adapt it.
+- When you change any screen with a text field in an existing game that doesn't do this, fix it as part of that work.
 
 ---
 
@@ -317,6 +332,7 @@ Use it for voxel-style or sprite-stacked models: flat pixel slices piled up so t
 - Coming Soon games redirect unless `localStorage["gabysArcade.previewUntil"]` is a future timestamp. Inject it with `Page.addScriptToEvaluateOnNewDocument` (or enter the PIN through the Home page card).
 - Headless WebGL runs slower than real time, so wait on game state (for example, `phase === "play"`) instead of fixed delays.
 - Test at a phone-sized viewport as well as desktop.
+- For every text field, test at 320 and 360 px wide and in phone landscape: focus the field and check that it's in the top part of the screen and that nothing overflows its box. Headless Chrome has no on-screen keyboard, so check the position both with no keyboard reported and with a simulated smaller `visualViewport`, and ask the user to confirm on a real phone.
 - Report test results honestly. If something couldn't be tested (real touch devices, audio, fullscreen, the live Supabase database), say so.
 
 ---

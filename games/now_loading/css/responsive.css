@@ -72,6 +72,15 @@
   .intro-text {
     font-size: 16px;
   }
+  /* name field and Submit button on their own lines */
+  .submit-form {
+    flex-direction: column;
+  }
+  .submit-form input {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
   .credits dl {
     grid-template-columns: 1fr;
     gap: 2px;
