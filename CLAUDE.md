@@ -170,11 +170,11 @@ The game's README must include detailed step-by-step Supabase setup, modelled on
 
 ## 8. Art, models and animation
 
-Claude has desktop art apps available through MCP: **Blender**, **Pixel Craft Studio** and **Art Motion Studio** (Sprite Stacker Studio when it's connected). Use them to make real, polished, original assets for HTML5 games. Every asset has an editable source file kept in the repo and an optimized export that the game loads.
+Claude has desktop art apps available through MCP: **Blender**, **Pixel Craft Studio**, **Art Motion Studio** and **Sprite Stacker Studio**. Use them to make real, polished, original assets for HTML5 games. Every asset has an editable source file kept in the repo and an optimized export that the game loads.
 
 ### 8.1 Rules for every asset
 
-- **Workflow:** Create → Preview → Inspect → Refine → Optimize → Export → Integrate → Test. Look at your work (`look`, `pcs_view_canvas`, `view_canvas`, `preview_animation`) and fix what you see before moving on. Don't rush; prioritize polished silhouettes, clean materials and a consistent art direction across the game.
+- **Workflow:** Create → Preview → Inspect → Refine → Optimize → Export → Integrate → Test. Look at your work (`look`, `pcs_view_canvas`, `view_canvas`, `preview_animation`, `render_model_preview`, `render_animation_preview`) and fix what you see before moving on. Don't rush; prioritize polished silhouettes, clean materials and a consistent art direction across the game.
 - **Non-destructive:** keep source projects fully editable (layers, groups, frames, timelines, slices, materials). Never flatten or merge the source because you're exporting.
 - **Keep source and exports apart:** sources go in `blender/` or `art_source/`, exports in `assets/`. Never export over a source file.
 - **Never overwrite or delete** existing assets or sources without permission (see 3). Resolve filename clashes with a new name, never by replacing.
@@ -192,9 +192,9 @@ Claude has desktop art apps available through MCP: **Blender**, **Pixel Craft St
 | Blender files and pipeline scripts | `games/<folder>/blender/<category>/` |
 | Pixel Craft Studio projects | `games/<folder>/art_source/pixel_craft/<category>/` |
 | Art Motion Studio projects (`.ams`) | `games/<folder>/art_source/art_motion/<category>/` |
-| Sprite Stacker Studio projects (`.sss`) | `games/<folder>/art_source/sprite_stacker/<category>/` |
+| Sprite Stacker Studio projects (`.sss`, sheet-only `.sssheet`) | `games/<folder>/art_source/sprite_stacker/<category>/` |
 | GLB models | `games/<folder>/assets/models/<category>/` |
-| Sprite sheets with JSON, frames, slices | `games/<folder>/assets/sprites/<category>/` |
+| Sprite sheets with JSON, frames, slices, sprite stacks (`.stack.json` + PNG) | `games/<folder>/assets/sprites/<category>/` |
 | Texture maps | `games/<folder>/assets/textures/<asset_name>/` |
 | UI art | `games/<folder>/assets/ui/` |
 
@@ -213,6 +213,7 @@ enemy_slime_attack.png           effect_explosion_001.png
 tileset_forest.png               ui_healthbar.png
 texture_metal_albedo.png         texture_metal_normal.png
 character_knight_slice_001.png   character_knight_v2.glb
+character_knight.sss             character_knight.stack.json
 ```
 
 Never use generic names such as `untitled`, `new_sprite_12`, `final_final` or `image3`.
@@ -250,12 +251,52 @@ Never use generic names such as `untitled`, `new_sprite_12`, `final_final` or `i
 
 ### 8.7 Sprite Stacker Studio: 2.5D stacked models
 
-There's no MCP connection for it yet. When the user provides its files, or a connection is added:
+Use it for voxel-style or sprite-stacked models: flat pixel slices piled up so they look 3D from any angle. Use Blender for smooth or detailed 3D, and Pixel Craft Studio for flat pixel art.
 
-- Keep the editable `.sss` project, with every slice, its order, depth and spacing, the pivots and the orientation.
-- Number slices in stacking order (`<asset>_slice_001.png`) and export them as transparent PNGs with a `SliceManifest.json` (filename, index, dimensions, x/y/z position, spacing, model).
-- A GLB export must be the actual stacked model with correct depth and positions, never a flat image labelled 3D. Check that it loads in three.js.
-- For a custom sprite-stacking renderer, export enough metadata to rebuild the model exactly. The game shouldn't have to guess anything that wasn't exported.
+**Start**
+
+- Call `get_application_status` first (permissions, folders, open projects). The resource `spritestacker://guide` has worked examples.
+- The user may have their own projects open. Pass `project_id` instead of relying on the active project, and never close a project with `discard_changes` unless you created it and it's disposable.
+- The built-in templates (`knight`, `tree`, `car`, ...) are for blocking out or testing. Don't ship one unchanged as a game's art.
+
+**Build**
+
+- Axes: x is right, y is toward the viewer, z is up. Slice 0 is on the ground. The front of the model, such as a face, is on the pixels with the **largest y**.
+- Block out with `add_solid` or `build_from_views`, then draw details with `draw_slices` (`.` keeps a pixel, `-` erases it). Group long sequences with `run_batch`.
+- Give every part that moves its own named layer, with its pivot at the joint (`set_model_pivot` with `layer`, or `pivot` in `create_layer`). Set the model's `anchor` to the point that stands on the ground: it becomes the pivot of rendered sprites.
+- Turn `set_symmetry` off before drawing one-sided parts.
+- Keep one pixel scale across a game's models. `set_model_resolution` resamples the pixels, so choose the size at the start.
+- Check with `render_model_preview` from `front`, `right`, `back` and `isometric`, not just one view.
+- `merge_slices` and `merge_layers` are destructive. Never run them on the source just to export.
+
+**Animate**
+
+- `create_animation`, then `create_keyframe` with `keys`. Limbs swing with `rx` around their pivots and the body bobs with `z`. Use the same animation names as in 8.5.
+- A loop must not show the same pose twice: leave out the last frame when it equals the first. Check with `render_animation_preview`.
+
+**Choose the export**
+
+| The game needs | Export | Keep in mind |
+| --- | --- | --- |
+| A model in a three.js scene | `export_model` `glb` | Layers become nodes, animations become clips |
+| Sprites from fixed directions (2D canvas) | `create_spritesheet` with `render` (4 or 8 directions, elevation 30), then `export_spritesheet` preset `html5` | Best for animated 2D characters. Frames are named `Walk_S_00`, `Walk_SE_00`, ... |
+| A model that turns freely on a 2D canvas | `export_model` `stack` | Very small, but has no animations or separate layers |
+| Separate slice images | `export_model` `slices` | PNGs only, with no metadata |
+
+**Export rules**
+
+- **GLB:** 16 model pixels are 1 unit, the model stands on y = 0 and its front faces +z. Scale it in the game to match the other models. Every layer is at least one draw call: the 48-pixel template knight came to 10 draw calls, about 9,500 triangles and 740 KB. Check those numbers for each model, and use fewer layers, a smaller model or sprites when a game shows many at once. Textures must stay on nearest filtering.
+- **Sprite sheets:** sprites are trimmed, so draw them using `spriteSourceSize`, `sourceSize` and `pivot`, not just `frame`, or the animation jitters. Timing is in `duration` and `meta.animations`. Render at a whole-number `zoom`, with padding between sprites. More directions and frames make the sheet grow quickly.
+- **Stack:** writes `<name>.stack.json` (size, spacing, anchor, offsets, bottom-first order) and `<name>.png`, plus a small reader, `sprite-stack.js`, and an `example.html`. Keep the JSON and PNG together, because the JSON names the PNG. Put the reader in the game's code folder and don't commit `example.html`. The reader redraws every slice for every object each frame, so cache angles to an offscreen canvas when there are many objects.
+- **Slices:** the app numbers files from `_00`, bottom first. Rename them in the same order to match 8.3, and write a `SliceManifest.json` (filename, index, dimensions, x/y/z position, spacing, model). Prefer `stack`, which already contains everything needed to rebuild the model.
+- **Texture maps** from `generate_maps` are computed from the model, so describe them as generated.
+- Only the `html5`, `three`, `phaser` and `pixi` presets are marked verified. Verified means tested by the app's maker, so still load the file in the game.
+- Give every export a `name`. Export to the app's own export folder, check the result, then copy only the needed files into `assets/`. `sprite-stack.js` and `example.html` have the same name on every stack export.
+
+**Save**
+
+- `save_project_as` with a full path into `art_source/sprite_stacker/<category>/`, then `save_project` as you go. Without a path, the first save lands in the app's own OneDrive folder, outside the repo.
+- Keep every layer, slice, pivot, animation and sprite sheet in the `.sss`. If the app asks before replacing or deleting a file, that's the user's decision: stop if they decline.
 
 ### 8.8 Asset check before integrating
 
@@ -283,4 +324,4 @@ There's no MCP connection for it yet. When the user provides its files, or a con
 ## 10. Environment
 
 - Windows. The Bash tool is Git Bash and the PowerShell tool is Windows PowerShell 5.1; use each one's own syntax.
-- `.mcp.json` configures the Blender MCP server. Pixel Craft Studio and Art Motion Studio connect through the user's own MCP settings.
+- `.mcp.json` configures the Blender MCP server. Pixel Craft Studio, Art Motion Studio and Sprite Stacker Studio connect through the user's own MCP settings.
