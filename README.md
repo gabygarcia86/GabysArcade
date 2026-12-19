@@ -135,7 +135,7 @@ The game appears with its title, description, thumbnail and categories. To put a
 | `url` | No | Only if the start page isn't `games/<folder>/index.html` |
 | `icon` | No | Only if the thumbnail isn't `games/<folder>/icon/icon-256.png` |
 
-**Search and filters:** on the Home page they sit behind a "Search & filter" button, turned on by `data-collapse-tools` on the `data-library` element in `index.html`. Remove that attribute to show them all the time, as `games.html` does.
+**Search and filters:** on the Home and Games pages they sit behind a "Search & filter" button, turned on by `data-collapse-tools` on the `data-library` element in `index.html` and `games.html`. Remove that attribute to show them all the time.
 
 **About "Recently added":** this sort option stays hidden until at least two games have an `added` date. All current games are blank because Git only shows when they were copied into this repository, not when they were made. Fill in real dates if you want the option.
 
