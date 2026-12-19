@@ -10,6 +10,7 @@
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
 
@@ -152,7 +153,19 @@
         ${escapeHtml(label)} <span class="chip-count">${count}</span>
       </button>`;
 
+    // Pages opt in with data-collapse-tools; elsewhere the tools are always visible.
+    const collapsible = root.hasAttribute("data-collapse-tools");
+    const toolsToggle = `
+      <button class="tools-toggle" type="button" aria-expanded="false" aria-controls="library-panel">
+        ${ICONS.search}
+        <span>Search &amp; filter</span>
+        <span class="tools-active" hidden>Active</span>
+        <span class="tools-chevron">${ICONS.chevron}</span>
+      </button>`;
+
     root.innerHTML = `
+      ${collapsible ? toolsToggle : ""}
+      <div id="library-panel"${collapsible ? " hidden" : ""}>
       <div class="library-tools">
         <div class="search-field">
           ${ICONS.search}
@@ -169,6 +182,7 @@
         ${chip("All", "All", games.length)}
         ${categories.map((name) => chip(name, name, categoryCounts.get(name))).join("")}
       </div>
+      </div>
       <p class="library-count" role="status"></p>
       <div class="card-grid" data-library-grid></div>`;
 
@@ -177,6 +191,8 @@
     const search = root.querySelector("#library-search");
     const clearSearch = root.querySelector(".search-clear");
     const sort = root.querySelector("#library-sort");
+    const panel = root.querySelector("#library-panel");
+    const toggle = root.querySelector(".tools-toggle");
 
     function render() {
       const focusedFavorite = document.activeElement?.dataset?.fav;
@@ -187,6 +203,10 @@
 
       count.textContent = `Showing ${visible.length} of ${games.length} games`;
       clearSearch.hidden = !state.query;
+      // Shows that the list is filtered even while the panel is closed.
+      if (toggle) {
+        toggle.querySelector(".tools-active").hidden = !state.query && state.category === "All";
+      }
       root.querySelectorAll(".chip").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.category === state.category));
       });
@@ -209,6 +229,10 @@
       render();
     }
 
+    toggle?.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    });
     search.addEventListener("input", () => {
       state.query = search.value.trim();
       render();
@@ -230,7 +254,7 @@
         render();
       } else if (event.target.closest("[data-clear-filters]")) {
         reset();
-        search.focus();
+        (panel.hidden ? toggle : search).focus();
       }
     });
 
