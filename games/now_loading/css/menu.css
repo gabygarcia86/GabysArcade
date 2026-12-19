@@ -572,6 +572,7 @@
 }
 .submit-form input {
   flex: 1;
+  min-width: 0; /* let it shrink to fit narrow phones */
   max-width: 240px;
 }
 .submit-status {

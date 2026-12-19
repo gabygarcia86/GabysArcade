@@ -422,6 +422,7 @@ export class UIManager {
       return;
     }
     LB.saveName(name);
+    $("submit-name").blur(); // closes the phone keyboard
     $("submit-btn").disabled = true;
     $("submit-status").textContent = "Uploading score... please wait (we know, we know).";
     try {

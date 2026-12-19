@@ -13,13 +13,18 @@ The game uses ES modules, so it has to be served over http rather than opened as
 From the repository root, run any static server, for example:
 
 ```bash
-npx serve .
+npx serve -l 8000 .
 # or
 python -m http.server 8000
 ```
 
-Open the arcade and enter through the Coming Soon card. Opening the game's URL directly
-sends you back to the arcade until you've entered the PIN. To publish the game, remove
+Then Ctrl+click a link to open it:
+
+- Arcade: <http://localhost:8000/>
+- Now Loading: <http://localhost:8000/games/now_loading/>
+
+The first time, open the arcade and enter through the Coming Soon card. Opening the game's
+link directly sends you back to the arcade until you've entered the PIN. To publish the game, remove
 `Coming Soon - ` from the `<title>` in `index.html` and from its entry in `data/catalog.js`.
 
 Three.js loads from cdn.jsdelivr.net, so the two 3D games need an internet connection.
@@ -111,6 +116,7 @@ harder). To use your own tracks or sound effects, see [`assets/audio/README.md`]
 | `js/inputManager.js` | Mouse, touch, keyboard and on-screen controls, all turned into the same events |
 | `js/audioManager.js`, `js/audioConfig.js` | Synthesized sound effects, the generated music, custom audio |
 | `js/saveManager.js`, `js/scoreManager.js` | Saves, statistics and score calculation |
+| `js/keyboardView.js` | Keeps the text field visible while a phone's on-screen keyboard is open |
 | `js/leaderboard.js`, `leaderboard.sql` | Online leaderboard |
 | `js/transitionManager.js`, `js/particleSystem.js`, `js/draw.js`, `js/icons.js`, `js/messages.js` | Transitions, particles, drawing helpers, game icons and the jokes |
 
