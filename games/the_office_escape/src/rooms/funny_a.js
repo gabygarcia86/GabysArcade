@@ -290,7 +290,7 @@ const office_gym = G((r) => {
   } });
   r.tick((dt) => { if (racing === 2) { v = Math.max(0, v - v * dt * 1.6); you += v * dt; them += dt * 8.6; draw(you > them ? "YOU LEAD" : "FASTER!"); runners[2].v = 9; if (r.range(5.3, -3) > 4.5) finish(false); else if (you >= 100 || them >= 100) finish(you >= them); } else { runners[2].v = 5; v *= 0.97; } spinMe += v * dt * 0.35; me.parts.Wheel.rotation.x = -spinMe; });
   // the rest of the gym
-  r.prop("treadmill", -5.2, 1.6, { ry: Math.PI / 2 }); const t1 = r.person(8, { x: -5.2, y: 0.16, z: 1.6, ry: Math.PI / 2, pose: "wheel", solid: false }); chatty(r, t1, ["I'm twelve emails from home!", "Can't stop. It only goes faster."]);
+  const mill = r.prop("treadmill", -5.2, 3.3, { ry: Math.PI / 2 }); mill.onGone = () => { t1.visible = false; }; const t1 = r.person(8, { x: -5.2, y: 0.16, z: 3.3, ry: Math.PI / 2, pose: "wheel", solid: false }); chatty(r, t1, ["I'm twelve emails from home!", "Can't stop. It only goes faster."]);
   for (let i = 0; i < 3; i++) r.prop("dumbbells", 4.6 + i * 0.8, 3.9, {}); r.prop("water_cooler", 6.6, 3.2, { ry: -1.57 });
   const lifter = r.person(1, { x: 3.2, z: 3.2, ry: -2.6, pose: "free" }), bar = r.mesh(mergeGeo([at(cylGeo(0.02, 0.02, 1.5, "#c9d0d6", "metal", 10), 0, 0, 0, 0, 0, 1.5708), ...[-0.7, 0.7].map((x) => at(boxGeo(0.14, 0.34, 0.26, "#f1ead8", "paper"), x, 0, 0))]), 3.2, 1, 3.2);
   r.tick((dt, t) => { const u = (Math.sin(t * 1.5) + 1) / 2, p = lifter.parts; p.ArmL.rotation.x = p.ArmR.rotation.x = -0.5 - u * 2.4; p.ForeL.rotation.x = p.ForeR.rotation.x = -1.5 + u * 1.4; const f = 0.36 - u * 0.2; bar.position.set(3.2 + Math.sin(lifter.ry) * f, 1.3 + u * 0.72, 3.2 + Math.cos(lifter.ry) * f); bar.rotation.y = lifter.ry; });

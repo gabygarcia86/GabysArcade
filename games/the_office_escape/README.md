@@ -198,6 +198,6 @@ tools/                   Arcade icon copier and texture builder
 
 - Rooms to add : 
   - "Smaller Room" - a room where the perspective looks like everything is getting smaller
-  - "Mirror Room" - a room where its a mirror maze
+  - "Mirror Maze Room" - a room where its a mirror maze
   - "Rainbow Room" - a very bright and color rainbow room, with dynamic colors, and a unicorn
-  
+  - "Bunny Room" - a room filled with bouncy bunnies every where
