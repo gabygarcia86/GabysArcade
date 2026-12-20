@@ -18,7 +18,7 @@ Runs in the browser with [three.js](https://threejs.org). There's no build step 
 You start at your desk, in a room with four doors. Find your way up through three to five floors, find the arcade behind its keypad door, and play the machine called **THE OFFICE ESCAPE**. The clock stops when you use it.
 
 - Doors have numbers, and a door always leads to the same place. Once you've been through, a sticky note on it says where it goes.
-- Read notes, whiteboards, terminals and phones. They tell you where keycards are, how the machines work, and the three numbers of the arcade's code. The pause menu keeps everything you've read.
+- Read notes, whiteboards, terminals and phones. They tell you where keycards are, how the machines work, and the three numbers of the arcade's code. The three code clues glow pink under a neon ARCADE CODE sign until you've read them. The pause menu keeps everything you've read.
 - Badges, paper clips, coffee cups and strange documents are collectibles. You don't need them to escape, but they count on the leaderboard.
 - If you're stuck for a few minutes, the building starts giving hints.
 
@@ -193,3 +193,11 @@ tools/                   Arcade icon copier and texture builder
 - Surface textures are from [ambientCG](https://ambientcg.com) (CC0), reduced and converted by [tools/build_textures.py](tools/build_textures.py).
 - Sora and Oxanium are the arcade's own fonts (SIL Open Font License).
 - The pictures on the arcade machines are the icons of the games in Gaby's Arcade.
+
+## TODO
+
+- Rooms to add : 
+  - "Smaller Room" - a room where the perspective looks like everything is getting smaller
+  - "Mirror Room" - a room where its a mirror maze
+  - "Rainbow Room" - a very bright and color rainbow room, with dynamic colors, and a unicorn
+  

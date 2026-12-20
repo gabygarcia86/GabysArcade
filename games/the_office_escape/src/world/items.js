@@ -23,6 +23,73 @@ export function halo(color, size = 0.55) {
   return s;
 }
 
+// ---------- the three clues with the arcade's door code ----------
+const PINK = "#ff1fae", CYAN = "#12d2ff"; // the arcade's own colors, used for no other clue
+let signMap;
+/** The little neon sign above the clue: a game controller and the words ARCADE CODE. */
+function codeSign() {
+  if (signMap) return signMap;
+  const c = document.createElement("canvas"); c.width = 384; c.height = 256;
+  const g = c.getContext("2d"); g.lineJoin = g.lineCap = "round";
+  g.beginPath(); g.roundRect(16, 16, 352, 224, 34); g.fillStyle = "#0b0a22"; g.fill();
+  const neon = (color, width, draw) => { g.strokeStyle = g.fillStyle = color; g.shadowColor = color; g.shadowBlur = 18; g.lineWidth = width; draw(); g.shadowBlur = 6; draw(); };
+  neon(CYAN, 7, () => { g.beginPath(); g.roundRect(22, 22, 340, 212, 30); g.stroke(); });
+  neon(PINK, 9, () => {
+    g.beginPath(); g.moveTo(152, 56); g.lineTo(232, 56); g.bezierCurveTo(272, 56, 284, 100, 285, 130); g.bezierCurveTo(285, 158, 254, 157, 241, 134); g.quadraticCurveTo(234, 123, 222, 123); g.lineTo(162, 123); g.quadraticCurveTo(150, 123, 143, 134); g.bezierCurveTo(130, 157, 99, 158, 99, 130); g.bezierCurveTo(100, 100, 112, 56, 152, 56); g.closePath(); g.stroke();
+  });
+  neon("#ffffff", 8, () => { g.beginPath(); g.moveTo(153, 74); g.lineTo(153, 106); g.moveTo(137, 90); g.lineTo(169, 90); g.stroke(); for (const [x, y] of [[217, 98], [239, 80]]) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } });
+  g.textAlign = "center"; g.font = "800 42px Sora"; g.shadowColor = CYAN; g.shadowBlur = 14; g.fillStyle = "#e9fbff"; g.fillText("ARCADE CODE", 192, 208, 308);
+  signMap = new THREE.CanvasTexture(c); signMap.colorSpace = THREE.SRGBColorSpace; signMap.anisotropy = 4;
+  return signMap;
+}
+/**
+ * Lights up a clue so it can't be missed: a halo, sparks, a light on its surroundings and a neon
+ * sign floating above it. Goes out once the clue has been read.
+ *   at     what to light up      sign   how high above it the sign floats
+ *   frame  { ry, w, h }  it hangs on a wall: a neon frame around it, and the glow lies on the wall
+ *   beam   { y, radius, h }  it stands somewhere: a ring and a shaft of light from height y
+ */
+function beacon(r, seen, at, { sign = 0.5, frame, beam }) {
+  if (seen()) return;
+  if (!haloMap) halo("#fff").material.dispose(); // makes the soft round picture
+  const root = new THREE.Group(), turn = new THREE.Group(), fades = [];
+  root.position.set(at.x, 0, at.z); turn.rotation.y = frame?.ry || 0; root.add(turn);
+  // ordinary blending, not added light: the colors have to survive on a white wall
+  const look = (color, power = 1) => ({ color: new THREE.Color(color).multiplyScalar(power), transparent: true, depthWrite: false, fog: false });
+  const add = (mesh, strength, beat = 0.25) => { mesh.renderOrder = 2; fades.push({ mat: mesh.material, strength, beat }); return mesh; };
+  const mesh = (geo, o) => new THREE.Mesh(r.own(geo), r.own(new THREE.MeshBasicMaterial(o)));
+  if (frame) {
+    const { w, h } = frame, far = add(mesh(new THREE.PlaneGeometry(w + 1.7, h + 1.7), { ...look(PINK, 1.1), map: haloMap }), 0.95), near = add(mesh(new THREE.PlaneGeometry(w + 0.7, h + 0.7), { ...look(CYAN, 1.2), map: haloMap }), 0.85);
+    far.position.set(0, at.y, -0.008); near.position.set(0, at.y, -0.004); near.renderOrder = 3; turn.add(far, near);
+    const e = 0.06, t = 0.024, bar = (x, y, bw, bh, color) => { const m = add(mesh(new THREE.BoxGeometry(bw, bh, 0.024), look(color, 1.7)), 1, 0.12); m.renderOrder = 4; m.position.set(x, at.y + y, 0.02); turn.add(m); };
+    for (const k of [-1, 1]) { bar(0, k * (h / 2 + e), w + e * 2 + t, t, CYAN); bar(k * (w / 2 + e), 0, t, h + e * 2 - t, CYAN); }
+  } else {
+    const far = add(new THREE.Sprite(new THREE.SpriteMaterial({ ...look(PINK, 1.1), map: haloMap })), 0.75); far.scale.setScalar(1.8); far.position.y = at.y; root.add(far);
+  }
+  if (beam) {
+    const shaft = add(new THREE.Mesh(r.own(new THREE.CylinderGeometry(beam.radius * 1.15, beam.radius, beam.h, 28, 1, true)), r.own(new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { color: { value: new THREE.Color(CYAN) }, on: { value: 1 } },
+      vertexShader: "varying float vH; void main() { vH = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
+      fragmentShader: "uniform vec3 color; uniform float on; varying float vH; void main() { gl_FragColor = vec4( color, pow( 1.0 - vH, 1.6 ) * on );\n#include <colorspace_fragment>\n}" }))), 0.42);
+    shaft.position.y = beam.y + beam.h / 2; root.add(shaft);
+    const ring = add(mesh(new THREE.TorusGeometry(beam.radius, 0.014, 8, 44), look(CYAN, 1.7)), 1, 0.12); ring.rotation.x = Math.PI / 2; ring.position.y = beam.y + 0.016; root.add(ring);
+  }
+  const board = add(new THREE.Sprite(new THREE.SpriteMaterial({ ...look("#ffffff", 1.25), map: codeSign() })), 1, 0); board.renderOrder = 5; board.scale.set(0.6, 0.4, 1); root.add(board);
+  const out = frame ? { x: Math.sin(frame.ry) * 0.16, z: Math.cos(frame.ry) * 0.16 } : { x: 0, z: 0 };
+  r.group.add(root);
+  const lamp = r.lamp(at.x + out.x * 6, at.y + 0.5, at.z + out.z * 6, { color: "#ff5cc4", power: 0.5, reach: 4.5, bake: false }); lamp.boost = 2.5;
+  let k = 1;
+  r.tick((dt, t) => {
+    if (!root.visible) return;
+    if (seen()) { if (k === 1) r.burst("star", at.x + out.x, at.y, at.z + out.z, 26, { colors: [PINK, CYAN, "#ffffff"] }); k -= dt * 1.6; if (k <= 0) { root.visible = false; lamp.on = 0; return; } }
+    const wave = 0.5 + Math.sin(t * 3.4) * 0.5; lamp.on = k * (0.75 + wave * 0.25);
+    for (const f of fades) { const v = f.strength * k * (1 - f.beat * wave); if (f.mat.uniforms) f.mat.uniforms.on.value = v; else f.mat.opacity = v; }
+    board.position.set(out.x, at.y + sign + Math.sin(t * 2.4) * 0.04, out.z);
+    const u = frame ? frame.w / 2 + 0.25 : 0;
+    if (Math.random() < dt * 14) r.burst("magic", at.x + out.x * 0.6, at.y - 0.05, at.z + out.z * 0.6, 1, { spread: frame ? [Math.abs(Math.cos(frame.ry)) * u + 0.04, frame.h / 2 + 0.2, Math.abs(Math.sin(frame.ry)) * u + 0.04] : [beam.radius, 0.12, beam.radius], colors: [PINK, CYAN, "#ffffff"], size: [0.05, 0.12], up: 0.55, life: [1.1, 2.2] });
+  });
+}
+
 /** A free place on the floor that can be walked to, away from doors. */
 function floorSpot(r, rng, gap = 0.3) {
   let best = null, score = -1;
@@ -167,6 +234,7 @@ function stand(r, rng, name) {
 function clue(r, rng, it) {
   const seen = () => r.game.run.clues.has(it.id);
   const read = (label, at, extra) => { it.at = at; r.use({ ...at, label, item: true, on: () => { extra?.(); r.game.readClue(it); } }); };
+  const light = (at, o) => it.about === "code" && beacon(r, seen, at, o);
   let medium = it.medium;
   if (medium === "whiteboard") {
     const s = r.freeWall(1.9, { reach: true });
@@ -177,18 +245,23 @@ function clue(r, rng, it) {
       const m = panel(r.own(whiteboardTexture(it.text)), 1.76, 1.02);
       m.position.set(q.x, 1.52, q.z); m.rotation.y = q.ry;
       r.group.add(m);
+      light({ x: q.x, y: 1.52, z: q.z }, { sign: 0.93, frame: { ry: q.ry, w: 1.9, h: 1.16 } });
       return read("READ WHITEBOARD", { x: q.x, y: 1.5, z: q.z, size: 0.9 });
     }
     medium = "sticky";
   }
   if (medium === "sticky") {
     const s = r.hang(panel(r.own(stickyTexture(it.text)), 0.34, 0.34), 0.34, 0.34, { y: 1.5, reach: true, tilt: rng.range(-0.06, 0.06) });
-    if (s) return read("READ NOTE", { x: s.x, y: s.y, z: s.z, size: 0.35 });
+    if (s) {
+      light({ x: s.x, y: s.y, z: s.z }, { sign: 0.52, frame: { ry: s.ry, w: 0.34, h: 0.34 } });
+      return read("READ NOTE", { x: s.x, y: s.y, z: s.z, size: 0.35 });
+    }
     medium = "document";
   }
   if (medium === "terminal") {
     const h = stand(r, rng, "crt_retro");
     r.display(h, "1 NEW MESSAGE\n\nPRESS ENTER", { title: "OFFICE MAIL" });
+    light({ x: h.x, y: 1.35, z: h.z }, { sign: 0.56, beam: { y: 0.01, radius: 0.46, h: 2.1 } });
     return read("READ TERMINAL", { x: h.x, y: 1.4, z: h.z, size: 0.4 }, () => r.sfx("type", h.x, 1.4, h.z));
   }
   if (medium === "phone") {
@@ -196,6 +269,7 @@ function clue(r, rng, it) {
     const dot = r.mesh(new THREE.SphereGeometry(0.018, 10, 8), h.x, 1.25, h.z, glow("#ff5040", 2), false);
     r.tick((dt, t) => { dot.visible = !seen() && t % 1 < 0.5; });
     r.every(5, 9, () => { if (!seen() && r.here) r.sfx("ringsoft", h.x, 1.2, h.z); });
+    light({ x: h.x, y: 1.25, z: h.z }, { sign: 0.5, beam: { y: 0.01, radius: 0.46, h: 2.1 } });
     return read("PLAY VOICE MESSAGE", { x: h.x, y: 1.25, z: h.z }, () => r.game.audio.voice(it.text, { kind: "phone", time: 4 }));
   }
   const spot = topSpot(r, rng) || floorSpot(r, rng);
@@ -207,6 +281,7 @@ function clue(r, rng, it) {
   h.position.set(spot.x, spot.y + 0.1, spot.z);
   r.group.add(doc, h);
   r.tick((dt, t) => { h.visible = !seen(); h.material.opacity = 0.35 + Math.sin(t * 2.5) * 0.12; });
+  light({ x: spot.x, y: spot.y + 0.1, z: spot.z }, { sign: 0.68, beam: { y: spot.y + 0.005, radius: 0.24, h: 1.3 } });
   read("READ DOCUMENT", { x: spot.x, y: spot.y + 0.08, z: spot.z, size: 0.45 });
 }
 
