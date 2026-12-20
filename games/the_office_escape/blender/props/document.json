@@ -1,0 +1,56 @@
+{
+ "name": "document",
+ "seconds": 27.7,
+ "blender": "5.3.1",
+ "size": [
+  0.2,
+  0.27,
+  0.011
+ ],
+ "lowest": 0.005,
+ "triangles": 330,
+ "glb_bytes": 22492,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|f3e3b8",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|4a4238",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|b3202c",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|d2342c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Doc",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 330
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 12 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "c46cf30719ff656ed854a5eaf08c3511030a24ebd26ab2483caf37024834c9ec",
+  "blend": "433053f4811543312df2804fbd21fa232194ed825348f7ca282085c846cd810f"
+ }
+}

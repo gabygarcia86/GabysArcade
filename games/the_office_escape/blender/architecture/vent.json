@@ -1,0 +1,49 @@
+{
+ "name": "vent",
+ "seconds": 30.2,
+ "blender": "5.3.1",
+ "size": [
+  0.71,
+  0.49,
+  0.041
+ ],
+ "lowest": -0.245,
+ "triangles": 868,
+ "glb_bytes": 47996,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|b9bec6",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|14161a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Vent",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 868
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.25 m below the ground (y = 0): raise the shapes by 0.25 m if the model stands on the floor.",
+  "Removed 184 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "c0bdae60b11a8a3cc1bce820e2de49ffb961041a0683dcbd524644e0a16a543a",
+  "blend": "36df19fdbf4da420a3a8fe1f62348679fc0dc759a256d905efd992904ca3f703"
+ }
+}

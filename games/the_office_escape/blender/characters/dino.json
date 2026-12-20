@@ -1,0 +1,189 @@
+{
+ "name": "dino",
+ "seconds": 26.6,
+ "blender": "5.3.1",
+ "size": [
+  0.739,
+  2.115,
+  1.541
+ ],
+ "lowest": 0.0,
+ "triangles": 19623,
+ "glb_bytes": 1111220,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|6fbf4a|Suit",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f3e3a0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3f8a35",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f0c09a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|5a1520",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|111114",
+   "kind": "flat"
+  },
+  {
+   "name": "glass|bfe4ff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d8a020",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0a0a0c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f7f3e2",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.45,
+    0.0
+   ],
+   "triangles": 8159
+  },
+  {
+   "name": "GlassFace",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.45,
+    0.0
+   ],
+   "triangles": 92
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.82,
+    -0.02
+   ],
+   "triangles": 2312
+  },
+  {
+   "name": "Teeth",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.82,
+    -0.02
+   ],
+   "triangles": 252
+  },
+  {
+   "name": "Jaw",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.78,
+    0.0
+   ],
+   "triangles": 752
+  },
+  {
+   "name": "EyeL",
+   "parent": "Head",
+   "pivot": [
+    0.11,
+    2.06,
+    0.12
+   ],
+   "triangles": 595
+  },
+  {
+   "name": "EyeR",
+   "parent": "Head",
+   "pivot": [
+    -0.11,
+    2.06,
+    0.12
+   ],
+   "triangles": 595
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.22,
+    1.2,
+    0.1
+   ],
+   "triangles": 711
+  },
+  {
+   "name": "LegL",
+   "parent": "Body",
+   "pivot": [
+    0.2,
+    0.55,
+    0.0
+   ],
+   "triangles": 2722
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.22,
+    1.2,
+    0.1
+   ],
+   "triangles": 711
+  },
+  {
+   "name": "LegR",
+   "parent": "Body",
+   "pivot": [
+    -0.2,
+    0.55,
+    0.0
+   ],
+   "triangles": 2722
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of GlassFace is 0.95 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "Removed 486 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "941f3d8464f8e6c1773a77cc8e73ffb0363219e0ca5a1c7ab514603ad0cb81aa",
+  "blend": "edd38f5b6f6bf998ad10b8e5565c12bed111550fbeade1cc4b190e6179590bfe"
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "name": "toy_train",
+ "seconds": 28.5,
+ "blender": "5.3.1",
+ "size": [
+  0.18,
+  0.27,
+  0.84
+ ],
+ "lowest": 0.0,
+ "triangles": 3378,
+ "glb_bytes": 204944,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|5b3c26",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f6c445",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d2342c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|22262c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3f88c5",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|f6c445",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|e07be0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|44bba4",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Train",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3378
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 128 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "53411c9777bcfdbfb980cde753d313d3dce476af98c3380fe4b23ed4cbab431b",
+  "blend": "e417d4bfbf7c79203c0f65900e250a2dcc9366947517bac162b09b539ea985c5"
+ }
+}

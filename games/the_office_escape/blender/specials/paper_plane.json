@@ -1,0 +1,48 @@
+{
+ "name": "paper_plane",
+ "seconds": 17.3,
+ "blender": "5.3.1",
+ "size": [
+  0.2,
+  0.069,
+  0.26
+ ],
+ "lowest": -0.05,
+ "triangles": 24,
+ "glb_bytes": 3980,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|fbfbf8",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|dfe4ea",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Plane",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 24
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.05 m below the ground (y = 0): raise the shapes by 0.05 m if the model stands on the floor."
+ ],
+ "sha256": {
+  "glb": "a8c8ad433849dbd54a86e592fd281fdd6d8b547a7e2eae6f4f7a815ef7868c5a",
+  "blend": "3dba8204a2fabcfbe7f5886740f36b7d83b66d06b42c0422f7af04a3f75c7860"
+ }
+}

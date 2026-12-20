@@ -1,0 +1,67 @@
+{
+ "name": "duck",
+ "seconds": 24.0,
+ "blender": "5.3.1",
+ "size": [
+  0.563,
+  0.71,
+  0.786
+ ],
+ "lowest": 0.03,
+ "triangles": 8454,
+ "glb_bytes": 472268,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|ffd02e|Duck",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f58220",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|15151a",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 4420
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.38,
+    0.08
+   ],
+   "triangles": 4034
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.03 m above the ground (y = 0): lower the shapes by 0.03 m if the model stands on the floor.",
+  "Removed 355 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "e6f6c6bce8a70397f82d1bb1e208946038f10eafed352e4dd09b797da85a1017",
+  "blend": "7c48963a868f1b5f6d858b3af870f1755253420ea92d998e4f6dfdba6698f79f"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "name": "plant_small",
+ "seconds": 29.1,
+ "blender": "5.3.1",
+ "size": [
+  0.131,
+  0.217,
+  0.133
+ ],
+ "lowest": 0.0,
+ "triangles": 906,
+ "glb_bytes": 67552,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|c96a4a|Pot",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|5fa457",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|f1ecd0",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|f06aa0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Cactus",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 906
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 144 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "e7e51593386fc2e7b19800bc5ae82c285108f23d74d1e61dac9c7ecf01056fa9",
+  "blend": "86e4c904264f5338836888eb1dd52d61c2e3fa78183139b00f5d6602c4255568"
+ }
+}

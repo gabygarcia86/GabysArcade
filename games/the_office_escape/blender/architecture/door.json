@@ -1,0 +1,66 @@
+{
+ "name": "door",
+ "seconds": 28.3,
+ "blender": "5.3.1",
+ "size": [
+  1.16,
+  2.18,
+  0.24
+ ],
+ "lowest": 0.0,
+ "triangles": 1430,
+ "glb_bytes": 81152,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|4a4f58|DoorFrame",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|a8743f|Door",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Frame",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 530
+  },
+  {
+   "name": "Leaf",
+   "parent": null,
+   "pivot": [
+    -0.485,
+    0.0,
+    0.0
+   ],
+   "triangles": 900
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 127 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "99bdf161aedd9008de2bc718de6dd8f0d8aab703e4d2c4e12d36d936104e2299",
+  "blend": "0ccb30c5e9472434554c686e0f3e3fdccb5c3dd3914826e71580da491dcf533f"
+ }
+}

@@ -1,0 +1,174 @@
+{
+ "name": "penguin",
+ "seconds": 28.1,
+ "blender": "5.3.1",
+ "size": [
+  0.615,
+  1.012,
+  0.551
+ ],
+ "lowest": 0.002,
+ "triangles": 15577,
+ "glb_bytes": 897156,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|39435c|Suit",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|fafafa",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|1c2230",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d9b45a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|c23038|Tie",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|f5f7fa",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f29a2e",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|27303f",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0a0a0c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.08,
+    0.0
+   ],
+   "triangles": 6345
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.74,
+    0.0
+   ],
+   "triangles": 2758
+  },
+  {
+   "name": "EyeL",
+   "parent": "Head",
+   "pivot": [
+    0.06,
+    0.885,
+    0.128
+   ],
+   "triangles": 595
+  },
+  {
+   "name": "LidL",
+   "parent": "Head",
+   "pivot": [
+    0.06,
+    0.885,
+    0.128
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "EyeR",
+   "parent": "Head",
+   "pivot": [
+    -0.06,
+    0.885,
+    0.128
+   ],
+   "triangles": 595
+  },
+  {
+   "name": "LidR",
+   "parent": "Head",
+   "pivot": [
+    -0.06,
+    0.885,
+    0.128
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.2,
+    0.57,
+    0.0
+   ],
+   "triangles": 1192
+  },
+  {
+   "name": "LegL",
+   "parent": "Body",
+   "pivot": [
+    0.09,
+    0.1,
+    0.0
+   ],
+   "triangles": 1252
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.2,
+    0.57,
+    0.0
+   ],
+   "triangles": 1192
+  },
+  {
+   "name": "LegR",
+   "parent": "Body",
+   "pivot": [
+    -0.09,
+    0.1,
+    0.0
+   ],
+   "triangles": 1252
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 266 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "1161ffeb79916fd93884599b90a08bddc41c45032b7622e4f5c0ebe1983e452c",
+  "blend": "ed5c50928861398d37cf1c4f291870e8ef4d2670aa6d8563906c45a44945a9a6"
+ }
+}

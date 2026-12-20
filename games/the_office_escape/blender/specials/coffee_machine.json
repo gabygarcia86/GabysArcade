@@ -1,0 +1,91 @@
+{
+ "name": "coffee_machine",
+ "seconds": 26.5,
+ "blender": "5.3.1",
+ "size": [
+  2.234,
+  2.88,
+  1.36
+ ],
+ "lowest": 0.0,
+ "triangles": 2534,
+ "glb_bytes": 165844,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|b3262c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|1f2227",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fbfaf5",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|111114",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|5a1520",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff6a3a",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|9aa0a8",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2534
+  }
+ ],
+ "empties": [
+  {
+   "name": "SpoutL",
+   "parent": null,
+   "position": [
+    0.42,
+    1.45,
+    0.28
+   ]
+  },
+  {
+   "name": "SpoutR",
+   "parent": null,
+   "position": [
+    -0.42,
+    1.45,
+    0.28
+   ]
+  }
+ ],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 296 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "1afc4166357e4df9b93bf3569b411917c74a7184a89535ecab8176229a4e4a7f",
+  "blend": "1b3ad088253b8610c790015d7f7eb390022795008ca239b0b08a99f0f861fdef"
+ }
+}

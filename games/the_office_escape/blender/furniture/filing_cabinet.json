@@ -1,0 +1,98 @@
+{
+ "name": "filing_cabinet",
+ "seconds": 26.7,
+ "blender": "5.3.1",
+ "size": [
+  0.46,
+  1.11,
+  0.633
+ ],
+ "lowest": 0.01,
+ "triangles": 3380,
+ "glb_bytes": 184996,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|b7bcc4|Cabinet",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|5a5f68",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|b9bec6",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f2e6",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e0b667",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|d9c08a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e8d9a8",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Case",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 476
+  },
+  {
+   "name": "Drawer0",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.235,
+    0.0
+   ],
+   "triangles": 968
+  },
+  {
+   "name": "Drawer1",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.58,
+    0.0
+   ],
+   "triangles": 968
+  },
+  {
+   "name": "Drawer2",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.925,
+    0.0
+   ],
+   "triangles": 968
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 668 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "e2f025654648e5ef7ec98089ed39b35d751636824dd1db336cc250278900d610",
+  "blend": "68f9110a3df02baed04034f5eb13babae444349ef396242083c24b4fb329139c"
+ }
+}

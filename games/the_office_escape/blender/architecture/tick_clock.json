@@ -1,0 +1,78 @@
+{
+ "name": "tick_clock",
+ "seconds": 10.5,
+ "blender": "5.3.1",
+ "size": [
+  0.69,
+  0.69,
+  0.038
+ ],
+ "lowest": -0.345,
+ "triangles": 1688,
+ "glb_bytes": 86876,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|a9b0ba",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d2342c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Face",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1364
+  },
+  {
+   "name": "Hour",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  },
+  {
+   "name": "Minute",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  },
+  {
+   "name": "Second",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.35 m below the ground (y = 0): raise the shapes by 0.35 m if the model stands on the floor."
+ ],
+ "sha256": {
+  "glb": "185d63d2d99ea8670728b4a2fe605b97d8d02f7af1b70b29851a8dad9dcc3387",
+  "blend": "97212612d2396e86042c0b859f89f8756bab1d1d22d30d3f63dc9f45e2f3beeb"
+ }
+}

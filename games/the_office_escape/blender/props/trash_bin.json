@@ -1,0 +1,48 @@
+{
+ "name": "trash_bin",
+ "seconds": 28.5,
+ "blender": "5.3.1",
+ "size": [
+  0.324,
+  0.374,
+  0.324
+ ],
+ "lowest": 0.0,
+ "triangles": 2874,
+ "glb_bytes": 168064,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|565c66",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f5f0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Bin",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2874
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 569 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ee6f3d0dd2ce986b67feb21901afea7ef5f0d44690552a0876573afa126c2faa",
+  "blend": "094ca08054fa1f61af40e086304e3be9f4d25e2aa46e32d405f7da28ee49b80e"
+ }
+}

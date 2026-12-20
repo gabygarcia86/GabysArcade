@@ -1,0 +1,90 @@
+{
+ "name": "cake",
+ "seconds": 33.7,
+ "blender": "5.3.1",
+ "size": [
+  2.3,
+  2.1,
+  2.3
+ ],
+ "lowest": 0.0,
+ "triangles": 13461,
+ "glb_bytes": 827752,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|d9b45a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f7a8c4",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|fff3e0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|9fd8f0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e94f37",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f6c445",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3f88c5",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|44bba4",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffb52e",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Cake",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12717
+  },
+  {
+   "name": "Candles",
+   "parent": null,
+   "pivot": [
+    0.0,
+    1.7,
+    0.0
+   ],
+   "triangles": 744
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 2,685 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "c56fdd09e8d34557721eeae6a3732bf26b809aa57e69dfd10ef40d634ba57658",
+  "blend": "f46c3f0849dd891a4c6725305772bbc2fca002ad590697406b9ea981cbcc38a3"
+ }
+}

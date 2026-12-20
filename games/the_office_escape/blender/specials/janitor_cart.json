@@ -1,0 +1,80 @@
+{
+ "name": "janitor_cart",
+ "seconds": 23.6,
+ "blender": "5.3.1",
+ "size": [
+  0.5,
+  1.651,
+  1.5
+ ],
+ "lowest": 0.0,
+ "triangles": 5457,
+ "glb_bytes": 318460,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|8a9099",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|e7b93a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|f2c230",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|6a8f86",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|d2a468",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|e9e4d8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|58b0e8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|7fd06a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|e86a8a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Cart",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 5457
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 91 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "a668f80f170869943782a4cad125416838c80a0e16cff86f8f26ac952d659c3b",
+  "blend": "edb5691d9fbbc66929fbb17f82ec9b77faeb539e5cb9e8796f9f916a2436c65a"
+ }
+}

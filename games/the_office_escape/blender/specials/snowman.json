@@ -1,0 +1,61 @@
+{
+ "name": "snowman",
+ "seconds": 13.4,
+ "blender": "5.3.1",
+ "size": [
+  1.329,
+  1.64,
+  0.84
+ ],
+ "lowest": -0.04,
+ "triangles": 1931,
+ "glb_bytes": 137652,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|f7fbff",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|f08a2a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|15151a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|5b3c26",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Snowman",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1931
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.04 m below the ground (y = 0): raise the shapes by 0.04 m if the model stands on the floor.",
+  "Removed 312 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9826aa559f9778fc7455274ef54e0b59546ca33af5387009f00ab011ec045902",
+  "blend": "85ac8e489866c604937ceda3016dc52af04f9e8610c7cdce289a60424914ea6d"
+ }
+}

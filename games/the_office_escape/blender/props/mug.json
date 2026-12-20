@@ -1,0 +1,48 @@
+{
+ "name": "mug",
+ "seconds": 31.1,
+ "blender": "5.3.1",
+ "size": [
+  0.118,
+  0.095,
+  0.084
+ ],
+ "lowest": 0.0,
+ "triangles": 444,
+ "glb_bytes": 32000,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|f4f0e6|Mug",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3a2012",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Mug",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 444
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 26 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "83bec3a548d0d7f96fac6bc9761de1c51c4a32099644e1474dcf24dc03a708f6",
+  "blend": "a68759e29507165761fd6d1724d3c5ce227c911a790ef41a8e2deb72a17555e6"
+ }
+}

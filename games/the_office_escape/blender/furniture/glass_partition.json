@@ -1,0 +1,58 @@
+{
+ "name": "glass_partition",
+ "seconds": 34.3,
+ "blender": "5.3.1",
+ "size": [
+  2.0,
+  2.645,
+  0.06
+ ],
+ "lowest": 0.0,
+ "triangles": 386,
+ "glb_bytes": 23776,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "glass|cfeaf2",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Frame",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 374
+  },
+  {
+   "name": "Glass",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 137 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "6ad6f967f2a06226e93f16d94614d13ec9be93603cfb953cda2b318f5b0754cc",
+  "blend": "af38e34711de02a11e30f8a01cae7d150878c901fa13dff6660d116e53fdbcde"
+ }
+}

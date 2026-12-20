@@ -1,0 +1,48 @@
+{
+ "name": "divider",
+ "seconds": 27.0,
+ "blender": "5.3.1",
+ "size": [
+  1.7,
+  1.385,
+  0.1
+ ],
+ "lowest": 0.0,
+ "triangles": 408,
+ "glb_bytes": 22688,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|1f4a33",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|f1f0ec",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Divider",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 408
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 12 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "390610d4fd362940056384bace9ceaebb54f9a6722be451de281f777fca0d8f7",
+  "blend": "62962f60d8a952ff27443776343c3c3773d3311dfd3223c6e7efe1b2a33ecc27"
+ }
+}

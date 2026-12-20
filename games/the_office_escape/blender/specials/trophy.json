@@ -1,0 +1,48 @@
+{
+ "name": "trophy",
+ "seconds": 15.1,
+ "blender": "5.3.1",
+ "size": [
+  0.347,
+  0.41,
+  0.24
+ ],
+ "lowest": 0.0,
+ "triangles": 692,
+ "glb_bytes": 48136,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|5d3620",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|f2c14a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Trophy",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 692
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 30 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "72ad33df7b2d83f47ad9a9798ef6fc45794ea71ed21b19f1b00f20a64d161f88",
+  "blend": "3f36a976d47094b13530f46b45e799ff8ab82b4d4aa0f1b54d9fcba43ab047cf"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "name": "lamp",
+ "seconds": 24.6,
+ "blender": "5.3.1",
+ "size": [
+  0.17,
+  0.485,
+  0.222
+ ],
+ "lowest": 0.0,
+ "triangles": 680,
+ "glb_bytes": 49140,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|f0efe9|Lamp",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffe9b0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Lamp",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 512
+  },
+  {
+   "name": "Glow",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 168
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of Glow is 0.38 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "Removed 7 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "6bd6cb907e0559dfb9f96b29f298c2acf088dc5a37c9c0dea0f82e1bfa2a33be",
+  "blend": "7dde0167b434586c9c6c42e727444ab12b2e03504a82414ec9f9a02349d1652b"
+ }
+}

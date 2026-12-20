@@ -1,0 +1,77 @@
+{
+ "name": "badge",
+ "seconds": 24.2,
+ "blender": "5.3.1",
+ "size": [
+  0.13,
+  0.284,
+  0.021
+ ],
+ "lowest": 0.02,
+ "triangles": 830,
+ "glb_bytes": 57356,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|f6f8fb",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|aac6ee",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f0c09a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|39435c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|9aa0a8",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d9b45a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|d2342c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Badge",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 830
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.02 m above the ground (y = 0): lower the shapes by 0.02 m if the model stands on the floor.",
+  "Removed 99 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "a1d5a6b8b5780fe0d5d70d8814ec245463a72c6ff7df0c6866c58876d55be636",
+  "blend": "e0aee62d7d8f546b8a34a845e92a57630bdbbf882919e79cf03079959cbb1e36"
+ }
+}

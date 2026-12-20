@@ -1,0 +1,56 @@
+{
+ "name": "dumbbells",
+ "seconds": 25.7,
+ "blender": "5.3.1",
+ "size": [
+  0.39,
+  0.18,
+  0.56
+ ],
+ "lowest": 0.0,
+ "triangles": 624,
+ "glb_bytes": 40524,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|e8663a",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|3f88c5",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|44bba4",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Weights",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 624
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 6 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "5810551a77a763738535f05c9860f59cdfa861984b59981d718d6032fd022bb7",
+  "blend": "22f50a4080864e385d3b5ceac05903221446d31ee2700ca718cb8b27228d6222"
+ }
+}

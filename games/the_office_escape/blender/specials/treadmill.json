@@ -1,0 +1,57 @@
+{
+ "name": "treadmill",
+ "seconds": 21.4,
+ "blender": "5.3.1",
+ "size": [
+  0.8,
+  1.426,
+  1.815
+ ],
+ "lowest": 0.02,
+ "triangles": 718,
+ "glb_bytes": 42692,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|24272d",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|101113",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|8a9099",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|58e0ff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Treadmill",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 718
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.02 m above the ground (y = 0): lower the shapes by 0.02 m if the model stands on the floor.",
+  "Removed 56 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "f411c8b41b1ca667e0d1015b6ae80522a085e68132c9b9a26a9bb223e3e3d612",
+  "blend": "cd7190644dbc3791c42b818debe42c73b5e10c0938bb73aa6ed48a97cb3c99ed"
+ }
+}

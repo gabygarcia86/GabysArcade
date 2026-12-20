@@ -1,0 +1,44 @@
+{
+ "name": "paperclip",
+ "seconds": 22.8,
+ "blender": "5.3.1",
+ "size": [
+  0.105,
+  0.26,
+  0.015
+ ],
+ "lowest": -0.018,
+ "triangles": 460,
+ "glb_bytes": 33156,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|f2c14a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Clip",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 460
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.02 m below the ground (y = 0): raise the shapes by 0.02 m if the model stands on the floor."
+ ],
+ "sha256": {
+  "glb": "a915706f87dfa83814a6f14872c4ae3aead5e3bfcc773e84c07ab1c001b95b14",
+  "blend": "c67960a61c91d3118059768e23b2fe5f83e0fcc92b7a81e290a798408a658dc4"
+ }
+}

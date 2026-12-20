@@ -1,0 +1,53 @@
+{
+ "name": "card_reader",
+ "seconds": 28.7,
+ "blender": "5.3.1",
+ "size": [
+  0.12,
+  0.2,
+  0.053
+ ],
+ "lowest": -0.1,
+ "triangles": 344,
+ "glb_bytes": 21024,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|22262c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|0c0e10",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffb52e",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Reader",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 344
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.10 m below the ground (y = 0): raise the shapes by 0.10 m if the model stands on the floor.",
+  "Removed 30 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "91274b97ec68992f9011311ebf1e1a10338d852734c183b6c66fabd402d015cd",
+  "blend": "e50c4ac01db74c799263fccc9c2a5d9dbefcb5ecb1e917f1f660cbddeaf5979b"
+ }
+}

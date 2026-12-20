@@ -1,0 +1,49 @@
+{
+ "name": "duct",
+ "seconds": 23.4,
+ "blender": "5.3.1",
+ "size": [
+  2.0,
+  1.47,
+  0.68
+ ],
+ "lowest": -0.27,
+ "triangles": 480,
+ "glb_bytes": 27028,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|a9b0ba",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Duct",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 480
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.27 m below the ground (y = 0): raise the shapes by 0.27 m if the model stands on the floor.",
+  "Removed 42 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "1595d2c710b3975997717eae497359bc451084813ec31e63cb0849f21fdf71b8",
+  "blend": "4e3227b6c27ab96f3b867904331b1ccd9140518c27c43cee08c48d57b232987b"
+ }
+}

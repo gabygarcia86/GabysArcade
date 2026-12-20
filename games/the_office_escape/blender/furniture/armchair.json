@@ -1,0 +1,48 @@
+{
+ "name": "armchair",
+ "seconds": 31.2,
+ "blender": "5.3.1",
+ "size": [
+  0.93,
+  0.911,
+  0.879
+ ],
+ "lowest": 0.0,
+ "triangles": 838,
+ "glb_bytes": 50196,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|b5573c|Seat",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|5b3c26",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Couch",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 838
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 336 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ed0cabf2a22ddd2b525b6c147f78da8815e2335cdaea284b5d35b16af29fe033",
+  "blend": "86e152285cbfb6015a080a28f980e769bc9d11a0522a0105eaadc62734d58cda"
+ }
+}

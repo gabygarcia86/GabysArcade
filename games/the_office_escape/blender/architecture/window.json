@@ -1,0 +1,63 @@
+{
+ "name": "window",
+ "seconds": 34.2,
+ "blender": "5.3.1",
+ "size": [
+  1.8,
+  1.53,
+  0.2
+ ],
+ "lowest": -0.03,
+ "triangles": 2128,
+ "glb_bytes": 112568,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|eef0f0",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|f7f6f2",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|bfe0ff|Sky",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Window",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2116
+  },
+  {
+   "name": "Sky",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.03 m below the ground (y = 0): raise the shapes by 0.03 m if the model stands on the floor.",
+  "Removed 142 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3b2ef23a3ff611b04acf42202b599c196dee86ffcd58f271a260db036cd758a0",
+  "blend": "a8e37d27b0e55024412c19026cc0d928a0b8f5983aec20cad89685de08bb535c"
+ }
+}

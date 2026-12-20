@@ -1,0 +1,114 @@
+{
+ "name": "bear",
+ "seconds": 16.6,
+ "blender": "5.3.1",
+ "size": [
+  0.596,
+  0.707,
+  0.475
+ ],
+ "lowest": 0.005,
+ "triangles": 10633,
+ "glb_bytes": 596468,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|a8703f",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|e3bd8b",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|d23a4a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|a82636",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|15100c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|120c08",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.05,
+    0.0
+   ],
+   "triangles": 2768
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.4,
+    0.0
+   ],
+   "triangles": 3346
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.13,
+    0.36,
+    0.0
+   ],
+   "triangles": 872
+  },
+  {
+   "name": "LegL",
+   "parent": "Body",
+   "pivot": [
+    0.1,
+    0.1,
+    0.05
+   ],
+   "triangles": 1388
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.13,
+    0.36,
+    0.0
+   ],
+   "triangles": 872
+  },
+  {
+   "name": "LegR",
+   "parent": "Body",
+   "pivot": [
+    -0.1,
+    0.1,
+    0.05
+   ],
+   "triangles": 1387
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 138 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "cf33966db8b88e2a0035afa72042e5ce0992f6ed96bc933700f1bbb4131ba7b6",
+  "blend": "295542e4a2d73db34c07b9aef909cfb27b540ccfed50f9be6212b9c4727018de"
+ }
+}

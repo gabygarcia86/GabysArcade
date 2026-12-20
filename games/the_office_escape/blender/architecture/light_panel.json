@@ -1,0 +1,59 @@
+{
+ "name": "light_panel",
+ "seconds": 23.7,
+ "blender": "5.3.1",
+ "size": [
+  1.25,
+  0.035,
+  0.67
+ ],
+ "lowest": -0.03,
+ "triangles": 460,
+ "glb_bytes": 27800,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|dfe3e8",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff|Tube",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Frame",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 448
+  },
+  {
+   "name": "Glow",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.03 m below the ground (y = 0): raise the shapes by 0.03 m if the model stands on the floor.",
+  "Removed 370 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9c0a220c96a60e68882d65452ea64e78008c7e3509576510adc12f3c98f31cdf",
+  "blend": "03b7b6c35d0c68e0e85a76020fc78800d9d3a13d59c95429cdd88dd1459382a9"
+ }
+}

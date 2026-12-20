@@ -1,0 +1,62 @@
+{
+ "name": "chair_office",
+ "seconds": 26.9,
+ "blender": "5.3.1",
+ "size": [
+  0.655,
+  1.102,
+  0.613
+ ],
+ "lowest": 0.003,
+ "triangles": 7993,
+ "glb_bytes": 487636,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|2c3038|Seat",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|1d2025",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|8a9099",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Seat",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.42,
+    0.0
+   ],
+   "triangles": 6803
+  },
+  {
+   "name": "Base",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1190
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 263 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "2efcdc2a95559a414447c59d86c1f49340560d18e4458bca97cfb4c92f9b932a",
+  "blend": "7f7dc1384b6e2c1f4f52ff48b907710a1b1ce42a0c991215154dd2770bf046f4"
+ }
+}

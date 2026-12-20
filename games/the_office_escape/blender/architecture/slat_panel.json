@@ -1,0 +1,56 @@
+{
+ "name": "slat_panel",
+ "seconds": 25.5,
+ "blender": "5.3.1",
+ "size": [
+  1.0,
+  2.5,
+  0.063
+ ],
+ "lowest": 0.0,
+ "triangles": 1188,
+ "glb_bytes": 65808,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|7d9a86",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|20242c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|1f2f4c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|35507a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Slats",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1188
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 400 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ad99843e9b54221f55ddfd6cd9777bf7f8c5ecfa0aa5bf3e704da042ff171c75",
+  "blend": "119a91f0a798207e19610e6792c43405115584a8a012973be370580f69a40d7d"
+ }
+}

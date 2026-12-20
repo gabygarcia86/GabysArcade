@@ -1,0 +1,230 @@
+{
+ "name": "spider",
+ "seconds": 27.5,
+ "blender": "5.3.1",
+ "size": [
+  1.966,
+  0.922,
+  1.45
+ ],
+ "lowest": -0.007,
+ "triangles": 13756,
+ "glb_bytes": 877264,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|7a5bd6|Fur",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|f2c14e",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a1038",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ff8ab0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|39b36b",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0a0a0c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|111118",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e0455a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.45,
+    0.0
+   ],
+   "triangles": 8052
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.5,
+    0.28
+   ],
+   "triangles": 2206
+  },
+  {
+   "name": "EyeL",
+   "parent": "Head",
+   "pivot": [
+    0.085,
+    0.58,
+    0.575
+   ],
+   "triangles": 595
+  },
+  {
+   "name": "LidL",
+   "parent": "Head",
+   "pivot": [
+    0.085,
+    0.58,
+    0.575
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "EyeR",
+   "parent": "Head",
+   "pivot": [
+    -0.085,
+    0.58,
+    0.575
+   ],
+   "triangles": 593
+  },
+  {
+   "name": "LidR",
+   "parent": "Head",
+   "pivot": [
+    -0.085,
+    0.58,
+    0.575
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "se1",
+   "parent": "Head",
+   "pivot": [
+    0.18,
+    0.68,
+    0.52
+   ],
+   "triangles": 80
+  },
+  {
+   "name": "se-1",
+   "parent": "Head",
+   "pivot": [
+    -0.18,
+    0.68,
+    0.52
+   ],
+   "triangles": 80
+  },
+  {
+   "name": "LegL0",
+   "parent": "Body",
+   "pivot": [
+    0.134,
+    0.48,
+    0.192
+   ],
+   "triangles": 220
+  },
+  {
+   "name": "LegR0",
+   "parent": "Body",
+   "pivot": [
+    -0.134,
+    0.48,
+    0.192
+   ],
+   "triangles": 220
+  },
+  {
+   "name": "LegL1",
+   "parent": "Body",
+   "pivot": [
+    0.167,
+    0.48,
+    0.126
+   ],
+   "triangles": 219
+  },
+  {
+   "name": "LegR1",
+   "parent": "Body",
+   "pivot": [
+    -0.167,
+    0.48,
+    0.126
+   ],
+   "triangles": 219
+  },
+  {
+   "name": "LegL2",
+   "parent": "Body",
+   "pivot": [
+    0.162,
+    0.48,
+    0.054
+   ],
+   "triangles": 219
+  },
+  {
+   "name": "LegR2",
+   "parent": "Body",
+   "pivot": [
+    -0.162,
+    0.48,
+    0.054
+   ],
+   "triangles": 219
+  },
+  {
+   "name": "LegL3",
+   "parent": "Body",
+   "pivot": [
+    0.118,
+    0.48,
+    -0.008
+   ],
+   "triangles": 219
+  },
+  {
+   "name": "LegR3",
+   "parent": "Body",
+   "pivot": [
+    -0.118,
+    0.48,
+    -0.008
+   ],
+   "triangles": 219
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 585 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ac34b2f9f72e83f7379c0bd2ae80f3c6374ecb9dbeb370e2741254760ad3579c",
+  "blend": "a8921f686f0cec11e3ce936f63a5924614de67f059243e6f4e0958fb5af6ee83"
+ }
+}

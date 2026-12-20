@@ -1,0 +1,88 @@
+{
+ "name": "sandwich",
+ "seconds": 37.4,
+ "blender": "5.3.1",
+ "size": [
+  2.699,
+  2.158,
+  2.584
+ ],
+ "lowest": 0.037,
+ "triangles": 27529,
+ "glb_bytes": 1740068,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|b9742f",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|f0d6a0",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ef8f96",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffc83a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d93a2c",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|6fbe45",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|e0c08e",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|7f9a3a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d2342c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Bottom",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 21482
+  },
+  {
+   "name": "Top",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.85,
+    -1.15
+   ],
+   "triangles": 6047
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.04 m above the ground (y = 0): lower the shapes by 0.04 m if the model stands on the floor.",
+  "The model has 27,529 triangles: set options(tris=...) to what the game can draw, such as 4,000 for a prop or 6,000 for a creature.",
+  "Removed 10,375 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ea7b8679824ec98283c2d03760b59c8d309fbbaca4fb6f5454e91a0ed11b45f1",
+  "blend": "4fdf3fea77b81ef0fe6708a3583ccf280394089ac81ea71c43962df4acec70e7"
+ }
+}

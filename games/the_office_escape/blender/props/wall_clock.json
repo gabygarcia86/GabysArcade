@@ -1,0 +1,87 @@
+{
+ "name": "wall_clock",
+ "seconds": 29.5,
+ "blender": "5.3.1",
+ "size": [
+  0.372,
+  0.372,
+  0.04
+ ],
+ "lowest": -0.186,
+ "triangles": 1154,
+ "glb_bytes": 76216,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|fbfaf5",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|1f2227",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|1f2227",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d2342c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Face",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 778
+  },
+  {
+   "name": "Hour",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  },
+  {
+   "name": "Minute",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  },
+  {
+   "name": "Second",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 160
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.19 m below the ground (y = 0): raise the shapes by 0.19 m if the model stands on the floor.",
+  "Removed 81 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "5b1cf43f1a45def191f429d5eee176f69eb37a1be1331eef4629b36c249dc182",
+  "blend": "f79418047a6e383afaab3dca36d2f07b3a0f67bb22ff836e22162fe14f21a612"
+ }
+}

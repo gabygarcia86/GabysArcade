@@ -1,0 +1,64 @@
+{
+ "name": "binders",
+ "seconds": 32.6,
+ "blender": "5.3.1",
+ "size": [
+  0.352,
+  0.313,
+  0.265
+ ],
+ "lowest": -0.001,
+ "triangles": 1350,
+ "glb_bytes": 82632,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|2f62a8",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f2e6",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|9aa0a8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|b83a34",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|e0a030",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3c8c5a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Binders",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1350
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 165 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "8a98784659deeee6a1b9ec98999dabc8bd000422c04e68b59e7ba1f83b981f91",
+  "blend": "c74ee6017abcb1cab0a5fa0236b61cbd7542f2e305edf40d77d9d69719bc5713"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "name": "keycard",
+ "seconds": 30.9,
+ "blender": "5.3.1",
+ "size": [
+  0.2,
+  0.13,
+  0.01
+ ],
+ "lowest": 0.035,
+ "triangles": 296,
+ "glb_bytes": 18072,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|ffb52e|Card",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|17181c",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|f2d27a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Card",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 296
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.04 m above the ground (y = 0): lower the shapes by 0.04 m if the model stands on the floor.",
+  "Removed 14 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "d874b519be1ce33c3754ffd77325c6a0b2572172836dd5df04296413822ddd80",
+  "blend": "8c6ebb97d6e82f7c7614ba71864b7dc81ff3018b99542108777b7c12f57288ee"
+ }
+}

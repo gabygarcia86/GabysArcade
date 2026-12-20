@@ -1,0 +1,57 @@
+{
+ "name": "elevator_panel",
+ "seconds": 22.5,
+ "blender": "5.3.1",
+ "size": [
+  0.34,
+  0.9,
+  0.045
+ ],
+ "lowest": -0.45,
+ "triangles": 1278,
+ "glb_bytes": 75636,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|c9ced6",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|0c0e12",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff6a4a",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffe2a0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Panel",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1278
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.45 m below the ground (y = 0): raise the shapes by 0.45 m if the model stands on the floor.",
+  "Removed 349 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3e30dec2b0863c7af350ff8a29758e4659c2fb8dddecb2f69919006f23cf6e6a",
+  "blend": "cb6778981c2d3c01ba040a203a632bb7a0f57822d3219016d909a94752e32533"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "name": "toy_robot",
+ "seconds": 26.2,
+ "blender": "5.3.1",
+ "size": [
+  0.345,
+  0.566,
+  0.155
+ ],
+ "lowest": 0.0,
+ "triangles": 1172,
+ "glb_bytes": 76472,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|3f88c5",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|a9b0ba",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff5a4a",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|7fffd0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f6c445",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e94f37",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|44bba4",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Robot",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1172
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 160 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "bda3b7e9d8fd8dc125aa5066a40568a33c23878fc13e94e2ec7ce5ef3f89cfbb",
+  "blend": "fcb3e5deaf804e34a62d71fd276c1a3e9ab09d14f35fac4dc075d70074b0eccd"
+ }
+}

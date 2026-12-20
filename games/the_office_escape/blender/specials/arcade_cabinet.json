@@ -1,0 +1,130 @@
+{
+ "name": "arcade_cabinet",
+ "seconds": 17.6,
+ "blender": "5.3.1",
+ "size": [
+  0.786,
+  1.875,
+  0.855
+ ],
+ "lowest": -0.008,
+ "triangles": 4062,
+ "glb_bytes": 248952,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|16203c|Cabinet",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|45e0ff|Trim",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|0b0f1a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|0e1629",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|9aa0a8",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffc24a",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ff4a5a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|22262c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff4a5a",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|5ff0b2",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|45e0ff",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|a283ff",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff7fd0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0c1016|Screen",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0c1016|Marquee",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Cabinet",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 4038
+  },
+  {
+   "name": "Screen",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12
+  },
+  {
+   "name": "Marquee",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of Screen is 1.14 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "The pivot of Marquee is 1.67 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "Removed 711 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "b6c699f70d333f990e29479315cc287aeb6647b419f1b98a6856bb23fd3e2e78",
+  "blend": "138c295020b0b3bb235dd725638aea3bf657ebfee594ea44b8114801a5e4ae3e"
+ }
+}

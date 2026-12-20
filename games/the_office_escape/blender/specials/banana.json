@@ -1,0 +1,46 @@
+{
+ "name": "banana",
+ "seconds": 19.5,
+ "blender": "5.3.1",
+ "size": [
+  0.369,
+  0.108,
+  0.369
+ ],
+ "lowest": 0.004,
+ "triangles": 828,
+ "glb_bytes": 50356,
+ "textures": [],
+ "materials": [
+  {
+   "name": "rubber|6b4a1a",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffdc3a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Peel",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 828
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [],
+ "sha256": {
+  "glb": "f24c3035bf2619f6e981e2fb56a05102b30c145610b154fcd79fe4ccfcbf17ec",
+  "blend": "58a454d02942cc8cc8e3902081df0d9b2c75b1a430f99ef11d58854681aa8487"
+ }
+}

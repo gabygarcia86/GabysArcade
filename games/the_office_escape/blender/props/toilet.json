@@ -1,0 +1,73 @@
+{
+ "name": "toilet",
+ "seconds": 31.3,
+ "blender": "5.3.1",
+ "size": [
+  0.45,
+  0.832,
+  0.714
+ ],
+ "lowest": -0.012,
+ "triangles": 5422,
+ "glb_bytes": 313032,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|f7f9fa|Porcelain",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Bowl",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 4530
+  },
+  {
+   "name": "Seat",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.42,
+    -0.12
+   ],
+   "triangles": 512
+  },
+  {
+   "name": "Lid",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.44,
+    -0.14
+   ],
+   "triangles": 380
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.01 m below the ground (y = 0): raise the shapes by 0.01 m if the model stands on the floor.",
+  "Removed 203 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "cd2a10f536f9a749ae031bf43a4afcdfccbaa65f7dc6b511da41735fee81a501",
+  "blend": "aefd818d41ba0d7f8ec49633e6659332daf8a7f7968fd7a2859b65b84f7d0837"
+ }
+}

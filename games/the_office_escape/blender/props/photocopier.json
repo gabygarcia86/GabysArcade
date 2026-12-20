@@ -1,0 +1,89 @@
+{
+ "name": "photocopier",
+ "seconds": 30.5,
+ "blender": "5.3.1",
+ "size": [
+  1.287,
+  1.085,
+  0.785
+ ],
+ "lowest": 0.0,
+ "triangles": 1604,
+ "glb_bytes": 91380,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|d9dbdd",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|f1f2f3",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|15171b",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|7fd8ff",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|5dff8a",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|c9fff0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1158
+  },
+  {
+   "name": "Lid",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.985,
+    -0.32
+   ],
+   "triangles": 338
+  },
+  {
+   "name": "Glow",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of Glow is 0.98 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "Removed 95 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "00614bb340ecfd021df7ae1f05521ffa2015e28d2346e21ddb02c437d61c4951",
+  "blend": "de967bb2452a4b0a6200b1f2cf1b4ed7e652a59f8aa5b905e28eb5c6e66d4107"
+ }
+}

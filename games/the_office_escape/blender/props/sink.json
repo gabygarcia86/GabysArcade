@@ -1,0 +1,48 @@
+{
+ "name": "sink",
+ "seconds": 25.9,
+ "blender": "5.3.1",
+ "size": [
+  0.6,
+  1.044,
+  0.46
+ ],
+ "lowest": 0.0,
+ "triangles": 1074,
+ "glb_bytes": 68864,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|f7f9fa",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Sink",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1074
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 25 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "d670c0bbd5b508157b620c27b7f11305a9a6716a274164c7a0cf166fc62f2b04",
+  "blend": "b45c965e4ea26cfd35fe037b8255b4fe551844ab153423c65dc5251391672701"
+ }
+}

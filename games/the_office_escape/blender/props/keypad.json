@@ -1,0 +1,53 @@
+{
+ "name": "keypad",
+ "seconds": 29.8,
+ "blender": "5.3.1",
+ "size": [
+  0.16,
+  0.26,
+  0.05
+ ],
+ "lowest": -0.13,
+ "triangles": 1266,
+ "glb_bytes": 67620,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|2a2e35",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff5a4a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|d8dbe0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Keypad",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1266
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.13 m below the ground (y = 0): raise the shapes by 0.13 m if the model stands on the floor.",
+  "Removed 123 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "0c3b97af60528ed6d2d2a44536a0e72aa39f09dabe470f5df65321d4455e0486",
+  "blend": "d14f778a25cf7ca77d408cdfb64936d4cde848f52037d99039e8c67966d15976"
+ }
+}

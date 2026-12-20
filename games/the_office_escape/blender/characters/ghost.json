@@ -1,0 +1,111 @@
+{
+ "name": "ghost",
+ "seconds": 22.6,
+ "blender": "5.3.1",
+ "size": [
+  0.773,
+  1.652,
+  0.641
+ ],
+ "lowest": 0.142,
+ "triangles": 6392,
+ "glb_bytes": 376332,
+ "textures": [],
+ "materials": [
+  {
+   "name": "skin|cfe8ff|Ghost",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|1b2a4a",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ff9ab8",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|9db9e8|Ghost",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.9,
+    0.0
+   ],
+   "triangles": 792
+  },
+  {
+   "name": "Face",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "triangles": 926
+  },
+  {
+   "name": "HairBun",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "triangles": 2508
+  },
+  {
+   "name": "Headset",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "triangles": 270
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.18,
+    1.2,
+    0.0
+   ],
+   "triangles": 948
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.18,
+    1.2,
+    0.0
+   ],
+   "triangles": 948
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.14 m above the ground (y = 0): lower the shapes by 0.14 m if the model stands on the floor.",
+  "Removed 19 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "e87cb8650bbe6d77604b29a303603f3abd3907278175f973effa179e6c17db17",
+  "blend": "bb39eedf2a9c58aaef63f02bea59ae1d21c7a9b5749d7348f1d90e83b6b13f8e"
+ }
+}
