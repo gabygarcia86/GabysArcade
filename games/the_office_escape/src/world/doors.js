@@ -18,6 +18,10 @@ const WOODS = ["#a8743f", "#8d5a30", "#c49a66", "#5f7482", "#6b4a3a", "#49655b",
 
 /** Which room an elevator's outer doors face. */
 const front = (data, e) => (data.nodes[e.a].tpl === "elevator" ? e.b : e.a);
+/** The card reader or keypad next to a door: how far from the middle of the door, and half the width of its sign. */
+export const PAD = { at: (d) => d.w / 2 + (d.lift ? 0.62 : 0.42), half: 0.17 };
+/** Does this room have the card reader or keypad of the door e on its side? */
+export const hasPad = (data, e, id) => !!e?.lock && e.kind !== "secret" && id === (e.kind === "elevator" ? front(data, e) : e.a);
 
 export class DoorView {
   constructor(room, d) {
@@ -143,8 +147,8 @@ export class DoorView {
 
   buildLock(e) {
     const l = e.lock;
-    if (!l || this.kind === "secret" || this.room.node.id !== (e.kind === "elevator" ? front(this.room.world.data, e) : e.a)) return;
-    const x = this.d.w / 2 + (this.kind === "elevator" ? 0.62 : 0.42);
+    if (!hasPad(this.room.world.data, e, this.room.node.id)) return;
+    const x = PAD.at(this.d);
     const open = () => this.room.game.run.flags.has(l.flag);
     const dev = instantiate(l.type === "code" ? "keypad" : "card_reader");
     dev.scale.setScalar(l.type === "code" ? 1.25 : 1.35);

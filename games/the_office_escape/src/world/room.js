@@ -9,6 +9,7 @@
  *   r.actor(kind, {...})          a character (actors/actor.js)
  *   r.lamp / r.panels             light
  *   r.sign / r.poster / r.screen  writing
+ *   r.mockElevator(wall, u)       call this for an elevator that is scenery, so nothing hangs on it
  *   r.use({...})                  something the player can interact with
  *   r.tick / r.after / r.every    time, which only passes while the room is awake
  *   r.state                       saved with the run
@@ -24,6 +25,7 @@ import { buildShell } from "./shell.js";
 import { box, circle, isFree, resolve, groundUnder } from "./collision.js";
 import { Actor, CAST } from "../actors/actor.js";
 import { SIGNS } from "../data/messages.js";
+import { PAD, hasPad } from "./doors.js";
 import { SURPRISES, surprise } from "../rooms/surprises.js";
 import { placeItems } from "./items.js";
 import { clamp, rand } from "../core/util.js";
@@ -52,7 +54,7 @@ export class Room {
     this.group = new THREE.Group();
     this.group.visible = false;
     this.props = []; this.colliders = []; this.lamps = []; this.uses = []; this.ticks = []; this.timers = [];
-    this.actors = []; this.swarms = []; this.loops = []; this.owned = []; this.tops = []; this.claims = [];
+    this.actors = []; this.swarms = []; this.loops = []; this.owned = []; this.tops = []; this.claims = []; this.mocks = [];
     this.enters = []; this.leaves = []; this.renders = []; this.glows = [];
     this.level = 1; this.t = 0;
     this.p = { x: 0, y: 0, z: 0 }; this.lookDir = { x: 0, y: 0, z: -1 };
@@ -71,10 +73,17 @@ export class Room {
     const edge = id >= 0 ? this.world.data.edges[id] : null;
     const lift = edge?.kind === "elevator" || this.node.tpl === "elevator";
     const size = lift ? ELEVATOR_DOOR : DOOR;
-    return { slot, wall, u, y, nx, nz, x: onX ? u : at, z: onX ? at : u, axis: onX ? "x" : "z", at, w: size.w, h: size.h, yaw: Math.atan2(nx, nz), edge, lift };
+    const d = { slot, wall, u, y, nx, nz, x: onX ? u : at, z: onX ? at : u, axis: onX ? "x" : "z", at, w: size.w, h: size.h, yaw: Math.atan2(nx, nz), edge, lift };
+    d.half = (lift ? size.frame : size.w) / 2; // nothing hangs closer to the middle than this
+    if (hasPad(this.world.data, edge, this.node.id)) d.pad = u + PAD.at(d) * (nz - nx); // on the right of the door, seen from this room
+    return d;
   }
-  /** Is this spot on a wall, in meters along it, at a door that exists in this run? */
-  nearDoor(wall, u, margin = 0.9, y = 1) { return this.doors.some((d) => d.wall === wall && Math.abs(d.u - u) < d.w / 2 + margin && Math.abs(d.y + 1 - y) < 2); }
+  /** An elevator that is only scenery and leads nowhere. Signs and posters keep off it, like off a real one. */
+  mockElevator(wall, u, y = 0) { this.mocks.push({ wall, u, y, half: ELEVATOR_DOOR.frame / 2 }); }
+  /** Is this spot on a wall, in meters along it, at a door that exists in this run, or at its card reader? */
+  nearDoor(wall, u, margin = 0.9, y = 1) {
+    return [...this.doors, ...this.mocks].some((d) => d.wall === wall && Math.abs(d.y + 1 - y) < 2 && (Math.abs(d.u - u) < d.half + margin || (d.pad !== undefined && Math.abs(d.pad - u) < PAD.half + margin)));
+  }
   /** Does a circle on the floor block a door that is used in this run? */
   blocksDoor(x, z, r) {
     return this.doors.some((d) => {

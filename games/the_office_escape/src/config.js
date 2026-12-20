@@ -10,7 +10,7 @@ export const SUPABASE = {
 
 export const PLAYER = { radius: 0.28, eye: 1.6, speed: 3.7, accel: 14, reach: 2.4 };
 export const DOOR = { w: 1.0, h: 2.1, wall: 0.2, clearDepth: 1.35, clearWidth: 1.5 };
-export const ELEVATOR_DOOR = { w: 1.3, h: 2.15 };
+export const ELEVATOR_DOOR = { w: 1.3, h: 2.15, frame: 1.85 }; // frame: how wide the metal around it is
 
 /** Seconds without progress before the building gives a hint, and how much sooner the next one comes. */
 export const HINTS = { first: 200, next: 110 };

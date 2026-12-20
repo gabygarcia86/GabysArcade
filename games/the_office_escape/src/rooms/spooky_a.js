@@ -46,7 +46,7 @@ const endless_hallway = G((r) => {
     if (loops > 0 && Math.abs(p.z) < 17) { const dir = r.from || (r.from = p.z > 0 ? -1 : 1); if (p.z * dir > 5.5) { const shift = -dir * 12, pl = r.game.player; const w = r.turn({ x: 0, y: 0, z: shift }); pl.pos.x += w.x; pl.pos.z += w.z; for (const q of things) { let z = q.g.position.z + shift; if (z > 17.5) z -= 36; if (z < -17.5) z += 36; q.g.position.z = z; } loops--; if (loops === 1) r.msg("Have you been here before?"); if (loops === 0) { r.state.done = 1; r.after(1, () => r.sfx("ding", 0, 1.5, dir * 17)); } } }
   });
   r.onEnter(() => { r.from = r.p.z > 0 ? -1 : 1; facing = 0; });
-  for (const z of [-17.2, 17.2]) { const ex = panel(r.own(canvasTexture(256, 96, (g) => { g.fillStyle = "#062a18"; g.fillRect(0, 0, 256, 96); g.fillStyle = "#7dffb0"; g.font = "800 64px Sora"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("EXIT?", 128, 52); })), 0.56, 0.21, { glow: 1.5 }); ex.position.set(0, 2.33, z > 0 ? 17.98 : -17.98); ex.rotation.y = z > 0 ? Math.PI : 0; r.add(ex); r.lamp(0, 2.1, z, { color: "#6affa8", power: 0.5, reach: 3 }); }
+  for (const z of [-17.2, 17.2]) { const lift = r.doors.some((d) => d.lift && d.z * z > 0), ex = panel(r.own(canvasTexture(256, 96, (g) => { g.fillStyle = "#062a18"; g.fillRect(0, 0, 256, 96); g.fillStyle = "#7dffb0"; g.font = "800 64px Sora"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("EXIT?", 128, 52); })), 0.56, 0.21, { glow: 1.5 }); ex.position.set(0, lift ? 2.46 : 2.33, z > 0 ? 17.98 : -17.98); ex.rotation.y = z > 0 ? Math.PI : 0; r.add(ex); r.lamp(0, 2.1, z, { color: "#6affa8", power: 0.5, reach: 3 }); }
   r.every(5, 11, () => { if (r.here) r.sfx(pick(["buzz", "farstep", "creak"]), 0, 2, r.p.z + rand(-8, 8), { vol: 0.5 }); });
 });
 
