@@ -90,6 +90,17 @@ const dino_department = G((r) => {
 
 // ---------- 19. The Disco Office ----------
 const DISCO = ["#ff3d7f", "#ffb02e", "#3cf0c0", "#3c8cff", "#b04dff", "#ffe94d"];
+/** Moves a desk and everything on it as one piece: up, a turn and a small tilt around the desk. */
+function hopTogether([lead, ...kids], up, turn, tilt) {
+  if (!lead.move) return;
+  lead.move({ y: up, ry: turn, rz: tilt });
+  const c = Math.cos(lead.ry), s = Math.sin(lead.ry), c2 = Math.cos(lead.ry + turn), s2 = Math.sin(lead.ry + turn);
+  for (const p of kids) {
+    const ox = p.x - lead.x, oy = p.y - lead.y, oz = p.z - lead.z, rel = p.ry - lead.ry;
+    const lx = ox * c - oz * s, lz = ox * s + oz * c, tx = lx - oy * tilt;
+    p.move({ x: tx * c2 + lz * s2 - ox, y: up + lx * tilt, z: lz * c2 - tx * s2 - oz, ry: turn, rx: -tilt * Math.sin(rel), rz: tilt * Math.cos(rel) });
+  }
+}
 const disco_office = G((r) => {
   r.look({ floor: { tex: "carpet", color: "#2c2350" }, wall: { tex: "plaster", color: "#5a4a90", bands: [{ y0: 1.2, y1: 1.3, color: "#ff3d7f" }] }, skirt: "#17102e", ceil: { tex: "ceiling", color: "#6a5a9c" } });
   r.mood = { ...r.mood, ambient: 0.24, color: "#c9b4ff", env: 0.3, key: 0.45, keyColor: "#e0ccff", fog: 0.012, fogColor: "#1c1238" };
@@ -108,6 +119,7 @@ const disco_office = G((r) => {
   const hops = []; // furniture that can't help itself
   for (const [x, z, ry] of [[-4.2, -3.7, 0.4], [4.2, -3.7, -0.4], [-4.2, 3.7, 2.7], [4.2, 3.7, -2.7]]) { const d = desk(r, x, z, ry, { plain: true }); hops.push([d, ...d.kids]); }
   for (const [n, x, z] of [["filing_cabinet", -5, -1.6], ["plant", 5, -1.5], ["water_cooler", -5.1, 1.7], ["photocopier", 4.7, 1.8]]) hops.push([r.prop(n, x, z, { ry: x < 0 ? 1.57 : -1.57, plain: true })]);
+  r.tops = r.tops.filter((p) => !hops.some((g) => g.includes(p))); // nothing to find on furniture that jumps
   const crew = [[-1.4, -1], [1.3, -1.3], [1.5, 1.2], [-1.2, 1.5], [0, 0.1]].map(([x, z], i) => { const a = r.person(i * 2 + 2, { x, z, y: 0.04, ry: rand(0, 6), pose: "dance" }); chatty(r, a, ["Wooo! Quarterly results!", "This is my cardio and my career!", "The copier taught me this one!", "You can dance if you want to. It's in your contract."], "DANCE"); return a; });
   let beat = -1;
   r.tick((dt, t) => {
@@ -115,7 +127,7 @@ const disco_office = G((r) => {
     b.obj.rotation.y += dt * 0.7;
     if (n !== beat) { beat = n; for (let i = 0; i < N * N; i++) { const x = i % N, y = Math.floor(i / N), k = [x + y + n, (x ^ y) + n, Math.round(Math.hypot(x - 3.5, y - 3.5)) - n + 60, x * 3 + y * 5 + n * 7][Math.floor(n / 8) % 4]; cells.setColorAt(i, C.set(DISCO[((k % 6) + 6) % 6]).multiplyScalar((x + y + n) % 2 ? 0.95 : 0.35)); } cells.instanceColor.needsUpdate = true; lamps.forEach((l, i) => { l.color = DISCO[(i + n) % 6]; }); }
     lamps.forEach((l) => { l.on = 0.5 + 0.7 * (1 - f) ** 2; });
-    const bounce = Math.abs(Math.sin(bt * Math.PI)); hops.forEach((g, i) => g.forEach((p) => p.move?.({ y: (i % 2 ? bounce : 1 - bounce) * 0.11, ry: Math.sin(bt * Math.PI + i) * 0.05, rz: Math.sin(bt * Math.PI + i) * 0.02 })));
+    const bounce = Math.abs(Math.sin(bt * Math.PI)); hops.forEach((g, i) => { const w = Math.sin(bt * Math.PI + i); hopTogether(g, (i % 2 ? bounce : 1 - bounce) * 0.11, w * 0.05, w * 0.02); });
     crew.forEach((a, i) => { a.ry += dt * Math.sin(t * 0.7 + i) * 0.9; });
     dirs.forEach((d, i) => { const a = d.a + b.obj.rotation.y, dx = Math.cos(a) * d.s, dz = Math.sin(a) * d.s, dy = d.y; const tx = dx ? ((dx > 0 ? r.hw : -r.hw) * 0.995) / dx : 1e9, tz = dz ? ((dz > 0 ? r.hd : -r.hd) * 0.995) / dz : 1e9, ty = dy > 0 ? (r.H - 0.02 - ballY) / dy : (0.05 - ballY) / dy, k = Math.min(tx, tz, ty); P.set(dx * k, ballY + dy * k, dz * k); NN.set(k === tx ? -Math.sign(dx) : 0, k === ty ? -Math.sign(dy) : 0, k === tz ? -Math.sign(dz) : 0); dots.setMatrixAt(i, M.compose(P, Q.setFromUnitVectors(F, NN), S)); }); dots.instanceMatrix.needsUpdate = true;
   });

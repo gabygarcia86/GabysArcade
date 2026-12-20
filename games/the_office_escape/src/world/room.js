@@ -239,6 +239,7 @@ export class Room {
     mesh.position.set(h.x + lx * c + lz * s, h.y + ly, h.z - lx * s + lz * c);
     mesh.rotation.y = h.ry;
     this.group.add(mesh);
+    if (h.o) (h.screens ||= []).push({ mesh, local: new THREE.Matrix4().makeTranslation(lx, ly, lz) }); // moves when the monitor does
     return mesh;
   }
 
@@ -428,6 +429,7 @@ export class Room {
         q.move = (d = {}) => {
           compose(q.x + (d.x || 0), q.y + (d.y || 0), q.z + (d.z || 0), q.rx + (d.rx || 0), q.ry + (d.ry || 0), q.rz + (d.rz || 0), d.s ?? q.s);
           for (const m of meshes) { m.setMatrixAt(i, M); m.instanceMatrix.needsUpdate = true; }
+          for (const k of q.screens || []) { k.mesh.matrixAutoUpdate = false; k.mesh.matrix.multiplyMatrices(M, k.local); k.mesh.matrixWorldNeedsUpdate = true; }
         };
         q.move();
         q.paint = (c) => { for (const m of meshes) { m.setColorAt(i, C.set(c)); m.instanceColor.needsUpdate = true; } };
