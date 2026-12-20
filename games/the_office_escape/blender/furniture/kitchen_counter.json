@@ -1,0 +1,72 @@
+{
+ "name": "kitchen_counter",
+ "seconds": 30.1,
+ "blender": "5.3.1",
+ "size": [
+  2.44,
+  2.11,
+  0.66
+ ],
+ "lowest": 0.0,
+ "triangles": 1864,
+ "glb_bytes": 109120,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|eef0f0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|5b6068",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|74797f",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|4a4f55",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2a2d33",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0c0e12",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|6dffb0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Counter",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1864
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 137 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "34c536959ef2040db7f4864c5c30b512dceab30188658a5e80acd65c41ece370",
+  "blend": "ce0aaf0aee0ffe7167de01f4df18773c5b6595ce6bb8ed4129be421387fb9466"
+ }
+}

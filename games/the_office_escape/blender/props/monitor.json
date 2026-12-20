@@ -1,0 +1,62 @@
+{
+ "name": "monitor",
+ "seconds": 28.7,
+ "blender": "5.3.1",
+ "size": [
+  0.58,
+  0.51,
+  0.18
+ ],
+ "lowest": 0.0,
+ "triangles": 404,
+ "glb_bytes": 24420,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|1f2227",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|5dff9a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0c1016|Screen",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Case",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 392
+  },
+  {
+   "name": "Screen",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 10 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3d474dd672a5dd2841ac9a96b1de1775b47db35dcd043f7feb50bcfe287ebd5e",
+  "blend": "bf8772589a2c3ef755f293cc0df2970c0034f942726722091812868290e1fa5d"
+ }
+}

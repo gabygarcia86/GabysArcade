@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - The Office Escape</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+    <meta name="theme-color" content="#10261e">
+    <meta name="description" content="The Office Escape: a first-person comedy maze. Every door leads somewhere stranger. Explore randomly built floors, find the arcade and escape the office.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114" href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="../../assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body data-phase="boot">
+    <canvas id="view" aria-label="The Office Escape"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- In the game -->
+    <div id="hud" aria-live="off">
+      <div class="hud-left">
+        <p class="plate" id="hud-time"><span>ESCAPE TIME:</span> <b>00:00:00</b></p>
+        <p class="plate small" id="hud-floor"></p>
+        <ul id="hud-keys" aria-label="Items you carry"></ul>
+      </div>
+      <div class="hud-right">
+        <div class="hud-buttons">
+          <button type="button" class="icon-button" id="btn-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+          <button type="button" class="icon-button" id="btn-mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><g class="off-hide" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4"/></g><path class="on-hide" d="M15.2 9.4l5 5.2m0-5.2l-5 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          <button type="button" class="icon-button" id="btn-full" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="off-hide" d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><path class="on-hide" d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg></button>
+        </div>
+        <p class="plate" id="hud-items"><span>COLLECTIBLES FOUND:</span> <b>0 / 0</b></p>
+      </div>
+      <i id="dot" aria-hidden="true"></i>
+      <p id="prompt" hidden></p>
+      <div id="talk">
+        <p id="subtitle" hidden></p>
+        <p id="message" role="status" hidden></p>
+      </div>
+      <section id="card" hidden><h2></h2><p></p></section>
+      <p id="room-name" hidden></p>
+    </div>
+
+    <div id="touch">
+      <div class="stick" id="stick-left" aria-label="Move"><i></i></div>
+      <button type="button" id="touch-use" aria-label="Interact"><span>USE</span></button>
+      <div class="stick" id="stick-right" aria-label="Look around"><i></i></div>
+    </div>
+    <div id="fade" aria-hidden="true"></div>
+
+    <!-- Menus are filled in by src/ui/menus.js -->
+    <main id="screens"></main>
+
+    <section id="boot">
+      <h1 class="logo"><span>THE OFFICE</span> <strong><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M39 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM24 20l11-2 7 4 5 8 8 1v5l-11-1-5-6-4 9 8 9-3 15h-6l3-13-9-9-5 12H9v-5h10l7-19-6 2-3 9-5-2 4-11z"/></svg>ESCAPE</strong></h1>
+      <p class="tag">Find the arcade. Play the game. Escape the office.</p>
+      <div id="boot-load"><div class="bar"><i></i></div><p id="boot-text">Unlocking the building...</p></div>
+      <button type="button" class="big" id="boot-start" hidden>START GAME</button>
+      <a class="home" href="../../index.html">&larr; Gaby's Arcade</a>
+    </section>
+
+    <noscript>The Office Escape needs JavaScript.</noscript>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

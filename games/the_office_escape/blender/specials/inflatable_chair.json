@@ -1,0 +1,49 @@
+{
+ "name": "inflatable_chair",
+ "seconds": 30.2,
+ "blender": "5.3.1",
+ "size": [
+  1.46,
+  1.015,
+  1.372
+ ],
+ "lowest": 0.13,
+ "triangles": 2624,
+ "glb_bytes": 153640,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|ff5fa2|Vinyl",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffd0e4",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Chair",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2624
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.13 m above the ground (y = 0): lower the shapes by 0.13 m if the model stands on the floor.",
+  "Removed 234 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "6636a4c09011b2bfeb9d25d1394daf2ab6229c9171aec8cd65fdb5eb88b9fa07",
+  "blend": "6ed14d1aa1cc9a2dc831ed953f5bf6d04515b74a18ceb76cfbe0970ff4837b7f"
+ }
+}

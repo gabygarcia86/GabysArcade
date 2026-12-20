@@ -1,0 +1,62 @@
+{
+ "name": "hamster_wheel",
+ "seconds": 23.4,
+ "blender": "5.3.1",
+ "size": [
+  1.2,
+  2.385,
+  2.27
+ ],
+ "lowest": 0.0,
+ "triangles": 2764,
+ "glb_bytes": 185452,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|e8663a",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|a9b0ba",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Wheel",
+   "parent": null,
+   "pivot": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "triangles": 2412
+  },
+  {
+   "name": "Stand",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 352
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 1,524 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9aef7b13e9a651c4d12b4615a7a7a2e6e15d8d5a67c123c1a6bdd9be8834fc1a",
+  "blend": "e420299acaaadd256b5fb9fcd02bc8cfad31c3443f256660f0c963852e40044c"
+ }
+}

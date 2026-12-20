@@ -1,0 +1,446 @@
+{
+ "name": "employee",
+ "seconds": 15.9,
+ "blender": "5.3.1",
+ "size": [
+  0.63,
+  1.973,
+  0.501
+ ],
+ "lowest": 0.0,
+ "triangles": 56744,
+ "glb_bytes": 3298088,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|a9c4ee|Shirt",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|17181c",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d9b45a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|2b303c|Hips",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|a4262c|Tie",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|f4f6fa",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3a79d8",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f0c09a|Skin",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|5a3a22",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0a0a0c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|3a2417|Hair",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|5a1520",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|3e5a78|Cap",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f2e6",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e8457a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|ffd84a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|58d8f0",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|2b303c|Pants",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|e9e4d8|Sock",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a1c14|Shoe",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|15110f",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|f7f2e8|Boxer",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|e0405a|Dots",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.85,
+    0.0
+   ],
+   "triangles": 6656
+  },
+  {
+   "name": "Tie",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.31,
+    0.12
+   ],
+   "triangles": 100
+  },
+  {
+   "name": "Badge",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 286
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 5227
+  },
+  {
+   "name": "EyeL",
+   "parent": "Head",
+   "pivot": [
+    0.064,
+    1.568,
+    0.128
+   ],
+   "triangles": 595
+  },
+  {
+   "name": "LidL",
+   "parent": "Head",
+   "pivot": [
+    0.064,
+    1.568,
+    0.128
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "EyeR",
+   "parent": "Head",
+   "pivot": [
+    -0.064,
+    1.568,
+    0.128
+   ],
+   "triangles": 593
+  },
+  {
+   "name": "LidR",
+   "parent": "Head",
+   "pivot": [
+    -0.064,
+    1.568,
+    0.128
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "BrowL",
+   "parent": "Head",
+   "pivot": [
+    0.065,
+    1.645,
+    0.18
+   ],
+   "triangles": 44
+  },
+  {
+   "name": "BrowR",
+   "parent": "Head",
+   "pivot": [
+    -0.065,
+    1.645,
+    0.18
+   ],
+   "triangles": 44
+  },
+  {
+   "name": "Mouth",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.425,
+    0.172
+   ],
+   "triangles": 344
+  },
+  {
+   "name": "HairQuiff",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 5452
+  },
+  {
+   "name": "HairBob",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 6532
+  },
+  {
+   "name": "HairBald",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 1684
+  },
+  {
+   "name": "HairBun",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 5492
+  },
+  {
+   "name": "Glasses",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 832
+  },
+  {
+   "name": "Moustache",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 852
+  },
+  {
+   "name": "Cap",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 404
+  },
+  {
+   "name": "PaperHat",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 56
+  },
+  {
+   "name": "PartyHat",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 750
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.19,
+    1.25,
+    0.0
+   ],
+   "triangles": 1432
+  },
+  {
+   "name": "ForeL",
+   "parent": "ArmL",
+   "pivot": [
+    0.25,
+    1.02,
+    -0.005
+   ],
+   "triangles": 1598
+  },
+  {
+   "name": "LegL",
+   "parent": "Body",
+   "pivot": [
+    0.085,
+    0.8,
+    0.0
+   ],
+   "triangles": 2004
+  },
+  {
+   "name": "ShinL",
+   "parent": "LegL",
+   "pivot": [
+    0.095,
+    0.46,
+    0.0
+   ],
+   "triangles": 2366
+  },
+  {
+   "name": "BoxerL",
+   "parent": "LegL",
+   "pivot": [
+    0.085,
+    0.8,
+    0.0
+   ],
+   "triangles": 2710
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.19,
+    1.25,
+    0.0
+   ],
+   "triangles": 1432
+  },
+  {
+   "name": "ForeR",
+   "parent": "ArmR",
+   "pivot": [
+    -0.25,
+    1.02,
+    -0.005
+   ],
+   "triangles": 1598
+  },
+  {
+   "name": "Watch",
+   "parent": "ForeR",
+   "pivot": [
+    -0.25,
+    1.02,
+    -0.005
+   ],
+   "triangles": 188
+  },
+  {
+   "name": "LegR",
+   "parent": "Body",
+   "pivot": [
+    -0.085,
+    0.8,
+    0.0
+   ],
+   "triangles": 2004
+  },
+  {
+   "name": "ShinR",
+   "parent": "LegR",
+   "pivot": [
+    -0.095,
+    0.46,
+    0.0
+   ],
+   "triangles": 2363
+  },
+  {
+   "name": "BoxerR",
+   "parent": "LegR",
+   "pivot": [
+    -0.085,
+    0.8,
+    0.0
+   ],
+   "triangles": 2710
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of PartyHat is 0.38 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "The model has 56,744 triangles: set options(tris=...) to what the game can draw, such as 4,000 for a prop or 6,000 for a creature.",
+  "Removed 2,515 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "8af9b091dcc6ebc5218e70647fe366a578900c66550290f3c701bccd71e6e4a0",
+  "blend": "8e6352e0c0695bbaf88422fbb58ec14033a5f204013ffc704f53cf108e0a9fb3"
+ }
+}

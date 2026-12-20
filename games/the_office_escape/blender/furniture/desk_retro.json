@@ -1,0 +1,60 @@
+{
+ "name": "desk_retro",
+ "seconds": 26.5,
+ "blender": "5.3.1",
+ "size": [
+  1.7,
+  0.79,
+  0.8
+ ],
+ "lowest": 0.0,
+ "triangles": 1166,
+ "glb_bytes": 69108,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|f1f0ec",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|9a9a98",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|20304e",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2c4fa0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|c23a3a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Desk",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1166
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 73 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9ba3e8cd76de4291b4d8ff33e2314791860c4a3d80aa87fe0f2ba4e9fc9e89f0",
+  "blend": "b31dc90e3912879ee7e5e9507aca51054e7a1eda1db847fb510e8eb1f4ea444d"
+ }
+}

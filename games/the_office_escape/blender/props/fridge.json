@@ -1,0 +1,86 @@
+{
+ "name": "fridge",
+ "seconds": 31.8,
+ "blender": "5.3.1",
+ "size": [
+  1.0,
+  1.98,
+  0.888
+ ],
+ "lowest": 0.0,
+ "triangles": 922,
+ "glb_bytes": 59352,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|eceff1",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|4a4f58",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|b9bec6",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e94f37",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3f88c5",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f6c445",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|44bba4",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fff3a8",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f5f0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Case",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 300
+  },
+  {
+   "name": "Door",
+   "parent": null,
+   "pivot": [
+    -0.5,
+    0.0,
+    0.375
+   ],
+   "triangles": 622
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 130 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "027ef18657978d754e53890c954418ea981a335899eacf284fbfa4e22ef3e9a7",
+  "blend": "8fcb8b39e21f3d73cbdb70cd9eaad83c01e3abbc52279781ecc12bc4e54dcbcf"
+ }
+}

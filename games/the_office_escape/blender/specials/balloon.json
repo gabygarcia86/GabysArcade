@@ -1,0 +1,49 @@
+{
+ "name": "balloon",
+ "seconds": 19.3,
+ "blender": "5.3.1",
+ "size": [
+  0.3,
+  1.035,
+  0.3
+ ],
+ "lowest": -0.65,
+ "triangles": 362,
+ "glb_bytes": 26864,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|e8455a|Balloon",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|f1f1ee",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Balloon",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 362
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.65 m below the ground (y = 0): raise the shapes by 0.65 m if the model stands on the floor.",
+  "Removed 1 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3eec6f37c0a491053c0bd3f3c72971102c85a4e9c92ee5012c816f56658d81e9",
+  "blend": "a499b8afa4fc8ed68b57944265b587fbcc16150c6a5782a339652ef164dbccdf"
+ }
+}

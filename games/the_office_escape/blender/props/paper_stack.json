@@ -1,0 +1,56 @@
+{
+ "name": "paper_stack",
+ "seconds": 29.7,
+ "blender": "5.3.1",
+ "size": [
+  0.239,
+  0.116,
+  0.322
+ ],
+ "lowest": 0.001,
+ "triangles": 1076,
+ "glb_bytes": 53520,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|fdfdfb",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f3f1ea",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fbfaf4",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|ffe25a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Paper",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1076
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 2 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3660aefe7bd8f19a67a95b57c6d596f2f2df591d1592f73589094835d15ab25f",
+  "blend": "769a45852a8287732354cf914789820429dfa156e13eafd6a3f3cef0e502b74e"
+ }
+}

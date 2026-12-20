@@ -555,6 +555,29 @@ window.ARCADE_CATALOG = {
       added: "",
     },
     {
+      folder: "the_office_escape",
+      title: "Coming Soon - The Office Escape",
+      description:
+        "You're trapped inside a bizarre office building where every door leads to something unexpected. Explore randomly generated floors, discover ridiculous rooms, solve strange puzzles, collect office junk, and find the arcade machine that will finally let you escape!",
+      categories: ["Adventure", "Exploration"],
+      tags: [
+        "3d",
+        "first person",
+        "maze",
+        "comedy",
+        "procedural generation",
+        "exploration",
+        "office",
+        "puzzle",
+        "spooky",
+        "leaderboard",
+        "mobile",
+        "touch",
+        "keyboard",
+      ],
+      added: "2026-12-20",
+    },
+    {
       folder: "touch_the_beat",
       title: "Touch the Beat",
       description:

@@ -1,0 +1,9 @@
+# Used only if you deploy with the Supabase CLI (see README.md, "Set up the leaderboard").
+# The dashboard method doesn't need this file.
+project_id = "rhlwushiprnnivtksvlu"
+
+[functions.submit-office-score]
+# Players don't sign in, and the publishable key isn't a JWT, so the gateway's check must be
+# off. The function validates and rate-limits every request itself.
+verify_jwt = false
+entrypoint = "./functions/submit-office-score/index.ts"

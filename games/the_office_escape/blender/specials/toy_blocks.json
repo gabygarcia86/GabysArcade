@@ -1,0 +1,60 @@
+{
+ "name": "toy_blocks",
+ "seconds": 29.6,
+ "blender": "5.3.1",
+ "size": [
+  0.523,
+  0.42,
+  0.236
+ ],
+ "lowest": 0.0,
+ "triangles": 646,
+ "glb_bytes": 35456,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|e94f37",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|3f88c5",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|f6c445",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|44bba4",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|b46ae0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Blocks",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 646
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 1 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "5b6d3f71f5d375c5b09f6d4eed7427f0b2fc41079386034cb0c31829aac04725",
+  "blend": "f3b12ab5ce9f9a59ad8ca76bce0800dc510de56cd7372abedae470d840397148"
+ }
+}

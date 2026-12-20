@@ -1,0 +1,60 @@
+{
+ "name": "desk",
+ "seconds": 28.2,
+ "blender": "5.3.1",
+ "size": [
+  1.61,
+  0.755,
+  0.81
+ ],
+ "lowest": 0.0,
+ "triangles": 1274,
+ "glb_bytes": 70404,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|d2a468",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|30343b",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|4a4f58",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c9ccd2",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d8dbe0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Desk",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1274
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 161 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9202aa7061cd7ec9e9ae5d538d1bafba251375198dad6ba47b0ac35e57f40de1",
+  "blend": "6a3cb61efcd731a9fa0f31f34617d165e84543e185fcede8cf2bc080ee484d3b"
+ }
+}

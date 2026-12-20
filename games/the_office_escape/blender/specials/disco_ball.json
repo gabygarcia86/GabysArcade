@@ -1,0 +1,61 @@
+{
+ "name": "disco_ball",
+ "seconds": 25.0,
+ "blender": "5.3.1",
+ "size": [
+  0.612,
+  1.094,
+  0.612
+ ],
+ "lowest": -0.304,
+ "triangles": 3232,
+ "glb_bytes": 230032,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|5a5f68",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|cfd8e4",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|eef3f8",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|9aa0a8",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Ball",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3232
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.30 m below the ground (y = 0): raise the shapes by 0.30 m if the model stands on the floor.",
+  "Removed 150 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "992c4563f6df5fc11554b924dfdb81a41e2f871179b4fa5ff467ffee3d35038e",
+  "blend": "fa62c06ab45d749f90e3eececa2c2b56b3c0e815875d418cd79a3f70db11cc15"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "name": "cardboard_box",
+ "seconds": 34.4,
+ "blender": "5.3.1",
+ "size": [
+  0.6,
+  0.602,
+  0.606
+ ],
+ "lowest": 0.0,
+ "triangles": 324,
+ "glb_bytes": 21540,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|bf955c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|dfc79a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f5f0",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|6b4a26",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Box",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 324
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 33 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "2d4884a64d06e630274cee95fe91386ecf4e78688df4528c42da0b82103e360c",
+  "blend": "ac45ee65daab1d084964ae3735f704e7d58b5074319cc50e8f78df1380e3664d"
+ }
+}

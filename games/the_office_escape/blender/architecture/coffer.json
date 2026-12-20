@@ -1,0 +1,63 @@
+{
+ "name": "coffer",
+ "seconds": 24.3,
+ "blender": "5.3.1",
+ "size": [
+  2.035,
+  0.48,
+  2.035
+ ],
+ "lowest": -0.025,
+ "triangles": 756,
+ "glb_bytes": 48376,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|eceeeb",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|c9d6cb",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff|Tube",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Coffer",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 744
+  },
+  {
+   "name": "Glow",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 12
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.03 m below the ground (y = 0): raise the shapes by 0.03 m if the model stands on the floor.",
+  "Removed 100 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "667b7591a0e7b54f05551c062ee2076f816b61506fa4ad445bafb0dfa5fa1570",
+  "blend": "3aa26cee979f7cfa8baed53b08bcdffee499c5fdd95bcc3a90864e70485c1f8f"
+ }
+}

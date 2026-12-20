@@ -1,0 +1,52 @@
+{
+ "name": "round_table",
+ "seconds": 26.2,
+ "blender": "5.3.1",
+ "size": [
+  1.006,
+  0.748,
+  1.006
+ ],
+ "lowest": 0.0,
+ "triangles": 804,
+ "glb_bytes": 52124,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|e0c08e",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|9aa0a8",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Table",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 804
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 2 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "c437bf1c7c95f7028ad88276349c520845ab0cba2172b13061091fefc2e89dcb",
+  "blend": "67ec6f642d46a41df761e7c7a207add9edff1cb271d42d4b61e14fe042ec298b"
+ }
+}

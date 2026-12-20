@@ -1,0 +1,64 @@
+{
+ "name": "printer",
+ "seconds": 29.9,
+ "blender": "5.3.1",
+ "size": [
+  0.5,
+  0.494,
+  0.602
+ ],
+ "lowest": 0.01,
+ "triangles": 742,
+ "glb_bytes": 44428,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|d6d8da",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|34383f",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|15171b",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fbfbf8",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|111418",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|59ff8c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 742
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 123 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "51e426ed9e71f53dd782c12982345f1e065096f8be40abcf08cc3b4bbd8c6e28",
+  "blend": "4bddde68b5fecf65b52cf2b04dc4df2d4be610942f98e42c578ae1dcd5a0c07b"
+ }
+}

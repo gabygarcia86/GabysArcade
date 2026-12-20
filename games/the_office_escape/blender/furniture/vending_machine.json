@@ -1,0 +1,96 @@
+{
+ "name": "vending_machine",
+ "seconds": 30.0,
+ "blender": "5.3.1",
+ "size": [
+  0.95,
+  1.92,
+  0.827
+ ],
+ "lowest": 0.0,
+ "triangles": 3290,
+ "glb_bytes": 173992,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|c8333a|Body",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|17181c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0f1418",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|101216",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|24272d",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|58d8ff",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|9aa0a8",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e94f37",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f6c445",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3f88c5",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|44bba4",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e07be0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f39237",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|d8dbe0",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3290
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 987 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "5dba3e49227adf48884158a779969aa836558910e39533a9eca1b6d7c91d889c",
+  "blend": "a27bb5cd464e1b5d7aed14154f03c2b9ccbeabd91937e786d429e21f3c949610"
+ }
+}

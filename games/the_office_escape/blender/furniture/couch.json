@@ -1,0 +1,52 @@
+{
+ "name": "couch",
+ "seconds": 29.6,
+ "blender": "5.3.1",
+ "size": [
+  2.1,
+  0.933,
+  0.88
+ ],
+ "lowest": 0.0,
+ "triangles": 1782,
+ "glb_bytes": 103728,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|6d7f95|Seat",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|5b3c26",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|e2a13a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Couch",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1782
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 465 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3d40ffee21f5a474ea85a43bf17e7960afb680933b68e1d2cfb616d9708dcf5f",
+  "blend": "e42b77e353c30c67c3ca0b9dd4f76053ecb0e67e4c65e65ac234bac3d19e8cd3"
+ }
+}

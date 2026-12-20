@@ -1,0 +1,52 @@
+{
+ "name": "chair_plain",
+ "seconds": 23.2,
+ "blender": "5.3.1",
+ "size": [
+  0.44,
+  0.88,
+  0.468
+ ],
+ "lowest": -0.001,
+ "triangles": 3760,
+ "glb_bytes": 242308,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|d2a468|Seat",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|15161a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Seat",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3760
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 18 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "2922eaca2c85a14c4889154d54ee836e135f86bbe9c7044321dcc26042e7a1d3",
+  "blend": "e00b38f26f7cecf0c9197ee3e64c394f2dd68d1077d2e9c4bfb176f3e7c3193d"
+ }
+}

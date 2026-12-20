@@ -1,0 +1,57 @@
+{
+ "name": "stairs",
+ "seconds": 27.0,
+ "blender": "5.3.1",
+ "size": [
+  2.0,
+  3.997,
+  5.314
+ ],
+ "lowest": -0.02,
+ "triangles": 2890,
+ "glb_bytes": 159068,
+ "textures": [],
+ "materials": [
+  {
+   "name": "rubber|8f959d",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|f2c230",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|a8743f",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Stairs",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2890
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.02 m below the ground (y = 0): raise the shapes by 0.02 m if the model stands on the floor.",
+  "Removed 125 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3c94311e80d032827038f87494facacfd7c1ea629bba92c9b32d05e2370f9a40",
+  "blend": "34db85d82ee86bd47a4af985ea53214f34da384d545b29bb2813a9d6f6038f58"
+ }
+}

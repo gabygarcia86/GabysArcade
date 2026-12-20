@@ -1,0 +1,64 @@
+{
+ "name": "server_rack",
+ "seconds": 32.1,
+ "blender": "5.3.1",
+ "size": [
+  0.7,
+  2.0,
+  0.817
+ ],
+ "lowest": 0.0,
+ "triangles": 2078,
+ "glb_bytes": 129760,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|24282f",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|0e1013",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f48",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|49ff8a",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffb52e",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|49c8ff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Rack",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2078
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 413 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "c1b2621c4969cb5bebc0b0e1ebeca95251adf939b9b7e6e6e05ddc0dff0dec85",
+  "blend": "fcfca524f2e4e0ca889dfa222572decd8e27517ca702cf0c081afcc8500169f7"
+ }
+}

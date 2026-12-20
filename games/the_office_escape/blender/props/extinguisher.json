@@ -1,0 +1,60 @@
+{
+ "name": "extinguisher",
+ "seconds": 25.4,
+ "blender": "5.3.1",
+ "size": [
+  0.19,
+  0.538,
+  0.173
+ ],
+ "lowest": 0.0,
+ "triangles": 622,
+ "glb_bytes": 42448,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|cf2a2a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f5f0",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|9aa0a8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|1f2227",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|1f2227",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Ext",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 622
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 25 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "98daa211b2cc94c64baf32d166ffc27f762c2a94419e7cd17f6f153fc8b8ae8b",
+  "blend": "542196ebb08660b14a108bfa269c3e2783235b9820efe0a17a03d823b1a50204"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "name": "stapler",
+ "seconds": 29.6,
+ "blender": "5.3.1",
+ "size": [
+  0.04,
+  0.072,
+  0.173
+ ],
+ "lowest": 0.001,
+ "triangles": 548,
+ "glb_bytes": 32212,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|1b1d21",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|c4242c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Base",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 360
+  },
+  {
+   "name": "Top",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.035,
+    -0.07
+   ],
+   "triangles": 188
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 36 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "a0409fa39ea05099d2da507751fb1f0aac78d07f891f7a01cbd83b201d4ded27",
+  "blend": "e0fe3b8fcec9d3853313508ae38cc9aeb2d58f972fe4b280e0ddfe60ecc50419"
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "name": "keyboard",
+ "seconds": 23.9,
+ "blender": "5.3.1",
+ "size": [
+  0.56,
+  0.04,
+  0.15
+ ],
+ "lowest": -0.006,
+ "triangles": 3138,
+ "glb_bytes": 178088,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|1f2227",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3a3f47",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Keys",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3138
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 205 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "46b7c22e3ccd2d280721c742baf7374ab1ada50dc8285b60a2b1779c50554af5",
+  "blend": "50487d188f643ea4342f11c5d4a07801baad572da83d79aa8ac4018dc36e64d2"
+ }
+}

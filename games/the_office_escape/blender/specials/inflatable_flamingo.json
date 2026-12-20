@@ -1,0 +1,56 @@
+{
+ "name": "inflatable_flamingo",
+ "seconds": 23.8,
+ "blender": "5.3.1",
+ "size": [
+  1.74,
+  1.77,
+  2.367
+ ],
+ "lowest": 0.0,
+ "triangles": 2132,
+ "glb_bytes": 150736,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|ff7fae|Vinyl",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|1b1d21",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|111114",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Float",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2132
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 110 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "940615b1cfa664ec6e5f005f489efe84c174d7c88b88feec18582f75c6d895ba",
+  "blend": "79a3cbfd07218d1b6a97aefc240ac0033df4513df636a4fb4384ac0f13bdcb6b"
+ }
+}

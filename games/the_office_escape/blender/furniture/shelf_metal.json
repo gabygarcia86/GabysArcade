@@ -1,0 +1,60 @@
+{
+ "name": "shelf_metal",
+ "seconds": 28.8,
+ "blender": "5.3.1",
+ "size": [
+  1.235,
+  2.0,
+  0.48
+ ],
+ "lowest": 0.0,
+ "triangles": 2046,
+ "glb_bytes": 111840,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|8b929c",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|c39a62",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|e3cfa5",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3b79c0",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|d24a3a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Shelf",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2046
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 41 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ee1c778b6eaf0d59bdac2ba10dcca253d22d852b0f97e94a11e0a746de0fa3da",
+  "blend": "caeb80b02a093f76237c10408b7e1f3d09347de906ae61c739c5d10a0cb6200a"
+ }
+}

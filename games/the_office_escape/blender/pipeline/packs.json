@@ -1,0 +1,27 @@
+{
+  "characters": {
+    "employee": [14000, false], "dino": [6500, false], "penguin": [5200, false], "chicken": [3200, false], "hamster": [6000, false],
+    "ghost": [4200, false], "mannequin": [4200, false], "spider": [5200, false], "duck": [3000, true], "bear": [4000, true], "creature": [14000, false]
+  },
+  "furniture": {
+    "desk": 1300, "desk_exec": 2000, "desk_retro": 1200, "chair_office": 2200, "chair_plain": 1500, "conference_table": 1200, "reception_desk": 1400,
+    "filing_cabinet": 2600, "bookshelf": 4200, "shelf_metal": 1900, "couch": 1800, "armchair": 900, "round_table": 800, "kitchen_counter": 1900,
+    "partition": 550, "glass_partition": 400, "vending_machine": 3000, "whiteboard": [530, false]
+  },
+  "props": {
+    "monitor": 400, "crt_retro": 1500, "keyboard": 1100, "printer": 740, "photocopier": 1600, "phone_desk": 1000, "phone_old": 2200, "paper_stack": 500,
+    "binders": 1100, "mug": 440, "stapler": 550, "paperclip": 460, "badge": 700, "document": 330, "trash_bin": 900, "water_cooler": 1000,
+    "wall_clock": [900, false], "lamp": 680, "cardboard_box": 330, "fridge": 920, "toilet": 1800, "sink": 900, "extinguisher": 620, "plant": 2000,
+    "plant_small": 600, "portrait": [720, false], "keypad": [700, false], "card_reader": [340, false], "keycard": [300, false], "shredder": 680,
+    "lever_machine": 2400, "server_rack": 2000
+  },
+  "specials": {
+    "sandwich": 8000, "banana": 360, "paper_plane": [24, false], "balloon": [330, false], "cake": 8000, "inflatable_chair": 1700, "inflatable_flamingo": 1900,
+    "poop": 900, "disco_ball": [2600, false], "hamster_wheel": 2700, "treadmill": 720, "dumbbells": 620, "fan_giant": 4500, "coffee_machine": 2500,
+    "janitor_cart": 2600, "toy_robot": 1000, "toy_blocks": 600, "toy_train": 1700, "ice_crystal": 142, "snowman": 1500, "trophy": 690, "arcade_cabinet": 4100
+  },
+  "architecture": {
+    "door": [1430, false], "elevator": [1220, false], "elevator_panel": [1000, false], "stairs": 2900, "window": [1300, false], "light_panel": [460, false],
+    "vent": [700, false], "duct": [480, false], "coffer": [760, false], "wall_panel": [910, false], "slat_panel": [1190, false], "divider": 410, "floor_mat": [316, false], "tick_clock": [900, false]
+  }
+}

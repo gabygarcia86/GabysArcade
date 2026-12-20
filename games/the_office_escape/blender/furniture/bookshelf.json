@@ -1,0 +1,84 @@
+{
+ "name": "bookshelf",
+ "seconds": 16.4,
+ "blender": "5.3.1",
+ "size": [
+  1.0,
+  1.954,
+  0.32
+ ],
+ "lowest": 0.0,
+ "triangles": 7114,
+ "glb_bytes": 376620,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|8a5a34",
+   "kind": "flat"
+  },
+  {
+   "name": "wood|6e4526",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|7a4a9a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e6dfd0",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|2f5f9e",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|c96a2c",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|2c3440",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|b5392f",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|3c8c5a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|5aa5b5",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e0a030",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Shelf",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 7114
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 897 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ada8c225542c03d247f12f19e3ed9bf256f85d0f76df63156fb3f8535be54d73",
+  "blend": "870a012ebffe0e5755d80bab5ba7e92678dcf9837dfdcaf1f8678f2fcd5a889c"
+ }
+}

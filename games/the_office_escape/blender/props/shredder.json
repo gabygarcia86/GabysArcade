@@ -1,0 +1,65 @@
+{
+ "name": "shredder",
+ "seconds": 34.1,
+ "blender": "5.3.1",
+ "size": [
+  0.56,
+  0.858,
+  0.465
+ ],
+ "lowest": 0.01,
+ "triangles": 680,
+ "glb_bytes": 41000,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|4b525c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2a2e35",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|08090a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f3f1ea",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffb52e",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 680
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.01 m above the ground (y = 0): lower the shapes by 0.01 m if the model stands on the floor.",
+  "Removed 78 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "cb61e762f3f2fa35688f084c93a20ac0eafaa508e852fd9ce68a3bb1fb8fb60e",
+  "blend": "0f2bbef6d38aabf535c3c8e93e94d8350acd6724599a6450c3cd780d2b59162a"
+ }
+}

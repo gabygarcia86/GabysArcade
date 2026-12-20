@@ -1,0 +1,65 @@
+{
+ "name": "whiteboard",
+ "seconds": 15.9,
+ "blender": "5.3.1",
+ "size": [
+  1.87,
+  1.153,
+  0.097
+ ],
+ "lowest": 0.923,
+ "triangles": 530,
+ "glb_bytes": 34384,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|f8fafc",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|a5abb3",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|d23a3a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2e9a58",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|3a3f47",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Board",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 530
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.92 m above the ground (y = 0): lower the shapes by 0.92 m if the model stands on the floor.",
+  "Removed 155 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ee0ed40188447eeb73dd7884cbcb3f422d97e986eb2b0a45f976c14d15555a87",
+  "blend": "6ce6fc1f2b37ddd20c323a37aa35c3b86554584dedd302c79e6f2263aacc56a0"
+ }
+}

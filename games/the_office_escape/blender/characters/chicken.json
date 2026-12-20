@@ -1,0 +1,152 @@
+{
+ "name": "chicken",
+ "seconds": 27.0,
+ "blender": "5.3.1",
+ "size": [
+  0.335,
+  0.692,
+  0.533
+ ],
+ "lowest": 0.004,
+ "triangles": 12541,
+ "glb_bytes": 705580,
+ "textures": [],
+ "materials": [
+  {
+   "name": "rubber|fbf7ee|Feather",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|d8342f",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f0a030",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d08a20",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0a0a0c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|c22a36|Tie",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.2,
+    0.0
+   ],
+   "triangles": 5060
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.42,
+    0.07
+   ],
+   "triangles": 3707
+  },
+  {
+   "name": "EyeL",
+   "parent": "Head",
+   "pivot": [
+    0.038,
+    0.572,
+    0.176
+   ],
+   "triangles": 599
+  },
+  {
+   "name": "EyeR",
+   "parent": "Head",
+   "pivot": [
+    -0.038,
+    0.572,
+    0.176
+   ],
+   "triangles": 599
+  },
+  {
+   "name": "Tie",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.42,
+    0.17
+   ],
+   "triangles": 100
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.12,
+    0.37,
+    0.06
+   ],
+   "triangles": 1152
+  },
+  {
+   "name": "LegL",
+   "parent": "Body",
+   "pivot": [
+    0.055,
+    0.19,
+    -0.02
+   ],
+   "triangles": 86
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.12,
+    0.37,
+    0.06
+   ],
+   "triangles": 1152
+  },
+  {
+   "name": "LegR",
+   "parent": "Body",
+   "pivot": [
+    -0.055,
+    0.19,
+    -0.02
+   ],
+   "triangles": 86
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 249 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "8bb59f190496968b133c450e37695a37b3d185e8e5ebc73b05d9174dea1ad821",
+  "blend": "1ed3273ce211873f26b093e680c061f157b9158274ada38b6e1651bc20550918"
+ }
+}

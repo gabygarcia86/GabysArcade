@@ -1,0 +1,114 @@
+{
+ "name": "lever_machine",
+ "seconds": 30.9,
+ "blender": "5.3.1",
+ "size": [
+  1.56,
+  2.216,
+  0.894
+ ],
+ "lowest": 0.0,
+ "triangles": 2796,
+ "glb_bytes": 187764,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|4f6b66",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3f5652",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c9a24a",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|4a4f58",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f6f2e6",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|101214",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|b0703a",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c8ce",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d2342c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f2b62e",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1836
+  },
+  {
+   "name": "Lever0",
+   "parent": null,
+   "pivot": [
+    -0.45,
+    0.62,
+    0.2
+   ],
+   "triangles": 320
+  },
+  {
+   "name": "Lever1",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.62,
+    0.2
+   ],
+   "triangles": 320
+  },
+  {
+   "name": "Lever2",
+   "parent": null,
+   "pivot": [
+    0.45,
+    0.62,
+    0.2
+   ],
+   "triangles": 320
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 291 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "a899d831cd742e20a53b3b5c928886fbabd850acce8fbf8ab79082c87616d57c",
+  "blend": "80be0e1b89d0f8101f04d7357c2112530cf57bec34d445528a46d920d31ef0b5"
+ }
+}

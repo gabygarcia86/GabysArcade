@@ -1,0 +1,56 @@
+{
+ "name": "reception_desk",
+ "seconds": 24.1,
+ "blender": "5.3.1",
+ "size": [
+  2.734,
+  1.06,
+  1.199
+ ],
+ "lowest": 0.0,
+ "triangles": 1392,
+ "glb_bytes": 81060,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|d2a468",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3b3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|eceae4",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2b5f73",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Desk",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1392
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 77 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "cbde6f28f6771f58644b48cb7788c4840c3fc8195665a7041fa2e728c16f44df",
+  "blend": "c9db51f45bd991427e32bf897c01b0f990ab4eb8aefea15da6b955926d38faaa"
+ }
+}

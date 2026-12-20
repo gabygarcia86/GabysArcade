@@ -1,0 +1,49 @@
+{
+ "name": "ice_crystal",
+ "seconds": 26.2,
+ "blender": "5.3.1",
+ "size": [
+  1.308,
+  1.941,
+  0.732
+ ],
+ "lowest": -0.141,
+ "triangles": 142,
+ "glb_bytes": 13320,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|d8f6ff|Ice",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|a6e6ff|Ice",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Ice",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 142
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.14 m below the ground (y = 0): raise the shapes by 0.14 m if the model stands on the floor.",
+  "Removed 2 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "07ba2e51445dbc3b327d4b5315aaef117fb00fe311192a5ce5d655ae417f1334",
+  "blend": "8ff47f8ec5fb76055e7994cad939254a95dfc6d4e44546e2a3998e56eabca17f"
+ }
+}

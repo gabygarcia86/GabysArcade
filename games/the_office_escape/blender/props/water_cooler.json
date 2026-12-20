@@ -1,0 +1,75 @@
+{
+ "name": "water_cooler",
+ "seconds": 25.7,
+ "blender": "5.3.1",
+ "size": [
+  0.32,
+  1.41,
+  0.38
+ ],
+ "lowest": 0.0,
+ "triangles": 1006,
+ "glb_bytes": 66492,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|eef1f3",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|4a4f58",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2b2f36",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3a79d8",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d2342c",
+   "kind": "flat"
+  },
+  {
+   "name": "glass|8fd0f5",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 558
+  },
+  {
+   "name": "Glass",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 448
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of Glass is 1.00 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "Removed 115 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9db1f1c9b8799277e72a64928775511c6150662a54f90e15f975ac6c86cd1d52",
+  "blend": "dd6dc518e96c557bf9d54cf63a7e63087cc5cb216ade4f358bd413678aa4b09e"
+ }
+}

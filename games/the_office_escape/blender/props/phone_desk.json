@@ -1,0 +1,62 @@
+{
+ "name": "phone_desk",
+ "seconds": 26.7,
+ "blender": "5.3.1",
+ "size": [
+  0.22,
+  0.109,
+  0.232
+ ],
+ "lowest": 0.0,
+ "triangles": 2226,
+ "glb_bytes": 120672,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|23272d",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|9fe8b8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|cfd3d8",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1086
+  },
+  {
+   "name": "Handset",
+   "parent": null,
+   "pivot": [
+    -0.075,
+    0.06,
+    0.0
+   ],
+   "triangles": 1140
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 19 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "3e458f115f07cba3fc4b53b10d5d6f430c1c7b44a1b27a965cc5848d241fc793",
+  "blend": "69cf65543d750eaa082d4428c401316b470e945704d317f03e98fbbc3357d165"
+ }
+}

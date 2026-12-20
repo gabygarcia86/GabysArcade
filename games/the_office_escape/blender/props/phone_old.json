@@ -1,0 +1,66 @@
+{
+ "name": "phone_old",
+ "seconds": 27.3,
+ "blender": "5.3.1",
+ "size": [
+  0.297,
+  0.217,
+  0.212
+ ],
+ "lowest": 0.0,
+ "triangles": 3204,
+ "glb_bytes": 194116,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|b3202c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f7f1e4",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d9b45a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a1012",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1552
+  },
+  {
+   "name": "Handset",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.17,
+    0.0
+   ],
+   "triangles": 1652
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 30 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "6af6976ec4309aaf5cdc23228f9cebd58297780c03428e077d3d376ab0e3452c",
+  "blend": "10eb23d3aa2dab587680095d951cece19340b7839060d5f54d4ba5b78f4574c8"
+ }
+}

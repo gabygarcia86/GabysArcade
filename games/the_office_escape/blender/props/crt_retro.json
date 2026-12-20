@@ -1,0 +1,78 @@
+{
+ "name": "crt_retro",
+ "seconds": 31.0,
+ "blender": "5.3.1",
+ "size": [
+  0.6,
+  0.51,
+  0.46
+ ],
+ "lowest": 0.0,
+ "triangles": 1796,
+ "glb_bytes": 107628,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|f1f0ec",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|22345a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|10151e",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e9ecf0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|4a78c8",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|c8463c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0c1016|Screen",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Case",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1688
+  },
+  {
+   "name": "Screen",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 177 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9c1f64107667d736aeca6575ea916875b2f396544548fb482ab9e1b5a50a7bdc",
+  "blend": "b434d1563284b2863bea923775b6e5207b3551970d7e6400b8c23ddda1f04b8e"
+ }
+}

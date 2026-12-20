@@ -1,0 +1,48 @@
+{
+ "name": "partition",
+ "seconds": 29.8,
+ "blender": "5.3.1",
+ "size": [
+  1.565,
+  1.378,
+  0.4
+ ],
+ "lowest": 0.0,
+ "triangles": 548,
+ "glb_bytes": 30296,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|5e7f78|Panel",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|a5abb3",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Panel",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 548
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 50 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "dee8c99b254a2c17a2bacf055b6ec2d37934a5db42dc52e8f6dff5420815452e",
+  "blend": "69c782279d9690c7dd629aea4aa303b681302b7e93d79a0d7423d661dc77b2b7"
+ }
+}

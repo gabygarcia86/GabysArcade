@@ -1,0 +1,91 @@
+{
+ "name": "elevator",
+ "seconds": 28.8,
+ "blender": "5.3.1",
+ "size": [
+  1.85,
+  2.31,
+  0.295
+ ],
+ "lowest": 0.0,
+ "triangles": 1220,
+ "glb_bytes": 70724,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|b9bec6",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|101216",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|cdd2d9",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffb52e",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Frame",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 434
+  },
+  {
+   "name": "DoorR",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 288
+  },
+  {
+   "name": "DoorL",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 286
+  },
+  {
+   "name": "Buttons",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 212
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of Buttons is 1.39 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "Removed 92 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "5a8892f7ec883a3c487e32d1935cad05b83ced6fb43d5b7868063639cf728b78",
+  "blend": "538ebd3d7560978a55946cdfbf6dc013188b78958b967044afb2772b0b6b9177"
+ }
+}

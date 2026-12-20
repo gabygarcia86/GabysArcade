@@ -1,0 +1,62 @@
+{
+ "name": "fan_giant",
+ "seconds": 26.4,
+ "blender": "5.3.1",
+ "size": [
+  2.74,
+  2.87,
+  0.9
+ ],
+ "lowest": 0.0,
+ "triangles": 6659,
+ "glb_bytes": 408092,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|e0a030",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|8a9099",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Cage",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2866
+  },
+  {
+   "name": "Blades",
+   "parent": null,
+   "pivot": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "triangles": 3793
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 54 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "8f5cbb84c201b4b94836bd7cc5807594082b608b0c86ca76c6ac3862277b5892",
+  "blend": "33e8643e6c4c21fa24f2a745a482ed56c68cce21496f2e5df446c1fd51b4f34a"
+ }
+}

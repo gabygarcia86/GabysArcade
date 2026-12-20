@@ -1,0 +1,56 @@
+{
+ "name": "wall_panel",
+ "seconds": 23.5,
+ "blender": "5.3.1",
+ "size": [
+  1.0,
+  2.5,
+  0.055
+ ],
+ "lowest": 0.0,
+ "triangles": 910,
+ "glb_bytes": 51904,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|f4f4f1",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3a3f47",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|1f2f4c",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|35507a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Panel",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 910
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 301 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "6bcca282fa045b75e6fa1270f9bba0ef7fec7c05aac85189dde5c2a6253d0c72",
+  "blend": "c4992630df802ee9b31df871acc434375b2e4a3d165f4fe2787615457e20eff3"
+ }
+}

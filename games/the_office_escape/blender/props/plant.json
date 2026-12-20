@@ -1,0 +1,64 @@
+{
+ "name": "plant",
+ "seconds": 22.5,
+ "blender": "5.3.1",
+ "size": [
+  1.169,
+  1.638,
+  1.253
+ ],
+ "lowest": 0.0,
+ "triangles": 3167,
+ "glb_bytes": 193852,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|e9e4d8|Pot",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|3a281a",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|4f7a3a",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|3f8a45",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|57a252",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|2f7240",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Plant",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3167
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 53 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "d502cc202602c86e80ff8347dccf0b8f7e66fedb6eff9a27901aa606e431d029",
+  "blend": "a5b67748901d0ab05c5848eddb00ce2227b22f228486b8acc8faf7c3ad716904"
+ }
+}

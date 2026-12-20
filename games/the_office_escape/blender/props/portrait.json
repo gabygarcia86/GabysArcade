@@ -1,0 +1,45 @@
+{
+ "name": "portrait",
+ "seconds": 23.1,
+ "blender": "5.3.1",
+ "size": [
+  0.937,
+  1.12,
+  0.083
+ ],
+ "lowest": -0.56,
+ "triangles": 720,
+ "glb_bytes": 48584,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|c79a3e",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Frame",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 720
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.56 m below the ground (y = 0): raise the shapes by 0.56 m if the model stands on the floor.",
+  "Removed 384 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "7525b5264a2829e4bb7017e4b2d25748f5c6fa3c892e5f9d1a98b3c590389b17",
+  "blend": "005b48e99ea06e99b3782631bfd5ab3578b4485f7cfe0f51828fbe1cf291db09"
+ }
+}

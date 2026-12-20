@@ -1,0 +1,42 @@
+{
+ "name": "floor_mat",
+ "seconds": 14.6,
+ "blender": "5.3.1",
+ "size": [
+  1.353,
+  0.008,
+  0.93
+ ],
+ "lowest": 0.001,
+ "triangles": 316,
+ "glb_bytes": 18480,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|3a4440",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Mat",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 316
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [],
+ "sha256": {
+  "glb": "3656a2c0b74f4fab6586f4853b320daca8e7c3995be6ab2621117656d413ca89",
+  "blend": "f151eec2368ef8db76483dfac219ffac31046df067db585fdaeb3e8755fe367b"
+ }
+}
