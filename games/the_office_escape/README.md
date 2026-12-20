@@ -139,7 +139,7 @@ Everything a room can use is listed at the top of [src/world/room.js](src/world/
 
 ### Change a 3D model
 
-The editable Blender files are in `blender/<category>/`, and the Python scripts that build them are in `blender/pipeline/models/`. `blender/pipeline/build_pack.sh` packs them into the five GLB files in `assets/models/`. Models stand on the floor at the origin, face +Z, and use 1 unit for 1 meter. Colors and materials are stored per vertex, so a room full of furniture needs very few draw calls.
+The editable Blender files are in `blender/<category>/`, and the Python scripts that build them are in `blender/pipeline/models/`. `blender/pipeline/build_pack.sh` packs them into the five GLB files in `assets/models/`. The game loads `architecture_v2.glb`, which has the corrected elevator, door and window frames (`elevator_v2.blend`, `door_v2.blend` and `window_v2.blend` in `blender/architecture/`); the script writes `architecture.glb`, so after rebuilding that pack, change its name in `PACKS` in [src/core/assets.js](src/core/assets.js). Models stand on the floor at the origin, face +Z, and use 1 unit for 1 meter. Colors and materials are stored per vertex, so a room full of furniture needs very few draw calls.
 
 ## Tests and developer tools
 

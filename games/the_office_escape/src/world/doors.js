@@ -127,8 +127,8 @@ export class DoorView {
     const label = data.floors[data.nodes[front(data, e)].floor].label;
     const secret = data.nodes[e.b].tpl === "hidden_floor";
     this.sign = this.texture(canvasTexture(128, 64, (g) => this.drawSign(g, secret ? "??" : label)));
-    const m = panel(this.sign, 0.3, 0.14, { glow: 1.4 });
-    m.position.set(0, 2.235, 0.13);
+    const m = panel(this.sign, 0.176, 0.088, { glow: 1.4 }); // in front of the dark plate above the doors
+    m.position.set(0, 2.23, 0.158);
     this.group.add(m);
     this.floorLabel = secret ? "??" : label;
   }

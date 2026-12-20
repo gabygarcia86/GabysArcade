@@ -7,9 +7,9 @@ ME = '9aa0a8'
 
 
 def door():
-    """Opening 1.0 x 2.1 m, wall 0.2 m thick, centered on the wall. Leaf turns about its hinge."""
+    """Opening 1.0 x 2.1 m, wall 0.2 m thick, centered on the wall. Leaf turns about its hinge. Like the elevator and window, no two bars of the frame overlap."""
     f, w, me = m('metal', '4a4f58', 'DoorFrame'), m('wood', 'a8743f', 'Door'), m('metal', 'c3c8ce')
-    P = [rbox(f's{s}', (.08, .24, 2.18), (s * .54, 0, 1.09), r=.008, mat=f) for s in (1, -1)] + [rbox('t', (1.16, .24, .08), (0, 0, 2.14), r=.008, mat=f)]
+    P = [rbox(f's{s}', (.08, .24, 2.18), (s * .54, 0, 1.09), r=.008, mat=f) for s in (1, -1)] + [rbox('t', (1.0, .24, .08), (0, 0, 2.14), r=.008, mat=f)]
     P += [rbox(f'st{s}', (.02, .03, 2.1), (s * .495, .045, 1.05), r=.003, mat=f) for s in (1, -1)] + [rbox('th', (1.0, .2, .012), (0, 0, .006), r=.003, mat=me)]
     part(join('Frame', P), (0, 0, 0))
     leaf = rbox('lf', (.97, .045, 2.07), (0, 0, 1.05), r=.004, mat=w)
@@ -22,9 +22,9 @@ def door():
 
 
 def elevator():
-    """Opening 1.3 x 2.15 m. DoorL and DoorR slide apart along x."""
+    """Opening 1.3 x 2.15 m. DoorL and DoorR slide apart along x. The top bar ends at the posts: overlapping, they flicker."""
     s, d = m('metal', 'b9bec6'), m('metal', '3a3f47')
-    P = [rbox(f's{x}', (.14, .28, 2.3), (x * .72, 0, 1.15), r=.01, mat=s) for x in (1, -1)] + [rbox('t', (1.58, .28, .16), (0, 0, 2.23), r=.01, mat=s), rbox('in', (.36, .02, .1), (0, -.145, 2.23), r=.006, mat=m('plastic', '101216')), rbox('th', (1.3, .24, .014), (0, 0, .007), r=.003, mat=d)]
+    P = [rbox(f's{x}', (.14, .28, 2.31), (x * .72, 0, 1.155), r=.01, mat=s) for x in (1, -1)] + [rbox('t', (1.3, .28, .16), (0, 0, 2.23), r=.01, mat=s), rbox('in', (.36, .02, .1), (0, -.145, 2.23), r=.006, mat=m('plastic', '101216')), rbox('th', (1.3, .24, .014), (0, 0, .007), r=.003, mat=d)]
     part(join('Frame', P), (0, 0, 0))
     for x, n in ((1, 'DoorR'), (-1, 'DoorL')):
         part(join(n, [rbox('l', (.66, .03, 2.14), (x * .33, 0, 1.08), r=.004, mat=s), rbox('g', (.5, .034, 1.7), (x * .33, 0, 1.12), r=.006, mat=m('metal', 'cdd2d9')), rbox('e', (.012, .036, 2.12), (x * .008, 0, 1.08), r=.002, mat=d)]), (0, 0, 0))
@@ -56,7 +56,7 @@ def stairs():
 def window():
     """1.6 x 1.4 m window with blinds and a painted skyline glow behind. Origin at the sill center."""
     f, b = m('plastic', 'eef0f0'), m('plastic', 'f7f6f2')
-    P = [rbox(f'v{x}', (.06, .1, 1.5), (x * .8, -.03, .75), r=.008, mat=f) for x in (1, -1, 0)] + [rbox(f'h{z}', (1.66, .1, .06), (0, -.03, z), r=.008, mat=f) for z in (.03, 1.47)] + [rbox('sl', (1.8, .2, .04), (0, -.08, -.01), r=.01, mat=f), rbox('hd', (1.6, .07, .07), (0, -.09, 1.45), r=.01, mat=b)]
+    P = [rbox(f'v{x}', (.06, .1, 1.38), (x * .8, -.03, .75), r=.008, mat=f) for x in (1, -1, 0)] + [rbox(f'h{z}', (1.66, .1, .06), (0, -.03, z), r=.008, mat=f) for z in (.03, 1.47)] + [rbox('sl', (1.8, .2, .04), (0, -.08, -.01), r=.01, mat=f), rbox('hd', (1.6, .07, .07), (0, -.09, 1.45), r=.01, mat=b)]
     P += [rbox(f'b{i}', (1.54, .05, .003), (0, -.09, 1.38 - i * .052), (32, 0, 0), r=.001, mat=b) for i in range(15)] + [cylinder(f'c{x}', .0025, .8, (x * .6, -.09, 1.02), sides=4, mat=b) for x in (1, -1)]
     part(join('Window', P), (0, 0, 0))
     part(box('Sky', (1.56, .01, 1.42), (0, .0, .75), bevel=0, mat=m('glow', 'bfe0ff', 'Sky')), (0, 0, 0))

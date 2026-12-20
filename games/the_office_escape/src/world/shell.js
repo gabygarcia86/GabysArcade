@@ -78,6 +78,9 @@ class Quads {
   }
 }
 
+/** The hole in the wall is this much larger than the door, so its edge hides behind the frame. Level with it, the two flicker. */
+const TUCK = 0.03;
+
 /**
  * spec      { plan, h, floor, wall, ceil, skirt }
  * openings  [{ axis, at, u, y, w, h }]
@@ -209,15 +212,15 @@ export function buildShell(spec, openings, env) {
   const bands = [{ y0: 0, y1: h, color: new THREE.Color(1, 1, 1) }, ...(wall.bands || []).map((b) => ({ y0: b.y0, y1: b.y1, color: new THREE.Color(b.color) }))];
   segs.forEach((s, n) => {
     const holes = openings.filter((o) => o.axis === s.axis && Math.abs(o.at - s.at) < 0.02 && o.u > s.a && o.u < s.b);
-    const us = [...new Set([s.a, s.b, ...holes.flatMap((o) => [o.u - o.w / 2, o.u + o.w / 2])])].sort((a, b) => a - b);
-    const ys = [...new Set([0, h, ...holes.flatMap((o) => [o.y, o.y + o.h]), ...bands.flatMap((b) => [b.y0, b.y1])])].filter((y) => y >= 0 && y <= h).sort((a, b) => a - b);
+    const us = [...new Set([s.a, s.b, ...holes.flatMap((o) => [o.u - o.w / 2 - TUCK, o.u + o.w / 2 + TUCK])])].sort((a, b) => a - b);
+    const ys = [...new Set([0, h, ...holes.flatMap((o) => [o.y, o.y + o.h + TUCK]), ...bands.flatMap((b) => [b.y0, b.y1])])].filter((y) => y >= 0 && y <= h).sort((a, b) => a - b);
     const point = (u, y) => (s.axis === "x" ? [u, y, s.at] : [s.at, y, u]);
     const normal = s.axis === "x" ? [0, 0, s.sign] : [s.sign, 0, 0];
     // counter-clockwise seen from inside
     const flip = s.axis === "x" ? s.sign < 0 : s.sign > 0;
     for (let i = 0; i < us.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
       const um = (us[i] + us[i + 1]) / 2, ym = (ys[j] + ys[j + 1]) / 2;
-      if (holes.some((o) => Math.abs(um - o.u) < o.w / 2 && ym > o.y && ym < o.y + o.h)) continue;
+      if (holes.some((o) => Math.abs(um - o.u) < o.w / 2 + TUCK && ym > o.y && ym < o.y + o.h + TUCK)) continue;
       const color = bands.filter((b) => ym > b.y0 && ym < b.y1).pop().color;
       const [a, b] = flip ? [us[i + 1], us[i]] : [us[i], us[i + 1]];
       const c = [[a, ys[j]], [b, ys[j]], [b, ys[j + 1]], [a, ys[j + 1]]];
