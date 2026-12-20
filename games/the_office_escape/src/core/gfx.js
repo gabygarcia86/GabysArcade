@@ -63,6 +63,14 @@ export class Gfx {
       const ao = new GTAOPass(this.scene, this.camera, 4, 4);
       ao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.4, thickness: 1, scale: 1.1, samples: 12 });
       ao.blendIntensity = 0.8;
+      // see-through things (glows, particles, light beams, glass) must not count as solid, or their
+      // invisible squares cast shadows. The pass itself only leaves out points and lines.
+      const hide = ao._overrideVisibility.bind(ao);
+      ao._overrideVisibility = () => {
+        hide();
+        this.scene.traverseVisible((o) => { if (o.isSprite || (o.isMesh && (Array.isArray(o.material) ? o.material[0] : o.material)?.transparent)) ao._visibilityCache.push(o); });
+        for (const o of ao._visibilityCache) o.visible = false; // the pass shows them again itself
+      };
       this.composer.addPass(ao);
     }
     if (q.bloom) this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.25));
