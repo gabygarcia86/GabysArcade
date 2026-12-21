@@ -13,6 +13,7 @@ import { GameManager } from "./gameManager.js";
 import { GAMES, byId } from "./registry.js";
 import { warmIcons } from "./icons.js";
 import { setupKeyboardView } from "./keyboardView.js";
+import { setupLogoEasterEgg } from "./easterEgg.js";
 import { BOOT_STEPS } from "./messages.js";
 import { TAU, spinner, ringSpinner, hourglass, progressBar, circle, rand, pick } from "./draw.js";
 
@@ -38,6 +39,7 @@ async function boot() {
   audio.setVolumes(save.settings);
   setupFullscreen();
   setupKeyboardView(".screen");
+  setupLogoEasterEgg({ logo: $("menu-title"), audio, settings: save.settings });
   startBackground();
   window.__nlBooted = true;
 
