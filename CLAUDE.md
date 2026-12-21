@@ -141,6 +141,19 @@ Applies to every field a player types in: leaderboard name, profile, sign-in, ma
 - `games/now_loading/js/keyboardView.js` is a working example. Copy it into the game's own folder and adapt it.
 - When you change any screen with a text field in an existing game that doesn't do this, fix it as part of that work.
 
+### 5.7 Customizable touch controls
+
+Every game with on-screen touch controls lets the player move each control and change its size from the settings menu.
+
+- **Settings → Touch** has: a **button size** slider for all controls, a **button transparency** slider, an **Edit touch layout** button and a **Restore default layout** button.
+- **Layout editor:** shows every control (joystick and each button, including ones normally hidden) over the game screen. The player drags any control anywhere, and tapping one selects it. A small bar shows the selected control with **−** and **+** to resize just that one (about 60–180%), plus **Defaults**, **Cancel** and **Save**.
+- While editing, the controls don't send input to the game, and the game stays paused.
+- Store positions as a share of the screen (`x` and `y` from 0 to 1), not pixels, so the layout survives rotation and different phones. Reapply it on `resize`.
+- Keep controls on screen and clear of the top-right pause, mute and full screen buttons (5.3): clamp where a control can be dropped. Even at the smallest size, every button stays at least 44 × 44 CSS pixels (5.1).
+- **Cancel** discards the changes, **Save** writes positions and sizes to `localStorage` with the game's other settings, and **Restore default layout** puts everything back. When loading, fall back to the default for any missing or invalid position and clamp sizes to the allowed range.
+- `games/spidey_web_warriors/` is a working example: `js/mobileControls.js` (dragging, per-button resize, storage as screen fractions), `js/controlCustomization.js` (save, cancel, reset) and `js/menus.js` (the Touch tab and the editor bar).
+- Mention the editor in the game's README under controls.
+
 ---
 
 ## 6. Online multiplayer games
@@ -333,6 +346,7 @@ Use it for voxel-style or sprite-stacked models: flat pixel slices piled up so t
 - Headless WebGL runs slower than real time, so wait on game state (for example, `phase === "play"`) instead of fixed delays.
 - Test at a phone-sized viewport as well as desktop.
 - For every text field, test at 320 and 360 px wide and in phone landscape: focus the field and check that it's in the top part of the screen and that nothing overflows its box. Headless Chrome has no on-screen keyboard, so check the position both with no keyboard reported and with a simulated smaller `visualViewport`, and ask the user to confirm on a real phone.
+- For the touch layout editor (5.7), drag and resize a control, save, reload the page and rotate the screen: the layout must come back the same, and Cancel and Restore default layout must work.
 - Report test results honestly. If something couldn't be tested (real touch devices, audio, fullscreen, the live Supabase database), say so.
 
 ---
