@@ -460,6 +460,11 @@ const P = {
     for (let i = 0; i < 6; i++) circle(c, 64, 64, 10 + i * 9, null, `rgba(199,125,255,${1 - i * 0.15})`, 3);
     text(c, "∞", 64, 66, { size: 30, color: "#fff" });
   },
+  // secret game 51: the most generic loading icon possible
+  "just-loading": (c) => {
+    spinner(c, 64, 50, 24, 0, { color: "#d4d8de", angle: 0.4 });
+    progressBar(c, 24, 88, 80, 8, 0.35, { fill: "#d4d8de", track: "rgba(255,255,255,0.15)" });
+  },
 };
 
 export function iconURL(meta) {

@@ -3,6 +3,8 @@
  *   nowLoading.save      per-game results, statistics, the Play All run in progress
  *   nowLoading.settings  volume, motion, shake, quality and control options
  */
+import { GAMES, SECRET_GAME } from "./registry.js";
+
 const SAVE_KEY = "nowLoading.save";
 const SETTINGS_KEY = "nowLoading.settings";
 
@@ -19,6 +21,7 @@ export const DEFAULT_SETTINGS = {
   touchControls: "auto", // auto | always | never
   showGuide: true,
   haptics: true,
+  goldBars: true, // golden loading bars, only once the prize is unlocked (secret game 51)
 };
 
 function freshSave() {
@@ -112,8 +115,21 @@ export class SaveManager {
     this.data.stats.playtime += seconds;
   }
 
+  /** How many of the 50 main games are completed. The secret game 51 doesn't count. */
   completedCount() {
-    return Object.values(this.data.games).filter((g) => g.wins > 0).length;
+    return GAMES.filter((g) => this.data.games[g.id]?.wins > 0).length;
+  }
+  /** Games with at least one perfect run, out of the 50 main games. */
+  perfectCount() {
+    return GAMES.filter((g) => this.data.games[g.id]?.perfect > 0).length;
+  }
+  /** The secret game 51 appears once every main game is completed. */
+  secretUnlocked() {
+    return this.completedCount() >= GAMES.length;
+  }
+  /** Beating the secret game 51 unlocks the prize: golden loading bars and the creator's note. */
+  prizeUnlocked() {
+    return this.game(SECRET_GAME.id).wins > 0;
   }
 
   reset() {

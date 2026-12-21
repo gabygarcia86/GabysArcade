@@ -480,6 +480,23 @@
 .results-card.lose h2 {
   color: var(--red);
 }
+/* Secret game 51: only the title and the buttons. */
+.results-card.plain .res-kicker,
+.results-card.plain .res-msg,
+.results-card.plain .res-main,
+.results-card.plain .res-lines,
+.results-card.plain .res-run,
+.results-card.plain .res-submit {
+  display: none;
+}
+.results-card.plain h2 {
+  margin: 18px 0 26px;
+  color: var(--text, #fff);
+  text-shadow: none;
+}
+.results-card.plain .res-actions {
+  justify-content: center;
+}
 .res-msg {
   color: var(--muted);
   margin: 6px 0 12px;
@@ -583,4 +600,54 @@
 }
 .res-actions {
   justify-content: center;
+}
+/* ------------------------------------------------------------------ prize (secret game 51) */
+#scr-prize.active {
+  display: flex;
+}
+.prize-card h2 {
+  color: #ffd700;
+  text-shadow: 0 0 22px rgba(255, 215, 0, 0.45);
+}
+.prize-demo {
+  width: min(360px, 90%);
+  height: 18px;
+  margin: 6px auto 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.prize-demo i {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.creator-note {
+  text-align: left;
+  margin: 16px 0 6px;
+  padding: 14px 16px;
+  border-left: 3px solid #ffd700;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.panel.creator-note {
+  margin-top: 16px;
+  border-radius: 18px;
+}
+.creator-note h3 {
+  margin: 0 0 8px;
+  color: #ffd700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.creator-note p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.creator-note .sig {
+  margin: 0;
+  text-align: right;
+  font-style: italic;
+  color: var(--muted);
 }

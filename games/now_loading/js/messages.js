@@ -52,3 +52,17 @@ export const GAME_OVER_LINES = [
 ];
 
 export const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// The thank-you note on the prize screen after the secret game 51 (also shown in Credits
+// once unlocked). Each string is one paragraph; edit freely.
+export const CREATOR_NOTE = {
+  title: "A note from Gaby",
+  paragraphs: [
+    "You did it. All 50 games, and then five whole minutes of absolutely nothing.",
+    "Honestly, I didn't think anyone would make it this far. Most people close the tab at the first spinner. You sat through every one of them, on purpose, for fun.",
+    "Thank you for playing every single game, and for your patience, which is clearly unlimited.",
+    "The golden loading bars are a small thank-you. Wear them proudly.",
+    "And remember friends... keep on loading!",
+  ],
+  signature: "— Gaby",
+};

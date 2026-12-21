@@ -476,7 +476,37 @@ export class GameManager {
     const r = this.run || this.newRun("single");
     const res = scoreResult(g, meta, this.runLevel());
     const seconds = this.playSeconds;
+    const wasUnlocked = this.save.secretUnlocked();
     const { newBest } = this.save.recordGame(meta.id, { won: g.won, score: res.total, perfect: res.perfect, seconds });
+    if (meta.secret) {
+      // Secret game 51: no score, no leaderboard. Just this, then the prize.
+      this.ui.syncSettings(); // golden loading bars switch on now
+      const thanks = {
+        meta,
+        won: true,
+        plain: true,
+        title: "Thanks for playing?",
+        kicker: "",
+        msg: "",
+        total: 0,
+        actions: [
+          { label: "🎁 Your prize", cls: "glow", fn: () => this.showPrize() },
+          { label: "Main menu", cls: "ghost", fn: () => this.exitToMenu() },
+        ],
+      };
+      this.transitions.run("fade", () => {
+        this.destroyGame();
+        this.stopLoop();
+        this.ui.countdown("");
+        this.ui.renderResults(thanks);
+        this.ui.show("results");
+        this.resultsMusic(true);
+      });
+      return;
+    }
+    if (!wasUnlocked && this.save.secretUnlocked()) {
+      setTimeout(() => this.ui.toast("All 50 loaded. Something new appeared at the end of Mini-Games..."), 1600);
+    }
     this.recent.push(meta.id);
     if (this.recent.length > 20) this.recent.shift();
     r.played++;
@@ -565,6 +595,16 @@ export class GameManager {
       this.ui.renderResults(base);
       this.ui.show("results");
       this.resultsMusic(g.won);
+    });
+  }
+
+  /** The prize screen after the secret game 51: golden loading bars and the creator's note. */
+  showPrize() {
+    this.transitions.run("fade", () => {
+      this.ui.syncSettings();
+      this.ui.renderPrize();
+      this.ui.show("prize");
+      this.audio.sfx("bigwin");
     });
   }
 

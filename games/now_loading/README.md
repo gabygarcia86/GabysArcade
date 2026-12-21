@@ -112,7 +112,7 @@ harder). To use your own tracks or sound effects, see [`assets/audio/README.md`]
 | `js/gameManager.js` | Modes, the game lifecycle, the main loop, results and runs |
 | `js/uiManager.js` | Screen switching, the game grid, HUD, intro and results screens, leaderboard views |
 | `js/miniGame.js` | The base class every mini-game extends |
-| `js/minigames/*.js` | The 50 games, 5 per file by category, loaded only when needed |
+| `js/minigames/*.js` | The 50 games, 5 per file by category, loaded only when needed. `secretGames.js` holds the secret game 51 |
 | `js/inputManager.js` | Mouse, touch, keyboard and on-screen controls, all turned into the same events |
 | `js/audioManager.js`, `js/audioConfig.js` | Synthesized sound effects, the generated music, custom audio |
 | `js/saveManager.js`, `js/scoreManager.js` | Saves, statistics and score calculation |
@@ -144,3 +144,27 @@ Everything is stored in the browser's localStorage:
 | 36–40 | Perfect Timing, Loading Rhythm, Click the Spinner, Buffer Blitz, Quick Connect | Reaction |
 | 41–45 | Loading Logic, Data Sorter, Memory Buffer, File Transfer, Repair the Bar | Puzzle |
 | 46–50 | The 100% Boss, The Spinner King, Final Download, Loading Screen Simulator, The Endless Loading Screen | Boss |
+
+### Secret game 51: Loading
+
+When all 50 games are marked done, a 51st card, **#51 Loading**, appears at the end of
+**Mini-Games**. The player gets a hint the moment they finish their 50th game. It's a plain,
+generic loading screen: a spinner, "Loading...", a bar and a percentage. Nothing happens and
+there's nothing to do. It takes exactly 5 minutes on the real clock (pausing or switching tabs
+stops it), and then a screen says **"Thanks for playing?"**.
+
+Its **🎁 Your prize** button opens the prize screen:
+
+- **Golden loading bars.** The arcade's own bars turn shiny gold: the bar in the top bar
+  during every game, the boot bar, the run and statistics bars, and game 51's own bar. A small
+  gold spinner appears next to the menu logo. Bars drawn inside the mini-games keep their colors,
+  because many of them use color as a warning. Players can switch it off in **Settings →
+  Golden loading bars**, which only appears once it's unlocked. Reset progress takes it away.
+- **A thank-you note from the creator**, which can be read again at the bottom of **Credits**.
+  Edit its text in `CREATOR_NOTE` in `js/messages.js`.
+
+Game 51 doesn't count toward the 50 completed, has no score or leaderboard, and is never picked by
+Play All, Random, Challenge or Endless. Its code is in `js/minigames/secretGames.js`. The length
+is `LOADING_SECONDS` at the top of that file, and its entry is `SECRET_GAME` in `js/registry.js`.
+
+## TODO
