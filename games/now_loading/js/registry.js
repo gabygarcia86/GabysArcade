@@ -42,7 +42,7 @@ export const GAMES = [
     id: "bar-balancer", n: 2, name: "BAR BALANCER", cat: "progress", diff: 2, mod: "progressGames", cls: "BarBalancer",
     desc: "Keep the wobbly indicator inside a safe zone that refuses to sit still.",
     intro: "The progress bar only loads while you hold it steady. It is very windy in here.",
-    goal: "Keep the indicator inside the green zone to fill the bar. Outside the zone it drains.",
+    goal: "Keep the indicator inside the green zone to fill the bar. Outside the zone it pauses.",
     ctl: { mouse: "Move the mouse left and right to pull the indicator.", keys: "Hold ← → or A D to push it.", touch: "Drag left and right to pull the indicator." },
     pad: "none", trans: "fade", music: { style: "lofi" }, colors: ["#f4f1ea", "#c9c2b3"],
   },
