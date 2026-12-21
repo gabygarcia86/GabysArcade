@@ -480,6 +480,23 @@
 .results-card.lose h2 {
   color: var(--red);
 }
+/* Secret game 51: only the title and the buttons. */
+.results-card.plain .res-kicker,
+.results-card.plain .res-msg,
+.results-card.plain .res-main,
+.results-card.plain .res-lines,
+.results-card.plain .res-run,
+.results-card.plain .res-submit {
+  display: none;
+}
+.results-card.plain h2 {
+  margin: 18px 0 26px;
+  color: var(--text, #fff);
+  text-shadow: none;
+}
+.results-card.plain .res-actions {
+  justify-content: center;
+}
 .res-msg {
   color: var(--muted);
   margin: 6px 0 12px;
@@ -583,4 +600,180 @@
 }
 .res-actions {
   justify-content: center;
+}
+/* ------------------------------------------------------------------ prize (secret game 51) */
+#scr-prize.active {
+  display: flex;
+}
+.prize-card h2 {
+  color: #ffd700;
+  text-shadow: 0 0 22px rgba(255, 215, 0, 0.45);
+}
+.prize-demo {
+  width: min(360px, 90%);
+  height: 18px;
+  margin: 6px auto 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.prize-demo i {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.creator-note {
+  text-align: left;
+  margin: 16px 0 6px;
+  padding: 14px 16px;
+  border-left: 3px solid #ffd700;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.panel.creator-note {
+  margin-top: 16px;
+  border-radius: 18px;
+}
+.creator-note h3 {
+  margin: 0 0 8px;
+  color: #ffd700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.creator-note p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.creator-note .sig {
+  margin: 0;
+  text-align: right;
+  font-style: italic;
+  color: var(--muted);
+}
+/* ------------------------------------------------------------------ logo easter egg */
+/* Click or tap the NOW LOADING logo on the main menu (js/easterEgg.js). */
+.logo-egg {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.logo-letter {
+  display: inline-block;
+}
+.logo-egg.dancing {
+  animation: logo-squash 1.1s ease;
+}
+.logo-egg.dancing .logo-letter {
+  animation: letter-dance 0.95s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+.logo-egg.dancing .logo-dots i {
+  animation: letter-dance 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 0.45s both, dot-bounce 1.2s 1.25s infinite ease-in-out;
+}
+@keyframes logo-squash {
+  0% {
+    transform: none;
+  }
+  10% {
+    transform: scale(1.08, 0.84);
+  }
+  26% {
+    transform: scale(0.95, 1.08) translateY(-6px);
+  }
+  45% {
+    transform: rotate(-2.5deg);
+  }
+  65% {
+    transform: rotate(2deg);
+  }
+  82% {
+    transform: rotate(-1deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes letter-dance {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: translateY(-0.38em) rotate(-14deg) scale(1.12, 0.9);
+  }
+  36% {
+    transform: translateY(0.06em) rotate(11deg) scale(0.95, 0.82);
+  }
+  55% {
+    transform: translateY(-0.22em) rotate(-7deg);
+  }
+  75% {
+    transform: translateY(0) rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.reduce-motion .logo-egg.dancing {
+  animation: none;
+}
+.reduce-motion .logo-egg.dancing .logo-letter {
+  animation: letter-nudge 0.5s ease both;
+  animation-delay: calc(var(--i) * 25ms);
+}
+.reduce-motion .logo-egg.dancing .logo-dots i {
+  animation: none;
+}
+@keyframes letter-nudge {
+  50% {
+    transform: translateY(-0.08em);
+  }
+}
+.fart-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fart-fx i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, rgba(226, 255, 140, 0.95), rgba(156, 214, 70, 0.75) 40%, rgba(120, 190, 50, 0.35) 58%, rgba(110, 180, 40, 0) 72%);
+  filter: blur(1.5px);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+  animation-name: fart-puff;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+@keyframes fart-puff {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.7) rotate(var(--rot));
+  }
+}
+.fart-fx b {
+  position: absolute;
+  color: #b9cc5c;
+  font-size: 28px;
+  font-weight: 800;
+  opacity: 0;
+  transform: translate(-50%, 0) rotate(90deg);
+  animation: stink-rise 1.4s ease-out forwards;
+}
+@keyframes stink-rise {
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -70px) rotate(90deg);
+  }
 }

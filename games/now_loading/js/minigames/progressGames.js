@@ -284,8 +284,7 @@ export class BarBalancer extends MiniGame {
       this.v = -Math.abs(this.v) * 0.4;
       this.sfx("land");
     }
-    // the safe zone drifts and shrinks
-    this.zoneW = Math.max(0.1, 0.26 - this.t * 0.0028 * this.level);
+    // the safe zone drifts but keeps its size
     this.zone = clamp(0.5 + Math.sin(this.t * 0.55) * 0.28 + Math.sin(this.t * 1.31 + 1) * 0.1, this.zoneW / 2 + 0.02, 1 - this.zoneW / 2 - 0.02);
     const inside = Math.abs(this.ball - this.zone) < this.zoneW / 2;
     if (inside !== this.inside) {
@@ -293,11 +292,12 @@ export class BarBalancer extends MiniGame {
       if (inside) this.sfx("blip", { pitch: 1.2 });
       else this.sfx("warn", { vol: 0.5 });
     }
+    // fills while the ball is in the zone and holds its level outside it (no draining)
     if (inside) {
-      this.fill += dt * 0.042;
-      this.add(dt * 40);
+      this.fill += dt * 0.126;
+      this.add(dt * 120); // 3x the rate, so the level is worth the same now that it is 3x shorter
       this.hits += dt;
-    } else this.fill = Math.max(0, this.fill - dt * 0.03);
+    }
     this.attempts += dt;
     this.progress = this.fill;
     this.tempo(inside ? 1 : 0.85);

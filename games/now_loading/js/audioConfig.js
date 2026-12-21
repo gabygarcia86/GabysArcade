@@ -30,5 +30,6 @@ export const AUDIO_CONFIG = {
     countdown: null, // 3, 2, 1
     go: null, //        "GO!"
     error: null, //     Mistakes
+    fart: null, //      The secret one: tap the NOW LOADING logo on the main menu
   },
 };

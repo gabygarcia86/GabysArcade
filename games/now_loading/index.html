@@ -59,7 +59,7 @@
     <section id="scr-menu" class="screen" aria-labelledby="menu-title">
       <div class="menu-wrap">
         <header class="menu-head">
-          <h1 id="menu-title" class="logo small"><span class="logo-now">NOW</span> <span class="logo-loading">LOADING</span><span class="logo-dots"><i>.</i><i>.</i><i>.</i></span></h1>
+          <h1 id="menu-title" class="logo small"><span class="logo-now">NOW</span> <span class="logo-loading">LOADING</span><span class="logo-dots"><i>.</i><i>.</i><i>.</i></span><span class="gold-spinner" aria-hidden="true"></span></h1>
           <p class="tagline">50 Games. 50 Ways to Wait.</p>
           <p id="menu-quip" class="quip" aria-live="polite"></p>
         </header>
@@ -135,6 +135,7 @@
             <select data-set="touchControls"><option value="auto">Automatic</option><option value="always">Always show</option><option value="never">Never show</option></select></label>
           <label class="row"><span>Show controls before each game</span><input type="checkbox" data-set="showGuide"></label>
           <div class="row"><span>Full screen</span><button class="btn small" data-action="fullscreen" type="button">⛶ Toggle</button></div>
+          <label class="row" id="gold-row" hidden><span>Golden loading bars <small>Your prize for game 51</small></span><input type="checkbox" data-set="goldBars"></label>
           <h3>Progress</h3>
           <div class="row"><span>Erase all scores and statistics</span><button class="btn small danger" data-action="reset" type="button">Reset progress</button></div>
         </div>
@@ -174,6 +175,7 @@
           </dl>
           <p class="fine">No loading screens were skipped in the making of this game.</p>
         </div>
+        <div id="credits-note" class="panel creator-note" hidden></div>
       </div>
     </section>
 
@@ -256,6 +258,18 @@
         <ul id="pause-ctl" class="pause-ctl" hidden></ul>
       </div>
     </div>
+
+    <!-- ============================================================ prize (after secret game 51) -->
+    <section id="scr-prize" class="screen" aria-labelledby="prize-title">
+      <div class="results-card prize-card">
+        <p class="res-kicker">Prize unlocked</p>
+        <h2 id="prize-title">Golden Loading Bars</h2>
+        <div class="prize-demo" aria-hidden="true"><i></i></div>
+        <p class="res-msg">The loading bar at the top of every game is now gold, and so are the arcade's other bars. You can switch it off in Settings.</p>
+        <div id="prize-note" class="creator-note"></div>
+        <div class="res-actions"><button class="btn glow" data-action="prize-done" type="button">Main menu</button></div>
+      </div>
+    </section>
 
     <!-- ============================================================ results -->
     <section id="scr-results" class="screen" aria-labelledby="res-title">

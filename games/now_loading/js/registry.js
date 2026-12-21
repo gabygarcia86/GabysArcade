@@ -2,7 +2,7 @@
  * The list of all 50 mini-games. This is only data: the code for each game lives in
  * js/minigames/<mod>.js and is loaded the first time someone plays it.
  *
- *   id       unique key (saves, custom music)      n      number 1-50
+ *   id       unique key (saves, custom music)      n      number 1-50 (51 is the secret game, below)
  *   cat      category id (see CATEGORIES)          diff   difficulty 1-5
  *   mod/cls  module file and class name            desc   card text
  *   intro    the funny intro line                  goal   the objective
@@ -42,7 +42,7 @@ export const GAMES = [
     id: "bar-balancer", n: 2, name: "BAR BALANCER", cat: "progress", diff: 2, mod: "progressGames", cls: "BarBalancer",
     desc: "Keep the wobbly indicator inside a safe zone that refuses to sit still.",
     intro: "The progress bar only loads while you hold it steady. It is very windy in here.",
-    goal: "Keep the indicator inside the green zone to fill the bar. Outside the zone it drains.",
+    goal: "Keep the indicator inside the green zone to fill the bar. Outside the zone it pauses.",
     ctl: { mouse: "Move the mouse left and right to pull the indicator.", keys: "Hold ← → or A D to push it.", touch: "Drag left and right to pull the indicator." },
     pad: "none", trans: "fade", music: { style: "lofi" }, colors: ["#f4f1ea", "#c9c2b3"],
   },
@@ -441,5 +441,22 @@ export const GAMES = [
   },
 ];
 
-export const byId = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+// The secret game 51. It is not in GAMES, so Play All, Random, Challenge, Endless and the
+// leaderboards never pick it. It shows up at the end of the Mini-Games grid once all 50
+// games in GAMES are completed (see UIManager.renderGrid).
+export const SECRET_CATEGORY = { name: "Secret", short: "Secret", color: "#aeb4bc" };
+
+export const SECRET_GAME = {
+  id: "just-loading", n: 51, name: "LOADING", cat: "secret", secret: true, diff: 1, mod: "secretGames", cls: "JustLoading",
+  desc: "Loading...",
+  intro: "Please wait.",
+  goal: "Wait for it to load. That's it. It takes 5 minutes.",
+  ctl: { mouse: "None. Just wait.", keys: "None. Just wait.", touch: "None. Just wait." },
+  pad: "none", trans: "fade", music: { style: "os", bpm: 72 }, colors: ["#2a2e35", "#50565f"],
+};
+
+/** The category of any game, including the secret one. */
+export const catOf = (g) => CATEGORIES[g.cat] || SECRET_CATEGORY;
+
+export const byId = Object.fromEntries([...GAMES, SECRET_GAME].map((g) => [g.id, g]));
 export const byNum = (n) => GAMES[n - 1];

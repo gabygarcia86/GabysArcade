@@ -329,6 +329,52 @@ export class AudioManager {
     o.start(t);
     o.stop(t + dur + 0.02);
   }
+  /** A synthesized fart: a low buzzy tone with a wobbling pitch and volume, through a muffled
+   *  filter, plus a breath of noise. Length and pitch are random, so every one is different. */
+  fart(t, out, p = 1, v = 1) {
+    const ac = this.ac;
+    const dur = 0.45 + Math.random() * 0.6;
+    const base = (62 + Math.random() * 42) * p;
+    const end = t + dur;
+    const o = ac.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(base * 1.3, t);
+    o.frequency.exponentialRampToValueAtTime(base, t + dur * 0.25);
+    o.frequency.exponentialRampToValueAtTime(base * (Math.random() < 0.3 ? 1.6 : 0.65), end); // sometimes it squeaks up at the end
+    // flutter: a fast wobble on both pitch and volume
+    const lfo = ac.createOscillator();
+    lfo.frequency.setValueAtTime(16 + Math.random() * 14, t);
+    lfo.frequency.linearRampToValueAtTime(7 + Math.random() * 5, end);
+    const pitchWobble = ac.createGain();
+    pitchWobble.gain.value = base * 0.3;
+    lfo.connect(pitchWobble);
+    pitchWobble.connect(o.frequency);
+    const trem = ac.createGain();
+    trem.gain.value = 0.6;
+    const tremDepth = ac.createGain();
+    tremDepth.gain.value = 0.4;
+    lfo.connect(tremDepth);
+    tremDepth.connect(trem.gain);
+    const lp = ac.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.Q.value = 5;
+    lp.frequency.setValueAtTime(650, t);
+    lp.frequency.exponentialRampToValueAtTime(260, end);
+    const env = ac.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.5 * v, t + 0.025);
+    env.gain.setValueAtTime(0.45 * v, end - dur * 0.35);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(lp);
+    lp.connect(trem);
+    trem.connect(env);
+    env.connect(out);
+    o.start(t);
+    lfo.start(t);
+    o.stop(end + 0.05);
+    lfo.stop(end + 0.05);
+    this.noiseHit(t, out, dur * 0.85, 0.06 * v, "lowpass", 380, 1.2);
+  }
   arp(t, out, notes, step, type = "square", vol = 0.15, dur) {
     notes.forEach((n, i) => this.note(t + i * step, out, mtof(n), dur || step * 1.6, type, vol));
   }
@@ -460,6 +506,9 @@ export class AudioManager {
         break;
       case "spin":
         this.note(t, out, 220 * p, 0.05, "triangle", 0.15 * v);
+        break;
+      case "fart": // the main menu logo easter egg
+        this.fart(t, out, p, v);
         break;
       case "boing":
         this.sweep(t, out, 180 * p, 520 * p, 0.12, "sine", 0.3 * v);

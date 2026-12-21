@@ -2,10 +2,10 @@
  * Everything in the DOM: screens, the game grid with search/filter/sort, settings, statistics,
  * the leaderboard, the intro card with its device-specific control guide, the HUD and results.
  */
-import { GAMES, CATEGORIES, byId } from "./registry.js";
+import { GAMES, CATEGORIES, SECRET_GAME, byId, catOf } from "./registry.js";
 import { iconURL } from "./icons.js";
 import { fmt, formatLong } from "./scoreManager.js";
-import { QUIPS, PAUSE_QUIPS, pickOne } from "./messages.js";
+import { QUIPS, PAUSE_QUIPS, CREATOR_NOTE, pickOne } from "./messages.js";
 import * as LB from "./leaderboard.js";
 
 const $ = (id) => document.getElementById(id);
@@ -144,6 +144,13 @@ export class UIManager {
     else if (sort === "diff-desc") list.sort((a, b) => b.diff - a.diff || a.n - b.n);
     else if (sort === "best") list.sort((a, b) => best(b) - best(a) || a.n - b.n);
     else list.sort((a, b) => a.n - b.n);
+    // the secret game 51 appears last, once all 50 are done (hidden when a category is picked)
+    if (this.save.secretUnlocked() && !cat) {
+      const s = SECRET_GAME;
+      const rec = this.save.game(s.id);
+      const match = !q || `${s.name} ${s.desc} secret`.toLowerCase().includes(q) || String(s.n) === q;
+      if (match && !(status === "done" && !rec.wins) && !(status === "todo" && rec.wins)) list.push(s);
+    }
     const grid = $("game-grid");
     grid.innerHTML = list.map((g) => this.cardHTML(g)).join("");
     $("grid-empty").hidden = list.length > 0;
@@ -152,7 +159,7 @@ export class UIManager {
 
   cardHTML(g) {
     const rec = this.save.game(g.id);
-    const c = CATEGORIES[g.cat];
+    const c = catOf(g);
     const diff = "●".repeat(g.diff) + `<span>${"●".repeat(5 - g.diff)}</span>`;
     const done = rec.wins ? `<span class="c-done${rec.perfect ? " perfect" : ""}">${rec.perfect ? "★ PERFECT" : "✓ DONE"}</span>` : "";
     return `<button class="card" role="listitem" type="button" data-id="${g.id}" style="--cat:${c.color}" aria-label="${esc(`${g.n}. ${g.name}. ${c.name}. Difficulty ${g.diff} of 5. ${rec.wins ? "Completed." : "Not completed."} Best ${rec.best}`)}">
@@ -189,7 +196,25 @@ export class UIManager {
       else el.value = v;
     }
     document.documentElement.classList.toggle("reduce-motion", !!s.reducedMotion);
+    // the prize for the secret game 51
+    const prize = this.save.prizeUnlocked();
+    $("gold-row").hidden = !prize;
+    document.documentElement.classList.toggle("gold-bars", prize && s.goldBars !== false);
     this.setMuteLabel(s.muted);
+  }
+
+  // ------------------------------------------------------------ prize (secret game 51)
+  noteHTML() {
+    const n = CREATOR_NOTE;
+    return `<h3>${esc(n.title)}</h3>${n.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}<p class="sig">${esc(n.signature)}</p>`;
+  }
+  renderPrize() {
+    $("prize-note").innerHTML = this.noteHTML();
+  }
+  renderCreditsNote() {
+    const box = $("credits-note");
+    box.hidden = !this.save.prizeUnlocked();
+    box.innerHTML = box.hidden ? "" : this.noteHTML();
   }
 
   // ------------------------------------------------------------ statistics
@@ -198,7 +223,7 @@ export class UIManager {
     const done = this.save.completedCount();
     const games = Object.entries(this.save.data.games);
     const fav = games.sort((a, b) => b[1].plays - a[1].plays)[0];
-    const perfectGames = Object.values(this.save.data.games).filter((g) => g.perfect > 0).length;
+    const perfectGames = this.save.perfectCount();
     const cells = [
       [`Completion`, `${done} / 50`, true, done / 50],
       ["Games played", fmt(st.played)],
@@ -269,7 +294,7 @@ export class UIManager {
   // ------------------------------------------------------------ intro + control guide
   renderIntro(meta, runLine) {
     this.introMeta = meta;
-    const c = CATEGORIES[meta.cat];
+    const c = catOf(meta);
     $("intro-icon").src = iconURL(meta);
     $("intro-meta").textContent = `#${String(meta.n).padStart(2, "0")} · ${c.name} · ${"●".repeat(meta.diff)}${"○".repeat(5 - meta.diff)}`;
     $("intro-meta").style.color = c.color;
@@ -363,6 +388,7 @@ export class UIManager {
     const card = $("results-card");
     card.classList.toggle("win", !!d.won);
     card.classList.toggle("lose", !d.won);
+    card.classList.toggle("plain", !!d.plain); // just the title and buttons (secret game 51)
     $("res-kicker").textContent = d.kicker || "";
     $("res-title").textContent = d.title;
     $("res-msg").textContent = d.msg || "";

@@ -13,6 +13,7 @@ import { GameManager } from "./gameManager.js";
 import { GAMES, byId } from "./registry.js";
 import { warmIcons } from "./icons.js";
 import { setupKeyboardView } from "./keyboardView.js";
+import { setupLogoEasterEgg } from "./easterEgg.js";
 import { BOOT_STEPS } from "./messages.js";
 import { TAU, spinner, ringSpinner, hourglass, progressBar, circle, rand, pick } from "./draw.js";
 
@@ -38,6 +39,7 @@ async function boot() {
   audio.setVolumes(save.settings);
   setupFullscreen();
   setupKeyboardView(".screen");
+  setupLogoEasterEgg({ logo: $("menu-title"), audio, settings: save.settings });
   startBackground();
   window.__nlBooted = true;
 
@@ -123,7 +125,11 @@ document.addEventListener("click", async (e) => {
       ui.show("stats");
       break;
     case "credits":
+      ui.renderCreditsNote();
       ui.show("credits");
+      break;
+    case "prize-done":
+      gm.exitToMenu();
       break;
     case "back":
       ui.back();
@@ -141,6 +147,7 @@ document.addEventListener("click", async (e) => {
     case "reset":
       if (await ui.confirm("Erase every score, completion and statistic? Settings stay. This can't be undone.", "Erase")) {
         save.reset();
+        ui.syncSettings(); // takes the golden bars away again
         ui.refreshMenu();
         ui.toast("Progress reset. Back to 0%.");
       }
@@ -173,7 +180,7 @@ $("intro-back").addEventListener("click", () => {
 // Escape goes back on menu pages; Enter starts from the intro card.
 window.addEventListener("keydown", (e) => {
   if (!started || !$("confirm").hidden) return;
-  if (e.key === "Escape" && ["select", "settings", "stats", "credits", "board"].includes(ui.current)) {
+  if (e.key === "Escape" && ["select", "settings", "stats", "credits", "board", "prize"].includes(ui.current)) {
     e.preventDefault();
     ui.back();
     if (ui.current === "menu") gm.menuMusic();
