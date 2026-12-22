@@ -231,4 +231,11 @@ body[data-phase="play"] #hud, body[data-phase="modal"] #hud { opacity: 1; }
   .pad .grid { grid-row: 1 / span 4; grid-column: 2; margin-top: 34px; gap: 7px; }
   .pad .grid button { min-height: 46px; }
 }
+/* very short landscape phones (568 x 320): the whole menu fits without scrolling */
+@media (max-height: 360px) {
+  #menu .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 0 18px; }
+  #menu .board { padding: 10px 14px; }
+  #menu .list button { padding: 6px 8px; font-size: 16px; }
+  #menu .list button::after { white-space: nowrap; font-size: 12px; }
+}
 @media (prefers-reduced-motion: reduce) { .screen.on .board, #card { animation: none; } }
