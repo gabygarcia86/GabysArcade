@@ -1,0 +1,320 @@
+{
+ "name": "unicorn_v2",
+ "seconds": 19.0,
+ "blender": "5.3.1",
+ "size": [
+  0.508,
+  1.948,
+  1.804
+ ],
+ "lowest": 0.0,
+ "triangles": 18365,
+ "glb_bytes": 1240064,
+ "textures": [],
+ "materials": [
+  {
+   "name": "skin|f3eef8",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ece4f5",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|e5d8f3",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|dccaef",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|d2bcec",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ff3f66",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ff718e",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffa862",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ff8a2b",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffdf64",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffd42e",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|74db91",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|43cf6b",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|2f9dff",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|65b6ff",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|7a56f5",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|9d82f8",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|e052d6",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|e87fe1",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ff5678",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ff9844",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffd947",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|5ad57d",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|48a9ff",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|8a6af6",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|e467db",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f2dfec",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f2d0df",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f1c2d2",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f0b3c6",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|b56a86",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a1846",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|8a4df0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|cdb3ea",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|eb9db6",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|f0bf45",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ff7591",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|e982e1",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|9a6fd0",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffab66",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|78dc94",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|9f85f8",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffe069",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|69b8ff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.95,
+    0.0
+   ],
+   "triangles": 4842
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.545,
+    0.585
+   ],
+   "triangles": 5959
+  },
+  {
+   "name": "LegFL",
+   "parent": "Body",
+   "pivot": [
+    0.115,
+    0.86,
+    0.33
+   ],
+   "triangles": 560
+  },
+  {
+   "name": "ShinFL",
+   "parent": "LegFL",
+   "pivot": [
+    0.115,
+    0.47,
+    0.345
+   ],
+   "triangles": 1004
+  },
+  {
+   "name": "LegFR",
+   "parent": "Body",
+   "pivot": [
+    -0.115,
+    0.86,
+    0.33
+   ],
+   "triangles": 560
+  },
+  {
+   "name": "ShinFR",
+   "parent": "LegFR",
+   "pivot": [
+    -0.115,
+    0.47,
+    0.345
+   ],
+   "triangles": 1014
+  },
+  {
+   "name": "LegBL",
+   "parent": "Body",
+   "pivot": [
+    0.115,
+    0.88,
+    -0.37
+   ],
+   "triangles": 560
+  },
+  {
+   "name": "ShinBL",
+   "parent": "LegBL",
+   "pivot": [
+    0.115,
+    0.5,
+    -0.465
+   ],
+   "triangles": 1016
+  },
+  {
+   "name": "LegBR",
+   "parent": "Body",
+   "pivot": [
+    -0.115,
+    0.88,
+    -0.37
+   ],
+   "triangles": 560
+  },
+  {
+   "name": "ShinBR",
+   "parent": "LegBR",
+   "pivot": [
+    -0.115,
+    0.5,
+    -0.465
+   ],
+   "triangles": 1019
+  },
+  {
+   "name": "Tail",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.1,
+    -0.5
+   ],
+   "triangles": 1271
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 4,190 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "739d96d11eba5e7bc9f7b5265fe7b1a712475c01c5f7ebb9c3d607de986cc27c",
+  "blend": "952f54938b85f6051fc62a2b5f5e5b57fd6c5d932ddd8e3acc38931474e25c85"
+ }
+}

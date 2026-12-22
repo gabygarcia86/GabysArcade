@@ -11,7 +11,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { SURFACES, materials } from "./materials.js";
 
-const PACKS = ["architecture_v2", "furniture", "props", "specials", "characters", "extras"];
+const PACKS = ["architecture_v2", "furniture", "props", "specials", "characters", "extras_v2"];
 const base = new URL("../../assets/models/", import.meta.url);
 export const models = new Map();
 

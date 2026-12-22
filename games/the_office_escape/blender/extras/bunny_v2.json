@@ -1,0 +1,80 @@
+{
+ "name": "bunny_v2",
+ "seconds": 16.3,
+ "blender": "5.3.1",
+ "size": [
+  0.217,
+  0.401,
+  0.39
+ ],
+ "lowest": -0.003,
+ "triangles": 1955,
+ "glb_bytes": 128972,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fur|f4efe6|Fur|93",
+   "kind": "flat"
+  },
+  {
+   "name": "fur|f4efe6|Fur",
+   "kind": "flat"
+  },
+  {
+   "name": "fur|f4efe6|Fur|86",
+   "kind": "flat"
+  },
+  {
+   "name": "fur|f4efe6|Fur|79",
+   "kind": "flat"
+  },
+  {
+   "name": "fur|f4efe6|Fur|72",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|eb9fae",
+   "kind": "flat"
+  },
+  {
+   "name": "fur|f6f1e8",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|d9738a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|1c110c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Bunny",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1955
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 185 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "fda4f294381263f8dd38410362b1720fcacb5f17f410bab1897c879e2f107609",
+  "blend": "035bfae3a840976bdbefe03e60497b9b3971a520528a519bb7a5b462be770334"
+ }
+}

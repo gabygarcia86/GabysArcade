@@ -26,5 +26,8 @@
   },
   "extras": {
     "bunny": 1600, "unicorn": 6000, "rainbow_arch": 3500, "mirror_post": 460
+  },
+  "extras_v2": {
+    "bunny_v2": 4000, "bunny_boss": 20000, "unicorn_v2": 20000, "rainbow_arch": 3500, "mirror_post": 460
   }
 }

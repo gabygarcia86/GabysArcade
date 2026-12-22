@@ -258,7 +258,7 @@ const rainbow_room = G((r) => {
   arch.obj.traverse((o) => { if (!o.isMesh) return; const g = o.geometry.clone(), c = g.attributes.color, sf = g.attributes.aSurf; g.userData = {}; if (c && sf) for (let i = 0; i < c.count; i++) if (sf.getZ(i) > 0.5) c.setXYZ(i, c.getX(i) * 0.5, c.getY(i) * 0.5, c.getZ(i) * 0.5); o.geometry = g; }); for (const x of [-2.45, 2.45]) r.round(x, 0, 0.5, 1.1);
   r.use({ x: 0, y: 2.4, z: 0, size: 0.9, range: 3.2, label: "MAKE A WISH", on: () => { r.sfx("chime", 0, 2.4, 0); r.burst("confetti", 0, 2.6, 0, 60, { colors: RAINBOW, up: 3 }); r.burst("star", 0, 2.6, 0, 16); r.msg(pick(["Your wish has been forwarded to the relevant department.", "Wish granted: one (1) extra Tuesday.", "The rainbow says it'll get back to you by end of day."])); } });
   // the unicorn trots round and round, and stops for anybody who comes close
-  const R = 3.7, uni = r.rig("unicorn", R, 0, { solid: false }), body = r.round(R, 0, 0.5, 1.8), U = uni.parts;
+  const R = 3.7, uni = r.rig("unicorn_v2", R, 0, { solid: false }), body = r.round(R, 0, 0.5, 1.8), U = uni.parts;
   let ua = 0, phase = 0, pace = 1, toss = 0;
   r.tick((dt, t) => {
     const x = Math.cos(ua) * R, z = Math.sin(ua) * R, near = r.here && r.range(x, z) < 2.3;
@@ -266,8 +266,12 @@ const rainbow_room = G((r) => {
     ua += dt * 0.28 * pace; phase += dt * 6.5 * pace;
     uni.obj.position.set(x, Math.abs(Math.sin(phase)) * 0.05 * pace, z);
     uni.obj.rotation.y = dampAngle(uni.obj.rotation.y, near ? Math.atan2(r.p.x - x, r.p.z - z) : Math.atan2(-Math.sin(ua), Math.cos(ua)), 4, dt);
-    const sw = Math.sin(phase) * 0.55 * pace;
-    if (U.LegFL) { U.LegFL.rotation.x = sw; U.LegBR.rotation.x = sw; U.LegFR.rotation.x = -sw; U.LegBL.rotation.x = -sw; }
+    // a trot: opposite legs swing together, and each knee or hock folds while its leg comes forward
+    for (const [leg, k] of [["FL", 0], ["BR", 0], ["FR", Math.PI], ["BL", Math.PI]]) {
+      const lift = Math.max(0, -Math.cos(phase + k)) * pace;
+      U["Leg" + leg].rotation.x = Math.sin(phase + k) * 0.42 * pace - (leg[0] === "F" ? 0.3 : 0.12) * lift;
+      U["Shin" + leg].rotation.x = lift * 0.85;
+    }
     if (U.Head) U.Head.rotation.x = Math.sin(phase * 2) * 0.06 * pace + (near ? 0.08 : 0) - Math.sin(clamp(toss) * Math.PI) * 0.35;
     if (U.Tail) { U.Tail.rotation.y = Math.sin(t * 4) * 0.35; U.Tail.rotation.x = Math.sin(t * 2.2) * 0.12; }
     body.x = x; body.z = z;
@@ -293,7 +297,7 @@ const bunny_room = G((r) => {
   r.mood = { ...r.mood, ambient: 0.58, color: "#fffbe8", keyColor: "#fff6dc" }; r.panels(2, 2, { power: 1, color: "#fff6e4" });
   const desks = [desk(r, -3.6, -2.4, 0.2, { clutter: false }), desk(r, 3.5, 2.7, Math.PI - 0.2, { clutter: false }), desk(r, -3.4, 3, Math.PI + 0.3)];
   // the one in charge, and the person who looks after them
-  const boss = r.rig("bunny", 4.0, -3.9, { s: 4.4 }); boss.obj.rotation.y = -0.7;
+  const boss = r.rig("bunny_boss", 4.0, -3.9, { s: 4.4, colors: { Fur: "#efe4d2" } }); boss.obj.rotation.y = -0.7;
   const keeper = r.person(5, { x: 2.3, z: -4.5, ry: -0.3, pose: "shrug" }); keeper.title = "Bunny Wrangler";
   chatty(r, keeper, ["There were two of them on Monday.", "We tried to count them. The count multiplied.", "Don't make eye contact with the big one. It takes that as a promotion.", "They're not bouncing off the walls. Well. Mostly not."]);
   // carrots on the floor
@@ -301,7 +305,7 @@ const bunny_room = G((r) => {
   const carrots = []; for (let i = 0; i < 16; i++) { const p = r.freePoint(0.25); carrots.push(at(carrot.clone(), p.x, 0, p.z, rand(0, 6.28))); }
   r.mesh(mergeGeo(carrots), 0, 0, 0); carrot.dispose();
   // the bunnies
-  const n = crowd(r, 44), sw = r.swarm("bunny", n, { colors: FUR });
+  const n = crowd(r, 44), sw = r.swarm("bunny_v2", n, { colors: FUR });
   const B = Array.from({ length: n }, (_, i) => { const p = r.freePoint(0.3); return { i, x: p.x, z: p.z, y: 0, ry: rand(0, 6.28), ryT: 0, s: rand(1.15, 1.7), st: "sit", rest: rand(0, 3), u: 0, fx: 0, fz: 0, tx: 0, tz: 0, dur: 0.4, hh: 0.3, land: 0, seed: rand(0, 6) }; });
   desks.slice(0, 2).forEach((d, j) => { const b = B[j]; if (!b) return; [b.x, b.z] = d.at(0.5, -0.05); b.y = d.topY; b.perch = true; b.ry = d.sitRy + Math.PI + 0.5; });
   let lure = null;
@@ -340,6 +344,12 @@ const bunny_room = G((r) => {
     // the big one breathes, and thumps its foot when you come in
     const th = Math.max(0, Math.sin(t * 1.3)) ** 6, S = 4.4;
     boss.obj.scale.set(S * (1 + 0.025 * Math.sin(t * 2.4) + 0.06 * th), S * (1 - 0.02 * Math.sin(t * 2.4) - 0.08 * th), S * (1 + 0.025 * Math.sin(t * 2.4) + 0.06 * th));
+    // it wiggles its nose, twitches an ear, tilts its head and wags its tail
+    const P = boss.parts, tilt = Math.sin(t * 0.55) ** 3, flick = (s) => Math.max(0, Math.sin(t * 0.9 + s * 2)) ** 24 * Math.sin(t * 26);
+    P.Nose.scale.set(1 + 0.12 * Math.sin(t * 17), 1 + 0.16 * Math.sin(t * 17 + 1), 1);
+    P.Head.rotation.set(0.05 * Math.sin(t * 1.2) - 0.12 * th, 0.1 * Math.sin(t * 0.37), 0.13 * tilt);
+    P.EarL.rotation.set(-0.08 + 0.05 * Math.sin(t * 1.2), 0, -0.05 + 0.22 * flick(0)); P.EarR.rotation.set(-0.08 + 0.05 * Math.sin(t * 1.1), 0, 0.05 + 0.22 * flick(1));
+    P.Tail.rotation.y = 0.3 * Math.sin(t * 9) * Math.max(0, Math.sin(t * 0.7));
     if (r.here) boss.obj.rotation.y = dampAngle(boss.obj.rotation.y, Math.atan2(r.p.x - boss.x, r.p.z - boss.z), 1.5, dt);
   });
   r.onEnter(() => r.after(0.8, () => { r.sfx("thud", boss.x, 0.2, boss.z, { vol: 0.7, rate: 0.7 }); r.after(0.35, () => r.sfx("thud", boss.x, 0.2, boss.z, { vol: 0.7, rate: 0.7 })); }));

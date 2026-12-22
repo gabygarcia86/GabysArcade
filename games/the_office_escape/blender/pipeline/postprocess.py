@@ -22,6 +22,7 @@ CONFIG = json.loads((Path(__file__).parent / 'packs.json').read_text())[pack]
 NOT_OCCLUDING = re.compile(r'Hair|Cap|Hat|Glasses|Moustache|Boxer|Badge|Tie|Lid|Glass|Ghost|Glow')
 RAYS = 40
 SOFT = pack == 'characters'
+COATS = pack == 'extras_v2'  # soft edges between the shades of one slot, and between plain colors
 
 rng = np.random.default_rng(7)
 u, v = rng.random(RAYS), rng.random(RAYS)
@@ -100,12 +101,13 @@ for model, spec in CONFIG.items():
         for mat in me.materials:
             parts = re.sub(r'\.\d{3}$', '', mat.name).split('|')
             s, hexa, slot = parts[0], parts[1] if len(parts) > 1 else 'cccccc', parts[2] if len(parts) > 2 else ''
-            rgb.append((1, 1, 1) if slot else srgb_to_linear(hexa)); surf.append((s, slot, hexa))
+            shade = int(parts[3]) / 100 if len(parts) > 3 else 1
+            rgb.append((shade,) * 3 if slot else srgb_to_linear(hexa)); surf.append((s, slot, hexa))
         # faces painted in different colors share vertices: average there for a soft edge
         mix = {}
         for p in me.polygons:
             for vi in p.vertices:
-                mix.setdefault(vi, []).append(rgb[p.material_index])
+                mix.setdefault((vi, surf[p.material_index][1]) if COATS else vi, []).append(rgb[p.material_index])
         mix = {k: tuple(sum(c[i] for c in cs) / len(cs) for i in range(3)) for k, cs in mix.items()}
         for p in me.polygons:
             s, slot, _ = surf[p.material_index]
@@ -134,7 +136,7 @@ for model, spec in CONFIG.items():
                                 occ += 1 - hit / reach * .8
                         ao = max(.22, 1 - occ / RAYS * 1.05)
                     cache[key] = ao
-                c = mix[vi] if SOFT and not slot else rgb[p.material_index]
+                c = mix[vi, slot] if COATS else mix[vi] if SOFT and not slot else rgb[p.material_index]
                 col.data[li].color = (c[0] * ao, c[1] * ao, c[2] * ao, 1)
                 uv = ((w.y, w.z) if ax == 0 else (w.x, w.z) if ax == 1 else (w.x, w.y))
                 if tall and ax != 2:
