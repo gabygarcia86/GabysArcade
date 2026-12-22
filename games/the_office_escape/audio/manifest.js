@@ -8,7 +8,7 @@
  * Paths start in this folder. A value is either a path or { src, volume, loop }.
  */
 export default {
-  // Background music: menu, arcade, credits, disco
+  // Background music: menu, arcade, credits, disco, rainbow
   music: {
     // menu: "music/menu.mp3",
   },

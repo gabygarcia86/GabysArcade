@@ -1,5 +1,5 @@
 /*
- * Ordinary rooms, where hardly anything happens, and the two puzzle rooms. Plain rooms use
+ * Ordinary rooms, where hardly anything happens, and the puzzle room. Plain rooms use
  * the messages in src/data/messages.js, so a new message shows up here by itself.
  */
 import * as THREE from "three";
@@ -8,7 +8,7 @@ import { desk, chatty, dress, wallArt, windows, theme } from "./common.js";
 import { boxGeo, cylGeo, mergeGeo, at } from "../world/geometry.js";
 import { canvasTexture, drawScreen, panel, signTexture, stickyTexture } from "../core/signs.js";
 import { glow } from "../core/materials.js";
-import { COMPUTER_COLORS, LEVER_POSITIONS } from "../world/puzzles.js";
+import { COMPUTER_COLORS } from "../world/puzzles.js";
 import { pick, damp, dampAngle } from "../core/util.js";
 
 const G = (fn) => ({ build: fn });
@@ -110,15 +110,4 @@ const puzzle_computers = G((r) => {
   r.hang(panel(r.own(stickyTexture("Boot order matters.\nAsk IT. No, not \"it\". I.T.")), 0.34, 0.34), 0.34, 0.34, { y: 1.5 }); r.poster("Legacy", "If it ain't broke, it's about to be."); dress(r, 3, ["filing_cabinet", "shelf_metal", "trash_bin", "plant"]); r.prop("chair_plain", 0.2, -1.3, { ry: 0.3 });
 });
 
-// ---------- puzzle: the machine with three levers ----------
-const puzzle_levers = G((r) => {
-  r.look({ floor: { tex: "concrete", color: "#80858a" }, wall: { tex: "plaster", color: "#b7bfc4", bands: [{ y0: 0, y1: 1.2, color: "#4f6470" }, { y0: 1.2, y1: 1.27, color: "#f2c14e" }] }, skirt: "#2a3238" }); r.mood.ambient = 0.32; r.floorSound = "hard"; r.panels(2, 1, { power: 0.8, color: "#eef6ff" }); r.loop("machine", 0, 1, -3, { vol: 0.35 });
-  const P = r.node.puzzle || { target: [0, 1, 2], flag: "none" }, flags = r.game.run.flags, m = r.rig("lever_machine", 0, -3.2, { s: 1.15 }), names = ["RED", "BLUE", "YELLOW"], set = flags.has(P.flag) ? P.target.slice() : (r.state.set ||= [1, 1, 1]), now = set.slice(); let done = flags.has(P.flag), shake = 0;
-  const bulbs = names.map((_, i) => r.mesh(new THREE.SphereGeometry(0.05, 14, 10), (i - 1) * 0.5175, 2.42, -2.72, glow("#5a2018", 1), false)); const lit = () => bulbs.forEach((b) => (b.material = done ? glow("#62f090", 2.6) : glow("#5a2018", 1))); lit();
-  names.forEach((n, i) => { const x = (i - 1) * 0.5175; const tag = panel(r.own(signTexture(n, "plate", 192, 80)), 0.26, 0.108); tag.position.set(x, 1.12, -2.68); r.add(tag); r.use({ x, y: 0.8, z: -2.5, size: 0.28, range: 2, label: () => `${n} LEVER: ${LEVER_POSITIONS[set[i]]}`, when: () => !done, on: () => { set[i] = (set[i] + 1) % 3; r.sfx("thud", x, 0.8, -2.6, { rate: 1.5, vol: 0.5 }); r.sfx("click", x, 0.8, -2.6); r.burst("smoke", x, 1.4, -2.6, 2); r.hush = (r.hush || 0) + 1; const k = r.hush; r.after(0.9, () => { if (k === r.hush) check(); }); } }); });
-  const check = () => { if (done) return; if (P.target.every((v, i) => v === set[i])) { done = true; lit(); shake = 1.6; r.game.player.shake = 0.3; r.burst("smoke", 0, 2.2, -3, 24); solved(r, "The machine does whatever it does."); } else { shake = 0.5; r.sfx(pick(["fart", "buzz"]), 0, 1.4, -3, { vol: 0.6 }); r.burst("darksmoke", 0, 2.1, -3, 6); } };
-  r.tick((dt, t) => { shake = Math.max(0, shake - dt); m.obj.position.x = Math.sin(t * 60) * 0.012 * Math.min(1, shake * 2); for (let i = 0; i < 3; i++) { now[i] = damp(now[i], set[i], 12, dt); m.parts[`Lever${i}`].rotation.x = (now[i] - 1) * 0.6; } });
-  r.sign("Nobody knows what this does. It's load-bearing.", { style: "caution", w: 0.9 }); r.prop("crt_retro", 2.9, -3.2, { y: 0.76 }); r.prop("desk_retro", 2.9, -3.2, { top: false }); r.prop("chair_plain", 2.8, -2.3, { ry: 3.3 }); dress(r, 3, ["server_rack", "shelf_metal", "extinguisher", "cardboard_box"]);
-});
-
-export default { lone_chair, desk_only, poster_only, nothing, sign_room, storage, utility, break_room, puzzle_computers, puzzle_levers };
+export default { lone_chair, desk_only, poster_only, nothing, sign_room, storage, utility, break_room, puzzle_computers };

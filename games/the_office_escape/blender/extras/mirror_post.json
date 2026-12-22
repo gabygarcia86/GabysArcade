@@ -1,0 +1,48 @@
+{
+ "name": "mirror_post",
+ "seconds": 17.8,
+ "blender": "5.3.1",
+ "size": [
+  0.22,
+  2.49,
+  0.22
+ ],
+ "lowest": 0.0,
+ "triangles": 458,
+ "glb_bytes": 31608,
+ "textures": [],
+ "materials": [
+  {
+   "name": "metal|e8ecf2",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d4af6a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Post",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 458
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 38 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "74e39822e419766ecd15cefe4e0ad3cd7a3e5ce418be5fbbdf3b22b94f6b83a5",
+  "blend": "5d8a5fd9ce217d28de6af56591abd05d7d3a28afa720be199f2f7a26ddf57e00"
+ }
+}

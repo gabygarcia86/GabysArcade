@@ -31,7 +31,7 @@ import { placeItems } from "./items.js";
 import { clamp, rand } from "../core/util.js";
 
 /** The slot of each model that can have its own color per copy. */
-const MAIN_SLOT = { balloon: "Balloon", duck: "Duck", chair_office: "Seat", chair_plain: "Seat", couch: "Seat", armchair: "Seat", partition: "Panel", filing_cabinet: "Cabinet", vending_machine: "Body", mug: "Mug", plant: "Pot", plant_small: "Pot", toilet: "Porcelain", lamp: "Lamp", poop: "Swirl", ice_crystal: "Ice", inflatable_chair: "Vinyl", inflatable_flamingo: "Vinyl", keycard: "Card", arcade_cabinet: "Cabinet" };
+const MAIN_SLOT = { balloon: "Balloon", duck: "Duck", chair_office: "Seat", chair_plain: "Seat", couch: "Seat", armchair: "Seat", partition: "Panel", filing_cabinet: "Cabinet", vending_machine: "Body", mug: "Mug", plant: "Pot", plant_small: "Pot", toilet: "Porcelain", lamp: "Lamp", poop: "Swirl", ice_crystal: "Ice", inflatable_chair: "Vinyl", inflatable_flamingo: "Vinyl", keycard: "Card", arcade_cabinet: "Cabinet", bunny: "Fur" };
 /** Models players walk through or over. */
 const SOFT = new Set(["floor_mat", "banana", "paper_stack", "mug", "keyboard", "stapler", "paperclip", "badge", "document", "keycard", "light_panel", "coffer", "tick_clock", "wall_clock", "portrait", "duct", "vent", "window", "wall_panel", "slat_panel", "keypad", "card_reader", "balloon", "disco_ball", "paper_plane", "whiteboard", "elevator_panel", "lamp", "dumbbells", "trash_bin", "toy_train"]);
 const TOPS = new Set(["desk", "desk_exec", "desk_retro", "conference_table", "round_table", "kitchen_counter", "filing_cabinet", "reception_desk"]);

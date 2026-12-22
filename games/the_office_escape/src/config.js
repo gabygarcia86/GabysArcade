@@ -1,5 +1,5 @@
 /* Settings for the whole game. The Supabase key here is the public, publishable one. */
-export const VERSION = "1.0.0";
+export const VERSION = "1.2.0";
 
 export const SUPABASE = {
   url: "https://rhlwushiprnnivtksvlu.supabase.co",

@@ -55,6 +55,11 @@ export const TEMPLATES = {
   paper_tornado: { name: "The Paper Tornado", cat: "funny", w: 5, size: [11, 12, 4.4], slots: [["S", 0], ["E", 1], ["W", 1]], max: 3 },
   talking_computer: { name: "The Talking Computer", cat: "funny", w: 5, size: [7, 8, 2.8], slots: [["S", 0], ["E", 2], ["W", 2]], max: 3 },
   office_cameo: { name: "The Office Cameo", cat: "funny", w: 2, size: [26, 16, 2.8], slots: [["S", -4.5], ["W", -6], ["E", 4], ["N", 3.6]], max: 4 },
+  smaller_room: { name: "The Ever-Smaller Room", cat: "funny", w: 5, size: [9, 22, 3.6], slots: [["S", 0], ["E", 7.6], ["W", 7.6]], max: 3 },
+  mirror_maze: { name: "The Mirror Maze", cat: "funny", w: 5, size: [11.2, 11.2, 2.8], slots: four(), max: 4 },
+  rainbow_room: { name: "The Rainbow Room", cat: "funny", w: 5, size: [12, 12, 4], slots: four(), max: 4 },
+  bunny_room: { name: "The Bunny Room", cat: "funny", w: 5, size: [11, 11, 3], slots: four(), max: 4 },
+  fire_room: { name: "The Fire Room", cat: "funny", w: 5, size: [11, 10, 3.2], slots: four(), max: 4 },
 
   // ---------- category 2: spooky ----------
   endless_hallway: { name: "The Endless Hallway", cat: "spooky", w: 10, size: [3.2, 36, 2.6], slots: [["S", 0], ["N", 0]], max: 2 },
@@ -95,7 +100,6 @@ export const TEMPLATES = {
 
   // ---------- puzzle rooms, placed only when a lock needs them ----------
   puzzle_computers: { name: "Legacy Systems", cat: "puzzle", size: [9, 8, 2.8], slots: [["S", 0], ["E", 2], ["W", 2]], max: 2 },
-  puzzle_levers: { name: "The Machine", cat: "puzzle", size: [8, 8, 3.2], slots: [["S", 0], ["E", 2], ["W", 2]], max: 2 },
 };
 
 export const idsOf = (cat) => Object.keys(TEMPLATES).filter((id) => TEMPLATES[id].cat === cat);

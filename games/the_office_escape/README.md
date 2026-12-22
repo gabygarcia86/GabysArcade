@@ -18,9 +18,10 @@ Runs in the browser with [three.js](https://threejs.org). There's no build step 
 You start at your desk, in a room with four doors. Find your way up through three to five floors, find the arcade behind its keypad door, and play the machine called **THE OFFICE ESCAPE**. The clock stops when you use it.
 
 - Doors have numbers, and a door always leads to the same place. Once you've been through, a sticky note on it says where it goes.
-- Read notes, whiteboards, terminals and phones. They tell you where keycards are, how the machines work, and the three numbers of the arcade's code. The three code clues glow pink under a neon ARCADE CODE sign until you've read them. The pause menu keeps everything you've read.
+- Read notes, whiteboards, terminals and phones. They tell you where keycards are, the order to start the old computers in, and the three numbers of the arcade's code. The three code clues glow pink under a neon ARCADE CODE sign until you've read them. Keycards and Form 27-B, which open locked doors and elevators, shine a column of light in their own color with a glowing ring and sparks; one hidden in a filing cabinet shines from the cabinet's top, so open its drawers. The pause menu keeps everything you've read.
 - Badges, paper clips, coffee cups and strange documents are collectibles. You don't need them to escape, but they count on the leaderboard.
 - If you're stuck for a few minutes, the building starts giving hints.
+- Don't tap the logo on the main menu. Each tap plays one of three gags: the EXIT sign catches fire, the logo farts out green clouds, or poop emojis rain down. They're in [src/ui/logoGags.js](src/ui/logoGags.js); add another by writing a function and adding it to `GAGS`. Sounds: `fire`, `fart`, `whoosh` and `plop` in [src/audio/synth.js](src/audio/synth.js).
 
 | Action | Keyboard and mouse | Phone or tablet |
 | --- | --- | --- |
@@ -139,7 +140,7 @@ Everything a room can use is listed at the top of [src/world/room.js](src/world/
 
 ### Change a 3D model
 
-The editable Blender files are in `blender/<category>/`, and the Python scripts that build them are in `blender/pipeline/models/`. `blender/pipeline/build_pack.sh` packs them into the five GLB files in `assets/models/`. The game loads `architecture_v2.glb`, which has the corrected elevator, door and window frames (`elevator_v2.blend`, `door_v2.blend` and `window_v2.blend` in `blender/architecture/`); the script writes `architecture.glb`, so after rebuilding that pack, change its name in `PACKS` in [src/core/assets.js](src/core/assets.js). Models stand on the floor at the origin, face +Z, and use 1 unit for 1 meter. Colors and materials are stored per vertex, so a room full of furniture needs very few draw calls.
+The editable Blender files are in `blender/<category>/`, and the Python scripts that build them are in `blender/pipeline/models/`. `blender/pipeline/build_pack.sh` packs them into the six GLB files in `assets/models/`. `extras.glb` holds the models added for the newer rooms (the bunny, the unicorn, the rainbow arch and the mirror maze's posts), built by `blender/pipeline/models/extras.py` with its `.blend` files in `blender/extras/`. The game loads `architecture_v2.glb`, which has the corrected elevator, door and window frames (`elevator_v2.blend`, `door_v2.blend` and `window_v2.blend` in `blender/architecture/`); the script writes `architecture.glb`, so after rebuilding that pack, change its name in `PACKS` in [src/core/assets.js](src/core/assets.js). Models stand on the floor at the origin, face +Z, and use 1 unit for 1 meter. Colors and materials are stored per vertex, so a room full of furniture needs very few draw calls.
 
 ## Tests and developer tools
 
@@ -195,9 +196,3 @@ tools/                   Arcade icon copier and texture builder
 - The pictures on the arcade machines are the icons of the games in Gaby's Arcade.
 
 ## TODO
-
-- Rooms to add : 
-  - "Smaller Room" - a room where the perspective looks like everything is getting smaller
-  - "Mirror Maze Room" - a room where its a mirror maze
-  - "Rainbow Room" - a very bright and color rainbow room, with dynamic colors, and a unicorn
-  - "Bunny Room" - a room filled with bouncy bunnies every where

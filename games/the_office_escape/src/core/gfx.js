@@ -73,7 +73,16 @@ export class Gfx {
       };
       this.composer.addPass(ao);
     }
-    if (q.bloom) this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.25));
+    if (q.bloom) {
+      const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.25);
+      // Caps how bright one pixel can be before it is spread around. A shiny floor (the banana
+      // room's tiles) can reflect a nearby light hundreds of times over on some graphics cards, and
+      // without the cap the bloom turns that into a white blob. Neon and lamps stay below it.
+      const hp = bloom.materialHighPassFilter;
+      hp.fragmentShader = hp.fragmentShader.replace("vec4 texel = texture2D( tDiffuse, vUv );", "vec4 texel = min( texture2D( tDiffuse, vUv ), vec4( 3.0 ) );");
+      hp.needsUpdate = true;
+      this.composer.addPass(bloom);
+    }
     this.composer.addPass(new OutputPass());
   }
   resize() {

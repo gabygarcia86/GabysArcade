@@ -13,7 +13,7 @@
     "binders": 1100, "mug": 440, "stapler": 550, "paperclip": 460, "badge": 700, "document": 330, "trash_bin": 900, "water_cooler": 1000,
     "wall_clock": [900, false], "lamp": 680, "cardboard_box": 330, "fridge": 920, "toilet": 1800, "sink": 900, "extinguisher": 620, "plant": 2000,
     "plant_small": 600, "portrait": [720, false], "keypad": [700, false], "card_reader": [340, false], "keycard": [300, false], "shredder": 680,
-    "lever_machine": 2400, "server_rack": 2000
+    "server_rack": 2000
   },
   "specials": {
     "sandwich": 8000, "banana": 360, "paper_plane": [24, false], "balloon": [330, false], "cake": 8000, "inflatable_chair": 1700, "inflatable_flamingo": 1900,
@@ -23,5 +23,8 @@
   "architecture": {
     "door": [1430, false], "elevator": [1220, false], "elevator_panel": [1000, false], "stairs": 2900, "window": [1300, false], "light_panel": [460, false],
     "vent": [700, false], "duct": [480, false], "coffer": [760, false], "wall_panel": [910, false], "slat_panel": [1190, false], "divider": 410, "floor_mat": [316, false], "tick_clock": [900, false]
+  },
+  "extras": {
+    "bunny": 1600, "unicorn": 6000, "rainbow_arch": 3500, "mirror_post": 460
   }
 }
