@@ -230,7 +230,8 @@ function keyBeacon(r, it, g, foot, color) {
   root.add(shaft, ring);
   r.group.add(root);
 
-  const lamp = r.lamp(foot.x, foot.y + 0.5, foot.z, { color, power: 0.45, reach: 3.5, bake: false });
+  // well above the key: a light close to a shiny floor makes a glaring hot spot under it
+  const lamp = r.lamp(foot.x, foot.y + 1.3, foot.z, { color, power: 0.35, reach: 3.5, bake: false });
   lamp.boost = 2.2;
   let k = 1;
   r.tick((dt, t) => {
