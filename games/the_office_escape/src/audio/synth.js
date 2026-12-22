@@ -114,6 +114,7 @@ export const SFX = {
     k.noise(3.3, { freq: 420, to: 260, vol: 0.22, attack: 0.25, at: 0.1 });
     for (let i = 0; i < 26; i++) k.noise(R(0.012, 0.035), { type: "bandpass", freq: R(1800, 5200), q: 3, vol: R(0.12, 0.32), at: R(0.15, 3.2) });
   },
+  neigh: (k) => { const f = R(760, 860); k.tone(f, 0.9, { type: "sawtooth", to: f * 0.5, vol: 0.07, vib: [12, 90], attack: 0.04 }); k.tone(f * 2, 0.75, { to: f, vol: 0.04, vib: [12, 160], attack: 0.04 }); k.noise(0.6, { type: "bandpass", freq: 1400, to: 700, q: 2, vol: 0.06 }); k.tone(f * 0.6, 0.25, { type: "sawtooth", to: f * 0.35, vol: 0.05, at: 0.85 }); }, // the rainbow room's unicorn
   thud: (k) => { k.tone(110, 0.16, { to: 48, vol: 0.5 }); k.noise(0.08, { freq: 600, vol: 0.3 }); },
   bump: (k) => { k.tone(170, 0.12, { to: 70, vol: 0.5 }); k.noise(0.05, { freq: 1200, vol: 0.3 }); },
   scrape: (k) => k.noise(0.6, { type: "bandpass", freq: 420, to: 560, q: 2.2, vol: 0.4, attack: 0.1 }),
@@ -223,12 +224,22 @@ export const LOOPS = {
   hum: (k) => drone(k, 100, { type: "sawtooth", vol: 0.04 }),
   fan: (k) => { const a = bed(k, { type: "bandpass", freq: 500, vol: 0.9 }), b = drone(k, 46, { type: "triangle", vol: 0.25, wobble: 7 }); return { stop() { a.stop(); b.stop(); } }; },
   coffee: (k) => { const a = bed(k, { type: "bandpass", freq: 900, vol: 0.5 }); const id = setInterval(() => { k.t = k.ctx.currentTime; k.tone(R(140, 260), 0.1, { to: R(280, 420), vol: 0.14 }); }, 170); return { stop() { a.stop(); clearInterval(id); } }; },
+  blaze: (k) => { const a = bed(k, { freq: 360, vol: 0.34 }), b = bed(k, { type: "bandpass", freq: 1300, q: 0.6, vol: 0.07 }); const id = setInterval(() => { k.t = k.ctx.currentTime; for (let i = 0, n = 1 + Math.floor(Math.random() * 3); i < n; i++) k.noise(R(0.01, 0.035), { type: "bandpass", freq: R(1800, 5000), q: 3, vol: R(0.05, 0.16), at: R(0, 0.13) }); if (Math.random() < 0.04) k.noise(0.5, { freq: 300, to: 900, vol: 0.12, attack: 0.15 }); }, 140); return { stop() { a.stop(); b.stop(); clearInterval(id); } }; }, // the fire room
   wheel: (k) => { const id = setInterval(() => { k.t = k.ctx.currentTime; k.noise(0.03, { type: "bandpass", freq: 1200, q: 3, vol: 0.14 }); if (Math.random() < 0.3) k.tone(R(900, 1200), 0.12, { type: "triangle", vol: 0.03 }); }, 130); return { stop: () => clearInterval(id) }; },
   chatter: (k) => { const id = setInterval(() => { k.t = k.ctx.currentTime; if (Math.random() < 0.7) speak(k, R(0.4, 1.1), "person", R(0.8, 1.6)); }, 900); return { stop: () => clearInterval(id) }; },
   // music
   menu: (k) => bossa(k, 112, ["Cmaj9", "Cmaj9", "Dm9", "G13", "Em7", "A7", "Dm9", "G13"], [79, 0, 76, 0, 74, 0, 71, 74, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 76, 74, 0, 72, 0, 69, 0, 0, 71, 0, 74, 0, 0, 0, 74, 0, 71, 0, 67, 0, 71, 0, 73, 0, 0, 76, 0, 0, 0, 0, 77, 76, 74, 0, 72, 0, 69, 0, 71, 0, 0, 0, 0, 0, 0, 0]),
   credits: (k) => bossa(k, 126, ["Fmaj7", "Fm6", "Em7", "A7", "Dm9", "G13", "Cmaj9", "Am7"], [72, 0, 76, 0, 79, 0, 76, 0, 77, 0, 0, 74, 0, 0, 72, 0, 71, 0, 74, 0, 79, 0, 0, 0, 78, 0, 76, 0, 73, 0, 0, 0, 74, 0, 77, 0, 81, 0, 77, 0, 79, 0, 0, 76, 0, 74, 0, 71, 72, 0, 0, 76, 0, 79, 0, 0, 84, 0, 0, 0, 0, 0, 0, 0]),
   elevator: (k) => bossa(k, 104, ["Dm9", "G13", "Cmaj9", "Am7"], [69, 0, 72, 0, 74, 0, 72, 0, 71, 0, 0, 0, 67, 0, 0, 0, 64, 0, 67, 0, 71, 0, 67, 0, 69, 0, 0, 0, 0, 0, 0, 0]),
+  rainbow: (k) => sequence(k, 124, (s) => { // the rainbow room: bright, bouncy, a bit much
+    const b = s % 16, bar = Math.floor(s / 16) % 4, root = [60, 67, 69, 65][bar], chord = bar === 2 ? [0, 3, 7] : [0, 4, 7];
+    if (b % 4 === 0) k.tone(midi(root - 24), 0.28, { type: "triangle", vol: 0.2 });
+    if (b % 4 === 2) k.tone(midi(root - 12), 0.14, { type: "triangle", vol: 0.1 });
+    if (b % 2 === 1) k.noise(0.03, { type: "highpass", freq: 8000, vol: 0.025 });
+    k.tone(midi(root + 12 + chord[s % 3] + (b >= 8 ? 12 : 0)), 0.2, { type: "sine", vol: 0.055 });
+    const m = [76, 0, 79, 0, 84, 0, 83, 81, 79, 0, 76, 0, 77, 0, 79, 0][b]; if (m && bar % 2 === 0) k.tone(midi(m), 0.32, { type: "triangle", vol: 0.05, vib: [5.5, 3] });
+    if (b === 0 && bar === 3) for (let i = 0; i < 6; i++) k.tone(midi(84 + [0, 4, 7, 12, 16, 19][i]), 0.4, { vol: 0.03, at: i * 0.05 });
+  }),
   disco: (k) => sequence(k, 118, (s) => {
     const b = s % 16, bar = Math.floor(s / 16) % 4, root = [45, 41, 48, 43][bar];
     if (b % 4 === 0) { k.tone(150, 0.16, { to: 45, vol: 0.55 }); }

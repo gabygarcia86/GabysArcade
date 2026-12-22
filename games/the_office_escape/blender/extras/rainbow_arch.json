@@ -1,0 +1,74 @@
+{
+ "name": "rainbow_arch",
+ "seconds": 12.0,
+ "blender": "5.3.1",
+ "size": [
+  5.758,
+  2.663,
+  0.785
+ ],
+ "lowest": 0.019,
+ "triangles": 3500,
+ "glb_bytes": 187608,
+ "textures": [],
+ "materials": [
+  {
+   "name": "glow|ff3b5c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff8c2e",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffd93b",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|4fdc6a",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|3fb2ff",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|5a6bff",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|b25cff",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|ffffff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Arch",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3500
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.02 m above the ground (y = 0): lower the shapes by 0.02 m if the model stands on the floor.",
+  "Simplified from 14,343 to 3,500 triangles.",
+  "Removed 444 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "90670dd79542bac3da06fd04bb3653cb99666de1dbb8a98728c2c6f17818298c",
+  "blend": "4941da157455b917f5247dd8f75bf4ac4144ead6009687ea214cdc04b06377f4"
+ }
+}

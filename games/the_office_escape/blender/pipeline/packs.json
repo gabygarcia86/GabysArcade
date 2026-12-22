@@ -23,5 +23,8 @@
   "architecture": {
     "door": [1430, false], "elevator": [1220, false], "elevator_panel": [1000, false], "stairs": 2900, "window": [1300, false], "light_panel": [460, false],
     "vent": [700, false], "duct": [480, false], "coffer": [760, false], "wall_panel": [910, false], "slat_panel": [1190, false], "divider": 410, "floor_mat": [316, false], "tick_clock": [900, false]
+  },
+  "extras": {
+    "bunny": 1600, "unicorn": 6000, "rainbow_arch": 3500, "mirror_post": 460
   }
 }

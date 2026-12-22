@@ -1,0 +1,65 @@
+{
+ "name": "bunny",
+ "seconds": 26.2,
+ "blender": "5.3.1",
+ "size": [
+  0.243,
+  0.421,
+  0.342
+ ],
+ "lowest": -0.006,
+ "triangles": 2500,
+ "glb_bytes": 135448,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|f4efe6|Fur",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f2a0b0",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|e07a92",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a1a12",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffffff",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Bunny",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 2500
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Simplified from 9,342 to 2,500 triangles.",
+  "Removed 1,007 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "aed733e1e0676623f2ae66334311a3bc18002906da76581c107e54851b750c04",
+  "blend": "f6d57ec5e99974b469909e0c8195d5201d77485c95b3972c2f5af831e86403c9"
+ }
+}

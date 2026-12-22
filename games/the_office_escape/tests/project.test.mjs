@@ -19,7 +19,7 @@ test("every room in the list has code that builds it", () => {
   const rooms = walk("src/rooms").map(read).join("\n");
   const names = [...rooms.matchAll(/export default \{([^;]*)\};/g)].map((m) => m[1]).join(",");
   for (const id of Object.keys(TEMPLATES)) assert.match(names, new RegExp(`(^|[\\s,{])${id}\\s*(,|:|$)`, "m"), `${id} has no code`);
-  assert.equal(Object.values(TEMPLATES).filter((t) => t.cat === "funny").length, 27);
+  assert.equal(Object.values(TEMPLATES).filter((t) => t.cat === "funny").length, 32);
   assert.equal(Object.values(TEMPLATES).filter((t) => t.cat === "spooky").length, 25);
 });
 

@@ -140,7 +140,7 @@ Everything a room can use is listed at the top of [src/world/room.js](src/world/
 
 ### Change a 3D model
 
-The editable Blender files are in `blender/<category>/`, and the Python scripts that build them are in `blender/pipeline/models/`. `blender/pipeline/build_pack.sh` packs them into the five GLB files in `assets/models/`. The game loads `architecture_v2.glb`, which has the corrected elevator, door and window frames (`elevator_v2.blend`, `door_v2.blend` and `window_v2.blend` in `blender/architecture/`); the script writes `architecture.glb`, so after rebuilding that pack, change its name in `PACKS` in [src/core/assets.js](src/core/assets.js). Models stand on the floor at the origin, face +Z, and use 1 unit for 1 meter. Colors and materials are stored per vertex, so a room full of furniture needs very few draw calls.
+The editable Blender files are in `blender/<category>/`, and the Python scripts that build them are in `blender/pipeline/models/`. `blender/pipeline/build_pack.sh` packs them into the six GLB files in `assets/models/`. `extras.glb` holds the models added for the newer rooms (the bunny, the unicorn, the rainbow arch and the mirror maze's posts), built by `blender/pipeline/models/extras.py` with its `.blend` files in `blender/extras/`. The game loads `architecture_v2.glb`, which has the corrected elevator, door and window frames (`elevator_v2.blend`, `door_v2.blend` and `window_v2.blend` in `blender/architecture/`); the script writes `architecture.glb`, so after rebuilding that pack, change its name in `PACKS` in [src/core/assets.js](src/core/assets.js). Models stand on the floor at the origin, face +Z, and use 1 unit for 1 meter. Colors and materials are stored per vertex, so a room full of furniture needs very few draw calls.
 
 ## Tests and developer tools
 
@@ -196,11 +196,3 @@ tools/                   Arcade icon copier and texture builder
 - The pictures on the arcade machines are the icons of the games in Gaby's Arcade.
 
 ## TODO
-
-- Can you add the following rooms to the game : 
-  - "Smaller Room" - a room where the perspective looks like everything is getting smaller
-  - "Mirror Maze Room" - a room where its a mirror maze
-  - "Rainbow Room" - a very bright and color rainbow room, with dynamic colors, and a unicorn
-  - "Bunny Room" - a room filled with bouncy bunnies every where
-  - "Fire Room" - A room completely on fire, but don't worry it won't harm you.
-- Go ahead and use blender for any additional models, textures, or materials needed. Treat it as additional assets and save all the working files as normal with the rest of the assets.

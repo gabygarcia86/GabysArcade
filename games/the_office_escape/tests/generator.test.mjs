@@ -8,8 +8,8 @@ import { TEMPLATES, idsOf } from "../src/data/templates.js";
 const RUNS = 1500;
 const worlds = Array.from({ length: RUNS }, (_, i) => generateWorld(`TEST-${i}`));
 
-test("the specification's 52 rooms are all in the library", () => {
-  assert.equal(idsOf("funny").length, 27);
+test("the specification's 52 rooms, plus 5 newer ones, are all in the library", () => {
+  assert.equal(idsOf("funny").length, 32);
   assert.equal(idsOf("spooky").length, 25);
 });
 

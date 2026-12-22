@@ -25,7 +25,7 @@ A value is a path, or `{ src, volume, loop }`. `volume` is 0 to 1 (you can go a 
 
 | Folder | Heading | For | Names you can use |
 | --- | --- | --- | --- |
-| `music/` | `music` | Background music | `menu`, `arcade` (last room), `credits`, `disco` (Disco Office), `elevator` |
+| `music/` | `music` | Background music | `menu`, `arcade` (last room), `credits`, `disco` (Disco Office), `rainbow` (Rainbow Room), `elevator` |
 | `ambient/` | `ambient` | Room tone under everything | `office` (most rooms), `spooky` (spooky rooms) |
 | `sfx/` | `sfx` | Doors, objects, collectibles, events | See the lists below |
 | `characters/` | `characters` | Voices, used instead of the mumbling | `person`, `tiny`, `giant`, `robot`, `phone`, `pa` (announcements), `ghost`, `duck` |
@@ -38,7 +38,7 @@ A value is a path, or `{ src, volume, loop }`. `volume` is 0 to 1 (you can go a 
 - **Collectibles and clues:** `collect`, `key`, `clue`, `coin`, `tada`, `victory`, `insert` (the last arcade machine)
 - **Using things:** `drawer`, `print`, `jam`, `shred`, `staple`, `type`, `beep`, `digit`, `error`, `buzz`, `pickup`, `ring`, `ringsoft`, `modem`, `glug`, `flush`, `spray`, `rustle`, `zap`
 - **Movement:** `step`, `farstep`, `slip`, `thud`, `bump`, `scrape`, `boing`, `whoosh`, `squeak`, `creak`
-- **Characters and animals:** `fart`, `snore`, `quack`, `ducksqueak`, `cluck`, `squawk`, `noot`, `hamster`, `roar`, `robot`, `ow`, `cheer`, `bleat`
+- **Characters and animals:** `fart`, `snore`, `quack`, `ducksqueak`, `cluck`, `squawk`, `noot`, `hamster`, `roar`, `robot`, `ow`, `cheer`, `bleat`, `neigh` (the Rainbow Room's unicorn)
 - **Spooky:** `ghost`, `whisper`, `vanish`, `sting`, `scuttle`, `vent`, `musicbox`, `alarm`
 - **Everything else:** `pop`, `splash`, `spark`, `horn`, `tick`, `chime`, `tuba`, `race`, `fire` (the main menu logo catching fire, about 3 seconds), `plop` (poops landing in the menu logo's poop rain)
 
