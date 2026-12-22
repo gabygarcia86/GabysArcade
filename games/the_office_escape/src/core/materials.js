@@ -23,7 +23,7 @@ export function texture(name, srgb = false) {
 /** Surface -> [roughness, metalness, glow, texture] */
 export const SURFACES = {
   wood: [0.5, 0, 0, 0.5], plastic: [0.42, 0, 0, 0], gloss: [0.14, 0, 0, 0], metal: [0.34, 0.9, 0, 0],
-  fabric: [0.92, 0, 0, 1], paper: [0.85, 0, 0, 0], rubber: [0.7, 0, 0, 0], skin: [0.55, 0, 0, 0],
+  fabric: [0.92, 0, 0, 1], paper: [0.85, 0, 0, 0], rubber: [0.7, 0, 0, 0], skin: [0.55, 0, 0, 0], fur: [0.92, 0, 0, 0],
   glass: [0.06, 0, 0, 0], glow: [0.5, 0, 1, 0], cloth: [0.95, 0, 0, 0],
 };
 
