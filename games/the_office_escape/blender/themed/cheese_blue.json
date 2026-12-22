@@ -1,0 +1,52 @@
+{
+ "name": "cheese_blue",
+ "seconds": 13.2,
+ "blender": "5.3.1",
+ "size": [
+  0.896,
+  0.28,
+  0.461
+ ],
+ "lowest": 0.0,
+ "triangles": 1123,
+ "glb_bytes": 76408,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|d9cfae",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f6efd6",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|5d7f9c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Blue",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1123
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 589 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "1bc26c73f342962a63d96ebdba8d764e6c91fa115bfedd3e91ff828923117706",
+  "blend": "861c24c295758f74d7f4fcee5f39aa5d3b27cad99f7d614f0e15459415d0e5a1"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "name": "cheese_wedge",
+ "seconds": 33.8,
+ "blender": "5.3.1",
+ "size": [
+  0.526,
+  0.3,
+  0.658
+ ],
+ "lowest": 0.0,
+ "triangles": 1500,
+ "glb_bytes": 83844,
+ "textures": [],
+ "materials": [
+  {
+   "name": "skin|ffb325|Cheese|96",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ffb325|Cheese|62",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ffb325|Cheese|80",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Wedge",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1500
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [],
+ "sha256": {
+  "glb": "2a2913abb9c2b483880d5e5530dfe92a1935f8a7f813814b616b776a4aef7269",
+  "blend": "2acccafa872b3ea2453d9b3d5526296ddfa37a6881acfc375837a4ba39b6d035"
+ }
+}

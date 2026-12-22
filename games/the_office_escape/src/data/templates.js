@@ -60,6 +60,9 @@ export const TEMPLATES = {
   rainbow_room: { name: "The Rainbow Room", cat: "funny", w: 5, size: [12, 12, 4], slots: four(), max: 4 },
   bunny_room: { name: "The Bunny Room", cat: "funny", w: 5, size: [11, 11, 3], slots: four(), max: 4 },
   fire_room: { name: "The Fire Room", cat: "funny", w: 5, size: [11, 10, 3.2], slots: four(), max: 4 },
+  cheese_room: { name: "The Cheese Room", cat: "funny", w: 5, size: [13, 13, 4], slots: four(), max: 4 },
+  blocky_room: { name: "The Blocky Room", cat: "funny", w: 5, size: [13, 13, 5], slots: four(), max: 4 },
+  brick_room: { name: "The Toy Brick Room", cat: "funny", w: 5, size: [12.8, 12.8, 4.8], slots: four(), max: 4 },
 
   // ---------- category 2: spooky ----------
   endless_hallway: { name: "The Endless Hallway", cat: "spooky", w: 10, size: [3.2, 36, 2.6], slots: [["S", 0], ["N", 0]], max: 2 },

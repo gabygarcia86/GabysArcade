@@ -1,0 +1,198 @@
+{
+ "name": "block_boss",
+ "seconds": 22.4,
+ "blender": "5.3.1",
+ "size": [
+  1.002,
+  2.0,
+  0.565
+ ],
+ "lowest": 0.0,
+ "triangles": 3380,
+ "glb_bytes": 268152,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|2c2622",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|d9b84a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f0f4f8",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e8edf2",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|dfe6ed",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e9c04a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|c23b3b",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|3f7fd0",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|a52f2f",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|d49b72",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|dea983",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|d9a27a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|8a3f38",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|655039",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|5a4632",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|4f3d2b",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|c68a63",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fbfbfb",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|2f6fb0",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|1d1f24",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|cf9468",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|241e1b",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|2a2320",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|42526c",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|35435a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|3b4a63",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "triangles": 704
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "triangles": 884
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.376,
+    1.4,
+    0.0
+   ],
+   "triangles": 448
+  },
+  {
+   "name": "LegL",
+   "parent": null,
+   "pivot": [
+    0.125,
+    0.75,
+    0.0
+   ],
+   "triangles": 448
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.376,
+    1.4,
+    0.0
+   ],
+   "triangles": 448
+  },
+  {
+   "name": "LegR",
+   "parent": null,
+   "pivot": [
+    -0.125,
+    0.75,
+    0.0
+   ],
+   "triangles": 448
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 14 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "c8e46caf788294fe6eb6e639647d884eaba464a918c8a73cd82d5217192a84fd",
+  "blend": "d83489a3d0e2ef7d13e8b0995217cfa1fc61cf71cd254cbb747f0e5926a21bee"
+ }
+}

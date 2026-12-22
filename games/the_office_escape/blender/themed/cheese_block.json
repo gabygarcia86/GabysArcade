@@ -1,0 +1,48 @@
+{
+ "name": "cheese_block",
+ "seconds": 35.3,
+ "blender": "5.3.1",
+ "size": [
+  0.439,
+  0.342,
+  0.778
+ ],
+ "lowest": -0.002,
+ "triangles": 316,
+ "glb_bytes": 18000,
+ "textures": [],
+ "materials": [
+  {
+   "name": "skin|ffb325|Cheese|92",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ffb325|Cheese",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Block",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 316
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 4 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "7a7ec75d72f2d004ae8d54220194f076c972e9bcc2862de8f169b8b0c980cdf4",
+  "blend": "ecf80bc355e543e7336184800bc3effbbbc0a6d9fbd796bf2d9284e7d47ca372"
+ }
+}

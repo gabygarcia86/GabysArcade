@@ -29,5 +29,10 @@
   },
   "extras_v2": {
     "bunny_v2": 4000, "bunny_boss": 20000, "unicorn_v2": 20000, "rainbow_arch": 3500, "mirror_post": 460
+  },
+  "themed": {
+    "cheese_monster": 20000, "cheese_wedge": 1600, "cheese_wheel": 2000, "cheese_block": 400, "cheese_blue": 4000, "cheese_drip": [1400, false],
+    "fondue_fountain": 5000, "cracker": 700, "mouse": 1100, "brick_2x4": 800, "brick_2x2": 500, "brick_1x2": 300, "brick_1x1": 200, "brick_slope": 300,
+    "block_boss": 3500, "block_duck": 1300
   }
 }

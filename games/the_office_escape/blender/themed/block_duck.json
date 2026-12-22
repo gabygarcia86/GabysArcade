@@ -1,0 +1,144 @@
+{
+ "name": "block_duck",
+ "seconds": 23.2,
+ "blender": "5.3.1",
+ "size": [
+  0.402,
+  0.625,
+  0.7
+ ],
+ "lowest": 0.0,
+ "triangles": 1188,
+ "glb_bytes": 100272,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|ffd02e",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|ffe05e",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|ffd93f",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f2c022",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|1b1712",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|ffffff",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|ec7f16",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f58a1f",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|c9620e",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e8b012",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f7c21e",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "triangles": 472
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.4,
+    0.12
+   ],
+   "triangles": 328
+  },
+  {
+   "name": "WingL",
+   "parent": "Body",
+   "pivot": [
+    0.155,
+    0.37,
+    -0.05
+   ],
+   "triangles": 92
+  },
+  {
+   "name": "LegL",
+   "parent": null,
+   "pivot": [
+    0.08,
+    0.16,
+    -0.02
+   ],
+   "triangles": 70
+  },
+  {
+   "name": "WingR",
+   "parent": "Body",
+   "pivot": [
+    -0.155,
+    0.37,
+    -0.05
+   ],
+   "triangles": 92
+  },
+  {
+   "name": "LegR",
+   "parent": null,
+   "pivot": [
+    -0.08,
+    0.16,
+    -0.02
+   ],
+   "triangles": 70
+  },
+  {
+   "name": "Tail",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.36,
+    -0.21
+   ],
+   "triangles": 64
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 18 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ff790530d9fa4972d01601482d23910ee69bcec98f69d0512450d507348434bc",
+  "blend": "9a437b23a7370c7a9d0644e36e68674eb8ee339199195f49265154dd4a24ae68"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "name": "mouse",
+ "seconds": 14.5,
+ "blender": "5.3.1",
+ "size": [
+  0.105,
+  0.115,
+  0.33
+ ],
+ "lowest": 0.0,
+ "triangles": 1035,
+ "glb_bytes": 68688,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fur|a7a4a8|Fur|86",
+   "kind": "flat"
+  },
+  {
+   "name": "fur|a7a4a8|Fur",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f0a3ae",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|120d0c",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|e07a8a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Mouse",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1035
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 46 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "19d219bf21022da79c5b67f79a2f65b4e56e15ed1a4c518282d73915346cb1a5",
+  "blend": "9acb7385480023e1cd067af46eadd2ea35323cde8e9567ed5ccc5a8a2c47f24b"
+ }
+}

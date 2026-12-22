@@ -37,8 +37,8 @@ A value is a path, or `{ src, volume, loop }`. `volume` is 0 to 1 (you can go a 
 - **Doors:** `door`, `doorshut`, `locked`, `unlock`, `bookcase` (secret door), `ding`, `liftdoor`, `lift`, `shutter`
 - **Collectibles and clues:** `collect`, `key`, `clue`, `coin`, `tada`, `victory`, `insert` (the last arcade machine)
 - **Using things:** `drawer`, `print`, `jam`, `shred`, `staple`, `type`, `beep`, `digit`, `error`, `buzz`, `pickup`, `ring`, `ringsoft`, `modem`, `glug`, `flush`, `spray`, `rustle`, `zap`
-- **Movement:** `step`, `farstep`, `slip`, `thud`, `bump`, `scrape`, `boing`, `whoosh`, `squeak`, `creak`
-- **Characters and animals:** `fart`, `snore`, `quack`, `ducksqueak`, `cluck`, `squawk`, `noot`, `hamster`, `roar`, `robot`, `ow`, `cheer`, `bleat`, `neigh` (the Rainbow Room's unicorn)
+- **Movement:** `step`, `farstep`, `slip`, `thud`, `bump`, `scrape`, `boing`, `dig` (mining in the Blocky Room), `brickclick` (toy bricks), `whoosh`, `squeak`, `creak`
+- **Characters and animals:** `fart`, `snore`, `quack`, `ducksqueak`, `cluck`, `squawk`, `noot`, `hamster`, `roar`, `robot`, `ow`, `cheer`, `bleat`, `munch` (the Big Cheese eating), `neigh` (the Rainbow Room's unicorn)
 - **Spooky:** `ghost`, `whisper`, `vanish`, `sting`, `scuttle`, `vent`, `musicbox`, `alarm`
 - **Everything else:** `pop`, `splash`, `spark`, `horn`, `tick`, `chime`, `tuba`, `race`, `fire` (the main menu logo catching fire, about 3 seconds), `plop` (poops landing in the menu logo's poop rain)
 

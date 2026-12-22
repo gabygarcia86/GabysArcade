@@ -1,0 +1,187 @@
+{
+ "name": "cheese_monster",
+ "seconds": 39.5,
+ "blender": "5.3.1",
+ "size": [
+  3.03,
+  2.766,
+  1.987
+ ],
+ "lowest": -0.01,
+ "triangles": 18364,
+ "glb_bytes": 1083300,
+ "textures": [],
+ "materials": [
+  {
+   "name": "skin|ffb325",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|6b1f1a",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|cf7a12",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|fbf7ea",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ff8f14",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|f08a92",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|3f9b57",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|17110d",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d9791a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "triangles": 9389
+  },
+  {
+   "name": "Jaw",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.9,
+    0.6
+   ],
+   "triangles": 869
+  },
+  {
+   "name": "EyeL",
+   "parent": "Body",
+   "pivot": [
+    0.34,
+    2.3,
+    0.6
+   ],
+   "triangles": 1157
+  },
+  {
+   "name": "LidL",
+   "parent": "Body",
+   "pivot": [
+    0.34,
+    2.3,
+    0.6
+   ],
+   "triangles": 286
+  },
+  {
+   "name": "BrowL",
+   "parent": "Body",
+   "pivot": [
+    0.34,
+    2.57,
+    0.6
+   ],
+   "triangles": 240
+  },
+  {
+   "name": "EyeR",
+   "parent": "Body",
+   "pivot": [
+    -0.34,
+    2.3,
+    0.6
+   ],
+   "triangles": 1157
+  },
+  {
+   "name": "LidR",
+   "parent": "Body",
+   "pivot": [
+    -0.34,
+    2.3,
+    0.6
+   ],
+   "triangles": 286
+  },
+  {
+   "name": "BrowR",
+   "parent": "Body",
+   "pivot": [
+    -0.34,
+    2.52,
+    0.6
+   ],
+   "triangles": 240
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.98,
+    1.42,
+    0.12
+   ],
+   "triangles": 1670
+  },
+  {
+   "name": "LegL",
+   "parent": null,
+   "pivot": [
+    0.46,
+    0.5,
+    0.12
+   ],
+   "triangles": 700
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.98,
+    1.42,
+    0.12
+   ],
+   "triangles": 1670
+  },
+  {
+   "name": "LegR",
+   "parent": null,
+   "pivot": [
+    -0.46,
+    0.5,
+    0.12
+   ],
+   "triangles": 700
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.01 m below the ground (y = 0): raise the shapes by 0.01 m if the model stands on the floor.",
+  "Removed 736 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "2d33f1a4818d3b84e63af6f71d238aef366e849ba9e78afa06ddb5bd830d50b8",
+  "blend": "2f42d218f6c39b2f9e4597d14966d416620df40e7f68b484171482806d3e9a39"
+ }
+}

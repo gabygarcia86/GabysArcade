@@ -22,6 +22,7 @@ CONFIG = json.loads((Path(__file__).parent / 'packs.json').read_text())[pack]
 NOT_OCCLUDING = re.compile(r'Hair|Cap|Hat|Glasses|Moustache|Boxer|Badge|Tie|Lid|Glass|Ghost|Glow')
 RAYS = 40
 SOFT = pack == 'characters'
+FLAT = pack == 'themed'  # large faces stay flat up to their rounded edges
 COATS = pack == 'extras_v2'  # soft edges between the shades of one slot, and between plain colors
 
 rng = np.random.default_rng(7)
@@ -71,6 +72,9 @@ for model, spec in CONFIG.items():
         for e in o.data.edges:
             e.use_edge_sharp = False
         o.data.set_sharp_from_angle(angle=math.radians(38))
+        if FLAT:
+            mod = o.modifiers.new('n', 'WEIGHTED_NORMAL'); mod.keep_sharp = True; mod.weight = 100
+            bpy.ops.object.modifier_apply(modifier=mod.name)
 
     # occluders
     V, F = [], []
