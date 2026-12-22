@@ -23,7 +23,7 @@ import { materials, glow } from "../core/materials.js";
 import { signTexture, posterTexture, screenTexture, panel, SIGN_KINDS } from "../core/signs.js";
 import { buildShell } from "./shell.js";
 import { box, circle, isFree, resolve, groundUnder } from "./collision.js";
-import { Actor, CAST } from "../actors/actor.js";
+import { Actor, CAST, ROBOTS } from "../actors/actor.js";
 import { SIGNS } from "../data/messages.js";
 import { PAD, hasPad } from "./doors.js";
 import { SURPRISES, surprise } from "../rooms/surprises.js";
@@ -31,9 +31,9 @@ import { placeItems } from "./items.js";
 import { clamp, rand } from "../core/util.js";
 
 /** The slot of each model that can have its own color per copy. */
-const MAIN_SLOT = { balloon: "Balloon", duck: "Duck", chair_office: "Seat", chair_plain: "Seat", couch: "Seat", armchair: "Seat", partition: "Panel", filing_cabinet: "Cabinet", vending_machine: "Body", mug: "Mug", plant: "Pot", plant_small: "Pot", toilet: "Porcelain", lamp: "Lamp", poop: "Swirl", ice_crystal: "Ice", inflatable_chair: "Vinyl", inflatable_flamingo: "Vinyl", keycard: "Card", arcade_cabinet: "Cabinet", bunny_v2: "Fur", mouse: "Fur", cheese_wedge: "Cheese", cheese_block: "Cheese", cheese_wheel: "Wax", brick_2x4: "Brick", brick_2x2: "Brick", brick_1x2: "Brick", brick_1x1: "Brick", brick_slope: "Brick" };
+const MAIN_SLOT = { balloon: "Balloon", duck: "Duck", chair_office: "Seat", chair_plain: "Seat", couch: "Seat", armchair: "Seat", partition: "Panel", filing_cabinet: "Cabinet", vending_machine: "Body", mug: "Mug", plant: "Pot", plant_small: "Pot", toilet: "Porcelain", lamp: "Lamp", poop: "Swirl", ice_crystal: "Ice", inflatable_chair: "Vinyl", inflatable_flamingo: "Vinyl", keycard: "Card", arcade_cabinet: "Cabinet", bunny_v2: "Fur", mouse: "Fur", oil_can: "Can", charging_station: "Shell", cheese_wedge: "Cheese", cheese_block: "Cheese", cheese_wheel: "Wax", brick_2x4: "Brick", brick_2x2: "Brick", brick_1x2: "Brick", brick_1x1: "Brick", brick_slope: "Brick" };
 /** Models players walk through or over. */
-const SOFT = new Set(["floor_mat", "banana", "paper_stack", "mug", "keyboard", "stapler", "paperclip", "badge", "document", "keycard", "light_panel", "coffer", "tick_clock", "wall_clock", "portrait", "duct", "vent", "window", "wall_panel", "slat_panel", "keypad", "card_reader", "balloon", "disco_ball", "paper_plane", "whiteboard", "elevator_panel", "lamp", "dumbbells", "trash_bin", "toy_train"]);
+const SOFT = new Set(["oil_can", "floor_mat", "banana", "paper_stack", "mug", "keyboard", "stapler", "paperclip", "badge", "document", "keycard", "light_panel", "coffer", "tick_clock", "wall_clock", "portrait", "duct", "vent", "window", "wall_panel", "slat_panel", "keypad", "card_reader", "balloon", "disco_ball", "paper_plane", "whiteboard", "elevator_panel", "lamp", "dumbbells", "trash_bin", "toy_train"]);
 const TOPS = new Set(["desk", "desk_exec", "desk_retro", "conference_table", "round_table", "kitchen_counter", "filing_cabinet", "reception_desk"]);
 const ROUND = new Set(["plant", "round_table", "chair_office", "cake", "trophy", "snowman", "duck", "poop"]);
 const NO_SHADOW = new Set(["light_panel", "coffer", "wall_panel", "slat_panel", "floor_mat", "duct", "window"]);
@@ -153,6 +153,8 @@ export class Room {
   actor(kind, o = {}) { const a = new Actor(this, kind, o); this.actors.push(a); return a; }
   /** An employee from the cast. */
   person(i, o = {}) { return this.actor("employee", { look: CAST[i % CAST.length], ...o }); }
+  /** A robot from the robot cast. It takes the same poses as an employee. */
+  robot(i, o = {}) { return this.actor("office_robot", { look: ROBOTS[i % ROBOTS.length], ...o }); }
   add(obj) { this.group.add(obj); return obj; }
   mesh(geo, x = 0, y = 0, z = 0, mat = materials.solid, shadow = true) {
     const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; this.group.add(m); return m;

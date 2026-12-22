@@ -19,10 +19,11 @@ from mathutils.bvhtree import BVHTree
 
 pack, raw, out = sys.argv[sys.argv.index('--') + 1:][:3]
 CONFIG = json.loads((Path(__file__).parent / 'packs.json').read_text())[pack]
-NOT_OCCLUDING = re.compile(r'Hair|Cap|Hat|Glasses|Moustache|Boxer|Badge|Tie|Lid|Glass|Ghost|Glow')
+NOT_OCCLUDING = re.compile(r'Hair|Cap|Hat|Glasses|Moustache|Boxer|Badge|Tie|Lid|Glass|Ghost|Glow|Toupee|RabbitEars|Headset|Antenna|Key')
+HEADS = re.compile(r'Screen|Toast|Dome|File') if pack == 'robots' else None  # a robot shows one of its heads, so they must not shade each other
 RAYS = 40
 SOFT = pack == 'characters'
-FLAT = pack == 'themed'  # large faces stay flat up to their rounded edges
+FLAT = pack in ('themed', 'robots')  # large faces stay flat up to their rounded edges
 COATS = pack == 'extras_v2'  # soft edges between the shades of one slot, and between plain colors
 
 rng = np.random.default_rng(7)
@@ -77,21 +78,29 @@ for model, spec in CONFIG.items():
             bpy.ops.object.modifier_apply(modifier=mod.name)
 
     # occluders
-    V, F = [], []
-    for o in meshes:
-        if NOT_OCCLUDING.search(o.name):
-            continue
-        base = len(V)
-        V += [o.matrix_world @ vt.co for vt in o.data.vertices]
-        F += [[base + i for i in p.vertices] for p in o.data.polygons]
-    if not V:
-        V, F = [Vector((0, 0, -9)), Vector((1, 0, -9)), Vector((0, 1, -9))], [[0, 1, 2]]
+    def head_of(o):
+        hit = HEADS and HEADS.search(o.name)
+        return hit.group() if hit else ''
+
+    def occluders(head):
+        V, F = [], []
+        for o in meshes:
+            if NOT_OCCLUDING.search(o.name) or head_of(o) not in ('', head):
+                continue
+            base = len(V)
+            V += [o.matrix_world @ vt.co for vt in o.data.vertices]
+            F += [[base + i for i in p.vertices] for p in o.data.polygons]
+        if not V:
+            V, F = [Vector((0, 0, -9)), Vector((1, 0, -9)), Vector((0, 1, -9))], [[0, 1, 2]]
+        return V, BVHTree.FromPolygons(V, F)
+    trees = {h: occluders(h) for h in {head_of(o) for o in meshes}}
+    V = [p for vs, _ in trees.values() for p in vs]
     size = max((max(p[i] for p in V) - min(p[i] for p in V)) for i in range(3))
-    tree = BVHTree.FromPolygons(V, F)
     reach = min(.6, max(.04, size * .35))
 
     for o in meshes:
         me, mw = o.data, o.matrix_world
+        tree = trees[head_of(o)][1]
         nm = mw.to_3x3().inverted().transposed()
         n = len(me.vertices)
         # one AO value per vertex and flat side, so hard edges stay crisp
@@ -161,6 +170,8 @@ for model, spec in CONFIG.items():
         for k in keys:
             me.materials.append(surface_material(*k))
         me.polygons.foreach_set('material_index', idx)
+        if pack == 'robots' and not any(s in ('wood', 'fabric') for s, _, _ in keys):
+            me.uv_layers.remove(me.uv_layers[0])  # only wood and fabric have a texture; the game fills in the rest
 
     root = bpy.data.objects.new(f'model__{model}', None)
     bpy.context.scene.collection.objects.link(root)

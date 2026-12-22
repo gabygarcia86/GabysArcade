@@ -40,6 +40,20 @@ export const BOXER_CAST = ["#f4f0ff", "#ffe37a", "#9fe0ff", "#ffb3c7", "#b9f0b0"
   return { hide: [...base.hide.filter((h) => !["BoxerL", "BoxerR", "Tie"].includes(h)), "Badge"].filter((h, k, a) => a.indexOf(h) === k), colors: { ...base.colors, Pants: skin, Hips: cloth, Boxer: cloth, Dots: ["#c22a36", "#1f5f8f", "#2f7a4d"][i % 3], Sock: ["#22262e", "#b5202e", "#1f5f8f"][i % 3] } };
 });
 
+const HEADS = ["Screen", "Toaster", "Dome", "File"];
+const GEAR = ["Tie", "Badge", "Key", "Antenna", "RabbitEars", "Headset", "Toupee", "Moustache"];
+/** A look for the robot model: one head, plus extras from GEAR. */
+export function robotLook({ head = "Screen", wear = ["Badge"], ...colors } = {}) {
+  return { head, hide: [...HEADS.filter((h) => h !== head).map((h) => `Head${h}`), ...GEAR.filter((e) => !wear.includes(e))], colors: { Shell: "#6fb3c9", Trim: "#f3efe4", Eye: "#59d8ff", Tie: "#c22a36", ...colors } };
+}
+/** The robots of The Office Cameo. */
+export const ROBOTS = [
+  ["Screen", "#5fa9c4", "#59d8ff", ["Badge", "Tie", "RabbitEars"], "#c22a36"], ["Toaster", "#d9574a", "#ffd257", ["Badge"]], ["File", "#8fa36a", "#2f6fd0", ["Badge", "Antenna"]],
+  ["Dome", "#e0a63a", "#59d8ff", ["Tie", "Antenna"], "#22262e"], ["Screen", "#c9cdd3", "#8dff9a", ["Badge"]], ["File", "#7d86a8", "#d0482d", ["Tie"], "#d98a1f"],
+  ["Toaster", "#4f9a80", "#8dff9a", ["Badge", "Tie"], "#6a3d94"], ["Dome", "#b46a9c", "#ffe27a", ["Badge", "Antenna"]], ["Screen", "#e58a4a", "#ffe27a", ["Tie", "RabbitEars"], "#1f5f8f"],
+  ["File", "#c9a27a", "#22262e", ["Badge"]], ["Toaster", "#5a6f9e", "#59d8ff", ["Badge", "Tie"], "#2f7a4d"], ["Dome", "#6fae5c", "#ff8a5a", ["Badge"]],
+].map(([head, Shell, Eye, wear, Tie = "#c22a36"]) => robotLook({ head, wear, Shell, Eye, Tie }));
+
 const ease = (p, name, rx, ry, rz, k) => { const b = p[name]; if (!b) return; b.rotation.x += (rx - b.rotation.x) * k; b.rotation.y += (ry - b.rotation.y) * k; b.rotation.z += (rz - b.rotation.z) * k; };
 
 export class Actor {
@@ -63,6 +77,10 @@ export class Actor {
     this.hip = (m.parts.find((p) => p.name === "LegL")?.pivot.y || 0);
     this.seat = o.seat ?? 0.5;
     this.talk = 0; this.blink = rand(1, 5); this.lean = 0;
+    this.headKind = kind === "office_robot" ? o.look?.head || "Screen" : null; // which of its heads a robot wears
+    if (this.headKind || kind === "coffee_bot") { this.voice = "robot"; this.pitch = rand(0.8, 1.35); }
+    if (this.headKind) this.neck = Math.PI; // its head can turn all the way round
+    this.roll = 0;
     this.lookAt = null; // null, "player" or {x, y, z}
     this.headYaw = 0; this.headPitch = 0;
     if (o.solid !== false) { this.body = { x: this.x, z: this.z, r: this.radius, y0: this.y, y1: this.y + this.height, noStand: true, actor: this }; room.colliders.push(this.body); }
@@ -124,7 +142,7 @@ export class Actor {
     this.place();
   }
 
-  animate(k, t) {
+  animate(k, t, dt = 0) {
     const p = this.parts;
     const pose = this.speed > 0.15 && this.pose === "stand" ? (this.speed > 2.3 ? "run" : "walk") : this.pose;
     const stride = Math.max(0.5, this.speed) * (this.kind === "chicken" ? 8 : this.kind === "penguin" ? 6 : 3.1) / Math.sqrt(this.scale);
@@ -169,6 +187,13 @@ export class Actor {
         case "ghost": lift = 0.12 + Math.sin(t * 1.7) * 0.07; ease(p, "ArmL", -0.7 + Math.sin(t * 2) * 0.2, 0, 0.3, k); ease(p, "ArmR", -0.7 - Math.sin(t * 2) * 0.2, 0, -0.3, k); bz = Math.sin(t * 1.1) * 0.05; bx = -0.05 + talkBob; by = this.headYaw * 0.8; break;
         case "spider": { for (let i = 0; i < 4; i++) { const o = i * 1.7, sw = moving ? Math.sin(w * 1.4 + o) * 0.35 : Math.sin(t * 1.2 + o) * 0.04, up = moving ? Math.max(0, Math.cos(w * 1.4 + o)) * 0.25 : 0; const curl = this.curl || 0; if (p[`LegL${i}`]) p[`LegL${i}`].rotation.set(0, sw, up + curl); if (p[`LegR${i}`]) p[`LegR${i}`].rotation.set(0, -sw, -up - curl); } lift = Math.sin(t * 2) * 0.02; break; }
         case "duck": bz = moving ? Math.sin(w * 1.5) * 0.13 : 0; headX += talkBob * 2; lift = moving ? Math.abs(Math.cos(w * 1.5)) * 0.04 : 0; break;
+        case "coffee_bot": { // two driven wheels, so it leans a little when it sets off
+          this.roll = (this.roll + (this.speed * dt) / 0.165) % (Math.PI * 2);
+          if (p.WheelL) { p.WheelL.rotation.x = this.roll; p.WheelR.rotation.x = this.roll; }
+          bx = moving ? 0.035 : 0; headX += moving ? 0.08 + Math.sin(t * 5) * 0.03 : Math.sin(t * 1.3) * 0.08; headZ = this.talk > 0 ? Math.sin(t * 11) * 0.12 : Math.sin(t * 0.9) * 0.06;
+          if (p.Eye) p.Eye.scale.y = this.blink < 0 ? 0.1 : 1;
+          break;
+        }
         case "bear": headZ = Math.sin(t * 0.7) * 0.05; break;
         case "creature": lift = Math.sin(t * 0.9) * 0.04; ease(p, "ArmL", -0.5 + Math.sin(t * 0.8) * 0.1, 0, 0.1, k); ease(p, "ArmR", -0.5 - Math.sin(t * 0.8) * 0.1, 0, -0.1, k); if (p.Mouth) p.Mouth.scale.y = this.talk > 0 ? 1 + Math.abs(Math.sin(t * 9)) * 1.4 : 1; break;
       }
@@ -182,7 +207,19 @@ export class Actor {
     if (head && this.pose !== "free") head.rotation.set(head.rotation.x + (headX - head.rotation.x) * k, this.headYaw, head.rotation.z + (headZ - head.rotation.z) * k, "YXZ");
     const shut = this.blink < 0 || pose === "sleep" || this.shut;
     for (const n of ["LidL", "LidR", "Lid"]) if (p[n]) { p[n].scale.setScalar(shut ? 1 : 0.001); }
+    if (this.headKind) this.robotFace(k, t, shut);
     if (this.wink !== undefined && p.LidL) p.LidL.scale.setScalar(this.wink || shut ? 1 : 0.001);
+  }
+  /** Each head has its own eyes and mouth: glowing bars, toast that pops up, an eye on a rail, a drawer. */
+  robotFace(k, t, shut) {
+    const p = this.parts, eyes = p[`Eyes${this.headKind}`], mouth = p[`Mouth${this.headKind}`], q = Math.min(1, k * 3);
+    const said = this.talk > 0 ? Math.abs(Math.sin(t * 17) * Math.sin(t * 7.3)) : 0;
+    if (eyes) eyes.scale.y += ((shut ? 0.1 : this.mood === "worried" ? 1.3 : this.mood === "angry" ? 0.55 : 1) - eyes.scale.y) * q;
+    if (this.headKind === "Dome" && eyes) eyes.rotation.y += ((this.lookAt || shut ? 0 : Math.sin(t * 0.9) * 0.55) - eyes.rotation.y) * k;
+    if (mouth && this.headKind === "File") mouth.position.z += (mouth.userData.rest.p.z + said * 0.075 - mouth.position.z) * q;
+    else if (mouth) mouth.scale.y += (1 + said * (this.headKind === "Screen" ? 3 : 0.7) - mouth.scale.y) * q;
+    if (p.Toast) p.Toast.position.y += (p.Toast.userData.rest.p.y - 0.045 + (this.talk > 0 ? 0.045 + said * 0.05 : 0) - p.Toast.position.y) * q;
+    if (p.Key && this.pose !== "sleep") p.Key.rotation.z = t * (this.wound > 0 ? 14 : 1.4);
   }
   free(r = this.radius) { return isFree(this.room.colliders.filter((c) => c !== this.body), this.x, this.z, r); }
 }

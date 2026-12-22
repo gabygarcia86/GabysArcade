@@ -34,5 +34,8 @@
     "cheese_monster": 20000, "cheese_wedge": 1600, "cheese_wheel": 2000, "cheese_block": 400, "cheese_blue": 4000, "cheese_drip": [1400, false],
     "fondue_fountain": 5000, "cracker": 700, "mouse": 1100, "brick_2x4": 800, "brick_2x2": 500, "brick_1x2": 300, "brick_1x1": 200, "brick_slope": 300,
     "block_boss": 3500, "block_duck": 1300
+  },
+  "robots": {
+    "office_robot": [17000, false], "coffee_bot": 5200, "charging_station": 2600, "oil_can": 620
   }
 }

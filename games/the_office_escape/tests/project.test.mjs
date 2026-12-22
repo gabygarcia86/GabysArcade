@@ -71,6 +71,9 @@ test("imports and assets exist with exactly this spelling", () => {
 });
 
 test("what the game loads stays small", () => {
-  const size = [...walk("assets/models"), ...walk("assets/textures"), ...walk("assets/ui")].reduce((s, f) => s + statSync(path.join(root, f)).size, 0);
+  // older packs stay in the folder as sources; the game loads the ones in PACKS
+  const packs = JSON.parse(read("src/core/assets.js").match(/const PACKS = (\[[^\]]*\])/)[1]);
+  for (const p of packs) assert.ok(existsSync(path.join(root, `assets/models/${p}.glb`)), p);
+  const size = [...packs.map((p) => `assets/models/${p}.glb`), ...walk("assets/textures"), ...walk("assets/ui")].reduce((s, f) => s + statSync(path.join(root, f)).size, 0);
   assert.ok(size < 8 * 1024 * 1024, `${(size / 1048576).toFixed(1)} MB`);
 });

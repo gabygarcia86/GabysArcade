@@ -1,0 +1,56 @@
+{
+ "name": "oil_can",
+ "seconds": 24.1,
+ "blender": "5.3.1",
+ "size": [
+  0.199,
+  0.238,
+  0.14
+ ],
+ "lowest": 0.0,
+ "triangles": 760,
+ "glb_bytes": 54932,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|d0312d|Can",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c9d0",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fbfaf3",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|15161a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 760
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 18 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ebe99ea033a3b851b110b17af9e0074c4b5d38a518ac399e84d8662450267d2b",
+  "blend": "960d9f0c393fd1eed9cd1cba5cf267e9fddd01899528f5e3b17d3cfa7aea1b84"
+ }
+}
