@@ -66,10 +66,11 @@ export function initMaterials() {
   shared.fabricTex.value = texture("corduroy_albedo");
   materials.solid = patch(new THREE.MeshStandardMaterial({ name: "solid", vertexColors: true }));
   materials.glass = new THREE.MeshStandardMaterial({ name: "glass", color: 0xcfe4ea, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0, depthWrite: false, envMapIntensity: 2 });
-  // ghosts: bright at the edges, see-through in the middle
+  // ghosts: bright at the edges, see-through in the middle. Clamped: a dot product a hair over 1
+  // would make pow() return NaN, and the bloom pass spreads a NaN pixel over the whole screen.
   materials.ghost = patch(new THREE.MeshStandardMaterial({ name: "ghost", vertexColors: true, transparent: true, opacity: 0.8, depthWrite: true }), (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", /* glsl */ `
-      float rim = pow( 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ), 1.6 );
+      float rim = pow( clamp( 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), 1.6 );
       outgoingLight = diffuseColor.rgb * ( 0.42 + 1.5 * rim );
       diffuseColor.a *= 0.35 + 0.65 * rim;
       #include <opaque_fragment>`);
