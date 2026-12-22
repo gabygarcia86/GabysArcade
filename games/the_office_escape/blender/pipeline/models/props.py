@@ -268,18 +268,6 @@ def shredder():
     part(join('Body', P), (0, 0, 0))
 
 
-def lever_machine():
-    """A strange machine with three levers. Lever0..2 turn about their slots."""
-    P = [rbox('b', (1.5, .5, 1.0), (0, .05, .5), r=.03, seg=2, mat=m('metal', '4f6b66')), rbox('t', (1.3, .34, .5), (0, .1, 1.25), r=.03, seg=2, mat=m('metal', '3f5652')), rbox('pl', (1.36, .02, .5), (0, -.205, .62), r=.008, mat=m('metal', 'c9a24a')), rbox('ft', (1.56, .56, .08), (0, .05, .04), r=.01, mat=m('metal', MD))]
-    P += [cylinder(f'g{i}', .12, .03, (-.4 + i * .4, -.08, 1.3), (90, 0, 0), sides=26, mat=m('paper', 'f6f2e6')) for i in range(3)] + [ring(f'r{i}', .12, .014, (-.4 + i * .4, -.095, 1.3), (90, 0, 0), sides=26, mat=m('metal', 'c9a24a')) for i in range(3)]
-    P += [rbox(f's{i}', (.05, .01, .34), (-.45 + i * .45, -.212, .62), r=.004, mat=m('plastic', '101214')) for i in range(3)]
-    P += [tube('pp', [(.6, .1, 1.5), (.6, .1, 1.8), (.4, .15, 1.9), (.4, .25, 2.2)], .05, sides=14, mat=m('metal', 'b0703a')), tube('pq', [(-.55, .1, 1.5), (-.55, .15, 2.0), (-.55, .25, 2.2)], .035, sides=12, mat=m('metal', 'b0703a'))]
-    part(join('Body', P), (0, 0, 0))
-    for i in range(3):
-        x = -.45 + i * .45
-        part(join(f'Lever{i}', [cylinder(f'l{i}', .014, .3, (x, -.36, .62), (90, 0, 0), sides=12, mat=m('metal', 'c3c8ce')), sphere(f'k{i}', .045, (x, -.52, .62), sides=18, mat=m('gloss', ('d2342c', '2a66c8', 'f2b62e')[i]))]), (x, -.2, .62))
-
-
 def server_rack():
     P = [rbox('b', (.7, .8, 2.0), (0, 0, 1.0), r=.012, mat=m('metal', '24282f')), rbox('in', (.6, .02, 1.86), (0, -.395, 1.0), r=.004, mat=m('plastic', '0e1013'))]
     for i in range(14):
@@ -291,6 +279,6 @@ def server_rack():
 
 
 MODELS = {k: v for k, v in list(globals().items()) if k in '''monitor crt_retro keyboard printer photocopier phone_desk phone_old paper_stack binders mug stapler
-paperclip badge document trash_bin water_cooler wall_clock lamp cardboard_box fridge toilet sink extinguisher plant plant_small portrait keypad card_reader keycard shredder lever_machine server_rack'''.split()}
+paperclip badge document trash_bin water_cooler wall_clock lamp cardboard_box fridge toilet sink extinguisher plant plant_small portrait keypad card_reader keycard shredder server_rack'''.split()}
 if __name__ == '__main__':
     run(MODELS)

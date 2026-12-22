@@ -19,7 +19,6 @@ export function testBuilding(tpl, { seed = "TEST", items = true, event = null, p
   else t.slots.slice(0, Math.max(t.max, tpl === "start" ? 4 : 1)).forEach((s, i) => link(nodes[0], i, hall(1), 0));
   if (t.child) { const n = { id: nodes.length, tpl: t.child.template, floor: 1, items: [], doors: [-1] }; nodes.push(n); link(nodes[0], t.slots.length, n, 0, "elevator"); }
   if (tpl === "puzzle_computers") nodes[0].puzzle = { type: "sequence", order: [2, 0, 3, 1], flag: "open_0", edge: 0 };
-  if (tpl === "puzzle_levers") nodes[0].puzzle = { type: "levers", target: [0, 2, 1], flag: "open_0", edge: 0 };
   if (puzzle) nodes[0].puzzle = puzzle;
   if (items) nodes[0].items = [{ kind: "collectible", id: "c0", type: "mug" }, { kind: "collectible", id: "c1", type: "badge" }, { kind: "clue", id: "k0", medium: "sticky", about: "arcade", text: "The arcade is upstairs." }];
   return { seed, floors: [5, 6, 7].map((n, index) => ({ index, label: String(n) })), nodes, edges, start: 0, arcade: -1, arcadeEdge: 0, collectibles: 2, clueTotal: 1, code: [1, 2, 3], flags: {} };
@@ -57,7 +56,6 @@ export async function solve(game, seed, { win = true } = {}) {
     if (!run.notes.some((n) => n.includes(`Door ${e.number}`))) return;
     const press = (text) => { const u = r.uses.find((x) => label(x).startsWith(text) && x.when()); if (u) u.on(); else problems.push(`${r.node.tpl}: nothing to press for ${text}`); step(4); };
     if (P.type === "sequence") P.order.forEach((i) => press(`START ${["RED", "BLUE", "GREEN", "YELLOW"][i]}`));
-    else P.target.forEach((t, i) => { const n = ["RED", "BLUE", "YELLOW"][i]; for (let k = 0; k < 3 && !r.uses.some((x) => label(x) === `${n} LEVER: ${["UP", "MIDDLE", "DOWN"][t]}`); k++) press(`${n} LEVER`); });
     step(40);
     if (!run.flags.has(P.flag)) problems.push(`${r.node.tpl}: solved, but nothing opened`);
   };

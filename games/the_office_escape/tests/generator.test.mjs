@@ -48,6 +48,6 @@ test("every kind of lock is used, and door numbers are unique", () => {
     assert.equal(new Set(w.edges.map((e) => e.number)).size, w.edges.length);
     loops += w.edges.length - (w.nodes.length - 1);
   }
-  assert.deepEqual([...types].sort(), ["card", "code", "form", "levers", "sequence"]);
+  assert.deepEqual([...types].sort(), ["card", "code", "form", "sequence"]);
   assert.ok(secrets > RUNS && loops > RUNS * 2);
 });

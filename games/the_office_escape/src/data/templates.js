@@ -95,7 +95,6 @@ export const TEMPLATES = {
 
   // ---------- puzzle rooms, placed only when a lock needs them ----------
   puzzle_computers: { name: "Legacy Systems", cat: "puzzle", size: [9, 8, 2.8], slots: [["S", 0], ["E", 2], ["W", 2]], max: 2 },
-  puzzle_levers: { name: "The Machine", cat: "puzzle", size: [8, 8, 3.2], slots: [["S", 0], ["E", 2], ["W", 2]], max: 2 },
 };
 
 export const idsOf = (cat) => Object.keys(TEMPLATES).filter((id) => TEMPLATES[id].cat === cat);

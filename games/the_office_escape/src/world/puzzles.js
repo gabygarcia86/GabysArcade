@@ -10,7 +10,6 @@ import { TEMPLATES } from "../data/templates.js";
 
 export const CARD_COLORS = { yellow: "#ffb52e", red: "#e8404a", blue: "#3f8cff", green: "#35c46a" };
 export const COMPUTER_COLORS = ["RED", "BLUE", "GREEN", "YELLOW"];
-export const LEVER_POSITIONS = ["UP", "MIDDLE", "DOWN"];
 const MEDIA = ["sticky", "whiteboard", "terminal", "document", "phone"];
 const ORDINAL = ["first", "second", "third"];
 
@@ -91,23 +90,10 @@ const GATES = {
     const [hint] = hide(p, g.edge, 1, g.floor, [room]);
     clue(p, hint, `IT says: boot the old computers behind Door ${edge.number} in this order: ${order.map((i) => COMPUTER_COLORS[i]).join(", ")}. It unlocks Door ${g.edge.number}.`, "gate");
   },
-  /** Set three levers to match a memo. */
-  levers(p, g) {
-    if (p.usedLevers) return GATES.card(p, g);
-    p.usedLevers = true;
-    const { room, edge } = addRoom(p, "puzzle_levers", g.floor);
-    const target = [p.rng.int(0, 2), p.rng.int(0, 2), p.rng.int(0, 2)];
-    if (target.every((v) => v === 1)) target[0] = 0; // all levers start in the middle
-    const flag = `open_${g.edge.id}`;
-    room.puzzle = { type: "levers", target, flag, edge: g.edge.id };
-    g.edge.lock = { type: "remote", flag, puzzle: "levers", room: room.id, roomDoor: edge.number };
-    const [hint] = hide(p, g.edge, 1, g.floor, [room]);
-    clue(p, hint, `Machine settings (Door ${edge.number}): red ${LEVER_POSITIONS[target[0]]}, blue ${LEVER_POSITIONS[target[1]]}, yellow ${LEVER_POSITIONS[target[2]]}. Opens Door ${g.edge.number}. Nobody knows what else it does.`, "gate");
-  },
   /** The way up is behind a bookcase. A memo says which room it's in. */
   hidden(p, g) {
     const from = p.world.nodes[g.edge.a];
-    if (g.edge.kind !== "door" || TEMPLATES[from.tpl].hall) return GATES[p.rng.pick(["card", "levers", "sequence"])](p, g);
+    if (g.edge.kind !== "door" || TEMPLATES[from.tpl].hall) return GATES[p.rng.pick(["card", "sequence"])](p, g);
     g.edge.kind = "secret";
     const [hint] = hide(p, g.edge, 1, g.floor, [from]);
     clue(p, hint, `Maintenance note: the bookcase behind Door ${doorTo(p, from)} isn't really a bookcase. The stairs are behind it.`, "gate");
@@ -120,7 +106,7 @@ function doorTo(p, node) {
 }
 
 export function makeGate(p, g) {
-  const type = p.rng.weighted(Object.keys(GATES), (t) => ({ card: 3, form: 2, sequence: 2, levers: 2, hidden: 2 })[t]);
+  const type = p.rng.weighted(Object.keys(GATES), (t) => ({ card: 3, form: 2, sequence: 2, hidden: 2 })[t]);
   GATES[type](p, g);
 }
 
