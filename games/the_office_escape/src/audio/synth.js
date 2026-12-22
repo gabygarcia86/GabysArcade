@@ -107,6 +107,13 @@ export const SFX = {
   pop: (k) => { k.noise(0.07, { type: "highpass", freq: 700, vol: 0.9 }); k.tone(420, 0.09, { to: 110, vol: 0.5 }); },
   boing: (k) => { k.tone(150, 0.55, { to: 420, type: "triangle", vol: 0.35, vib: [17, 60] }); },
   whoosh: (k) => k.noise(0.32, { type: "bandpass", freq: 500, to: 1900, q: 1.2, vol: 0.3, attack: 0.1 }),
+  plop: (k) => { k.tone(R(240, 320), 0.13, { to: 80, vol: 0.4 }); k.noise(0.06, { freq: 700, vol: 0.25 }); }, // a poop landing (menu logo gag)
+  // the menu logo catching fire: a whoosh as it lights, a low roar and crackles for about 3 seconds
+  fire: (k) => {
+    k.noise(0.45, { type: "bandpass", freq: 260, to: 1800, q: 0.9, vol: 0.4, attack: 0.08 });
+    k.noise(3.3, { freq: 420, to: 260, vol: 0.22, attack: 0.25, at: 0.1 });
+    for (let i = 0; i < 26; i++) k.noise(R(0.012, 0.035), { type: "bandpass", freq: R(1800, 5200), q: 3, vol: R(0.12, 0.32), at: R(0.15, 3.2) });
+  },
   thud: (k) => { k.tone(110, 0.16, { to: 48, vol: 0.5 }); k.noise(0.08, { freq: 600, vol: 0.3 }); },
   bump: (k) => { k.tone(170, 0.12, { to: 70, vol: 0.5 }); k.noise(0.05, { freq: 1200, vol: 0.3 }); },
   scrape: (k) => k.noise(0.6, { type: "bandpass", freq: 420, to: 560, q: 2.2, vol: 0.4, attack: 0.1 }),

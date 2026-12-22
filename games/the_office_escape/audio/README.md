@@ -40,7 +40,7 @@ A value is a path, or `{ src, volume, loop }`. `volume` is 0 to 1 (you can go a 
 - **Movement:** `step`, `farstep`, `slip`, `thud`, `bump`, `scrape`, `boing`, `whoosh`, `squeak`, `creak`
 - **Characters and animals:** `fart`, `snore`, `quack`, `ducksqueak`, `cluck`, `squawk`, `noot`, `hamster`, `roar`, `robot`, `ow`, `cheer`, `bleat`
 - **Spooky:** `ghost`, `whisper`, `vanish`, `sting`, `scuttle`, `vent`, `musicbox`, `alarm`
-- **Everything else:** `pop`, `splash`, `spark`, `horn`, `tick`, `chime`, `tuba`, `race`
+- **Everything else:** `pop`, `splash`, `spark`, `horn`, `tick`, `chime`, `tuba`, `race`, `fire` (the main menu logo catching fire, about 3 seconds), `plop` (poops landing in the menu logo's poop rain)
 
 One recorded voice plays for every line that kind of character says, so short mumbles work better than real sentences.
 

@@ -21,6 +21,7 @@ You start at your desk, in a room with four doors. Find your way up through thre
 - Read notes, whiteboards, terminals and phones. They tell you where keycards are, the order to start the old computers in, and the three numbers of the arcade's code. The three code clues glow pink under a neon ARCADE CODE sign until you've read them. Keycards and Form 27-B, which open locked doors and elevators, shine a column of light in their own color with a glowing ring and sparks; one hidden in a filing cabinet shines from the cabinet's top, so open its drawers. The pause menu keeps everything you've read.
 - Badges, paper clips, coffee cups and strange documents are collectibles. You don't need them to escape, but they count on the leaderboard.
 - If you're stuck for a few minutes, the building starts giving hints.
+- Don't tap the logo on the main menu. Each tap plays one of three gags: the EXIT sign catches fire, the logo farts out green clouds, or poop emojis rain down. They're in [src/ui/logoGags.js](src/ui/logoGags.js); add another by writing a function and adding it to `GAGS`. Sounds: `fire`, `fart`, `whoosh` and `plop` in [src/audio/synth.js](src/audio/synth.js).
 
 | Action | Keyboard and mouse | Phone or tablet |
 | --- | --- | --- |
@@ -196,8 +197,10 @@ tools/                   Arcade icon copier and texture builder
 
 ## TODO
 
-- Rooms to add : 
+- Can you add the following rooms to the game : 
   - "Smaller Room" - a room where the perspective looks like everything is getting smaller
   - "Mirror Maze Room" - a room where its a mirror maze
   - "Rainbow Room" - a very bright and color rainbow room, with dynamic colors, and a unicorn
   - "Bunny Room" - a room filled with bouncy bunnies every where
+  - "Fire Room" - A room completely on fire, but don't worry it won't harm you.
+- Go ahead and use blender for any additional models, textures, or materials needed. Treat it as additional assets and save all the working files as normal with the rest of the assets.

@@ -4,6 +4,7 @@ import { isFullscreen } from "../core/fullscreen.js";
 import { top10, submit, explain, cleanName, badName, NAME_MAX, loadName, saveName } from "./leaderboard.js";
 import { CREDITS } from "../data/credits.js";
 import { TEMPLATES } from "../data/templates.js";
+import { setupLogoGags } from "./logoGags.js";
 
 const svgRunner = $("#boot .logo").cloneNode(true);
 
@@ -37,8 +38,10 @@ export class Menus {
   menu() {
     const g = this.game, save = g.savedRun();
     const item = (label, floor, fn) => el("li", {}, el("button", { type: "button", "data-floor": floor, onclick: fn }, label));
+    const logo = svgRunner.cloneNode(true);
+    setupLogoGags(logo, g.audio);
     this.show("menu", el("div", { class: "inner" },
-      svgRunner.cloneNode(true),
+      logo,
       el("nav", { class: "board" },
         el("ul", { class: "list" },
           save && item("CONTINUE", formatTime(save.elapsed), () => g.continueRun()),
