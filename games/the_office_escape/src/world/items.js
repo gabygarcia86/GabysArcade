@@ -245,12 +245,16 @@ function keyBeacon(r, it, g, foot, color) {
   });
 }
 
-/** A soft column of light, brightest at the bottom. `on` sets how strong it is. */
+/**
+ * A soft column of light, brightest at the bottom. `on` sets how strong it is.
+ * vH is clamped: with anti-aliasing a graphics card can read it a little past 1 at the edge, and
+ * pow() of a negative number is NaN, which the bloom pass smears over the whole screen (black).
+ */
 function shaftMaterial(color) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { color: { value: new THREE.Color(color) }, on: { value: 1 } },
     vertexShader: "varying float vH; void main() { vH = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
-    fragmentShader: "uniform vec3 color; uniform float on; varying float vH; void main() { gl_FragColor = vec4( color, pow( 1.0 - vH, 1.6 ) * on );\n#include <colorspace_fragment>\n}",
+    fragmentShader: "uniform vec3 color; uniform float on; varying float vH; void main() { gl_FragColor = vec4( color, pow( clamp( 1.0 - vH, 0.0, 1.0 ), 1.6 ) * clamp( on, 0.0, 1.0 ) );\n#include <colorspace_fragment>\n}",
   });
 }
 
