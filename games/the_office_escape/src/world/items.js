@@ -67,10 +67,7 @@ function beacon(r, seen, at, { sign = 0.5, frame, beam }) {
     const far = add(new THREE.Sprite(new THREE.SpriteMaterial({ ...look(PINK, 1.1), map: haloMap })), 0.75); far.scale.setScalar(1.8); far.position.y = at.y; root.add(far);
   }
   if (beam) {
-    const shaft = add(new THREE.Mesh(r.own(new THREE.CylinderGeometry(beam.radius * 1.15, beam.radius, beam.h, 28, 1, true)), r.own(new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { color: { value: new THREE.Color(CYAN) }, on: { value: 1 } },
-      vertexShader: "varying float vH; void main() { vH = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
-      fragmentShader: "uniform vec3 color; uniform float on; varying float vH; void main() { gl_FragColor = vec4( color, pow( 1.0 - vH, 1.6 ) * on );\n#include <colorspace_fragment>\n}" }))), 0.42);
+    const shaft = add(new THREE.Mesh(r.own(new THREE.CylinderGeometry(beam.radius * 1.15, beam.radius, beam.h, 28, 1, true)), r.own(shaftMaterial(CYAN))), 0.42);
     shaft.position.y = beam.y + beam.h / 2; root.add(shaft);
     const ring = add(mesh(new THREE.TorusGeometry(beam.radius, 0.014, 8, 44), look(CYAN, 1.7)), 1, 0.12); ring.rotation.x = Math.PI / 2; ring.position.y = beam.y + 0.016; root.add(ring);
   }
@@ -203,6 +200,60 @@ function collectible(r, rng, it) {
   r.use({ ...at, size: 0.3, label: `COLLECT ${LABEL[it.type].toUpperCase()}`, item: true, when: () => !taken && g.visible, on: () => { taken = 0.001; r.burst("star", at.x, at.y, at.z, 16); r.game.collect(it); } });
 }
 
+/**
+ * Makes a door key (a keycard or Form 27-B) easy to spot from across the room, in the key's own
+ * color: a big pulsing glow around it, a shaft of light with a ring where it lies, rising sparks
+ * and a light on its surroundings. In a closed drawer the shaft rises from the cabinet's top, so
+ * the player knows to open it. Everything fades out once the key is taken.
+ *   g      the key's group (it carries the glow, so the glow bobs and spins with it)
+ *   foot   { x, y, z } where the shaft of light starts
+ */
+function keyBeacon(r, it, g, foot, color) {
+  if (!haloMap) halo("#fff").material.dispose(); // makes the soft round picture
+  const taken = () => r.game.run.keys.has(it.id);
+  const fades = [];
+  const fade = (mat, strength, beat) => { fades.push({ mat, strength, beat }); return mat; };
+  // ordinary blending for the wide glow, so it still shows on white walls and bright floors
+  const wide = new THREE.Sprite(r.own(fade(new THREE.SpriteMaterial({ map: haloMap, color: new THREE.Color(color).multiplyScalar(1.15), transparent: true, depthWrite: false, fog: false }), 0.7, 0.3)));
+  wide.scale.setScalar(1.5); wide.position.y = 0.1; wide.renderOrder = 2;
+  const core = new THREE.Sprite(r.own(fade(new THREE.SpriteMaterial({ map: haloMap, color: "#ffffff", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), 0.75, 0.25)));
+  core.scale.setScalar(0.55); core.position.y = 0.1; core.renderOrder = 3;
+  g.add(wide, core);
+
+  const root = new THREE.Group();
+  root.position.set(foot.x, foot.y, foot.z);
+  const radius = 0.32, h = Math.max(1, Math.min(2.2, r.H - foot.y - 0.15));
+  const shaft = new THREE.Mesh(r.own(new THREE.CylinderGeometry(radius * 1.2, radius, h, 28, 1, true)), r.own(fade(shaftMaterial(color), 0.5, 0.35)));
+  shaft.position.y = h / 2; shaft.renderOrder = 2;
+  const ring = new THREE.Mesh(r.own(new THREE.TorusGeometry(radius, 0.016, 8, 44)), r.own(fade(new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.7), transparent: true, depthWrite: false, fog: false }), 1, 0.15)));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.02; ring.renderOrder = 2;
+  root.add(shaft, ring);
+  r.group.add(root);
+
+  const lamp = r.lamp(foot.x, foot.y + 0.5, foot.z, { color, power: 0.45, reach: 3.5, bake: false });
+  lamp.boost = 2.2;
+  let k = 1;
+  r.tick((dt, t) => {
+    if (!root.visible) return;
+    if (taken()) { k -= dt * 2; if (k <= 0) { root.visible = wide.visible = core.visible = false; lamp.on = 0; return; } }
+    const wave = 0.5 + Math.sin(t * 3.2) * 0.5;
+    for (const f of fades) { const v = f.strength * k * (1 - f.beat * wave); if (f.mat.uniforms) f.mat.uniforms.on.value = v; else f.mat.opacity = v; }
+    wide.scale.setScalar(1.35 + wave * 0.35);
+    ring.scale.setScalar(1 + wave * 0.18);
+    lamp.on = k * (0.7 + wave * 0.3);
+    if (k === 1 && Math.random() < dt * 9) r.burst("magic", foot.x, foot.y + 0.1, foot.z, 1, { spread: [radius, 0.1, radius], colors: [color, "#ffffff"], size: [0.05, 0.12], up: 0.6, life: [1, 2] });
+  });
+}
+
+/** A soft column of light, brightest at the bottom. `on` sets how strong it is. */
+function shaftMaterial(color) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { color: { value: new THREE.Color(color) }, on: { value: 1 } },
+    vertexShader: "varying float vH; void main() { vH = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
+    fragmentShader: "uniform vec3 color; uniform float on; varying float vH; void main() { gl_FragColor = vec4( color, pow( 1.0 - vH, 1.6 ) * on );\n#include <colorspace_fragment>\n}",
+  });
+}
+
 function keyItem(r, rng, it) {
   if (r.game.run.keys.has(it.id)) return;
   const spot = (rng.chance(0.35) && drawerSpot(r, rng)) || topSpot(r, rng) || floorSpot(r, rng);
@@ -216,6 +267,8 @@ function keyItem(r, rng, it) {
   g.add(obj, h);
   const at = settle(r, spot, g, 0.14);
   it.at = at;
+  const cab = spot.drawer && spot.rig;
+  keyBeacon(r, it, g, cab ? { x: cab.x, y: cab.y + TOP_HEIGHT.filing_cabinet * cab.s, z: cab.z } : { x: spot.x, y: spot.y, z: spot.z }, color);
   const base = g.position.y;
   r.tick((dt, t) => { g.rotation.y += dt * 1.5; g.position.y = base + Math.sin(t * 2) * 0.03; });
   r.use({ ...at, item: true, label: `TAKE ${it.label.toUpperCase()}`, when: () => g.visible && !r.game.run.keys.has(it.id), on: () => { g.visible = false; r.burst("star", at.x, at.y, at.z, 20); r.game.takeKey(it); } });

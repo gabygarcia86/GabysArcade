@@ -18,7 +18,7 @@ Runs in the browser with [three.js](https://threejs.org). There's no build step 
 You start at your desk, in a room with four doors. Find your way up through three to five floors, find the arcade behind its keypad door, and play the machine called **THE OFFICE ESCAPE**. The clock stops when you use it.
 
 - Doors have numbers, and a door always leads to the same place. Once you've been through, a sticky note on it says where it goes.
-- Read notes, whiteboards, terminals and phones. They tell you where keycards are, how the machines work, and the three numbers of the arcade's code. The three code clues glow pink under a neon ARCADE CODE sign until you've read them. The pause menu keeps everything you've read.
+- Read notes, whiteboards, terminals and phones. They tell you where keycards are, how the machines work, and the three numbers of the arcade's code. The three code clues glow pink under a neon ARCADE CODE sign until you've read them. Keycards and Form 27-B, which open locked doors and elevators, shine a column of light in their own color with a glowing ring and sparks; one hidden in a filing cabinet shines from the cabinet's top, so open its drawers. The pause menu keeps everything you've read.
 - Badges, paper clips, coffee cups and strange documents are collectibles. You don't need them to escape, but they count on the leaderboard.
 - If you're stuck for a few minutes, the building starts giving hints.
 
