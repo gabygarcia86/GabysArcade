@@ -361,6 +361,9 @@ export class Game {
     setTimeout(() => { this.ui.finish(result); this.audio.setMusic("credits"); f.classList.remove("on"); }, 1500);
   }
   submitted() { const l = load("lastRun", null); if (l) store("lastRun", { ...l, sent: true }); }
+  /** The last finished run if it isn't on the leaderboard yet, so the player can still add it. */
+  unsentRun() { const l = load("lastRun", null); return l?.runId && l.elapsed && !l.sent ? l : null; }
+  keepDraft(name) { const l = this.unsentRun(); if (l) store("lastRun", { ...l, draft: name }); }
 
   // ---------- settings ----------
   applySettings() { store("settings", this.settings); if (this.phase === "pause") { const m = this.settings; this.audio.ctx && this.audio.master.gain.setTargetAtTime(m.muted ? 0 : m.master ** 2, this.audio.ctx.currentTime, 0.03); } else this.audio.volumes(); this.syncButtons(); }

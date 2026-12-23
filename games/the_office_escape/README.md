@@ -31,7 +31,7 @@ You start at your desk, in a room with four doors. Find your way up through thre
 | Pause | Esc | Pause button |
 | Full screen | F | Full screen button |
 
-The game saves as you go. **CONTINUE** on the main menu brings you back to the same building and the same room. Only finished runs can be submitted to the leaderboard.
+The game saves as you go. **CONTINUE** on the main menu brings you back to the same building and the same room. Only finished runs can be submitted to the leaderboard. If you leave the ending without submitting, **SUBMIT TIME** stays on the main menu until you submit it or finish another escape. On a phone, the keyboard's own done key only closes the keyboard: your time is sent when you tap SUBMIT.
 
 ## Run it on your computer
 
