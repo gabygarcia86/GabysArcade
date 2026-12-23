@@ -148,8 +148,8 @@ body[data-phase="play"] #hud, body[data-phase="modal"] #hud { opacity: 1; }
 .icon-button .on-hide, .icon-button.on .off-hide { display: none; }
 .icon-button.on .on-hide { display: inline; }
 #btn-mute.on { color: var(--red); }
-#hud-keys { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-#hud-keys li { display: flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 600; color: #16202c; background: var(--c, #fff); }
+#hud-keys { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, auto); gap: 6px; } /* two to a row, so they stay out of the view */
+#hud-keys li { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 600; color: #16202c; background: var(--c, #fff); }
 #dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; opacity: .55; box-shadow: 0 0 3px #000; transition: transform .15s, opacity .15s; }
 #dot.on { transform: scale(2.4); opacity: 1; background: var(--exit); }
 #prompt { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); padding: 7px 14px; border-radius: 5px; background: rgba(8, 18, 15, .82); font-weight: 700; font-size: 15px; letter-spacing: .02em; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
@@ -203,6 +203,7 @@ body[data-phase="play"] #hud, body[data-phase="modal"] #hud { opacity: 1; }
 @media (max-width: 560px) {
   .plate span { display: none; }
   .plate { font-size: 12px; }
+  #hud-keys li { padding: 4px 7px; font-size: 12px; }
   #hud-items::before { content: "FOUND "; }
   .board { padding: 18px 16px; box-shadow: 0 0 0 5px var(--steel), inset 0 3px 16px rgba(0, 0, 0, .55); }
   #end .stats { grid-template-columns: 1fr 1fr; }

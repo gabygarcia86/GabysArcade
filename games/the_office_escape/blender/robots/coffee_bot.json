@@ -1,0 +1,152 @@
+{
+ "name": "coffee_bot",
+ "seconds": 26.8,
+ "blender": "5.3.1",
+ "size": [
+  0.61,
+  1.175,
+  0.564
+ ],
+ "lowest": 0.0,
+ "triangles": 8007,
+ "glb_bytes": 532740,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|e8743b|Shell",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f3efe4|Trim",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c9d0",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2b2f37",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d0312d",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|6be36b",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffc23d",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|59d8ff",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|33373f",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|fbfaf3",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a1a10",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|6fb3c9",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e9c04a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|c23b3b",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|10151c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff6a4a",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|22262e",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|59d8ff|Eye",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.165,
+    0.0
+   ],
+   "triangles": 4379
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.03,
+    0.93,
+    -0.08
+   ],
+   "triangles": 1218
+  },
+  {
+   "name": "Eye",
+   "parent": "Head",
+   "pivot": [
+    0.03,
+    1.012,
+    0.065
+   ],
+   "triangles": 394
+  },
+  {
+   "name": "WheelL",
+   "parent": "Body",
+   "pivot": [
+    0.272,
+    0.165,
+    -0.05
+   ],
+   "triangles": 1008
+  },
+  {
+   "name": "WheelR",
+   "parent": "Body",
+   "pivot": [
+    -0.272,
+    0.165,
+    -0.05
+   ],
+   "triangles": 1008
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 924 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "4dd696c7973e6c15ad511d66a29289cba6167b31f75caf165891bfc477ea119e",
+  "blend": "04385a1eb9e665a79140ae4e289955e47f2ee5c54c97ab4dcdc1a533ac7b42f5"
+ }
+}

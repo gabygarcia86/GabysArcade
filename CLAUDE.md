@@ -154,6 +154,20 @@ Every game with on-screen touch controls lets the player move each control and c
 - `games/spidey_web_warriors/` is a working example: `js/mobileControls.js` (dragging, per-button resize, storage as screen fractions), `js/controlCustomization.js` (save, cancel, reset) and `js/menus.js` (the Touch tab and the editor bar).
 - Mention the editor in the game's README under controls.
 
+### 5.8 Graphics quality settings (3D games)
+
+Every 3D game lets the player lower the graphics quality, so it runs well on phones.
+
+- **Settings → Graphics** has **Auto**, **Low**, **Medium**, **High** and **Ultra**. Auto is the default: it starts phones and tablets on Low or Medium and desktops on High, and never picks Ultra.
+- **Separate switches** below it for the costly effects the game uses: shadows, reflections, volumetric light, bloom, ambient occlusion, and particle and foliage amount. Choosing a preset sets them all.
+- Keep every preset in one table in the game's config, and have each effect read its value from there. Don't scatter "is this a phone" checks through the code.
+- **When frames stay slow**, lower the render resolution step by step. In Auto, then drop to the next preset. Never change a preset the player chose.
+- A change applies without losing progress, and is saved in `localStorage` with the game's other settings.
+- **Low must still look good and play the same.** Quality never changes collisions, visibility of enemies or items, difficulty or scores.
+- An effect that is off must cost nothing: skip its render pass and don't load its textures.
+- Aim for 60 fps on desktop at High, and at least 30 fps on a mid-range phone at the preset Auto picks.
+- `games/the_office_escape/` is a working example of the presets and the automatic resolution: `QUALITY` in `src/config.js`, `src/core/gfx.js`, and `guessQuality()` and `setQuality()` in `src/game.js`. It doesn't have the separate switches or an Auto choice in the menu.
+
 ---
 
 ## 6. Online multiplayer games
@@ -192,7 +206,7 @@ The game's README must include detailed step-by-step Supabase setup, modelled on
 
 - Keep games self-contained in their folder. Don't make one game depend on another's files.
 - Preserve existing game features when adding new ones or integrating new assets. Retest what you touched.
-- Consider mobile performance in every decision: draw calls, polygon counts, texture sizes, number of audio files loaded at start.
+- Consider mobile performance in every decision: draw calls, polygon counts, texture sizes, number of audio files loaded at start. 3D games also need the graphics settings in 5.8.
 
 ---
 
@@ -248,7 +262,7 @@ Never use generic names such as `untitled`, `new_sprite_12`, `final_final` or `i
 
 ### 8.4 Blender: 3D models
 
-1. Make real 3D models: proper geometry, materials, textures, lighting and UV mapping, never flat images pretending to be 3D.
+1. Make real 3D models: proper geometry, materials, textures, lighting and UV mapping, never flat images pretending to be 3D. Follow 8.9 for the techniques and the quality bar.
 2. Make them detailed, polished, original and game-ready.
 3. Optimize for real-time HTML5 on mobile: no needless polygons, reused materials, texture atlases where they help, efficient animations.
 4. Use separate objects and materials where the game needs to move, recolor or hide parts.
@@ -336,6 +350,45 @@ Use it for voxel-style or sprite-stacked models: flat pixel slices piled up so t
 - [ ] File sizes optimized and reported
 - [ ] Loads and looks right in the game, on mobile too, and nothing that worked before is broken
 
+### 8.9 High-quality 3D models and worlds
+
+Build 3D models and worlds with the techniques below. Use each one wherever the scene has something it suits (no water means no flow map), and tell the user which ones you left out and why. All of them follow the player's graphics settings (5.8).
+
+| # | Technique | Use it for | Low and Medium (phones) |
+| --- | --- | --- | --- |
+| 1 | **Displacement mapping** | Real depth in cliffs, rock, bark and ground: carved cracks, ledges, ruts | Normal map on a simpler mesh |
+| 2 | **Fractal trees** | Trunks whose branches split into smaller and smaller branches, each tree from its own seed | Fewer branch levels, simpler distant trees |
+| 3 | **Alpha masking** | Leaves, ferns, grass and vines cut out of flat cards | Fewer, larger cards |
+| 4 | **Procedural textures** | Wood grain, bark, moss, stone and dirt, made in code | Same textures at a smaller size |
+| 5 | **Soft shadows (PCSS)** | Shadows that are sharp at the contact point and softer farther away, such as a railing shading a deck | Medium: a small, plain soft shadow map. Low: blob or baked shadows |
+| 6 | **Ambient occlusion** | Subtle darkening where things meet | Baked into the models only |
+| 7 | **Planar reflection** | Still water, polished floors and mirrors that reflect the real scene | Environment map |
+| 8 | **Flow map** | Ripples and foam that follow the current around rocks and banks | Keep it, with fewer texture layers |
+| 9 | **Particle systems** | Mist and spray under waterfalls, dust, sparks, embers, falling leaves | Fewer, larger particles |
+| 10 | **Volumetric lighting** | Light catching haze: sun shafts, lamp cones, fog | Medium: simple see-through light cones. Low: fog only |
+| 11 | **Bloom** | Lanterns, neon, fire and magic that really glow | Off. Use glow sprites |
+
+**How to build them**
+
+- **Displacement** needs enough geometry to move. Bake it into the model in Blender, or displace a finely divided mesh once at load, not every frame. Collisions must match the shape the player sees.
+- **Trees and foliage:** draw repeated ones with `InstancedMesh`, use level of detail for distant ones, and add gentle wind in the vertex shader. Use a fixed seed, so a world looks the same on every visit.
+- **Alpha cards** use `alphaTest`, not ordinary transparency, so they sort correctly and cast leaf-shaped shadows. Cross or bend the cards so they don't look flat. This is the one exception to the "no flat images" rule in 8.4.
+- **Procedural textures** are made once at load and reused, or baked to files when that takes too long. Make matching color, normal and roughness maps, tile them without seams, and hide the repeats with variation in color, scale or rotation.
+- **Shadows and occlusion** stay subtle: no black corners, no dark halos around objects and no shimmering edges. three.js has no built-in PCSS setting, so it needs a custom shadow shader.
+- **Planar reflections** draw the scene a second time. Use at most one at a time, at reduced resolution, only while it's in view, and leave out small details.
+- **Flow maps** point downstream and around obstacles. Blend two offset phases, so the water never visibly jumps or resets.
+- **Particles** come from a fixed pool with a maximum count. Fade them where they meet surfaces.
+- **Volumetric light** is rendered at reduced resolution and only for the few lights that matter.
+- **Bloom** applies only to things that give off light. White walls, bright sky and shiny floors must not glow, and text and the HUD must stay sharp.
+
+**Quality bar**
+
+- Give each scene a clear focal point, one main light direction, a consistent palette, and detail at three sizes: large shapes, medium forms and small surface detail.
+- No plain gray boxes, stretched textures, visible texture repeats, floating objects or empty horizons in finished work.
+- Effects support the game: the player can always read the path, enemies, items and controls.
+- Compare screenshots at Low, Medium, High and Ultra, on desktop and at phone size, and fix what looks wrong before showing the user.
+- Report draw calls, triangles and download size for the heaviest scene.
+
 ---
 
 ## 9. Testing
@@ -345,6 +398,7 @@ Use it for voxel-style or sprite-stacked models: flat pixel slices piled up so t
 - Coming Soon games redirect unless `localStorage["gabysArcade.previewUntil"]` is a future timestamp. Inject it with `Page.addScriptToEvaluateOnNewDocument` (or enter the PIN through the Home page card).
 - Headless WebGL runs slower than real time, so wait on game state (for example, `phase === "play"`) instead of fixed delays.
 - Test at a phone-sized viewport as well as desktop.
+- For 3D games, test every graphics preset and switch (5.8): it applies during play, survives a reload and shows no console or shader errors. Headless Chrome renders in software, so its frame rate says nothing about a real phone. Ask the user to check the speed on one.
 - For every text field, test at 320 and 360 px wide and in phone landscape: focus the field and check that it's in the top part of the screen and that nothing overflows its box. Headless Chrome has no on-screen keyboard, so check the position both with no keyboard reported and with a simulated smaller `visualViewport`, and ask the user to confirm on a real phone.
 - For the touch layout editor (5.7), drag and resize a control, save, reload the page and rotate the screen: the layout must come back the same, and Cancel and Restore default layout must work.
 - Report test results honestly. If something couldn't be tested (real touch devices, audio, fullscreen, the live Supabase database), say so.

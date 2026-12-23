@@ -1,0 +1,60 @@
+{
+ "name": "bug_spray",
+ "seconds": 23.3,
+ "blender": "5.3.1",
+ "size": [
+  0.115,
+  0.332,
+  0.121
+ ],
+ "lowest": 0.0,
+ "triangles": 1607,
+ "glb_bytes": 112712,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|2f8f4e|Can",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c9d0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d6222b",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fbfaf3",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|5b2a10",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1607
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 162 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "e028d7bf0ba1a0392949d107e06f72264dd4c7f9cf81331f4576be4785e3bfb2",
+  "blend": "1435b93befd7d45c9d35c26a2e0c0d87128bae8d03751283985c6d8d36d4a211"
+ }
+}

@@ -36,7 +36,7 @@ export class Menus {
 
   // ---------- main menu ----------
   menu() {
-    const g = this.game, save = g.savedRun();
+    const g = this.game, save = g.savedRun(), unsent = g.unsentRun();
     const item = (label, floor, fn) => el("li", {}, el("button", { type: "button", "data-floor": floor, onclick: fn }, label));
     const logo = svgRunner.cloneNode(true);
     setupLogoGags(logo, g.audio);
@@ -46,6 +46,7 @@ export class Menus {
         el("ul", { class: "list" },
           save && item("CONTINUE", formatTime(save.elapsed), () => g.continueRun()),
           item("NEW GAME", save ? "Starts over" : "All floors", () => (save ? this.confirmNew() : g.newRun())),
+          unsent && item("SUBMIT TIME", formatTime(unsent.elapsed), () => this.finish(unsent)),
           item("LEADERBOARD", "Fastest escapes", () => this.leaderboard(() => this.menu())),
           item("HOW TO PLAY", "Employee handbook", () => this.how(() => this.menu())),
           item("SETTINGS", "Climate control", () => this.settings(() => this.menu())),
@@ -64,7 +65,7 @@ export class Menus {
     const desktop = [el("h3", {}, "Keyboard and mouse"), el("dl", { class: "keys" }, k("W", "A", "S", "D"), el("dd", {}, "Move"), k("Mouse"), el("dd", {}, "Look around"), k("E"), el("dd", {}, "Use what you're looking at"), k("Esc"), el("dd", {}, "Pause"), k("F"), el("dd", {}, "Full screen"))];
     const phone = [el("h3", {}, "Phone and tablet"), el("p", {}, "The left stick moves. The right stick looks around, and so does swiping the view. USE works when something is in reach. Playing sideways gives you the best view.")];
     this.show("how", this.board("How to play", [
-      el("p", {}, "You're stuck in an office where every door leads somewhere unexpected. Somewhere on the top floor is an arcade. Find the machine called THE OFFICE ESCAPE and play it to get out."),
+      el("p", {}, "You're stuck in an office where every door leads somewhere unexpected. Somewhere on the top floor is an arcade. Find the machine to exit the office."),
       el("h3", {}, "How to get there"),
       el("p", {}, "Doors have numbers, and a door always leads to the same place. Once you've been through, a sticky note on it says where it goes."),
       el("p", {}, "Read notes, whiteboards, terminals and phones. They tell you where keycards are. Three of them glow pink under an ARCADE CODE sign: each gives one number of the arcade's door code. Everything you read is kept in the pause menu."),
@@ -176,8 +177,15 @@ export class Menus {
     const g = this.game;
     const rows = [["Escape time", formatTime(result.elapsed)], ["Collectibles", `${result.found} / ${result.total}`], ["Rooms visited", String(result.rooms)], ["Floors explored", `${result.floors} / ${result.floorTotal}`], ["Clues found", `${result.clues} / ${result.clueTotal}`], ["World seed", result.seed]];
     const note = el("p", { class: "name-note", role: "status" });
-    const input = el("input", { type: "text", maxLength: NAME_MAX, autocomplete: "off", autocapitalize: "words", spellcheck: false, enterKeyHint: "done", value: loadName(), placeholder: "Nickname" });
-    const send = el("button", { type: "submit", class: "big" }, "SUBMIT");
+    const input = el("input", { type: "text", maxLength: NAME_MAX, autocomplete: "off", autocapitalize: "words", spellcheck: false, enterKeyHint: "done", value: result.draft || loadName(), placeholder: "Nickname", oninput: () => g.keepDraft(input.value) });
+    let done = false;
+    // The keyboard's own "done" key counts as pressing SUBMIT. On a phone it only closes the keyboard,
+    // so a half-typed name isn't sent by accident. Such a click has no pointer: detail is 0.
+    const send = el("button", { type: "submit", class: "big", onclick: (e) => {
+      if (e.detail || !isTouch() || document.activeElement !== input) return;
+      e.preventDefault(); input.blur();
+      note.textContent = cleanName(input.value) ? "Tap SUBMIT to put your time on the leaderboard." : "Type a nickname first.";
+    } }, "SUBMIT");
     const form = el("form", { class: "name-form", onsubmit: async (e) => {
       e.preventDefault();
       const name = cleanName(input.value);
@@ -189,14 +197,22 @@ export class Menus {
       try {
         await submit({ ...result, name });
         saveName(name);
-        g.submitted();
+        done = true; g.submitted();
         this.leaderboard(() => this.ending(result, true), result.runId, el("button", { type: "button", class: "big", onclick: () => this.roll(result) }, "ROLL CREDITS"));
       } catch (error) {
         note.textContent = explain(error);
-        if (error.code === "duplicate") { g.submitted(); return; }
+        if (error.code === "duplicate") { done = true; g.submitted(); return; }
         send.disabled = input.disabled = false;
       }
     } }, el("label", {}, "Nickname for the leaderboard", input), send);
+    // leaving without submitting asks first
+    const leave = (fn) => () => {
+      if (done) return fn();
+      const back = () => this.ending(result, false);
+      this.show("unsent", this.board("Leave without submitting?", [
+        el("p", {}, `Your time of ${formatTime(result.elapsed)} isn't on the leaderboard yet. You can also add it later from the main menu, until you finish another escape.`),
+        el("div", { class: "actions" }, el("button", { type: "button", class: "big", onclick: back }, "ADD MY TIME"), el("button", { type: "button", class: "plain", onclick: fn }, "Not now"))], back));
+    };
     this.ending = (r, sent) => this.show("end", el("div", { class: "board wide" },
       el("h2", {}, "CONGRATULATIONS!"), el("p", { class: "sub" }, "YOU'VE ESCAPED THE OFFICE!"),
       el("dl", { class: "stats" }, rows.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))),
@@ -204,9 +220,9 @@ export class Menus {
       sent ? null : form, sent ? null : note,
       el("div", { class: "actions", style: "justify-content:center" },
         sent ? null : el("button", { type: "button", class: "plain", onclick: () => this.leaderboard(() => this.ending(r, sent), r.runId) }, "Leaderboard"),
-        el("button", { type: "button", class: "plain", onclick: () => this.roll(r) }, "Roll credits"),
-        el("button", { type: "button", class: "plain", onclick: () => g.newRun() }, "New office"),
-        el("button", { type: "button", class: "plain", onclick: () => g.toMenu() }, "Main menu"))));
+        el("button", { type: "button", class: "plain", onclick: leave(() => this.roll(r)) }, "Roll credits"),
+        el("button", { type: "button", class: "plain", onclick: leave(() => g.newRun()) }, "New office"),
+        el("button", { type: "button", class: "plain", onclick: leave(() => g.toMenu()) }, "Main menu"))));
     this.ending(result, false);
   }
   roll(result) {

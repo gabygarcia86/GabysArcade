@@ -34,9 +34,9 @@ export function desk(r, x, z, ry = 0, o = {}) {
   d.sit = at(0, o.chairZ ?? 0.62); d.sitRy = ry + Math.PI; d.at = at; d.topY = top;
   return d;
 }
-/** Somebody sitting at a desk made by desk(). */
+/** Somebody sitting at a desk made by desk(). `robot: true` seats one of the robots. */
 export function sitter(r, d, i, o = {}) {
-  const a = r.person(i, { x: d.sit[0], z: d.sit[1], ry: d.sitRy, pose: "type", solid: false, seat: 0.5, ...o });
+  const a = r[o.robot ? "robot" : "person"](i, { x: d.sit[0], z: d.sit[1], ry: d.sitRy, pose: "type", solid: false, seat: 0.5, ...o });
   const gone = d.onGone;
   d.onGone = () => { gone?.(); a.visible = false; }; // no desk, no employee
   return a;

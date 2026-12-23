@@ -1,0 +1,88 @@
+{
+ "name": "charging_station",
+ "seconds": 14.5,
+ "blender": "5.3.1",
+ "size": [
+  0.56,
+  1.53,
+  0.404
+ ],
+ "lowest": 0.0,
+ "triangles": 3822,
+ "glb_bytes": 233188,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|2b2f37",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3f7f8c|Shell",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f3efe4",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|10151c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|8ff0b0",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|46d977",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|1d4a33",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c9d0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|050506",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|33373f",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|e8743b",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffc23d",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 3822
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 413 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "bfa61c73c5e93fea4135046b3f7e522ffef587e55ee12af7b7e926d6f14ffd95",
+  "blend": "1edd80937c2a70a531c88f803159279265bd64b5dbb805450ba2e312de6cb571"
+ }
+}

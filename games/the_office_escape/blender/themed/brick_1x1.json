@@ -1,0 +1,52 @@
+{
+ "name": "brick_1x1",
+ "seconds": 32.3,
+ "blender": "5.3.1",
+ "size": [
+  0.392,
+  0.556,
+  0.392
+ ],
+ "lowest": 0.002,
+ "triangles": 188,
+ "glb_bytes": 13092,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|d7263d|Brick",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Brick",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 108
+  },
+  {
+   "name": "Studs",
+   "parent": "Brick",
+   "pivot": [
+    0.0,
+    0.48,
+    0.0
+   ],
+   "triangles": 80
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [],
+ "sha256": {
+  "glb": "fc9197dd0555c568cde8ca5bd2cf88be20eb5415e75bde11e5c1cd7050aefbd9",
+  "blend": "d35eb5d8e5b3c80c1edc7836ea3c700f5cc54e8b5c118312a9d9331a4b6c8ad6"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "name": "cheese_drip",
+ "seconds": 31.4,
+ "blender": "5.3.1",
+ "size": [
+  2.0,
+  1.179,
+  0.137
+ ],
+ "lowest": -1.179,
+ "triangles": 1300,
+ "glb_bytes": 68760,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|ff8f14",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Drip",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1300
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 1.18 m below the ground (y = 0): raise the shapes by 1.18 m if the model stands on the floor."
+ ],
+ "sha256": {
+  "glb": "50191aa1ae88c1a5f0191403756f488b8487ee2141c03cb07fe8b49d77d91e88",
+  "blend": "6330d8058fd47fa2e0be6ad364b93fe9cb414f97af9fc21e53b4a8392b0266c7"
+ }
+}

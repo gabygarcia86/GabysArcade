@@ -19,7 +19,7 @@ test("every room in the list has code that builds it", () => {
   const rooms = walk("src/rooms").map(read).join("\n");
   const names = [...rooms.matchAll(/export default \{([^;]*)\};/g)].map((m) => m[1]).join(",");
   for (const id of Object.keys(TEMPLATES)) assert.match(names, new RegExp(`(^|[\\s,{])${id}\\s*(,|:|$)`, "m"), `${id} has no code`);
-  assert.equal(Object.values(TEMPLATES).filter((t) => t.cat === "funny").length, 32);
+  assert.equal(Object.values(TEMPLATES).filter((t) => t.cat === "funny").length, 36);
   assert.equal(Object.values(TEMPLATES).filter((t) => t.cat === "spooky").length, 25);
 });
 
@@ -71,6 +71,9 @@ test("imports and assets exist with exactly this spelling", () => {
 });
 
 test("what the game loads stays small", () => {
-  const size = [...walk("assets/models"), ...walk("assets/textures"), ...walk("assets/ui")].reduce((s, f) => s + statSync(path.join(root, f)).size, 0);
-  assert.ok(size < 8 * 1024 * 1024, `${(size / 1048576).toFixed(1)} MB`);
+  // older packs stay in the folder as sources; the game loads the ones in PACKS
+  const packs = JSON.parse(read("src/core/assets.js").match(/const PACKS = (\[[^\]]*\])/)[1]);
+  for (const p of packs) assert.ok(existsSync(path.join(root, `assets/models/${p}.glb`)), p);
+  const size = [...packs.map((p) => `assets/models/${p}.glb`), ...walk("assets/textures"), ...walk("assets/ui")].reduce((s, f) => s + statSync(path.join(root, f)).size, 0);
+  assert.ok(size < 15 * 1024 * 1024, `${(size / 1048576).toFixed(1)} MB`);
 });

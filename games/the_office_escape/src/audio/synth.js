@@ -116,6 +116,11 @@ export const SFX = {
   },
   neigh: (k) => { const f = R(760, 860); k.tone(f, 0.9, { type: "sawtooth", to: f * 0.5, vol: 0.07, vib: [12, 90], attack: 0.04 }); k.tone(f * 2, 0.75, { to: f, vol: 0.04, vib: [12, 160], attack: 0.04 }); k.noise(0.6, { type: "bandpass", freq: 1400, to: 700, q: 2, vol: 0.06 }); k.tone(f * 0.6, 0.25, { type: "sawtooth", to: f * 0.35, vol: 0.05, at: 0.85 }); }, // the rainbow room's unicorn
   thud: (k) => { k.tone(110, 0.16, { to: 48, vol: 0.5 }); k.noise(0.08, { freq: 600, vol: 0.3 }); },
+  munch: (k) => { for (let i = 0; i < 3; i++) k.noise(0.05, { type: "bandpass", freq: R(900, 2200), q: 1.4, vol: 0.4, at: i * 0.045 }); k.tone(R(110, 150), 0.1, { to: 70, vol: 0.25 }); },
+  brickclick: (k) => { k.noise(0.02, { type: "highpass", freq: 2400, vol: 0.4 }); k.tone(980, 0.05, { type: "triangle", to: 620, vol: 0.22 }); k.noise(0.03, { type: "bandpass", freq: 1500, q: 3, vol: 0.4, at: 0.035 }); },
+  dig: (k) => { k.noise(0.08, { type: "bandpass", freq: R(500, 800), q: 1.2, vol: 0.6 }); k.tone(R(150, 190), 0.07, { type: "square", to: 90, vol: 0.12 }); k.noise(0.05, { type: "highpass", freq: 2600, vol: 0.12, at: 0.03 }); },
+  punch: (k) => { k.noise(0.05, { type: "bandpass", freq: 1100, q: 0.8, vol: 0.9 }); k.tone(190, 0.13, { to: 55, vol: 0.6 }); k.noise(0.1, { freq: 420, vol: 0.5, at: 0.012 }); },
+  ringbell: (k) => { for (const t of [0, 0.24, 0.48]) for (const [f, v, d] of [[1180, 0.2, 1.1], [2360, 0.09, 0.7], [3190, 0.07, 0.5], [790, 0.08, 0.9]]) k.tone(f, d, { type: "triangle", vol: v, at: t }); },
   bump: (k) => { k.tone(170, 0.12, { to: 70, vol: 0.5 }); k.noise(0.05, { freq: 1200, vol: 0.3 }); },
   scrape: (k) => k.noise(0.6, { type: "bandpass", freq: 420, to: 560, q: 2.2, vol: 0.4, attack: 0.1 }),
   rustle: (k) => { for (let i = 0; i < 4; i++) k.noise(0.07, { type: "highpass", freq: R(2400, 4000), vol: 0.16, at: i * 0.06 }); },

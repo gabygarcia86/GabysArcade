@@ -5,6 +5,9 @@
  * visualViewport, and in full screen some report nothing at all. So on touch devices the
  * focused field always moves to the top part of the screen, which no keyboard covers, and
  * visualViewport only fine-tunes it.
+ *
+ * A tap next to the field while typing only closes the keyboard. It never presses the button
+ * that happens to be under the finger. Buttons in the field's own form still work.
  */
 const TEXT_FIELDS = 'input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"], input[type="tel"], input[type="url"], textarea';
 const UNREPORTED = 0.45; // share of the screen assumed visible when the browser reports no keyboard
@@ -15,6 +18,8 @@ export function setupKeyboardView(scrollerSelector) {
   let field = null;
   let scroller = null;
   let timers = [];
+  let seen = false; // this browser has reported the keyboard while this field had focus
+  let swallow = false;
 
   const keyboardReported = () => !!vv && vv.scale < 1.05 && window.innerHeight - vv.height > 120;
 
@@ -45,6 +50,7 @@ export function setupKeyboardView(scrollerSelector) {
     if (!e.target.matches?.(TEXT_FIELDS)) return;
     const next = e.target.closest(scrollerSelector);
     if (scroller && scroller !== next) release();
+    if (field !== e.target) seen = false;
     field = e.target;
     scroller = next;
     schedule();
@@ -59,5 +65,17 @@ export function setupKeyboardView(scrollerSelector) {
       if (field && document.activeElement !== field) release();
     }, 300);
   });
-  vv?.addEventListener("resize", reveal);
+  vv?.addEventListener("resize", () => { if (field && keyboardReported()) seen = true; reveal(); });
+  const outside = (t) => field && t !== field && !field.form?.contains(t);
+  document.addEventListener("pointerdown", (e) => {
+    const closed = seen && !keyboardReported(); // closed with the back button, which leaves the field focused
+    swallow = e.pointerType === "touch" && document.activeElement === field && outside(e.target) && !closed;
+  }, true);
+  document.addEventListener("click", (e) => {
+    if (!swallow) return;
+    swallow = false;
+    if (!outside(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    field.blur();
+  }, true);
 }

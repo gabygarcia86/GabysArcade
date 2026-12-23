@@ -288,7 +288,7 @@ export class Game {
   /** What the player should do next. plain: just the goal. 1: a nudge. 2: the answer. */
   objective(level = 0) {
     const { world: { data }, run } = this;
-    if (run.visited.has(data.arcade)) return "You found the arcade. Play the machine called THE OFFICE ESCAPE.";
+    if (run.visited.has(data.arcade)) return "You found the arcade. Find the right game to play and you can leave the office.";
     const doorTo = (id) => (data.edges.find((e) => e.b === id) || data.edges.find((e) => e.a === id)).number;
     const homeOf = (test) => data.nodes.find((n) => n.items.some(test));
     const floorOf = (n) => data.floors[n].label;
@@ -361,6 +361,9 @@ export class Game {
     setTimeout(() => { this.ui.finish(result); this.audio.setMusic("credits"); f.classList.remove("on"); }, 1500);
   }
   submitted() { const l = load("lastRun", null); if (l) store("lastRun", { ...l, sent: true }); }
+  /** The last finished run if it isn't on the leaderboard yet, so the player can still add it. */
+  unsentRun() { const l = load("lastRun", null); return l?.runId && l.elapsed && !l.sent ? l : null; }
+  keepDraft(name) { const l = this.unsentRun(); if (l) store("lastRun", { ...l, draft: name }); }
 
   // ---------- settings ----------
   applySettings() { store("settings", this.settings); if (this.phase === "pause") { const m = this.settings; this.audio.ctx && this.audio.master.gain.setTargetAtTime(m.muted ? 0 : m.master ** 2, this.audio.ctx.currentTime, 0.03); } else this.audio.volumes(); this.syncButtons(); }

@@ -1,0 +1,66 @@
+{
+ "name": "fondue_fountain",
+ "seconds": 26.5,
+ "blender": "5.3.1",
+ "size": [
+  1.26,
+  1.755,
+  1.26
+ ],
+ "lowest": 0.0,
+ "triangles": 4806,
+ "glb_bytes": 334596,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|3a3f48",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|dfe3ea",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|e23b3b",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|ffb52e",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Stand",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1934
+  },
+  {
+   "name": "Flow",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.4,
+    0.0
+   ],
+   "triangles": 2872
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 248 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "804c69bc08d61d13647be3e3e3a8895aa6aa8871b72019d3eb69ca05f36caa71",
+  "blend": "c8fb74741f0b345beb8e6fa5d6f7d75e06e4ff50cee13f9ba81e7b87a3343c1a"
+ }
+}

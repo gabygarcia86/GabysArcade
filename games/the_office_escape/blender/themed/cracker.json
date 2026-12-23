@@ -1,0 +1,48 @@
+{
+ "name": "cracker",
+ "seconds": 26.4,
+ "blender": "5.3.1",
+ "size": [
+  0.313,
+  0.031,
+  0.313
+ ],
+ "lowest": 0.0,
+ "triangles": 924,
+ "glb_bytes": 57340,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|e8b264",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|b9762f",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Cracker",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 924
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 16 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "ef8db2b3dd672a3ed09911a325a09317557ed06cf20222dc2c2c7631bed0557b",
+  "blend": "03734e4ea04698a872236814c93ba65224956a53b8bd37188b3241c1b22dd7cf"
+ }
+}

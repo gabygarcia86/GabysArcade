@@ -1,0 +1,62 @@
+{
+ "name": "ring_bell",
+ "seconds": 27.6,
+ "blender": "5.3.1",
+ "size": [
+  0.3,
+  0.245,
+  0.16
+ ],
+ "lowest": 0.0,
+ "triangles": 954,
+ "glb_bytes": 65476,
+ "textures": [],
+ "materials": [
+  {
+   "name": "wood|7a4a28",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|6a7078",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|e6b84a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 750
+  },
+  {
+   "name": "Hammer",
+   "parent": "Body",
+   "pivot": [
+    0.115,
+    0.05,
+    -0.02
+   ],
+   "triangles": 204
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 33 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "6613355fe5321db897cdafef051857431bb6ace8c1a75448f4ec803db6667d29",
+  "blend": "db36671a3ff3429db94adb74e822a5dbd40786cac4eb2ef48fe7b37761243363"
+ }
+}

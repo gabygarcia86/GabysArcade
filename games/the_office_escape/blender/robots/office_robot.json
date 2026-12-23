@@ -1,0 +1,461 @@
+{
+ "name": "office_robot",
+ "seconds": 11.7,
+ "blender": "5.3.1",
+ "size": [
+  0.634,
+  1.913,
+  0.477
+ ],
+ "lowest": 0.0,
+ "triangles": 35720,
+ "glb_bytes": 2147080,
+ "textures": [],
+ "materials": [
+  {
+   "name": "plastic|6fb3c9|Shell",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2b2f37",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|33373f",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|c3c9d0",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f3efe4|Trim",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|7d858f",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fbfaf3",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d0312d",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|6be36b",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ffc23d",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff5a4a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|3a79d8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|e8a13a",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|d0312d",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|c22a36|Tie",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|f6f7fa",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "plastic|6fb3c9",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d9a93f",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|10151c",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|59d8ff|Eye",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|d0312d",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff7a2e",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|a5652c",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|e3b06a",
+   "kind": "flat"
+  },
+  {
+   "name": "fur|6b4122|Hair",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|fbfcff",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|f0d38a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e8a5a0",
+   "kind": "flat"
+  },
+  {
+   "name": "glow|ff6a4a|Bulb",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.85,
+    0.0
+   ],
+   "triangles": 5460
+  },
+  {
+   "name": "Tie",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.31,
+    0.14
+   ],
+   "triangles": 100
+  },
+  {
+   "name": "Badge",
+   "parent": "Body",
+   "pivot": [
+    0.105,
+    1.1,
+    0.14
+   ],
+   "triangles": 1404
+  },
+  {
+   "name": "Key",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.12,
+    -0.15
+   ],
+   "triangles": 620
+  },
+  {
+   "name": "Head",
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.36,
+    0.0
+   ],
+   "triangles": 440
+  },
+  {
+   "name": "HeadScreen",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.44,
+    0.0
+   ],
+   "triangles": 2180
+  },
+  {
+   "name": "EyesScreen",
+   "parent": "HeadScreen",
+   "pivot": [
+    0.0,
+    1.605,
+    0.143
+   ],
+   "triangles": 376
+  },
+  {
+   "name": "MouthScreen",
+   "parent": "HeadScreen",
+   "pivot": [
+    0.0,
+    1.525,
+    0.143
+   ],
+   "triangles": 108
+  },
+  {
+   "name": "RabbitEars",
+   "parent": "HeadScreen",
+   "pivot": [
+    0.0,
+    1.725,
+    -0.02
+   ],
+   "triangles": 428
+  },
+  {
+   "name": "Headset",
+   "parent": "HeadScreen",
+   "pivot": [
+    0.0,
+    1.575,
+    0.0
+   ],
+   "triangles": 856
+  },
+  {
+   "name": "HeadToaster",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.44,
+    0.0
+   ],
+   "triangles": 2448
+  },
+  {
+   "name": "EyesToaster",
+   "parent": "HeadToaster",
+   "pivot": [
+    0.0,
+    1.595,
+    0.138
+   ],
+   "triangles": 472
+  },
+  {
+   "name": "MouthToaster",
+   "parent": "HeadToaster",
+   "pivot": [
+    0.0,
+    1.497,
+    0.118
+   ],
+   "triangles": 432
+  },
+  {
+   "name": "Toast",
+   "parent": "HeadToaster",
+   "pivot": [
+    0.0,
+    1.575,
+    0.0
+   ],
+   "triangles": 704
+  },
+  {
+   "name": "HeadDome",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.44,
+    0.0
+   ],
+   "triangles": 1760
+  },
+  {
+   "name": "EyesDome",
+   "parent": "HeadDome",
+   "pivot": [
+    0.0,
+    1.59,
+    0.0
+   ],
+   "triangles": 592
+  },
+  {
+   "name": "MouthDome",
+   "parent": "HeadDome",
+   "pivot": [
+    0.0,
+    1.492,
+    0.16
+   ],
+   "triangles": 648
+  },
+  {
+   "name": "Toupee",
+   "parent": "HeadDome",
+   "pivot": [
+    0.0,
+    1.7,
+    0.0
+   ],
+   "triangles": 3552
+  },
+  {
+   "name": "Moustache",
+   "parent": "HeadDome",
+   "pivot": [
+    0.0,
+    1.525,
+    0.17
+   ],
+   "triangles": 948
+  },
+  {
+   "name": "HeadFile",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.44,
+    0.0
+   ],
+   "triangles": 1908
+  },
+  {
+   "name": "EyesFile",
+   "parent": "HeadFile",
+   "pivot": [
+    0.0,
+    1.63,
+    0.16
+   ],
+   "triangles": 376
+  },
+  {
+   "name": "MouthFile",
+   "parent": "HeadFile",
+   "pivot": [
+    0.0,
+    1.505,
+    0.13
+   ],
+   "triangles": 924
+  },
+  {
+   "name": "Antenna",
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.728,
+    0.0
+   ],
+   "triangles": 472
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "pivot": [
+    0.2,
+    1.25,
+    0.0
+   ],
+   "triangles": 932
+  },
+  {
+   "name": "ForeL",
+   "parent": "ArmL",
+   "pivot": [
+    0.25,
+    1.02,
+    -0.003
+   ],
+   "triangles": 1092
+  },
+  {
+   "name": "LegL",
+   "parent": "Body",
+   "pivot": [
+    0.085,
+    0.8,
+    0.0
+   ],
+   "triangles": 764
+  },
+  {
+   "name": "ShinL",
+   "parent": "LegL",
+   "pivot": [
+    0.095,
+    0.46,
+    0.0
+   ],
+   "triangles": 1468
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "pivot": [
+    -0.2,
+    1.25,
+    0.0
+   ],
+   "triangles": 932
+  },
+  {
+   "name": "ForeR",
+   "parent": "ArmR",
+   "pivot": [
+    -0.25,
+    1.02,
+    -0.003
+   ],
+   "triangles": 1092
+  },
+  {
+   "name": "LegR",
+   "parent": "Body",
+   "pivot": [
+    -0.085,
+    0.8,
+    0.0
+   ],
+   "triangles": 764
+  },
+  {
+   "name": "ShinR",
+   "parent": "LegR",
+   "pivot": [
+    -0.095,
+    0.46,
+    0.0
+   ],
+   "triangles": 1468
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The pivot of EyesDome is 0.16 m outside the part: a part turns about its pivot, so put it at the joint, hinge, or base.",
+  "The model has 35,720 triangles: set options(tris=...) to what the game can draw, such as 4,000 for a prop or 6,000 for a creature."
+ ],
+ "sha256": {
+  "glb": "f06879c10f05de2276ed663d5b3c0669b2e521ce40b55de32a9d076a7b12992c",
+  "blend": "ad8d517745e41fbfb17d1064682fca4d6f77b66fe11bc8320efab29404fbe198"
+ }
+}

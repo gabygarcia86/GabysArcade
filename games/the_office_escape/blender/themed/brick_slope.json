@@ -1,0 +1,52 @@
+{
+ "name": "brick_slope",
+ "seconds": 24.0,
+ "blender": "5.3.1",
+ "size": [
+  0.792,
+  0.558,
+  0.792
+ ],
+ "lowest": 0.0,
+ "triangles": 296,
+ "glb_bytes": 20380,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|d7263d|Brick",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Brick",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 136
+  },
+  {
+   "name": "Studs",
+   "parent": "Brick",
+   "pivot": [
+    0.0,
+    0.48,
+    0.0
+   ],
+   "triangles": 160
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [],
+ "sha256": {
+  "glb": "7e3ba9f1dec11b43b01277266cfdffb8ae19d5f7bf1fbb2e774e38f9c3c5b9f4",
+  "blend": "f5096b43ff732e1fe6a6fd1c7ce3a074bbac98b15bde10fd588c3c2cc9a6d033"
+ }
+}

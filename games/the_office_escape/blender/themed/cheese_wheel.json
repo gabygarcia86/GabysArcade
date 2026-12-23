@@ -1,0 +1,60 @@
+{
+ "name": "cheese_wheel",
+ "seconds": 31.0,
+ "blender": "5.3.1",
+ "size": [
+  1.0,
+  0.306,
+  0.942
+ ],
+ "lowest": 0.0,
+ "triangles": 1867,
+ "glb_bytes": 114396,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|d8322c|Wax",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|ffd96b",
+   "kind": "flat"
+  },
+  {
+   "name": "skin|e8b440",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|fff4d2",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|e2b23c",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Wheel",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1867
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 1 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "317bb0486b80bb73244b4cfb08993753495ceef2e739c21a3a2a5f2249265e59",
+  "blend": "b5fb58b41630835c589b26ab97964219dddcf114c1ed271aff7df4d08e4b988f"
+ }
+}
