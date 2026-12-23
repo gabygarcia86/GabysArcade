@@ -288,7 +288,7 @@ export class Game {
   /** What the player should do next. plain: just the goal. 1: a nudge. 2: the answer. */
   objective(level = 0) {
     const { world: { data }, run } = this;
-    if (run.visited.has(data.arcade)) return "You found the arcade. Play the machine called THE OFFICE ESCAPE.";
+    if (run.visited.has(data.arcade)) return "You found the arcade. Find the right game to play and you can leave the office.";
     const doorTo = (id) => (data.edges.find((e) => e.b === id) || data.edges.find((e) => e.a === id)).number;
     const homeOf = (test) => data.nodes.find((n) => n.items.some(test));
     const floorOf = (n) => data.floors[n].label;

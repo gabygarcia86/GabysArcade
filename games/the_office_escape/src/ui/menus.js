@@ -65,7 +65,7 @@ export class Menus {
     const desktop = [el("h3", {}, "Keyboard and mouse"), el("dl", { class: "keys" }, k("W", "A", "S", "D"), el("dd", {}, "Move"), k("Mouse"), el("dd", {}, "Look around"), k("E"), el("dd", {}, "Use what you're looking at"), k("Esc"), el("dd", {}, "Pause"), k("F"), el("dd", {}, "Full screen"))];
     const phone = [el("h3", {}, "Phone and tablet"), el("p", {}, "The left stick moves. The right stick looks around, and so does swiping the view. USE works when something is in reach. Playing sideways gives you the best view.")];
     this.show("how", this.board("How to play", [
-      el("p", {}, "You're stuck in an office where every door leads somewhere unexpected. Somewhere on the top floor is an arcade. Find the machine called THE OFFICE ESCAPE and play it to get out."),
+      el("p", {}, "You're stuck in an office where every door leads somewhere unexpected. Somewhere on the top floor is an arcade. Find the machine to exit the office."),
       el("h3", {}, "How to get there"),
       el("p", {}, "Doors have numbers, and a door always leads to the same place. Once you've been through, a sticky note on it says where it goes."),
       el("p", {}, "Read notes, whiteboards, terminals and phones. They tell you where keycards are. Three of them glow pink under an ARCADE CODE sign: each gives one number of the arcade's door code. Everything you read is kept in the pause menu."),

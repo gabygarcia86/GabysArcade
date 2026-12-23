@@ -120,7 +120,7 @@ export function makeArcadeLock(p, edge) {
   digits.forEach((d, i) => clue(p, homes[i], `${["Someone scratched this here:", "Found under a stapler:", "Reminder to self:"][i]} the ${ORDINAL[i]} number of the arcade code is ${d}.`, "code"));
   clue(p, homes[3], `There's an arcade in this building. Floor ${label}, Door ${edge.number}. HR denies everything.`, "arcade");
   const early = hide(p, edge, 1, 0);
-  clue(p, early[0], `To escape, find the arcade and play the machine called THE OFFICE ESCAPE. Start by getting to Floor ${label}.`, "arcade", "whiteboard");
+  clue(p, early[0], `To escape, find the arcade and the right game to play. Start by getting to Floor ${label}.`, "arcade", "whiteboard");
   // digits 0, 1 and 2, in order, for the keypad's memory and the hint system
   p.world.code = digits;
 }

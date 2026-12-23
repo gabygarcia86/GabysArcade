@@ -82,7 +82,7 @@ const start = {
     const note = panel(r.own(canvasTexture(256, 256, (g) => { g.fillStyle = "#ffe27a"; g.fillRect(0, 0, 256, 256); fitText(g, "Dear me,\nfind the ARCADE.\nIt's upstairs.\n- Me", 18, 18, 220, 220, { max: 34, color: "#3a3322", font: "'Segoe Print','Bradley Hand','Comic Sans MS',Sora" }); })), 0.16, 0.16);
     note.position.set(nx, 0.768, nz); note.rotation.set(-Math.PI / 2, 0, 0.15);
     r.add(note);
-    r.use({ x: nx, y: 0.8, z: nz, size: 0.22, label: "READ NOTE", item: true, when: () => !r.state.note, on: () => { r.state.note = 1; r.sfx("clue"); r.game.hud.card("A note in your own handwriting", "Dear me, find the ARCADE. It's upstairs, behind a door with a code. Play the machine called THE OFFICE ESCAPE and you can go home. Love, me."); } });
+    r.use({ x: nx, y: 0.8, z: nz, size: 0.22, label: "READ NOTE", item: true, when: () => !r.state.note, on: () => { r.state.note = 1; r.sfx("clue"); r.game.hud.card("A note in your own handwriting", "Dear me, find the ARCADE. It's upstairs, behind a door with a code. Find the right game to play and you can go home. Love, me."); } });
   },
 };
 
