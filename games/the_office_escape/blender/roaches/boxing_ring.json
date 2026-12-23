@@ -1,0 +1,105 @@
+{
+ "name": "boxing_ring",
+ "seconds": 14.1,
+ "blender": "5.3.1",
+ "size": [
+  4.4,
+  1.712,
+  4.4
+ ],
+ "lowest": 0.01,
+ "triangles": 7443,
+ "glb_bytes": 455552,
+ "textures": [],
+ "materials": [
+  {
+   "name": "fabric|dfe6ea",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|7a1620",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|c22a36",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|2a4f86",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|93202b",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|aeb6c0",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|d9b45a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d6222b",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f3efe4",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|2a66c8",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|f3efe4",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|d6222b",
+   "kind": "flat"
+  },
+  {
+   "name": "metal|b9c0c8",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|8fc4d8",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|f6f2ea",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 7443
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.01 m above the ground (y = 0): lower the shapes by 0.01 m if the model stands on the floor.",
+  "Removed 642 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "a9e517fd5b9ca82827d65381f4f88bd0f3997628af326b9089ffaa2e91fec7db",
+  "blend": "bb0b113d4d6d0098313d82af5a0938b2698510df99e222cde982f8e8b0c14053"
+ }
+}

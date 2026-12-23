@@ -1,0 +1,60 @@
+{
+ "name": "pizza_box",
+ "seconds": 26.5,
+ "blender": "5.3.1",
+ "size": [
+  0.502,
+  0.529,
+  0.662
+ ],
+ "lowest": 0.0,
+ "triangles": 1669,
+ "glb_bytes": 108620,
+ "textures": [],
+ "materials": [
+  {
+   "name": "paper|c9a06a",
+   "kind": "flat"
+  },
+  {
+   "name": "paper|c23a30",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|f6bf45",
+   "kind": "flat"
+  },
+  {
+   "name": "fabric|c98438",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|b8322a",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 1669
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 295 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "5d9fff7a2f4c252c3dbf0a7750d420f1869497a23d6ac98f13a30592e1e619b3",
+  "blend": "485115269f21700ee1e3e5e1a681056cd6afe34c3c85906426701d472d397ebb"
+ }
+}

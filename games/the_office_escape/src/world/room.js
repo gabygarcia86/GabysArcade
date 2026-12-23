@@ -31,9 +31,9 @@ import { placeItems } from "./items.js";
 import { clamp, rand } from "../core/util.js";
 
 /** The slot of each model that can have its own color per copy. */
-const MAIN_SLOT = { balloon: "Balloon", duck: "Duck", chair_office: "Seat", chair_plain: "Seat", couch: "Seat", armchair: "Seat", partition: "Panel", filing_cabinet: "Cabinet", vending_machine: "Body", mug: "Mug", plant: "Pot", plant_small: "Pot", toilet: "Porcelain", lamp: "Lamp", poop: "Swirl", ice_crystal: "Ice", inflatable_chair: "Vinyl", inflatable_flamingo: "Vinyl", keycard: "Card", arcade_cabinet: "Cabinet", bunny_v2: "Fur", mouse: "Fur", oil_can: "Can", charging_station: "Shell", cheese_wedge: "Cheese", cheese_block: "Cheese", cheese_wheel: "Wax", brick_2x4: "Brick", brick_2x2: "Brick", brick_1x2: "Brick", brick_1x1: "Brick", brick_slope: "Brick" };
+const MAIN_SLOT = { balloon: "Balloon", duck: "Duck", chair_office: "Seat", chair_plain: "Seat", couch: "Seat", armchair: "Seat", partition: "Panel", filing_cabinet: "Cabinet", vending_machine: "Body", mug: "Mug", plant: "Pot", plant_small: "Pot", toilet: "Porcelain", lamp: "Lamp", poop: "Swirl", ice_crystal: "Ice", inflatable_chair: "Vinyl", inflatable_flamingo: "Vinyl", keycard: "Card", arcade_cabinet: "Cabinet", bunny_v2: "Fur", mouse: "Fur", oil_can: "Can", charging_station: "Shell", cheese_wedge: "Cheese", cheese_block: "Cheese", cheese_wheel: "Wax", brick_2x4: "Brick", brick_2x2: "Brick", brick_1x2: "Brick", brick_1x1: "Brick", brick_slope: "Brick", roach: "Shell", roach_fan: "Shell" };
 /** Models players walk through or over. */
-const SOFT = new Set(["oil_can", "floor_mat", "banana", "paper_stack", "mug", "keyboard", "stapler", "paperclip", "badge", "document", "keycard", "light_panel", "coffer", "tick_clock", "wall_clock", "portrait", "duct", "vent", "window", "wall_panel", "slat_panel", "keypad", "card_reader", "balloon", "disco_ball", "paper_plane", "whiteboard", "elevator_panel", "lamp", "dumbbells", "trash_bin", "toy_train"]);
+const SOFT = new Set(["oil_can", "bug_spray", "pizza_box", "ring_bell", "floor_mat", "banana", "paper_stack", "mug", "keyboard", "stapler", "paperclip", "badge", "document", "keycard", "light_panel", "coffer", "tick_clock", "wall_clock", "portrait", "duct", "vent", "window", "wall_panel", "slat_panel", "keypad", "card_reader", "balloon", "disco_ball", "paper_plane", "whiteboard", "elevator_panel", "lamp", "dumbbells", "trash_bin", "toy_train"]);
 const TOPS = new Set(["desk", "desk_exec", "desk_retro", "conference_table", "round_table", "kitchen_counter", "filing_cabinet", "reception_desk"]);
 const ROUND = new Set(["plant", "round_table", "chair_office", "cake", "trophy", "snowman", "duck", "poop"]);
 const NO_SHADOW = new Set(["light_panel", "coffer", "wall_panel", "slat_panel", "floor_mat", "duct", "window"]);
@@ -131,7 +131,7 @@ export class Room {
   /** Copies that move every frame: s.set(i, x, y, z, rx, ry, rz, scale). */
   swarm(name, count, o = {}) {
     const slot = MAIN_SLOT[name];
-    const geos = typeof name === "string" ? merged(name, { slot, colors: o.slots, hide: o.hide }) : { solid: name };
+    const geos = typeof name === "string" ? merged(name, { slot, colors: o.slots, hide: o.hide, only: o.only }) : { solid: name };
     const meshes = Object.entries(geos).map(([k, g]) => {
       const m = new THREE.InstancedMesh(g, o.material || materials[k], count);
       m.frustumCulled = false; m.castShadow = o.shadow ?? k === "solid"; m.receiveShadow = true;

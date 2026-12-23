@@ -24,7 +24,7 @@ HEADS = re.compile(r'Screen|Toast|Dome|File') if pack == 'robots' else None  # a
 RAYS = 40
 SOFT = pack == 'characters'
 FLAT = pack in ('themed', 'robots')  # large faces stay flat up to their rounded edges
-COATS = pack == 'extras_v2'  # soft edges between the shades of one slot, and between plain colors
+COATS = pack in ('extras_v2', 'roaches')  # soft edges between the shades of one slot, and between plain colors
 
 rng = np.random.default_rng(7)
 u, v = rng.random(RAYS), rng.random(RAYS)
@@ -170,7 +170,7 @@ for model, spec in CONFIG.items():
         for k in keys:
             me.materials.append(surface_material(*k))
         me.polygons.foreach_set('material_index', idx)
-        if pack == 'robots' and not any(s in ('wood', 'fabric') for s, _, _ in keys):
+        if pack in ('robots', 'roaches') and not any(s in ('wood', 'fabric') for s, _, _ in keys):
             me.uv_layers.remove(me.uv_layers[0])  # only wood and fabric have a texture; the game fills in the rest
 
     root = bpy.data.objects.new(f'model__{model}', None)

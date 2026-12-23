@@ -37,5 +37,8 @@
   },
   "robots": {
     "office_robot": [17000, false], "coffee_bot": 5200, "charging_station": 2600, "oil_can": 620
+  },
+  "roaches": {
+    "roach": 1500, "roach_boxer": 19000, "roach_fan": 3400, "boxing_ring": 7500, "ring_bell": 950, "pizza_box": 900, "bug_spray": 1000
   }
 }

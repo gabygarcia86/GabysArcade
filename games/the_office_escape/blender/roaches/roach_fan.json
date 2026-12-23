@@ -1,0 +1,122 @@
+{
+ "name": "roach_fan",
+ "seconds": 18.8,
+ "blender": "5.3.1",
+ "size": [
+  1.048,
+  2.199,
+  0.55
+ ],
+ "lowest": -0.005,
+ "triangles": 6609,
+ "glb_bytes": 415004,
+ "textures": [],
+ "materials": [
+  {
+   "name": "gloss|7a3a16|Shell|58",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|b97a3c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|c4854a",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|c98c4e",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|cc9054",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|c08044",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|7a3a16|Shell",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|7a3a16|Shell|135",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|d9a45c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|7a3a16|Shell|80",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|7a3a16|Shell|92",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|7a3a16|Shell|66",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|fffdf6",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|0a0a0c",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|7a3a16|Shell|70",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|4a0d12",
+   "kind": "flat"
+  },
+  {
+   "name": "gloss|e0637a",
+   "kind": "flat"
+  },
+  {
+   "name": "rubber|2f7fe0|Foam",
+   "kind": "flat"
+  }
+ ],
+ "colors": [],
+ "parts": [
+  {
+   "name": "Body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 6241
+  },
+  {
+   "name": "Foam",
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    1.64,
+    0.14
+   ],
+   "triangles": 368
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "Removed 2,477 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "cd812d7b41fff9777b43aa93d5a4ed25e1c4d2eac53e97f5a322e095289ce97d",
+  "blend": "17cf0d5027a56e006668e9aaf5faafc1746c36a2e3964a7750a8e2ba22d9d6a0"
+ }
+}

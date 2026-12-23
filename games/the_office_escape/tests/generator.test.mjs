@@ -9,7 +9,7 @@ const RUNS = 1500;
 const worlds = Array.from({ length: RUNS }, (_, i) => generateWorld(`TEST-${i}`));
 
 test("the specification's 52 rooms, plus 8 newer ones, are all in the library", () => {
-  assert.equal(idsOf("funny").length, 35);
+  assert.equal(idsOf("funny").length, 36);
   assert.equal(idsOf("spooky").length, 25);
 });
 
