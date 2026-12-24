@@ -12,8 +12,9 @@ const MB = 1024 * 1024;
 // Skipped only at the top of a game, an app or the repository, such as games/<game>/supabase/.
 // Deeper folders with the same name are kept: some games load src/supabase/ in the browser.
 const SKIPPED_FOLDERS = new Set(["blender", "art_source", "supabase", "server", "tests", "tools"]);
-// Skipped everywhere.
-const SKIPPED_TYPES = /\.(md|sql|blend)$/i;
+// Skipped everywhere: notes, database scripts, and projects from Blender (.blend), Pixel Craft
+// Studio (.pcs), Art Motion Studio (.ams) and Sprite Stacker Studio (.sss, .sssheet).
+const SKIPPED_TYPES = /\.(md|sql|blend|pcs|ams|sss|sssheet)$/i;
 
 export function isPublished(file) {
   const parts = file.split("/");

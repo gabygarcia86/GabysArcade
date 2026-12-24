@@ -13,7 +13,7 @@ A static HTML5 games-and-apps site served by GitHub Pages from `main`. There's n
 - `assets/`: the arcade shell's shared CSS/JS (`core.js`, `layout.js`, `arcade.js`, `coming-soon-guard.js`, ...). It's for the site, not for individual games.
 - `games/<folder>/` and `apps/<folder>/`: one self-contained project each, with `index.html`, `icon/`, a `README.md`, and usually `leaderboard.sql`.
 - `tools/check-catalog.mjs`: validates the catalog against the folders, checks that `sitemap.xml` lists every public game and app, and warns when the site reaches 800 MB (GitHub Pages stops at 1 GB).
-- `tools/prepare-site.mjs`: decides which files `.github/workflows/publish.yml` puts on the website. **Not published:** `blender/`, `art_source/`, `supabase/`, `server/`, `tests/` and `tools/` at the top of a project, and every `.md`, `.sql` and `.blend` file. A game must never load anything from those places: it would work locally and 404 online.
+- `tools/prepare-site.mjs`: decides which files `.github/workflows/publish.yml` puts on the website. **Not published:** `blender/`, `art_source/`, `supabase/`, `server/`, `tests/` and `tools/` at the top of a project, and every `.md`, `.sql` and art project file (`.blend`, `.pcs`, `.ams`, `.sss`, `.sssheet`). A game must never load anything from those places: it would work locally and 404 online.
 
 Typical layout of a game folder (create only the folders the game actually uses):
 
@@ -31,8 +31,8 @@ games/<folder>/
 │   ├── sprites/          Sprite sheets plus their JSON metadata
 │   ├── textures/         Texture maps
 │   └── ui/
-├── blender/              Editable .blend files and Blender pipeline scripts
-├── art_source/           Editable 2D projects from the art apps (see 8.2)
+├── blender/              Editable .blend files and pipeline scripts. Not published (see 8.2)
+├── art_source/           Editable projects from the other art apps. Not published (see 8.2)
 └── supabase/             Multiplayer only: schema.sql, seed.sql, functions/
 ```
 
@@ -220,7 +220,7 @@ Claude has desktop art apps available through MCP: **Blender**, **Pixel Craft St
 
 - **Workflow:** Create → Preview → Inspect → Refine → Optimize → Export → Integrate → Test. Look at your work (`look`, `pcs_view_canvas`, `view_canvas`, `preview_animation`, `render_model_preview`, `render_animation_preview`) and fix what you see before moving on. Don't rush; prioritize polished silhouettes, clean materials and a consistent art direction across the game.
 - **Non-destructive:** keep source projects fully editable (layers, groups, frames, timelines, slices, materials). Never flatten or merge the source because you're exporting.
-- **Keep source and exports apart:** sources go in `blender/` or `art_source/`, exports in `assets/`. Never export over a source file.
+- **Keep source and exports apart:** every project and working file goes in `blender/` or `art_source/`, which are committed to Git but never published to the website. Only finished files that the game loads go in `assets/`, because everything there is published. Never export over a source file.
 - **Never overwrite or delete** existing assets or sources without permission (see 3). Resolve filename clashes with a new name, never by replacing.
 - **Preserve** transparency, original dimensions (unless resizing was asked for) and animation timing.
 - **Optimize every export the game loads.** Sprite sheets, textures and models should be as small as possible while still looking good: pack sprite sheets tightly with trimmed frames, save images as WebP (see the next rule), size textures to how large they appear on screen (power-of-two where the engine needs it), and reuse materials and atlases. Report the file sizes.
@@ -237,18 +237,31 @@ Claude has desktop art apps available through MCP: **Blender**, **Pixel Craft St
 
 ### 8.2 Where files go
 
+The same folders apply to apps: use `apps/<folder>/` instead of `games/<folder>/`.
+
+**Working files: committed to Git, not published**
+
 | What | Where |
 | --- | --- |
 | Blender files and pipeline scripts | `games/<folder>/blender/<category>/` |
-| Pixel Craft Studio projects | `games/<folder>/art_source/pixel_craft/<category>/` |
+| Pixel Craft Studio projects (`.pcs`) | `games/<folder>/art_source/pixel_craft/<category>/` |
 | Art Motion Studio projects (`.ams`) | `games/<folder>/art_source/art_motion/<category>/` |
 | Sprite Stacker Studio projects (`.sss`, sheet-only `.sssheet`) | `games/<folder>/art_source/sprite_stacker/<category>/` |
+| Full-size exports, when the game loads a compressed copy | `games/<folder>/blender/exports/` or `games/<folder>/art_source/<app>/exports/` |
+| Reference renders, tests and other working images | Beside the project they belong to |
+
+**Finished files: committed to Git and published**
+
+| What | Where |
+| --- | --- |
 | GLB models | `games/<folder>/assets/models/<category>/` |
 | Sprite sheets with JSON, frames, slices, sprite stacks (`.stack.json` + PNG) | `games/<folder>/assets/sprites/<category>/` |
 | Texture maps | `games/<folder>/assets/textures/<asset_name>/` |
 | UI art | `games/<folder>/assets/ui/` |
 
 - Categories: `characters`, `enemies`, `bosses`, `weapons`, `items`, `props`, `vehicles`, `environment`, `tilesets`, `backgrounds`, `effects`, `ui`. Create only the folders the game uses.
+- Before finishing, check that every file you added to `assets/` is one the game loads, and move the rest to the folders above. If an existing game has working files in `assets/`, point it out and ask before moving them.
+- When a game loads a compressed copy, write the steps for making it again in the game's README. `games/break_the_ice/` is an example.
 - Exports are for HTML5 and three.js only. Don't create Unity, Unreal or Godot export folders.
 - The art apps can only write to folders the user has allowed. If the game folder isn't allowed, export to the app's export folder and copy the files in, or ask the user to allow it.
 
@@ -351,7 +364,8 @@ Use it for voxel-style or sprite-stacked models: flat pixel slices piled up so t
 
 ### 8.8 Asset check before integrating
 
-- [ ] Editable source saved in `blender/` or `art_source/`, export saved in `assets/`
+- [ ] Projects, working files and full-size exports saved in `blender/` or `art_source/`
+- [ ] Only files the game loads saved in `assets/`
 - [ ] Descriptive `snake_case` names, no overwritten files
 - [ ] Dimensions, frame counts, slice order and pivots correct
 - [ ] Transparency kept, no unwanted smoothing on pixel art
