@@ -12,7 +12,7 @@ A static HTML5 games-and-apps site served by GitHub Pages from `main` (root). Th
 - `data/site-config.js`: Formspree endpoint and Coming Soon PIN hash.
 - `assets/`: the arcade shell's shared CSS/JS (`core.js`, `layout.js`, `arcade.js`, `coming-soon-guard.js`, ...). It's for the site, not for individual games.
 - `games/<folder>/` and `apps/<folder>/`: one self-contained project each, with `index.html`, `icon/`, a `README.md`, and usually `leaderboard.sql`.
-- `tools/check-catalog.mjs`: validates the catalog against the folders, and warns when the site reaches 800 MB (GitHub Pages stops at 1 GB).
+- `tools/check-catalog.mjs`: validates the catalog against the folders, checks that `sitemap.xml` lists every public game and app, and warns when the site reaches 800 MB (GitHub Pages stops at 1 GB).
 
 Typical layout of a game folder (create only the folders the game actually uses):
 
@@ -59,7 +59,7 @@ games/<folder>/
 - **Never overwrite existing game assets** (models, sprites, textures, audio, `.blend` and art-app source files) without the user's permission. Create a new, versioned file instead (`_v2`).
 - **Never delete source artwork or project files**, even when an export replaces them in the game or they look unused.
 - **Never rename a game or app `folder`.** It's the item's ID: renaming it breaks links and wipes players' favorites.
-- **Don't publish a Coming Soon game unless asked.** Moving a game out of Coming Soon (editing its `<title>`) makes it public on the next push.
+- **Don't publish a Coming Soon game unless asked.** Moving a game out of Coming Soon (editing its `<title>`) makes it public on the next push. When asked to publish one, follow README "Move a game from Coming Soon to the public library", which includes adding its page to `sitemap.xml`. When a game goes back to Coming Soon, remove it from there. **Never add Touch the Beat to `sitemap.xml`**, even though it's public.
 - Don't change `data/site-config.js` (PIN hash, Formspree endpoint) or the root `supabase/` folder unless asked.
 - **Never commit secrets.** The Supabase publishable key (`sb_publishable_…`) is public by design. Service-role keys, `sb_secret_…` keys, passwords, `.env` files and personal email addresses are not. Only Edge Functions use the service-role key, and Supabase gives it to them automatically.
 - No build step for the site or for any game: every game must run from its files exactly as committed. A game may have a `package.json` for Node tooling and tests only (as Droid Factory does), never for something the browser needs.
@@ -73,6 +73,7 @@ Follow README "Add a new game". In short:
 
 - `games/<folder>/index.html` with a `<title>`, plus a catalog entry in `data/catalog.js` whose `title` matches that `<title>` exactly.
 - New games start as Coming Soon: `<title>Coming Soon - Name</title>` in both places, and `<script src="../../assets/js/coming-soon-guard.js"></script>` right after the `<title>`.
+- Every game and app loads `<script src="../../assets/js/stats.js" defer></script>` in its `<head>`, after the `<title>` (and the guard), so its visits are counted. Never send names, messages or anything a player types or makes to the stats, and keep the privacy text in `about.html` accurate.
 - `categories` is always a list. `added` is a real `YYYY-MM-DD` date or `""`.
 - All paths are relative. A game's link back to the arcade is `../../index.html`.
 - Libraries are plain ES modules. three.js comes from jsDelivr through an import map (`"three": "https://cdn.jsdelivr.net/npm/three/build/three.module.js"`) or from a copy in the game's own folder. Follow the game's existing approach; don't add a new CDN dependency without a reason.

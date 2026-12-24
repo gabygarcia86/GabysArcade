@@ -103,7 +103,7 @@ Built for current Chrome, Edge, Firefox and Safari:
 
 ## Privacy
 
-There are no accounts, ads, analytics or network requests at runtime. Fonts and all artwork are bundled. Projects stay in the browser's IndexedDB until the user exports or saves a file.
+There are no accounts or ads. On the live site, the page counts visits, rough time spent and errors without cookies (`assets/js/stats.js`), and never sends anything the user makes. Fonts and all artwork are bundled. Projects stay in the browser's IndexedDB until the user exports or saves a file.
 
 ## Credits
 
