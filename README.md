@@ -348,7 +348,7 @@ Pages show up by address, such as `/games/turkey_toss/`. Type one of these in th
 ## Replace the About portrait and biography
 
 - **Portrait:** replace both files, keeping their names. `images/AboutMe_ProfilePic.webp` is the picture on the page (save it at 80% quality), and `images/AboutMe_ProfilePic.jpg` is the one shown when someone shares a link to the page. A square image works best; if yours isn't, update `width` and `height` on the `<img>` in `about.html`. Update its `alt` text if the picture changes.
-- **Other site pictures:** `images/404.webp` and `assets/images/Gale.webp` (Master Gale in Jedi Story) are WebP copies at 80% quality. Their originals are in `art_source/images/`, which isn't published.
+- **404 picture:** `images/404.webp` is a WebP copy at 80% quality. The original isn't in the repository, so keep your own backup.
 - **Biography:** edit the text directly in `about.html`, inside `<div class="about-copy">`.
 
 ## Branding, colors and metadata
