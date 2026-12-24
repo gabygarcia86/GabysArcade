@@ -367,14 +367,17 @@ Build 3D models and worlds with the techniques below. Use each one wherever the 
 | 1 | **Displacement mapping** | Real depth in cliffs, rock, bark and ground: carved cracks, ledges, ruts | Normal map on a simpler mesh |
 | 2 | **Fractal trees** | Trunks whose branches split into smaller and smaller branches, each tree from its own seed | Fewer branch levels, simpler distant trees |
 | 3 | **Alpha masking** | Leaves, ferns, grass and vines cut out of flat cards | Fewer, larger cards |
-| 4 | **Procedural textures** | Wood grain, bark, moss, stone and dirt, made in code | Same textures at a smaller size |
-| 5 | **Soft shadows (PCSS)** | Shadows that are sharp at the contact point and softer farther away, such as a railing shading a deck | Medium: a small, plain soft shadow map. Low: blob or baked shadows |
-| 6 | **Ambient occlusion** | Subtle darkening where things meet | Baked into the models only |
-| 7 | **Planar reflection** | Still water, polished floors and mirrors that reflect the real scene | Environment map |
-| 8 | **Flow map** | Ripples and foam that follow the current around rocks and banks | Keep it, with fewer texture layers |
-| 9 | **Particle systems** | Mist and spray under waterfalls, dust, sparks, embers, falling leaves | Fewer, larger particles |
-| 10 | **Volumetric lighting** | Light catching haze: sun shafts, lamp cones, fog | Medium: simple see-through light cones. Low: fog only |
-| 11 | **Bloom** | Lanterns, neon, fire and magic that really glow | Off. Use glow sprites |
+| 4 | **Procedural textures and noise** | Turning a flat color into a real material: orange into sand, brown into wood grain or bark, gray into stone, plus moss, dirt, rust and snow, made in code | Same textures at a smaller size |
+| 5 | **Normal mapping** | Fine detail that catches the light without extra polygons: cracks, sand ripples, wood grain, brick joints, scratches, fabric weave, panel seams and rivets | Keep it at a smaller size. Low: only on large or close surfaces |
+| 6 | **Roughness and metalness maps** | Deciding what shines and what doesn't: dull sand, cloth and stone, polished chrome, worn edges, wet patches, fingerprints | Keep them, at a smaller size |
+| 7 | **Subsurface scattering** | Light passing through thin or soft things: flags, sails, curtains, leaves, paper lanterns, ears and skin, wax, ice, snow, slime | Medium: a simple backlight glow with no thickness map. Low: a warmer, brighter color on the lit side |
+| 8 | **Soft shadows (PCSS)** | Shadows that are sharp at the contact point and softer farther away, such as a railing shading a deck | Medium: a small, plain soft shadow map. Low: blob or baked shadows |
+| 9 | **Ambient occlusion** | Subtle darkening where things meet | Baked into the models only |
+| 10 | **Planar reflection** | Still water, polished floors and mirrors that reflect the real scene | Environment map |
+| 11 | **Flow map** | Ripples and foam that follow the current around rocks and banks | Keep it, with fewer texture layers |
+| 12 | **Particle systems** | Mist and spray under waterfalls, dust, sparks, embers, falling leaves | Fewer, larger particles |
+| 13 | **Volumetric lighting** | Light catching haze: sun shafts, lamp cones, fog | Medium: simple see-through light cones. Low: fog only |
+| 14 | **Bloom** | Lanterns, neon, fire and magic that really glow | Off. Use glow sprites |
 
 **How to build them**
 
@@ -382,6 +385,12 @@ Build 3D models and worlds with the techniques below. Use each one wherever the 
 - **Trees and foliage:** draw repeated ones with `InstancedMesh`, use level of detail for distant ones, and add gentle wind in the vertex shader. Use a fixed seed, so a world looks the same on every visit.
 - **Alpha cards** use `alphaTest`, not ordinary transparency, so they sort correctly and cast leaf-shaped shadows. Cross or bend the cards so they don't look flat. This is the one exception to the "no flat images" rule in 8.4.
 - **Procedural textures** are made once at load and reused, or baked to files when that takes too long. Make matching color, normal and roughness maps, tile them without seams, and hide the repeats with variation in color, scale or rotation.
+- **Noise** is layered at several scales: large, soft patches of color, medium forms such as dunes or stains, then fine grain. Vary hue and brightness a little, not only brightness. Shape the noise to the material: stretched for wood grain and wind ripples, cell-like for cracked mud and pebbles, ridged for rock. Make the color, normal and roughness maps from the same height pattern, so a crack is dark, recessed and rough in the same place.
+- **Normal maps** only change how light falls. The outline stays flat, so use displacement or real geometry for anything seen from the side or deep enough to notice. Bake them from a detailed model in Blender, or make them from a height pattern. Use the OpenGL (+Y) kind and load them as data (`NoColorSpace`), not as color. If dents look like bumps, flip the green channel. Compression damage shows up as blotchy highlights, so save them at a higher WebP quality or lossless.
+- **Roughness** is what stops a model from looking like plastic. Never leave a whole model at one default value: give each material its own range, and vary it inside that range with a map. Starting points: sand, soil and cloth 0.85–1, dry wood and stone 0.6–0.9, painted metal 0.3–0.5, chrome 0.05–0.15.
+- **Metalness** is 1 for bare metal and 0 for nearly everything else, including painted or rusty areas. Chrome gets its look from what it reflects, so it needs an environment map with bright and dark areas in it, or it renders almost black. Pack occlusion, roughness and metalness into one texture (red, green, blue), which is what GLB and three.js expect.
+- **Subsurface scattering** only shows with a light behind or beside the object, so place the sun or a lamp to suit it. three.js has no built-in setting for it on `MeshStandardMaterial`: add a small backlight term to the material's shader, tinted with the object's own color and controlled by a thickness map (thin parts glow, seams, folds and the flagpole stay dark). Don't use `transmission` for this. It's made for glass and draws the scene again.
+- **Blender materials don't all survive the GLB export.** Noise nodes and subsurface settings are lost, so bake noise to color, normal and roughness maps, and rebuild the light-through effect in the game.
 - **Shadows and occlusion** stay subtle: no black corners, no dark halos around objects and no shimmering edges. three.js has no built-in PCSS setting, so it needs a custom shadow shader.
 - **Planar reflections** draw the scene a second time. Use at most one at a time, at reduced resolution, only while it's in view, and leave out small details.
 - **Flow maps** point downstream and around obstacles. Blend two offset phases, so the water never visibly jumps or resets.
@@ -389,8 +398,22 @@ Build 3D models and worlds with the techniques below. Use each one wherever the 
 - **Volumetric light** is rendered at reduced resolution and only for the few lights that matter.
 - **Bloom** applies only to things that give off light. White walls, bright sky and shiny floors must not glow, and text and the HUD must stay sharp.
 
+**Combining them on one surface**
+
+A convincing material is usually several techniques together. Work in this order: shape, color, small relief, shine, then light passing through. Adapt these examples to whatever the game needs:
+
+| Surface | Color (noise) | Relief (normal map) | Shine (roughness, metalness) | Light through it |
+| --- | --- | --- | --- | --- |
+| Desert sand | Orange broken up with paler and redder patches and fine grain | Wind ripples, and cracks where it's dry | Very rough, not metal | None |
+| Chrome bumper | Almost none, with a little dust in the corners | Faint scratches and dents | Very smooth and fully metal, rougher where it's dirty | None |
+| Cloth flag | Faded patches and stains | Weave and stitching. Real geometry for the folds | Very rough, not metal | Strong. Glows with the sun behind it |
+| Wet cave rock | Gray and brown, with moss in the hollows | Cracks and pits, over displaced large shapes | Rough when dry, smooth where it's wet | None |
+| Leaves | Greens that vary from leaf to leaf | Veins | Medium rough, slightly waxy | Strong. Veins stay darker |
+| Ice or slime | Subtle tint, cloudy patches | Soft bumps and cracks | Smooth, with frosted areas | Soft, brightest at thin edges |
+
 **Quality bar**
 
+- Every material is recognizable by its surface alone. Nothing looks like plastic unless it's meant to be plastic. Check by moving a light or the camera around it: highlights should break up differently on each material.
 - Give each scene a clear focal point, one main light direction, a consistent palette, and detail at three sizes: large shapes, medium forms and small surface detail.
 - No plain gray boxes, stretched textures, visible texture repeats, floating objects or empty horizons in finished work.
 - Effects support the game: the player can always read the path, enemies, items and controls.
