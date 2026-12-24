@@ -241,7 +241,8 @@ super_mario_shuffle/
 ├── data/
 │   ├── cards.json             Every card (from the spreadsheet) with ability specs
 │   └── locations.json         The 9 locations
-├── assets/                    Your card artwork (unchanged)
+├── assets/                    Card artwork the game loads (WebP)
+├── art_source/cards/          Your original card artwork (JPG, unchanged, not published)
 ├── audio/                     Empty: add your own audio (see audio/README.txt)
 ├── icon/                      Your game icons
 ├── supabase/
@@ -263,6 +264,8 @@ super_mario_shuffle/
 
 Decks: **65 Character, 25 Power-Up, 18 Coin** cards and **9 Locations**. Card backs are the `__Front_*` images in each art folder.
 
+The game loads WebP copies from `assets/`. Your original JPGs are in `art_source/cards/`, in the same folders. To add or replace a card, keep the original there, save a WebP copy at 80% quality and the same size (206 × 281) in the matching `assets/` folder, and use its path in the data file.
+
 Every spreadsheet card maps to an existing image. Where the printed art differs from the spreadsheet, the game follows the spreadsheet:
 
 | Card | Printed on art | Used in game (spreadsheet) |
@@ -277,7 +280,7 @@ Other data notes:
 
 - **Star Power** has quantity **2** (your decision), so Super Star Showdown can happen.
 - **Poison Mushroom** is spelled as on the card art. The spreadsheet's "Posion Mushroom" is kept as `spreadsheetName`.
-- `Location_EndLevelFlag.jpg` isn't in the spreadsheet, so it isn't in the location deck.
+- `Location_EndLevelFlag.jpg` (in `art_source/cards/card_locations/`) isn't in the spreadsheet, so it isn't in the location deck.
 - **Warp Pipe Whirlwind** was removed (your decision): no card in the spreadsheet is a Pipe card.
 
 ## Rules as implemented
