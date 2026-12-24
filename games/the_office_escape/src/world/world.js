@@ -62,6 +62,7 @@ export class World {
   prepare(dt) {
     this.buildWait -= dt;
     if (this.buildWait > 0 || this.link || !this.current) return;
+    if (this.game.phase === "menu") return; // nobody opens a door there, and the models may still be downloading
     this.buildWait = 0.35;
     const r = this.current;
     const near = r.doors.filter((d) => d.edge && r.node.tpl !== "elevator").map((d) => ({ d, dist: r.range(d.x, d.z) })).filter((o) => o.dist < 9).sort((a, b) => a.dist - b.dist).slice(0, Math.max(1, this.quality.rooms - 2));

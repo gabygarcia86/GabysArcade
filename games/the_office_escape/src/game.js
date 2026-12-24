@@ -3,7 +3,7 @@
  * hints, saving, and what happens when things are collected, read or used.
  */
 import { Gfx } from "./core/gfx.js";
-import { loadModels } from "./core/assets.js";
+import { loadModels, MENU_PACKS, GAME_PACKS } from "./core/assets.js";
 import { initMaterials } from "./core/materials.js";
 import { preloadTextures } from "./world/shell.js";
 import { Input } from "./core/input.js";
@@ -53,7 +53,7 @@ export class Game {
     initMaterials();
     preloadTextures();
     const fonts = ["700 20px Sora", "700 20px Oxanium"].map((f) => document.fonts?.load(f).catch(() => {}));
-    await loadModels((d) => progress(0.05 + d * 0.8, d < 0.5 ? "Delivering furniture..." : "Waking the employees..."));
+    await loadModels(MENU_PACKS, (d) => progress(0.05 + d * 0.8, "Delivering furniture..."));
     await Promise.all(fonts);
     progress(0.9, "Switching on the lights...");
     await new Promise((r) => setTimeout(r, 30));
@@ -63,6 +63,7 @@ export class Game {
     const loop = (now) => { requestAnimationFrame(loop); this.frame(now); };
     requestAnimationFrame(loop);
     progress(1);
+    loadModels(GAME_PACKS).catch((error) => console.warn("Some models didn't load yet. Starting a game tries again.", error));
   }
 
   // ---------- phases ----------
@@ -92,8 +93,31 @@ export class Game {
     this.world.begin(at ? at.node : data.start, at?.pos);
     this.hud.refresh();
   }
+  /** Fades out, and waits for models that are still downloading. False if the game can't start now. */
+  async leaveMenu(retry) {
+    if (this.leaving) return false;
+    this.leaving = true;
+    const wait = $("#delivery"), bar = $("#delivery i");
+    bar.style.width = "0";
+    try {
+      const models = loadModels(GAME_PACKS, (d) => { bar.style.width = `${Math.round(d * 100)}%`; });
+      models.catch(() => {}); // handled below, after the fade
+      await this.darken();
+      wait.hidden = false;
+      await models;
+      return true;
+    } catch (error) {
+      console.error(error);
+      this.toMenu();
+      this.ui.undelivered(retry);
+      return false;
+    } finally {
+      wait.hidden = true;
+      this.leaving = false;
+    }
+  }
   async newRun(seed) {
-    await this.darken();
+    if (!(await this.leaveMenu(() => this.newRun(seed)))) return;
     store("run", null);
     this.run = this.emptyRun(seed || newSeed());
     this.build(generateWorld(this.run.seed));
@@ -102,8 +126,8 @@ export class Game {
     else this.hud.message("Find the arcade.", 4);
   }
   async continueRun() {
+    if (!(await this.leaveMenu(() => this.continueRun()))) return;
     const s = load("run", null);
-    await this.darken();
     try {
       this.run = { ...this.emptyRun(s.seed), ...s };
       for (const k of ["visited", "opened", "collected", "keys", "clues", "flags", "met"]) this.run[k] = new Set(s[k]);
@@ -147,6 +171,7 @@ export class Game {
   resume() { this.ui.clear(); this.audio.volumes(); this.setPhase("play"); this.input.lock(); }
   quit() { this.save(); this.audio.volumes(); this.toMenu(); }
   escape() {
+    if (this.leaving) return;
     if (this.phase === "play") this.pause();
     else if (this.phase === "modal") this.closeModal();
     else if (this.phase === "pause" && this.ui.open === "pause") this.resume();
