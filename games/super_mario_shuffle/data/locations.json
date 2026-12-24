@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "Location deck from the spreadsheet. Three different locations are drawn per match. Location_EndLevelFlag.jpg exists in art_source/cards/card_locations but is not in the spreadsheet, so it is not used.",
+  "notes": "Location deck from the spreadsheet. Three different locations are drawn per match. Location_EndLevelFlag.jpg is in the artwork backup but is not in the spreadsheet, so it is not used.",
   "back": "__Front_Location_Card",
   "locations": [
     { "id": "mushroom_kingdom", "name": "Mushroom Kingdom", "type": "Location", "quantity": 1, "description": "Toad, Toadette and Princess Peach +2 at this location", "effect": { "kind": "bonus", "amount": 2, "ids": ["toad", "toadette", "princess_peach"] }, "art": "Location_MushroomKingdom", "theme": ["#7ed957", "#2f9e44"] },

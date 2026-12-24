@@ -22,12 +22,12 @@ The small images are on sprite sheets, so the game loads a few files instead of 
 | `sprites/postal_loading_icons` (`.webp` + `.json`) | The three loading icons, which show while everything else loads |
 | `background/`, `start_screen/`, `game_over/` and `loading/` | Full-screen pictures and the "rotate your phone" picture, one file each |
 
-The original images are in `art_source/images/` and the Art Motion Studio sheet projects are in `art_source/art_motion/sprites/`. Neither is published.
+The original images and the Art Motion Studio sheet projects (`.artatlas`) are kept in a backup outside this repo. They are also in the Git history, in `art_source/` at commit `1a7967f`.
 
 To add or replace a sprite:
 
-1. Put the original in `art_source/images/`. The file name, without its ending, is the sprite's name in the game.
-2. Open the sheet's `.artatlas` project in Art Motion Studio, and add the image or swap the old one for it.
+1. Name the original image. The file name, without its ending, is the sprite's name in the game.
+2. Open the sheet's `.artatlas` project from the backup in Art Motion Studio, and add the image or swap the old one for it.
 3. Export over the two sheet files in `assets/sprites/`, keeping their names. Use WebP at 50% quality with `JSON (hash)` data, and leave rotation off, because the game doesn't turn sprites back.
 4. For a new sprite, add its name to `ASSET_PATHS` in `script.js`.
 
