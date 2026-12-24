@@ -130,3 +130,7 @@ To release it publicly:
 4. Run `node tools/check-catalog.mjs`, then push.
 
 To host it on its own instead, copy this folder into a new repository, delete the `coming-soon-guard.js` line and the `Back to the arcade` link from `index.html`, and turn on **Settings → Pages → Deploy from a branch** for `main` and `/ (root)`.
+
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.

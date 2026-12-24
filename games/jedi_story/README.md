@@ -141,7 +141,7 @@ Paths are relative to `games/jedi_story/`, and their capitals must match the fil
 | `sfx`     | See the list in `js/audio-config.js`                                                                                                | Plays once each time       |
 | `ambient` | `temple`, `kashyyyk`, `tatooine`, `mustafar`, `hoth`, `narshaddaa`, `endor`, `deathstar`, `exegol`, `throne`                        | Loops under a level        |
 
-- **Music volume** follows the Music slider in Options, and sounds and ambience follow the Sound effects slider. iPhones ignore the volume of music files, so there the slider can only mute them, at 0.
+- **Music volume** follows the Music slider in Options, and sounds and ambience follow the Sound effects slider. On iPhones too: files play through Web Audio, because Safari ignores the volume of a plain audio file.
 - **A file that won't load** is skipped, the generated version plays, and the browser console says which file failed.
 - **To play a track once** instead of looping, write it as `{ file: "assets/audio/song.mp3", loop: false }`. The opening crawl (`crawl`) is set up this way.
 - **To make a quiet track louder**, add a `volume` boost, such as `{ file: "assets/audio/song.mp3", volume: 1.6 }`. The menu music uses 1.6. Browsers cap a file at full volume, so a big boost only helps when the Music slider is below 100%.
@@ -235,3 +235,7 @@ games/jedi_story/
     ├── game.js         GameEngine, GameStateManager and campaign flow
     └── main.js         Starts the game
 ```
+
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.

@@ -270,7 +270,6 @@ const game = {
   joystickPointerId: null,
   pointerPositions: new Map(),
   actionPointerIds: new Map(),
-  audioUnlocked: false,
   gameOverDelay: 0,
   gameOverTriggered: false,
   endingTimer: 0,
@@ -486,11 +485,22 @@ function setState(nextState) {
   }
 }
 
+// Restarts stopped sound. Safari also has an "interrupted" state (after a call, Siri or locking
+// the phone), and iOS wants a sound started during a tap, so this plays one silent sample.
+function wakeAudio() {
+  if (!audioContext || document.hidden || audioContext.state === "running") return;
+  audioContext.resume().catch(() => {});
+  const silence = audioContext.createBufferSource();
+  silence.buffer = audioContext.createBuffer(1, 1, audioContext.sampleRate);
+  silence.connect(audioContext.destination);
+  silence.start();
+}
+
 function playSound(path) {
   if (game.muted) return;
   const buffer = soundBuffers[path];
   if (buffer && audioContext) {
-    if (audioContext.state === "suspended") audioContext.resume();
+    wakeAudio();
     const source = audioContext.createBufferSource();
     source.buffer = buffer;
     source.connect(audioContext.destination);
@@ -505,7 +515,7 @@ function playSound(path) {
 
 function playCountdownBeep() {
   if (!audioContext || game.muted) return;
-  if (audioContext.state === "suspended") audioContext.resume();
+  wakeAudio();
   const start = audioContext.currentTime;
   const end = start + COUNTDOWN_BEEP_DURATION;
   const tone = audioContext.createOscillator();
@@ -588,7 +598,7 @@ function updateWeatherSound() {
 
 function playThunder(delay) {
   if (!audioContext || game.muted) return;
-  if (audioContext.state === "suspended") audioContext.resume();
+  wakeAudio();
   const start = audioContext.currentTime + delay;
   const duration = randomRange(2.2, 3.8);
   const source = audioContext.createBufferSource();
@@ -623,17 +633,22 @@ function toggleMute() {
   }
 }
 
+// Runs on every tap and key press, and when the player comes back to the page.
 function unlockAudio() {
-  if (game.audioUnlocked) return;
-  game.audioUnlocked = true;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (AudioContextClass) {
+  if (!audioContext && AudioContextClass) {
+    try {
+      // Without this, the iPhone's silent switch mutes all Web Audio.
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {
+      // Optional: older versions don't have it.
+    }
     audioContext = new AudioContextClass();
     loadSoundBuffers();
   }
+  wakeAudio();
   const music = assets.sounds[ASSET_PATHS.music];
-  if (music && (game.state === "start" || game.state === "playing")) {
-    music.muted = game.muted;
+  if (music && music.paused && !game.muted && (game.state === "start" || game.state === "playing")) {
     music.play().catch(() => {});
   }
 }
@@ -2797,7 +2812,18 @@ function boot() {
   canvas.addEventListener("pointermove", handlePointerMove, { passive: false });
   canvas.addEventListener("pointerup", handlePointerUp, { passive: false });
   canvas.addEventListener("pointercancel", handlePointerUp, { passive: false });
-  canvas.addEventListener("click", unlockAudio);
+  // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+  // on for good, because Safari can stop the sound again at any time.
+  for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+    window.addEventListener(type, unlockAudio, { capture: true, passive: true });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!audioContext) return;
+    if (document.hidden) {
+      audioContext.suspend().catch(() => {});
+      assets.sounds[ASSET_PATHS.music]?.pause();
+    } else unlockAudio();
+  });
   canvas.style.touchAction = "none";
   document.body.addEventListener(
     "touchmove",

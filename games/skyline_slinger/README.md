@@ -10,4 +10,8 @@ If Supabase can't be reached, the game still plays and the leaderboard screens s
 
 When you change `script.js`, `leaderboard.js` or `styles.css`, raise the `?v=` number on its link in `index.html` so browsers fetch the new file instead of a cached copy.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO

@@ -276,6 +276,10 @@ The tests cover the catalog and rewards, build validation, the combat simulation
 | PowerShell: "npx.ps1 cannot be loaded because running scripts is disabled" | Use `npx.cmd` instead of `npx`, or run the command in Command Prompt or Git Bash. |
 | A 3D model doesn't appear | Serve the folder from a web server (not `file://`), and check the browser console. |
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO
 
 - Auto fire toggle on mobile UI

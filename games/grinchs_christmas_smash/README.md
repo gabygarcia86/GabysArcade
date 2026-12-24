@@ -88,6 +88,8 @@ Each level gives a set of snowballs. Types you haven't unlocked yet become norma
 
 The game asks for full screen on the first tap ("Tap to Play") and again when a game starts (turn this off in **Settings**). On phones it goes back to full screen on the next tap if the browser drops out of it, and asks for landscape. iPhones don't allow web pages to go full screen; there, **Share > Add to Home Screen** opens the game without the browser bar, using `manifest.json`.
 
+**Sound on iPhone and iPad:** it starts on the first tap and plays even when the phone's silent switch is on (iOS 16.4 or later), so use the game's own mute button for silence. After a call or a locked screen, it comes back on the next tap at the latest. The code is `ensure()` and `wake()` in `js/audio.js`.
+
 The whole 1920 x 1080 stage is always in view at the same proportions, so the physics behaves the same on every screen. Wider or taller screens show more sky and snow around it.
 
 ## Files

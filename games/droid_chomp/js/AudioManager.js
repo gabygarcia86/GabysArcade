@@ -54,11 +54,37 @@
       this.gearFlip = false;
     }
 
-    // Browsers only allow audio after a user gesture, so main.js calls this on the first one.
+    /**
+     * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+     * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+     * tap itself, so this plays one silent sample.
+     */
+    wake() {
+      const c = this.ctx;
+      if (!c || document.hidden) return;
+      if (c.state === "running") return;
+      c.resume().catch(() => {});
+      const silence = c.createBufferSource();
+      silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+      silence.connect(c.destination);
+      silence.start();
+    }
+
+    suspend() {
+      this.ctx?.suspend().catch(() => {});
+    }
+
+    // Browsers only allow audio after a user gesture, so GameManager.js calls this on every one.
     unlock() {
       if (!this.ctx) {
         const Context = window.AudioContext || window.webkitAudioContext;
         if (!Context) return;
+        try {
+          // Without this, the iPhone's silent switch mutes all Web Audio.
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch (e) {
+          // Optional: older versions don't have it.
+        }
         this.ctx = new Context();
         this.master = this.ctx.createDynamicsCompressor();
         this.master.threshold.value = -14;
@@ -75,7 +101,7 @@
         this.applyVolumes();
         if (this.song && !this.timer) this.begin();
       }
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      this.wake();
     }
 
     applyVolumes() {

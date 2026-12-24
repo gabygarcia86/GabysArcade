@@ -99,14 +99,52 @@
     volumes: { master: 0.8, music: 0.55, sfx: 0.8 },
     lastPlayed: {},
 
+    /**
+     * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+     * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+     * tap itself, so this plays one silent sample.
+     */
+    wake() {
+      const c = this.ctx;
+      if (!c || document.hidden) return;
+      if (this.musicEl?.paused && !this.musicEl.ended) this.musicEl.play().catch(() => {});
+      if (c.state === "running") return;
+      c.resume().catch(() => {});
+      const silence = c.createBufferSource();
+      silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+      silence.connect(c.destination);
+      silence.start();
+    },
+
+    // iPhones ignore an <audio> element's volume, so a music file plays through a gain node.
+    // From file:// browsers would silence that, so there it plays directly.
+    routeMusicFile() {
+      const el = this.musicEl;
+      if (!el || !this.ctx || el.gainNode || location.protocol === "file:") return;
+      try {
+        const gain = this.ctx.createGain();
+        this.ctx.createMediaElementSource(el).connect(gain).connect(this.ctx.destination);
+        el.gainNode = gain;
+        el.volume = 1;
+      } catch (error) {
+        console.warn("Playing a music file without its volume control", error);
+      }
+    },
+
     // Browsers only allow audio after a tap or key press, so the splash screen calls this.
     init() {
       if (this.ctx) {
-        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        this.wake();
         return;
       }
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       try {
         this.ctx = new Ctx();
       } catch (error) {
@@ -127,17 +165,24 @@
       this.noise = c.createBuffer(1, len, c.sampleRate);
       const data = this.noise.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.routeMusicFile();
       this.applyVolumes();
       this.loadCustomSfx();
+      // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+      // on for good, because Safari can stop the sound again at any time.
+      for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+        window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+      }
       document.addEventListener("visibilitychange", () => {
         if (!this.ctx) return;
-        if (document.hidden) this.ctx.suspend().catch(() => {});
-        else this.ctx.resume().catch(() => {});
-        if (this.musicEl) document.hidden ? this.musicEl.pause() : this.musicEl.play().catch(() => {});
+        if (document.hidden) {
+          this.ctx.suspend().catch(() => {});
+          if (this.musicEl) this.musicEl.pause();
+        } else this.wake();
       });
       if (this.pendingMusic) this.music(this.pendingMusic);
       // A music file started before the first tap may have been blocked by the browser.
-      if (this.musicEl && this.musicEl.paused) this.musicEl.play().catch(() => {});
+      this.wake();
     },
 
     setVolumes(v) {
@@ -152,7 +197,12 @@
         this.musicGain.gain.value = v.music * 0.5;
         this.sfxGain.gain.value = v.sfx * 0.7;
       }
-      if (this.musicEl) this.musicEl.volume = XM.U.clamp(v.master * v.music, 0, 1);
+      if (this.musicEl) {
+        const level = XM.U.clamp(v.master * v.music, 0, 1);
+        if (this.musicEl.gainNode) this.musicEl.gainNode.gain.value = level;
+        else this.musicEl.volume = level;
+        this.musicEl.muted = level === 0;
+      }
     },
 
     loadCustomSfx() {
@@ -184,7 +234,9 @@
       if (file) {
         const el = new window.Audio(file);
         el.loop = !(TRACKS[name] && TRACKS[name].once);
-        el.volume = XM.U.clamp(this.volumes.master * this.volumes.music, 0, 1);
+        this.musicEl = el;
+        this.routeMusicFile();
+        this.applyVolumes();
         el.play().catch(() => {});
         el.addEventListener("error", () => {
           if (this.musicEl !== el) return;
@@ -195,7 +247,6 @@
             this.pendingMusic = name;
           }
         });
-        this.musicEl = el;
         return;
       }
       this.startSynth(name);

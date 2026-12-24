@@ -160,6 +160,10 @@ games/man_vs_machine/
 - **A robot:** add stats to `data/enemies.js`, an AI function to `AI` in `js/enemies.js`, a drawing to `R_DRAW` in `js/art-robots.js`, then list it in a stage's `roster`.
 - **A stage:** add an entry to `data/stages.js` with a palette, floor style, scenery kinds, hazards, roster and boss.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO
 
 - First boss, Titan inforcer, needs to attack more, make him able to shoot at me, not get stuck in the corners, and improve the art quality of him, he's boring being all white.

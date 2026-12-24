@@ -59,6 +59,10 @@ pumpkin-smash/
 - If camera mode fails, Demo Mode still lets you test the game.
 - Three.js is loaded from a CDN; an internet connection is needed to load the 3D library.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO
 
 - Add back button

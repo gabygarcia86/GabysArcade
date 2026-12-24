@@ -115,16 +115,40 @@
       return !!this.ctx;
     }
 
+    /**
+     * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+     * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+     * tap itself, so this plays one silent sample.
+     */
+    wake() {
+      const c = this.ctx;
+      if (!c || document.hidden) return;
+      if (this.wantMusic && this.musicEl?.paused) this.musicEl.play().catch(() => {});
+      if (c.state === "running") return;
+      c.resume().catch(() => {});
+      const silence = c.createBufferSource();
+      silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+      silence.connect(c.destination);
+      silence.start();
+    }
+
     /** Must be called from a user gesture (browsers block audio before one). */
     unlock() {
       if (this.ctx) {
-        if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume();
+        this.wake();
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
+      try {
         this.attach(new AC());
+        this.wake();
       } catch (e) {
         this.ctx = null;
       }
@@ -227,7 +251,8 @@
         this.sfxBus.gain.setTargetAtTime(this.sfxVol, t, 0.02);
       }
       if (this.musicEl) {
-        this.musicEl.volume = this.muted ? 0 : clamp01(this.musicVol * (this.theme ? this.theme.fileVolume : 1));
+        this.musicEl.volume = clamp01(this.musicVol * (this.theme ? this.theme.fileVolume : 1));
+        this.musicEl.muted = this.muted || this.musicVol === 0; // iPhones ignore volume
       }
     }
 
@@ -278,13 +303,12 @@
     }
 
     suspend() {
-      if (this.ctx && this.ctx.state === 'running' && this.ctx.suspend) this.ctx.suspend();
+      if (this.ctx && this.ctx.state === 'running' && this.ctx.suspend) this.ctx.suspend().catch(() => {});
       if (this.musicEl) this.musicEl.pause();
     }
 
     resume() {
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-      if (this.wantMusic && this.musicEl) this.musicEl.play().catch(() => {});
+      this.wake();
     }
 
     startMusic() {

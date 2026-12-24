@@ -320,9 +320,13 @@ means the song has weak or irregular percussion, like rubato ballads, and automa
 will be less musical. Try a tempo hint and a different seed.
 
 **Audio doesn't start on a phone** — mobile browsers only allow audio after a tap. Tap
-*Play* again, and check the silent switch on iPhones.
+*Play* again. iPhones play the sound even with the silent switch on (iOS 16.4 or later).
 
 **Stutter on older phones** — set *Visual effects quality* to Low and turn on Reduced motion.
+
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
 
 ## TODO
 
@@ -330,4 +334,4 @@ will be less musical. Try a tempo hint and a different seed.
 - The Who - Baba O'Reily
 - Beatie Boys - Sabatoage
 - Led Zeppelin - Immigrant Song
-- The Beatles - 
+- The Beatles -

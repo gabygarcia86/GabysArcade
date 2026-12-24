@@ -46,19 +46,49 @@
 
     init(settings) {
       this.settings = settings;
+      // iPhones and iPads only count the end of a touch or a click, not pointerdown. These
+      // stay on for good, because Safari can stop the sound again at any time.
       const unlock = () => {
-        this.ensure();
-        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        if (this.ensure()) this.wake();
       };
-      window.addEventListener("pointerdown", unlock, true);
-      window.addEventListener("keydown", unlock, true);
-      window.addEventListener("touchend", unlock, true);
+      for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+        window.addEventListener(type, unlock, { capture: true, passive: true });
+      }
+    },
+
+    // Restarts a stopped context; call it from a tap or key press. Besides "suspended",
+    // Safari has an "interrupted" state (after a call, Siri or locking the phone), and iOS
+    // wants a sound started during the tap itself, so this plays one silent sample.
+    wake() {
+      const c = this.ctx;
+      if (c.state === "running" || document.hidden) return;
+      c.resume().catch(() => {});
+      const silence = c.createBufferSource();
+      silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+      silence.connect(c.destination);
+      silence.start();
+    },
+
+    // For leaving and coming back to the page. If Safari refuses to resume without a tap,
+    // the next tap does it.
+    suspend() {
+      if (this.ctx && this.ctx.state === "running") this.ctx.suspend().catch(() => {});
+    },
+
+    resume() {
+      if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     },
 
     ensure() {
       if (this.ctx) return true;
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return false;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (error) {
+        // Optional: older versions don't have it.
+      }
       try {
         this.ctx = new Ctx();
       } catch (error) {

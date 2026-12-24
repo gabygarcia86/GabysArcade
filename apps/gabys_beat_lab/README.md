@@ -66,3 +66,7 @@ icon/                   App icons
 - Recording needs microphone permission and a secure page (https or localhost).
 - Imported audio is stored in IndexedDB and embedded in `.beatlab` files. Songs saved in one browser can be reopened in another from the `.beatlab` file.
 - Beat Buddy is rule-based and runs offline. It doesn't call an online AI service.
+
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, turn the device's volume down. After a call or a locked screen, it comes back on the next tap at the latest.

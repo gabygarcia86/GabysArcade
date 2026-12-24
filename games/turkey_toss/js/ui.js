@@ -86,8 +86,11 @@ export class UI {
     this._bindSliders(this.sfxSliders, handlers.onSfxVolume);
     this._bindSliders(this.musicSliders, handlers.onMusicVolume);
     // Any button press counts as the user gesture that unlocks audio.
-    document.addEventListener('pointerdown', handlers.onAnyInteraction, { capture: true });
-    document.addEventListener('keydown', handlers.onAnyInteraction, { capture: true });
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {
+      document.addEventListener(type, handlers.onAnyInteraction, { capture: true, passive: true });
+    }
   }
 
   // There's a copy of each slider on the menu and pause screens, so keep the pair in step.

@@ -369,9 +369,17 @@
     supported: !!AC,
     offlineSupported: !!OAC,
     unlocked: false,
+    // "playback" makes iPhones play sound even with the silent switch on. It also shuts off the
+    // microphone, so the recorder switches to "play-and-record" while it's in use.
+    setSession(type) {
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = type;
+      } catch (e) { /* optional: older versions don't have it */ }
+    },
     ensure() {
       if (!AC) return null;
       if (!this.ctx) {
+        this.setSession("playback");
         try { this.ctx = new AC({ latencyHint: "interactive" }); } catch (e) { this.ctx = new AC(); }
         this.graph = new Graph(this.ctx, { live: true, bpm: () => M.state.project.bpm });
         this.metro = this.ctx.createGain();
@@ -380,7 +388,15 @@
         this.ctx.onstatechange = () => bus.emit("audio:state", this.ctx.state);
         if (M.state.project) this.graph.sync(M.state.project);
       }
-      if (this.ctx.state !== "running") { const pr = this.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); }
+      if (this.ctx.state !== "running") {
+        const pr = this.ctx.resume();
+        if (pr && pr.catch) pr.catch(() => {});
+        // iOS wants a sound started during the tap itself, so play one silent sample.
+        const silence = this.ctx.createBufferSource();
+        silence.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+        silence.connect(this.ctx.destination);
+        silence.start();
+      }
       return this.ctx;
     },
     get running() { return this.ctx && this.ctx.state === "running"; },

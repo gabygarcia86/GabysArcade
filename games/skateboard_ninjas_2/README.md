@@ -312,10 +312,13 @@ See `assets/README.md`. In short:
 Any current Chrome, Edge, Firefox or Safari with WebGL, on desktop, iOS or
 Android. If WebGL is turned off, the loading screen says so.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## Credits
 
 Game code and generated art are original to this project. Three.js is MIT
 licensed (`vendor/LICENSE-three.txt`). Music is from `assets/music/`.
 
 ## TODO
-

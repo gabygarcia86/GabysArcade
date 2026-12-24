@@ -184,7 +184,7 @@
       this.files = MQ.AUDIO_FILES;
 
       const unlock = () => this.unlock();
-      for (const type of ["pointerdown", "pointerup", "touchend", "keydown"]) {
+      for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
         window.addEventListener(type, unlock, { capture: true, passive: true });
       }
       document.addEventListener("visibilitychange", () => {
@@ -201,6 +201,12 @@
     unlock() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!this.ctx && AudioContextClass) {
+        try {
+          // Without this, the iPhone's silent switch mutes all Web Audio.
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch (e) {
+          // Optional: older versions don't have it.
+        }
         const ctx = (this.ctx = new AudioContextClass());
         const limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value = -12;
@@ -222,7 +228,14 @@
         if (this.track) this.startTrack(this.track);
       }
       if (!this.ctx) return;
-      if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+      if (this.ctx.state !== "running") {
+        this.ctx.resume().catch(() => {});
+        // iOS wants a sound started during the tap itself, so play one silent sample.
+        const silence = this.ctx.createBufferSource();
+        silence.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+        silence.connect(this.ctx.destination);
+        silence.start();
+      }
       if (this.element?.audio.paused && !this.element.audio.ended) {
         this.element.audio.play().catch(() => {});
       }
@@ -237,7 +250,9 @@
         this.sfxGain.gain.value = s.sfx;
       }
       if (this.element) {
-        this.element.audio.volume = s.muted ? 0 : clamp(s.master * s.music * duck * this.element.volume, 0, 1);
+        const level = s.muted ? 0 : clamp(s.master * s.music * duck * this.element.volume, 0, 1);
+        this.element.audio.volume = level;
+        this.element.audio.muted = level === 0; // iPhones ignore volume
       }
     }
 

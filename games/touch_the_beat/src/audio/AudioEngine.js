@@ -37,6 +37,12 @@ export class AudioEngine {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) throw new Error('This browser does not support the Web Audio API, which the game needs for accurate timing.');
     try {
+      // Without this, the iPhone's silent switch mutes all Web Audio.
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {
+      // Optional: older versions don't have it.
+    }
+    try {
       this.ctx = new Ctx({ latencyHint: 'interactive' });
     } catch {
       this.ctx = new Ctx();
@@ -56,24 +62,23 @@ export class AudioEngine {
     return ctx;
   }
 
-  /** Must be called from a user gesture at least once (mobile autoplay rules). */
+  /**
+   * Runs on every user gesture. Safari also has an "interrupted" state (after a call, Siri or
+   * locking the phone), so this checks for anything but "running".
+   */
   async unlock() {
     const ctx = this.ensure();
     if (ctx.state !== 'running') {
+      // iOS wants a sound started during the gesture itself: a silent one-sample buffer
+      const s = ctx.createBufferSource();
+      s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      s.connect(ctx.destination);
+      s.start(0);
       try {
         await ctx.resume();
       } catch {
         /* will retry on the next gesture */
       }
-    }
-    if (!this.unlocked) {
-      // a silent one-sample buffer fully unlocks iOS Safari
-      const b = ctx.createBuffer(1, 1, ctx.sampleRate);
-      const s = ctx.createBufferSource();
-      s.buffer = b;
-      s.connect(ctx.destination);
-      s.start(0);
-      this.unlocked = true;
     }
     return ctx.state === 'running';
   }

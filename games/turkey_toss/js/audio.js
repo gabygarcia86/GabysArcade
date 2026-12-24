@@ -148,6 +148,26 @@ export class AudioManager {
     this.sfxVolume = readStored(STORAGE_KEYS.sfx, DEFAULT_SFX_VOLUME);
     this.musicVolume = readStored(STORAGE_KEYS.music, DEFAULT_MUSIC_VOLUME);
     this.music = new MusicSynth(this);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) this.context?.suspend().catch(() => {});
+      else this.wake();
+    });
+  }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.context;
+    if (!c || document.hidden) return;
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
   }
 
   /**
@@ -158,6 +178,12 @@ export class AudioManager {
     if (!this.context) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       try {
         this.context = new AudioContextClass();
       } catch {
@@ -171,7 +197,7 @@ export class AudioManager {
       this._createNoiseBuffer();
       this.music._sync();
     }
-    if (this.context.state === 'suspended') this.context.resume().catch(() => {});
+    this.wake();
   }
 
   _applyLevels(smoothing = 0.02) {

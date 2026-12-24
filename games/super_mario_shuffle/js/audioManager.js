@@ -23,6 +23,34 @@ export class AudioManager {
     this.wantedMusic = null;
     this.unlocked = false;
     Settings.subscribe(() => this.applyVolumes());
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        this.ctx?.suspend().catch(() => {});
+        this.musicEl?.pause();
+      } else this.wake();
+    });
+  }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.ctx;
+    if (!c || document.hidden) return;
+    if (this.musicEl?.paused && !this.musicEl.ended) this.musicEl.play().catch(() => {});
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
   }
 
   async loadManifest() {
@@ -44,6 +72,12 @@ export class AudioManager {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) {
       try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
+      try {
         this.ctx = new AC();
         this.master = this.ctx.createGain();
         this.master.connect(this.ctx.destination);
@@ -52,13 +86,17 @@ export class AudioManager {
         this.ctx = null;
       }
     }
+    this.wake();
     if (this.wantedMusic) this.playMusic(this.wantedMusic);
   }
 
   applyVolumes() {
     const s = Settings.get();
     if (this.master) this.master.gain.value = s.muted ? 0 : 1;
-    if (this.musicEl) this.musicEl.volume = s.muted ? 0 : s.musicVolume;
+    if (this.musicEl) {
+      this.musicEl.volume = s.musicVolume;
+      this.musicEl.muted = s.muted || s.musicVolume === 0; // iPhones ignore volume
+    }
   }
 
   toggleMute() {
@@ -77,9 +115,9 @@ export class AudioManager {
     const el = new Audio(this.base + file);
     el.loop = true;
     el.preload = "auto";
-    el.volume = Settings.get().muted ? 0 : Settings.get().musicVolume;
-    el.play().catch(() => {});
     this.musicEl = el;
+    this.applyVolumes();
+    el.play().catch(() => {});
     this.musicName = name;
   }
 
@@ -112,7 +150,7 @@ export class AudioManager {
   async sfx(name) {
     const s = Settings.get();
     if (!this.ctx || s.muted || s.sfxVolume <= 0) return;
-    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    this.wake();
     const buf = await this.loadBuffer(name);
     const gain = this.ctx.createGain();
     gain.gain.value = s.sfxVolume;

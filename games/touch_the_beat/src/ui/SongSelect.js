@@ -16,7 +16,8 @@ export class SongSelect {
     this.search = $('#song-search');
     this.selectedId = this.settings.get('lastSongId');
     this.difficulty = this.settings.get('lastDifficulty');
-    this.preview = { el: null, url: null, song: null, source: null, startedAt: 0, offset: 0 };
+    this.preview = { song: null, source: null, startedAt: 0, offset: 0 };
+    this.previewLoading = null; // token while a preview is downloading
 
     this.search.addEventListener('input', () => this.renderList());
     this.list.addEventListener('click', (e) => {
@@ -204,65 +205,42 @@ export class SongSelect {
   // ------------------------------------------------------------ preview
 
   async togglePreview() {
-    if (this.preview.song) {
+    if (this.preview.song || this.previewLoading) {
       this.stopPreview();
       return;
     }
     const s = this.song;
     if (!s) return;
+    const token = (this.previewLoading = Symbol('preview'));
+    $('#btn-preview').textContent = '…';
     try {
-      await this.app.audio.unlock();
-      if (s.source === 'procedural') {
-        const btn = $('#btn-preview');
-        btn.textContent = '…';
-        const buffer = await this.library.getAudioBuffer(s);
-        if (this.song?.id !== s.id) return;
-        const ctx = this.app.audio.ctx;
-        const src = ctx.createBufferSource();
-        src.buffer = buffer;
-        src.connect(this.app.audio.music);
-        const offset = buffer.duration * 0.3;
-        src.start(ctx.currentTime + 0.05, offset);
-        src.onended = () => this.preview.source === src && this.stopPreview();
-        this.preview = { el: null, url: null, song: s, source: src, startedAt: ctx.currentTime + 0.05, offset };
-      } else {
-        const audio = new Audio();
-        let url = s.audio;
-        if (s.source === 'imported') {
-          const data = await this.library.getAudioData(s);
-          url = URL.createObjectURL(new Blob([data], { type: s.mime || 'audio/mpeg' }));
-        }
-        audio.src = url;
-        audio.preload = 'auto';
-        audio.volume = Math.min(1, this.settings.get('masterVolume') * this.settings.get('musicVolume'));
-        await new Promise((resolve, reject) => {
-          audio.addEventListener('loadedmetadata', resolve, { once: true });
-          audio.addEventListener('error', () => reject(new Error('This browser could not load the audio for preview.')), { once: true });
-          audio.load();
-        });
-        if (this.song?.id !== s.id) {
-          if (url.startsWith('blob:')) URL.revokeObjectURL(url);
-          return;
-        }
-        audio.currentTime = Math.max(0, (audio.duration || s.duration) * 0.35);
-        audio.addEventListener('ended', () => this.stopPreview());
-        await audio.play();
-        this.preview = { el: audio, url: url.startsWith('blob:') ? url : null, song: s, source: null };
-      }
-      this.updatePreviewButton();
+      // Through Web Audio, like the game itself: iPhones refuse an <audio> element that
+      // starts after a download, and ignore its volume.
+      this.app.audio.unlock().catch(() => {});
+      const buffer = await this.library.getAudioBuffer(s);
+      if (this.previewLoading !== token) return; // stopped or changed song meanwhile
+      this.previewLoading = null;
+      if (this.song?.id !== s.id) return;
+      const ctx = this.app.audio.ctx;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(this.app.audio.music);
+      const offset = buffer.duration * (s.source === 'procedural' ? 0.3 : 0.35);
+      src.start(ctx.currentTime + 0.05, offset);
+      src.onended = () => this.preview.source === src && this.stopPreview();
+      this.preview = { song: s, source: src, startedAt: ctx.currentTime + 0.05, offset };
     } catch (err) {
+      if (this.previewLoading !== token) return;
       this.stopPreview();
       toast(err.message || 'Preview failed', { kind: 'error' });
+    } finally {
+      this.updatePreviewButton();
     }
   }
 
   stopPreview() {
+    this.previewLoading = null;
     const p = this.preview;
-    if (p.el) {
-      p.el.pause();
-      p.el.removeAttribute('src');
-      p.el.load();
-    }
     if (p.source) {
       try {
         p.source.onended = null;
@@ -271,20 +249,18 @@ export class SongSelect {
         /* already stopped */
       }
     }
-    if (p.url) URL.revokeObjectURL(p.url);
-    this.preview = { el: null, url: null, song: null, source: null };
+    this.preview = { song: null, source: null, startedAt: 0, offset: 0 };
     this.updatePreviewButton();
   }
 
   updatePreviewButton() {
-    $('#btn-preview').textContent = this.preview.song ? '■ Stop' : '▶ Preview';
+    $('#btn-preview').textContent = this.previewLoading ? '…' : this.preview.song ? '■ Stop' : '▶ Preview';
   }
 
   /** Song time of the running preview, or -1. */
   previewTime() {
     const p = this.preview;
     if (!p.song) return -1;
-    if (p.el) return p.el.currentTime;
     if (p.source) return this.app.audio.ctx.currentTime - p.startedAt + p.offset;
     return -1;
   }

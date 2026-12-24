@@ -187,8 +187,11 @@
     }
   }
 
-  function playTone(frequency, duration = 0.12) {
-    if (!soundEnabled) return;
+  // Starts or restarts sound. Safari also has an "interrupted" state (after a call, Siri or
+  // locking the phone), and iOS wants a sound started during a tap, so this plays one silent
+  // sample.
+  function wakeAudio() {
+    if (!soundEnabled || document.hidden) return;
     if (!audioContext) {
       const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
@@ -197,9 +200,25 @@
         soundEnabled = false;
         return;
       }
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       audioContext = new AudioContextClass();
     }
-    if (audioContext.state === "suspended") audioContext.resume();
+    if (audioContext.state === "running") return;
+    audioContext.resume().catch(() => {});
+    const silence = audioContext.createBufferSource();
+    silence.buffer = audioContext.createBuffer(1, 1, audioContext.sampleRate);
+    silence.connect(audioContext.destination);
+    silence.start();
+  }
+
+  function playTone(frequency, duration = 0.12) {
+    wakeAudio();
+    if (!soundEnabled || !audioContext) return;
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = "sine";
@@ -1108,6 +1127,16 @@
     } else if (event.code === "Escape" && !leaderboardScreen.hidden) {
       closeLeaderboard();
     }
+  });
+  // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+  // on for good, because Safari can stop the sound again at any time.
+  for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+    window.addEventListener(type, wakeAudio, { capture: true, passive: true });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!audioContext) return;
+    if (document.hidden) audioContext.suspend().catch(() => {});
+    else wakeAudio();
   });
   window.addEventListener("keyup", (event) => {
     if (event.code === "Space") endSwing();

@@ -31,6 +31,28 @@ export class AudioManager {
     this.songBuffers = new Map(); // index -> Promise<AudioBuffer>, current and next only
     this.lastSong = -1;
     this.nextSong = -1;
+    this.held = false; // suspended on purpose (pause screen), so taps must not restart it
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+    }
+  }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.ctx;
+    if (!c || document.hidden || this.held) return;
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
   }
 
   unlock() {
@@ -38,13 +60,20 @@ export class AudioManager {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
+      try {
         this.ctx = new AC();
       } catch {
         return;
       }
       this.build();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    this.held = false;
+    this.wake();
   }
 
   build() {
@@ -118,11 +147,13 @@ export class AudioManager {
   }
 
   suspend() {
+    this.held = true;
     if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
   }
 
   resume() {
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    this.held = false;
+    this.wake();
   }
 
   // level: 0..1 rolling noise; grinding: on/off.
