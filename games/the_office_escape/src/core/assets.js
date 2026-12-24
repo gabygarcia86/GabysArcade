@@ -11,20 +11,33 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { SURFACES, materials } from "./materials.js";
 
-const PACKS = ["architecture_v2", "furniture", "props", "specials", "characters", "extras_v2", "themed", "robots", "roaches"];
+/** All the main menu and the office behind it need. The menu waits for these, so keep the list short. */
+export const MENU_PACKS = ["architecture_v2", "furniture", "props"];
+/** Everything else. Downloads while the menu shows, and a game only starts once it's here. */
+export const GAME_PACKS = ["characters", "specials", "extras_v2", "themed", "robots", "roaches"];
 const base = new URL("../../assets/models/", import.meta.url);
 export const models = new Map();
 
-export async function loadModels(onProgress = () => {}) {
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const packs = new Map(); // pack name -> promise, so nothing downloads twice
+
+function loadPack(pack) {
+  if (!packs.has(pack)) {
+    const loading = loader.loadAsync(new URL(`${pack}.glb`, base).href).then((gltf) => {
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((o) => { if (o.name.startsWith("model__")) readModel(o); });
+    });
+    packs.set(pack, loading);
+    loading.catch(() => packs.delete(pack)); // the next call tries again
+  }
+  return packs.get(pack);
+}
+
+/** Resolves when all these packs are ready. Packs that are already here or on their way aren't loaded again. */
+export async function loadModels(names, onProgress = () => {}) {
   let done = 0;
-  await Promise.all(PACKS.map(async (pack) => {
-    const gltf = await loader.loadAsync(new URL(`${pack}.glb`, base).href);
-    gltf.scene.updateMatrixWorld(true);
-    gltf.scene.traverse((o) => { if (o.name.startsWith("model__")) readModel(o); });
-    onProgress(++done / PACKS.length);
-  }));
+  await Promise.all(names.map((pack) => loadPack(pack).then(() => onProgress(++done / names.length))));
 }
 
 function floats(attr, size) {

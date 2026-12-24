@@ -59,6 +59,13 @@ export class Menus {
       el("div", { class: "actions" }, el("button", { type: "button", class: "big", onclick: () => this.game.newRun() }, "NEW GAME"), el("button", { type: "button", class: "plain", onclick: () => this.menu() }, "Keep it"))], () => this.menu()));
   }
 
+  /** The models for a game couldn't be downloaded. */
+  undelivered(retry) {
+    this.show("undelivered", this.board("The delivery is late", [
+      el("p", {}, "Part of the office couldn't be downloaded. Check your connection and try again. A saved escape is still safe."),
+      el("div", { class: "actions" }, el("button", { type: "button", class: "big", onclick: retry }, "TRY AGAIN"), el("button", { type: "button", class: "plain", onclick: () => this.menu() }, "Main menu"))], () => this.menu()));
+  }
+
   how(back) {
     const k = (...keys) => el("dt", {}, keys.map((x) => el("kbd", {}, x)));
     const touch = isTouch();

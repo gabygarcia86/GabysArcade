@@ -5,6 +5,7 @@
  *   __office.solve("SEED")             play that building to the end without drawing it: every
  *                                      door, clue, lock and puzzle. Returns what went wrong.
  */
+import { loadModels, GAME_PACKS } from "./core/assets.js";
 import { TEMPLATES } from "./data/templates.js";
 import { slotsOf, generateWorld } from "./world/generator.js";
 
@@ -107,6 +108,8 @@ export async function solve(game, seed, { win = true } = {}) {
 }
 
 export function install(game) {
+  const load = game.load.bind(game);
+  game.load = async (progress) => { await load(progress); await loadModels(GAME_PACKS); }; // showRoom() and solve() need them all
   game.solve = (seed, opts) => solve(game, seed, opts);
   const { player, gfx } = game;
   let fly = null;

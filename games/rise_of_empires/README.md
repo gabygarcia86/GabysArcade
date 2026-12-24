@@ -353,3 +353,7 @@ The server tests run a full private match, public matchmaking, turn timeouts, di
 
 - Spectating other players' matches and replays of finished battles are not built yet (the match event log on the server already records every action, so replays can be added later).
 - Friends lists and in-game chat are not part of this version.
+
+## TODO 
+
+- Consolidate all files, theres currently a lot of individual files
