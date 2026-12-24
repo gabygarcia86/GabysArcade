@@ -921,7 +921,8 @@ def build_penguin():
 
 
 def export_penguin(sc, arm, body, accs):
-    path = os.path.join(GAME, "assets", "models", "penguin.glb")  # noqa: F821
+    # full size and not published: compress_penguin.mjs makes the copy the game loads
+    path = os.path.join(GAME, "blender", "exports", "penguin.glb")  # noqa: F821
     for t in arm.animation_data.nla_tracks:
         t.mute = False
     # accessories are plain colours, so their UVs would only add weight to the file

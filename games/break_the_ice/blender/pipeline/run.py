@@ -13,7 +13,9 @@ Open the .blend as shown: the saved file keeps only the BTI_* scenes that exist,
 partial rebuild started from an empty Blender would drop the scenes it didn't rebuild.
 
 Outputs
-  assets/models/penguin.glb       Pebble the penguin: rig, 11 clips, skin accessories
+  blender/exports/penguin.glb     Pebble the penguin: rig, 11 clips, skin accessories.
+                                  The game loads assets/models/penguin_v2.glb instead: run
+                                  compress_penguin.mjs after this to update it
   assets/models/ice.glb           ice block types, debris shards, crack overlays, ice hammer
   assets/models/environment.glb   icebergs, floes, cliffs, igloo camp
   assets/models/extras.glb        score power-ups and hazards (leaping fish, wave, iceberg)

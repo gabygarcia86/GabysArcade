@@ -1,10 +1,10 @@
 /*
  * Penguin skins. Every skin shares Pebble's rig and animations; a skin can
- *   accessories  show accessory meshes from penguin.glb (ACC_*)
+ *   accessories  show accessory meshes from penguin_v2.glb (ACC_*)
  *   hat          tuck away Pebble's head tuft so it doesn't poke through
  *   tint         multiply the feather colours (1 = unchanged): { back, belly }
  *   swap         put other materials on the body: { PG_Body: "PV_GoldBody", ... }
- *                (the PV_* materials ride along in penguin.glb, made in Blender)
+ *                (the PV_* materials ride along in penguin_v2.glb, made in Blender)
  *   pose         a held expression: { eyes: size, lids: 0..1, jaw: 0..1, brows: [raise, angry] },
  *                and fat: a rounder belly
  *   fx           particles around Pebble, see KINDS in skinfx.js

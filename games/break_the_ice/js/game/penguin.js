@@ -4,7 +4,7 @@
  * Movement comes from physics; this class only decides how Pebble looks while it
  * happens: which clip plays, which way Pebble faces, how it leans, when it blinks.
  *
- * Clips in penguin.glb: Idle, Walk, Slide, Slip, Fall, Wobble, Celebrate, LookAround,
+ * Clips in penguin_v2.glb: Idle, Walk, Slide, Slip, Fall, Wobble, Celebrate, LookAround,
  * Shiver, Hop, Nervous.
  */
 import * as THREE from "three";

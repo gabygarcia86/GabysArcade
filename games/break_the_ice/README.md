@@ -121,7 +121,7 @@ Everything in the scene is from four Blender-made files in `assets/models/`:
 
 | File | Contents |
 | --- | --- |
-| `penguin.glb` | Pebble: a rigged, skinned model with 11 animations (Idle, Walk, Slide, Slip, Fall, Wobble, Celebrate, LookAround, Shiver, Hop, Nervous), the outfits for every penguin, and their alternate body materials (gold, silver, crystal, diamond, lava, galaxy, robot and more) |
+| `penguin_v2.glb` | Pebble: a rigged, skinned model with 11 animations (Idle, Walk, Slide, Slip, Fall, Wobble, Celebrate, LookAround, Shiver, Hop, Nervous), the outfits for every penguin, and their alternate body materials (gold, silver, crystal, diamond, lava, galaxy, robot and more) |
 | `ice.glb` | The seven ice blocks, crack overlays, shards and the ice mallet |
 | `environment.glb` | Icebergs, a glacier wall, drifting floes and an igloo camp |
 | `extras.glb` | The power-ups (golden fish, ice diamond, combo star, x2 coin) and the hazards (leaping fish, wave, iceberg) |
@@ -132,7 +132,16 @@ The editable source is `blender/break_the_ice.blend`, which has one scene per fi
 blender -b blender/break_the_ice.blend --python blender/pipeline/run.py
 ```
 
-Add `-- penguin`, `-- ice`, `-- environment`, `-- extras` or `-- logo` at the end to rebuild only one. Opening the .blend first keeps the scenes you don't rebuild. The scripts overwrite the files in `assets/models/` and `blender/break_the_ice.blend`, so commit or copy any hand edits first. In Blender itself, open `run.py` in the Scripting tab and choose **Run Script**.
+Add `-- penguin`, `-- ice`, `-- environment`, `-- extras` or `-- logo` at the end to rebuild only one. Opening the .blend first keeps the scenes you don't rebuild. The scripts overwrite the files in `assets/models/`, `blender/exports/` and `blender/break_the_ice.blend`, so commit or copy any hand edits first. In Blender itself, open `run.py` in the Scripting tab and choose **Run Script**.
+
+The game loads the penguin from `penguin_v2.glb`, a compressed copy of `blender/exports/penguin.glb` with the same triangles and look. **After rebuilding the penguin, compress it again**, or the game keeps showing the old one:
+
+```bash
+npm install --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer sharp
+node blender/pipeline/compress_penguin.mjs blender/exports/penguin.glb assets/models/penguin_v2.glb
+```
+
+The script explains why the ready-made `gltf-transform meshopt` command damages some outfits.
 
 The penguin outfits are built by `build_skins.py` (the first set) and `build_skins_more.py` (Viking to Grim Reaper), which run as part of the penguin build. Clothes that hug the body (coats, robes, armour, bandages) bend with Pebble the way the body does; held things (the spoon, staff, shield, guitar) follow the flippers, and shoes follow the feet. Each penguin that changes Pebble's whole body has its own texture, generated in the script and saved in `assets/textures/`.
 
