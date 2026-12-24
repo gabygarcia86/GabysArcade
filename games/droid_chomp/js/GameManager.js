@@ -101,8 +101,11 @@
       input.bindSwipe(this.canvas);
 
       const unlock = () => audio.unlock();
-      window.addEventListener("pointerdown", unlock);
-      window.addEventListener("keydown", unlock);
+      // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+      // on for good, because Safari can stop the sound again at any time.
+      for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+        window.addEventListener(type, unlock, { capture: true, passive: true });
+      }
       window.addEventListener("resize", () => this.resize());
       window.addEventListener("orientationchange", () => this.resize());
       // Notch insets can change without a resize event, as when going full screen. #safe-corner
@@ -112,7 +115,10 @@
       safeArea.observe(document.getElementById("safe-corner"));
       window.addEventListener("blur", () => this.autoPause());
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) this.autoPause();
+        if (document.hidden) {
+          this.autoPause();
+          audio.suspend();
+        } else audio.wake();
       });
     }
 

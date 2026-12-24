@@ -16,12 +16,40 @@ export class Audio {
     this.voices = 0;
     this.ear = { x: 0, y: 0, z: 0 };
     this.ambientName = this.musicName = null;
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+    }
   }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.ctx;
+    if (!c || document.hidden) return;
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
+  }
+
   /** Call from a click or key press. */
   start() {
-    if (this.ctx) { this.ctx.resume?.(); return; }
+    if (this.ctx) { this.wake(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    try {
+      // Without this, the iPhone's silent switch mutes all Web Audio.
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {
+      // Optional: older versions don't have it.
+    }
     try { this.ctx = new AC({ latencyHint: "interactive" }); } catch (error) { console.warn("Audio is not available", error); return; }
     const c = this.ctx;
     const comp = c.createDynamicsCompressor();
@@ -32,7 +60,7 @@ export class Audio {
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.volumes();
-    c.resume?.();
+    this.wake();
     // music asked for before the first click
     if (this.musicName) { const n = this.musicName; this.musicName = null; this.setMusic(n); }
     if (this.ambientName) { const n = this.ambientName; this.ambientName = null; this.setAmbient(n); }
@@ -45,8 +73,8 @@ export class Audio {
     this.sfx.gain.setTargetAtTime(s.sfx * s.sfx * 1.2, t, 0.03);
     this.music.gain.setTargetAtTime(s.music * s.music, t, 0.03);
   }
-  suspend() { this.ctx?.suspend?.(); }
-  resume() { this.ctx?.resume?.(); }
+  suspend() { this.ctx?.suspend().catch(() => {}); }
+  resume() { this.wake(); }
 
   /** A file from the manifest. Returns its buffer, or null while loading or when missing. */
   load(entry) {

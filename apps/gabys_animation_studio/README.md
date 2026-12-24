@@ -105,6 +105,10 @@ Built for current Chrome, Edge, Firefox and Safari:
 
 There are no accounts or ads. On the live site, the page counts visits, rough time spent and errors without cookies (`assets/js/stats.js`), and never sends anything the user makes. Fonts and all artwork are bundled. Projects stay in the browser's IndexedDB until the user exports or saves a file.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the app's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## Credits
 
 All stickers, effects, templates, icons and sounds are original to this app. Fonts: Fredoka, Bangers, Pacifico and Patrick Hand are under the SIL Open Font License 1.1, and Permanent Marker is under the Apache License 2.0. License texts are in `assets/fonts/`.

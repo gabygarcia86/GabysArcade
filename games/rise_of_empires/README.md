@@ -354,6 +354,10 @@ The server tests run a full private match, public matchmaking, turn timeouts, di
 - Spectating other players' matches and replays of finished battles are not built yet (the match event log on the server already records every action, so replays can be added later).
 - Friends lists and in-game chat are not part of this version.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO 
 
 - Consolidate all files, theres currently a lot of individual files

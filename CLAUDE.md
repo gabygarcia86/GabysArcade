@@ -134,8 +134,9 @@ Every game has an online leaderboard on Supabase.
 - **Silent switch:** iPhones mute Web Audio when the switch is on. Before creating the `AudioContext`, set `navigator.audioSession.type = "playback"`, inside a check that it exists and a `try`. The game's own mute button must still silence everything.
 - **Starting sound:** create or resume the context during a player's gesture. iOS doesn't count `pointerdown` from a finger, so listen for `pointerdown`, `touchend`, `click` and `keydown` on `window`, in the capture phase. Call `resume()` directly in the handler, not after an `await`, a timer or a download, and play a one-sample silent buffer there too.
 - **Keep those listeners.** Don't use `{ once: true }` or remove them after the first tap: Safari can stop the sound again at any time.
-- **Interrupted sound:** after a call, Siri or a locked screen, Safari's context state is `"interrupted"`, not `"suspended"`. Resume whenever `state !== "running"`, on the next gesture and when the page becomes visible again. Suspend when it's hidden.
-- **`<audio>` elements:** each one needs its first `play()` during a gesture, and iOS ignores `audio.volume`. Play music and effects through Web Audio with gain nodes instead. Always handle a rejected `play()`.
+- **Interrupted sound:** after a call, Siri or a locked screen, Safari's context state is `"interrupted"`, not `"suspended"`. Resume whenever `state !== "running"`, on the next gesture and when the page becomes visible again. Suspend when it's hidden. If a pause screen silences the sound on purpose, taps on it must not bring the sound back, only Resume.
+- **`<audio>` elements:** each one needs its first `play()` during a gesture, and iOS ignores `audio.volume`. Play music and effects through Web Audio with gain nodes instead. Always handle a rejected `play()`, and try again on the next tap. When an element does play directly, mute it with `audio.muted`, not only `volume = 0`.
+- **Microphone:** `"playback"` shuts it off. Switch to `"play-and-record"` while recording and back afterwards, as `apps/gabys_beat_lab/js/recorder.js` does.
 - **Formats:** use MP3 or M4A (AAC). Don't ship a sound only as OGG, Opus or WebM.
 - `games/grinchs_christmas_smash/js/audio.js` (`init()`, `wake()`, `ensure()`) is a working example.
 

@@ -75,9 +75,11 @@
     }
 
     async function start() {
+      A.engine.setSession("play-and-record");
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       } catch (e) {
+        A.engine.setSession("playback");
         status.textContent = "Microphone permission was blocked. Allow the microphone in your browser's address bar, then try again.";
         return;
       }
@@ -111,6 +113,7 @@
     }
     async function finish() {
       if (stream) stream.getTracks().forEach((t) => t.stop());
+      A.engine.setSession("playback");
       status.textContent = "Processing…";
       try {
         const blob = new Blob(chunks, { type: (rec && rec.mimeType) || "audio/webm" });
@@ -170,6 +173,7 @@
       if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); }
       if (stream) stream.getTracks().forEach((t) => t.stop());
       if (srcNode) srcNode.disconnect();
+      A.engine.setSession("playback");
     }
     if (opts.autoStart) start();
   }

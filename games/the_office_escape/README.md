@@ -190,6 +190,10 @@ tools/                   Arcade icon copier and texture builder
 - **Only what you can see is running.** That's the current room and, while a door is open, the room behind it. A few recent rooms are kept ready and the rest are removed from memory.
 - **Graphics** start at Low or Medium on phones and High on computers, and the resolution drops by itself if frames take too long.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## Credits and licenses
 
 - 3D models, characters, sounds and music were made for this game.

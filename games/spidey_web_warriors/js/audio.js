@@ -59,13 +59,36 @@
     noiseBuf: null,
     lastSfx: {},
 
+    /**
+     * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+     * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+     * tap itself, so this plays one silent sample.
+     */
+    wake() {
+      const c = this.ctx;
+      if (!c || document.hidden) return;
+      if (this.musicEl?.paused && !this.musicEl.ended) this.musicEl.play().catch(() => {});
+      if (c.state === "running") return;
+      c.resume().catch(() => {});
+      const silence = c.createBufferSource();
+      silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+      silence.connect(c.destination);
+      silence.start();
+    },
+
     init() {
       if (this.ctx) {
-        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        this.wake();
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       try {
         this.ctx = new AC();
       } catch (error) {
@@ -91,10 +114,18 @@
         this.pendingMusic = null;
         this.music(m);
       }
-      // iOS needs a resume inside a gesture after the first one too.
-      const resume = () => this.ctx && this.ctx.state === "suspended" && this.ctx.resume().catch(() => {});
-      window.addEventListener("pointerdown", resume);
-      window.addEventListener("keydown", resume);
+      // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+      // on for good, because Safari can stop the sound again at any time.
+      for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+        window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          this.ctx.suspend().catch(() => {});
+          if (this.musicEl) this.musicEl.pause();
+        } else this.wake();
+      });
+      this.wake();
     },
 
     setVolumes(v) {
@@ -108,7 +139,10 @@
       this.master.gain.setTargetAtTime(this.vol.master, t, 0.02);
       this.musicBus.gain.setTargetAtTime(this.vol.music * 0.5, t, 0.02);
       this.sfxBus.gain.setTargetAtTime(this.vol.sfx * 0.7, t, 0.02);
-      if (this.musicEl) this.musicEl.volume = this.vol.master * this.vol.music;
+      if (this.musicEl) {
+        this.musicEl.volume = this.vol.master * this.vol.music;
+        this.musicEl.muted = this.vol.master * this.vol.music === 0; // iPhones ignore volume
+      }
     },
 
     // Loads custom files over http(s). From file:// browsers block this, so it's skipped.
@@ -141,6 +175,7 @@
         const el = new window.Audio(file);
         el.loop = !(name === "victory" || name === "defeat");
         el.volume = this.vol.master * this.vol.music;
+        el.muted = this.vol.master * this.vol.music === 0; // iPhones ignore volume
         let fellBack = false;
         const fallback = () => {
           if (fellBack || this.current !== name || this.musicEl !== el) return;
@@ -152,7 +187,8 @@
         };
         this.musicEl = el;
         el.addEventListener("error", fallback);
-        el.play().catch(fallback);
+        // Refused outside a tap (iPhones): wake() starts it on the next one.
+        el.play().catch((error) => error.name === "NotAllowedError" || fallback());
         return;
       }
       this.startSequencer(name);

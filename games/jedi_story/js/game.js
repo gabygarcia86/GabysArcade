@@ -142,8 +142,11 @@
       for (const type of ["touchend", "pointerup", "click", "keydown"]) window.addEventListener(type, restore, true);
       // Browsers hold audio back until the first press or tap.
       const unlock = () => this.audio.unlock();
-      window.addEventListener("pointerdown", unlock);
-      window.addEventListener("keydown", unlock);
+      // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+      // on for good, because Safari can stop the sound again at any time.
+      for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+        window.addEventListener(type, unlock, { capture: true, passive: true });
+      }
       this.touchQuery = window.matchMedia("(pointer: coarse)");
     }
 

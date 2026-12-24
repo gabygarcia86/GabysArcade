@@ -213,6 +213,10 @@ Progress saves automatically in this browser under `mandosQuest.save.v2`. A save
 
 The game is Coming Soon while its `<title>` starts with those words. To publish it, remove them from the title in `index.html` and in `data/catalog.js`.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO
 
 - Update with new music

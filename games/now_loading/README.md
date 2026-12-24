@@ -177,4 +177,8 @@ Game 51 doesn't count toward the 50 completed, has no score or leaderboard, and 
 Play All, Random, Challenge or Endless. Its code is in `js/minigames/secretGames.js`. The length
 is `LOADING_SECONDS` at the top of that file, and its entry is `SECRET_GAME` in `js/registry.js`.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO

@@ -156,8 +156,11 @@
     const eng = GBL.audio.engine;
     const banner = $("#sound-banner");
     const unlock = () => { eng.ensure(); };
-    window.addEventListener("pointerdown", unlock, true);
-    window.addEventListener("keydown", unlock, true);
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, unlock, { capture: true, passive: true });
+    }
     bus.on("audio:state", (st) => { banner.hidden = st === "running" || !GBL.audio.transport.playing; });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && eng.ctx && eng.ctx.state !== "running") { const pr = eng.ctx.resume(); if (pr && pr.catch) pr.catch(() => (banner.hidden = false)); } });
     banner.addEventListener("click", () => { eng.ensure(); banner.hidden = true; });

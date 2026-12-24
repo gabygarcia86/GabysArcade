@@ -301,7 +301,7 @@ function wireChrome() {
     if (app.inBattle || isModalOpen()) return;
     if (e.key === "Escape" && app.screen !== "menu" && app.screen !== "loading") app.go("menu");
   });
-  // the first tap anywhere also unlocks audio (some browsers need it per gesture)
+  // the first tap anywhere also unlocks audio; audio.js keeps it going after that
   window.addEventListener("pointerdown", () => audio.unlock(), { once: true });
 }
 

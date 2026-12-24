@@ -299,10 +299,33 @@
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       ctx = new AC();
     }
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    wake();
     return ctx;
+  }
+
+  // Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+  // state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+  // tap itself, so this plays one silent sample.
+  function wake() {
+    if (!ctx || document.hidden || ctx.state === "running") return;
+    ctx.resume().catch(() => {});
+    const silence = ctx.createBufferSource();
+    silence.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    silence.connect(ctx.destination);
+    silence.start();
+  }
+  // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+  // on for good, because Safari can stop the sound again at any time.
+  for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+    window.addEventListener(type, wake, { capture: true, passive: true });
   }
 
   function builtinBuffer(id) {

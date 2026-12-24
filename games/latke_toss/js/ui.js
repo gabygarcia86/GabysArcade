@@ -74,8 +74,11 @@ export class UI {
       button.addEventListener('click', () => handlers.onDifficulty(button.dataset.difficulty));
     }
     // Any button press counts as the user gesture that unlocks audio.
-    document.addEventListener('pointerdown', handlers.onAnyInteraction, { capture: true });
-    document.addEventListener('keydown', handlers.onAnyInteraction, { capture: true });
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {
+      document.addEventListener(type, handlers.onAnyInteraction, { capture: true, passive: true });
+    }
   }
 
   showScreen(name) {

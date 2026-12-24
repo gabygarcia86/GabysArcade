@@ -176,4 +176,8 @@ leaderboard.sql          Supabase table and access rules
 
 Progress and settings are saved in the browser's localStorage under `breakTheIce.save` and `breakTheIce.settings`. **Settings > Reset progress** clears progress but keeps settings.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO

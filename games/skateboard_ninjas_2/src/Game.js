@@ -262,8 +262,11 @@ export class Game {
       this.audio.unlock();
       this.audio.startMusic();
     };
-    window.addEventListener('pointerdown', unlock, { capture: true });
-    window.addEventListener('keydown', unlock, { capture: true });
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, unlock, { capture: true, passive: true });
+    }
     // Full screen on the first interaction. Browsers only allow it from a real gesture: a
     // mouse press counts on pointerdown, but a touch only counts once the finger lifts.
     const firstGesture = (e) => {

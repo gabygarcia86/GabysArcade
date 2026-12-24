@@ -250,5 +250,8 @@ current chapter. Settings > Reset progress clears it.
 - Heat distortion around fires was left out to keep the game fast on phones.
 - Scores are computed in the browser (see the leaderboard note above).
 
-## TODO
+## Sound on iPhone and iPad
 
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
+## TODO

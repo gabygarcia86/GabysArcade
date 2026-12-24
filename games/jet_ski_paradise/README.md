@@ -147,6 +147,10 @@ Paradise Bay, Coral Island and Sunset Coast start unlocked. The other three unlo
 | `manifest.json` | Home-screen install for full-screen play on phones |
 | `icon/` | Favicon and thumbnails |
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO
 
 - On mobile, fix it so when you hit the boost, its like hitting the accelration and boost at the same time, cause its impossible to hit 2 buttons at the same time with 1 thumb

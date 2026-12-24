@@ -2439,8 +2439,11 @@
         this.audio.unlock();
         if (first && this.audio.unlocked) this.updateMusic();
       };
-      window.addEventListener('pointerdown', unlock, { capture: true });
-      window.addEventListener('keydown', unlock, { capture: true });
+      // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+      // on for good, because Safari can stop the sound again at any time.
+      for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+        window.addEventListener(type, unlock, { capture: true, passive: true });
+      }
       window.addEventListener('blur', () => this.input.releaseAll());
       window.addEventListener('pagehide', () => {
         if (this.game.inRun) this.game.recordBest();

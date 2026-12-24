@@ -180,6 +180,10 @@ Bouncing off the giant turkey doesn't end the throw. It marks the slice so that 
 
 Works in current versions of Chrome, Edge, Firefox and Safari on desktop, Android and iOS, in landscape and portrait. If WebGL is unavailable, or the scripts can't load, the page shows a message explaining why instead of a blank screen.
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO
 
 - Update music to match theme

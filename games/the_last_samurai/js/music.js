@@ -100,6 +100,7 @@ export class Music {
     src.connect(this.out);
     this.custom = { el, src };
     el.play().catch((e) => {
+      if (e.name === 'NotAllowedError') return; // refused outside a tap (iPhones): the next tap starts it
       console.warn(`[music] Couldn't play ${path}; using the built-in "${name}" track instead.`, e);
       this.stopCustom();
       this._startProcedural(name);

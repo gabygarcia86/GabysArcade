@@ -88,3 +88,7 @@ Phones and tablets switch to full screen on the first tap, and again on the next
 | `js/art/` | Drawing code for the saucer, characters, hazards and scenery. `ufoArt.js` also lists every Customize UFO option |
 
 Progress is saved in the browser under `ufoAbduction.save`. Damaged or missing data is replaced with defaults. **Settings > Reset progress** clears high scores and the album but keeps settings.
+
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.

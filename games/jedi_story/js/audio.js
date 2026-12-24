@@ -102,11 +102,36 @@
       this.loops = {};
     }
 
+    /**
+     * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+     * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+     * tap itself, so this plays one silent sample.
+     */
+    wake() {
+      const c = this.ctx;
+      if (!c || document.hidden) return;
+      for (const track of [this.fileMusic, this.ambientFile]) {
+        if (track && track.paused && !track.ended) track.play().catch(() => {});
+      }
+      if (c.state === "running") return;
+      c.resume().catch(() => {});
+      const silence = c.createBufferSource();
+      silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+      silence.connect(c.destination);
+      silence.start();
+    }
+
     // Browsers only allow audio to start after a user gesture.
     unlock() {
       if (!this.ctx) {
         const Ctor = window.AudioContext || window.webkitAudioContext;
         if (!Ctor) return;
+        try {
+          // Without this, the iPhone's silent switch mutes all Web Audio.
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch (e) {
+          // Optional: older versions don't have it.
+        }
         this.ctx = new Ctor();
         const c = this.ctx;
         this.master = c.createDynamicsCompressor();
@@ -127,7 +152,7 @@
         if (this.pendingMusic) this.playMusic(this.pendingMusic);
         if (this.pendingAmbient) this.playAmbient(this.pendingAmbient);
       }
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      this.wake();
     }
 
     // The Music slider times the track's own boost. Browsers cap file volume at 1.
@@ -135,30 +160,41 @@
       return Math.min(1, this.options.music * (this.fileMusicBoost || 1));
     }
 
-    // iPhones ignore a track's volume, so only muting makes Music at 0 silent there.
-    setTrackVolume(track) {
-      track.volume = this.fileMusicVolume();
-      track.muted = this.options.music === 0;
+    // iPhones ignore an <audio> element's volume, so a track plays through a gain node.
+    // From file:// browsers would silence that, so there it plays directly.
+    routeTrack(track) {
+      if (location.protocol === "file:") return;
+      try {
+        const gain = this.ctx.createGain();
+        this.ctx.createMediaElementSource(track).connect(gain).connect(this.ctx.destination);
+        track.gainNode = gain;
+      } catch (error) {
+        console.warn("Jedi Story: playing a track without its volume control", error);
+      }
+    }
+
+    setTrackLevel(track, level) {
+      if (track.gainNode) track.gainNode.gain.value = level;
+      else track.volume = level;
+      track.muted = level === 0;
     }
 
     applyVolumes() {
       if (!this.ctx) return;
       this.sfxBus.gain.value = this.options.sfx;
       this.musicBus.gain.value = this.options.music * 0.7;
-      if (this.fileMusic) this.setTrackVolume(this.fileMusic);
-      if (this.ambientFile) this.ambientFile.volume = this.options.sfx * 0.6;
+      if (this.fileMusic) this.setTrackLevel(this.fileMusic, this.fileMusicVolume());
+      if (this.ambientFile) this.setTrackLevel(this.ambientFile, this.options.sfx * 0.6);
     }
 
     suspend() {
-      if (this.ctx) this.ctx.suspend();
+      if (this.ctx) this.ctx.suspend().catch(() => {});
       if (this.fileMusic) this.fileMusic.pause();
       if (this.ambientFile) this.ambientFile.pause();
     }
 
     resume() {
-      if (this.ctx) this.ctx.resume();
-      if (this.fileMusic) this.fileMusic.play().catch(() => {});
-      if (this.ambientFile) this.ambientFile.play().catch(() => {});
+      this.wake();
     }
 
     makeNoise() {
@@ -507,7 +543,8 @@
       if (url) {
         this.ambientFile = new Audio(url);
         this.ambientFile.loop = true;
-        this.ambientFile.volume = this.options.sfx * 0.6;
+        this.routeTrack(this.ambientFile);
+        this.setTrackLevel(this.ambientFile, this.options.sfx * 0.6);
         this.ambientFile.play().catch(() => {});
         return;
       }
@@ -578,7 +615,8 @@
         this.fileMusic = track;
         this.fileMusicBoost = options.volume || 1;
         track.loop = options.loop !== false;
-        this.setTrackVolume(track);
+        this.routeTrack(track);
+        this.setTrackLevel(track, this.fileMusicVolume());
         // Once a play-once track finishes, let it go so a resume doesn't restart it.
         track.addEventListener("ended", () => {
           if (this.fileMusic === track) {

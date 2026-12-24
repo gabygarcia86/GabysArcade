@@ -46,11 +46,40 @@ class MusicPlayer {
     this.muted = muted;
     this.unlocked = false;
     this.paused = false;
+    this.context = null;
     document.addEventListener('visibilitychange', () => {
       if (!this.current) return;
       if (document.hidden) this.current.pause();
       else if (!this.paused) this._start(this.current);
     });
+  }
+
+  /**
+   * iPhones ignore an <audio> element's volume, so tracks play through gain nodes once the
+   * audio context exists. Without one, the element's own volume is used.
+   */
+  attach(context) {
+    this.context = context;
+    for (const element of this.elements.values()) this._route(element);
+  }
+
+  _route(element) {
+    if (!this.context || element._gain) return;
+    try {
+      const gain = this.context.createGain();
+      this.context.createMediaElementSource(element).connect(gain).connect(this.context.destination);
+      element._gain = gain;
+    } catch {
+      return; // Keep the element's own output.
+    }
+    this._setLevel(element, element._level);
+    element.volume = 1;
+  }
+
+  _setLevel(element, level) {
+    element._level = level;
+    if (element._gain) element._gain.gain.value = level;
+    else element.volume = level;
   }
 
   _element(url) {
@@ -59,7 +88,8 @@ class MusicPlayer {
       element = new Audio(url);
       element.loop = true;
       element.preload = 'auto';
-      element.volume = 0;
+      this._setLevel(element, 0);
+      this._route(element);
       element.muted = this.muted;
       element.addEventListener('error', () => {
         this.failed.add(url);
@@ -73,12 +103,12 @@ class MusicPlayer {
 
   _fade(element, target, onDone) {
     clearInterval(element._fadeTimer);
-    const start = element.volume;
+    const start = element._level;
     const startTime = performance.now();
     const duration = MUSIC.fadeSeconds * 1000;
     element._fadeTimer = setInterval(() => {
       const t = Math.min(1, (performance.now() - startTime) / duration);
-      element.volume = start + (target - start) * t;
+      this._setLevel(element, start + (target - start) * t);
       if (t >= 1) {
         clearInterval(element._fadeTimer);
         if (onDone) onDone();
@@ -106,7 +136,7 @@ class MusicPlayer {
     if (previous) this._fade(previous, 0, () => previous.pause());
     this.current = next;
     next.currentTime = 0;
-    next.volume = 0;
+    this._setLevel(next, 0);
     next.playbackRate = 1;
     this._start(next);
   }
@@ -139,10 +169,10 @@ class MusicPlayer {
     if (this.current) this._start(this.current);
   }
 
+  /** Runs on every tap: iPhones refuse a track that starts outside one, so try again here. */
   unlock() {
-    if (this.unlocked) return;
     this.unlocked = true;
-    if (this.current) this._start(this.current);
+    if (this.current && this.current.paused) this._start(this.current);
   }
 
   setMuted(muted) {
@@ -175,6 +205,26 @@ export class AudioManager {
     this.samples = {};
     this.muted = readMuted();
     this.music = new MusicPlayer(this.muted);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) this.context?.suspend().catch(() => {});
+      else this.wake();
+    });
+  }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.context;
+    if (!c || document.hidden) return;
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
   }
 
   /**
@@ -182,22 +232,33 @@ export class AudioManager {
    * Safe to call repeatedly; it creates the context once and resumes it if suspended.
    */
   unlock() {
+    this._createContext();
     this.music.unlock();
+    this.wake();
+  }
+
+  _createContext() {
     if (!this.context) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       try {
         this.context = new AudioContextClass();
       } catch {
         return;
       }
+      this.music.attach(this.context);
       this.master = this.context.createGain();
       this.master.gain.value = this.muted ? 0 : 0.55;
       this.master.connect(this.context.destination);
       this._createNoiseBuffer();
       this._loadSamples();
     }
-    if (this.context.state === 'suspended') this.context.resume().catch(() => {});
   }
 
   setMuted(muted) {

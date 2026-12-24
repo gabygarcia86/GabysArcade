@@ -370,6 +370,10 @@ The `audio/` folder is empty on purpose. The game plays short built-in sound eff
 | The page jumps back to the arcade | That's the Coming Soon guard. Open the game from its card on the home page with the PIN. |
 | Not full screen | Browsers only allow full screen after a tap, so it starts on the first tap of the title screen. iPhone Safari doesn't support full screen for web pages; use **Share → Add to Home Screen** for a full-screen app. Toggle it any time with the button in the top corner or in **Settings**. |
 
+## Sound on iPhone and iPad
+
+Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
+
 ## TODO
 
 - (nothing open)

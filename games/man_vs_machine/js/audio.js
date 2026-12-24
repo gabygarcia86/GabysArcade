@@ -15,14 +15,45 @@
 
   const A = {
     ready: false,
+    // Restarts stopped sound; runs on every tap and key press. Safari also has an
+    // "interrupted" state (after a call, Siri or locking the phone), and iOS wants a sound
+    // started during the tap itself, so this plays one silent sample.
+    wake() {
+      if (!ctx || document.hidden) return;
+      if (customEl && customEl.paused) customEl.play().catch(() => {});
+      if (ctx.state === "running") return;
+      ctx.resume().catch(() => {});
+      const silence = ctx.createBufferSource();
+      silence.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      silence.connect(ctx.destination);
+      silence.start();
+    },
     init() {
       if (ctx) {
-        if (ctx.state === "suspended") ctx.resume();
+        this.wake();
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       ctx = new AC();
+      // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+      // on for good, because Safari can stop the sound again at any time.
+      for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+        window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          ctx.suspend().catch(() => {});
+          if (customEl) customEl.pause();
+        } else this.wake();
+      });
+      this.wake();
       comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14;
       comp.ratio.value = 6;
@@ -47,7 +78,10 @@
       if (master) master.gain.value = s.muted ? 0 : 1;
       if (sfxBus) sfxBus.gain.value = s.sfx * 0.9;
       if (musicBus) musicBus.gain.value = s.music * 0.5;
-      if (customEl) customEl.volume = s.muted ? 0 : Math.min(1, s.music);
+      if (customEl) {
+        customEl.volume = Math.min(1, s.music);
+        customEl.muted = s.muted || s.music === 0; // iPhones ignore volume
+      }
     },
     toggleMute() {
       const s = M.Save.settings;
@@ -155,7 +189,7 @@
     customEl = new Audio();
     customEl.src = url;
     customEl.loop = true;
-    customEl.volume = M.Save.settings.muted ? 0 : Math.min(1, M.Save.settings.music);
+    A.applyVolume();
     customEl.onerror = () => {
       console.info(`[Man VS Machines] Couldn't play custom music "${url}", using the built-in track.`);
       customEl = null;

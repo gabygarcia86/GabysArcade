@@ -86,7 +86,7 @@ window.addEventListener("keydown", (e) => {
     onFirstPress();
   }
 });
-// any later tap also retries full screen on phones if the browser dropped it
+// a first tap outside the button also turns the sound on; audioManager.js keeps it going
 window.addEventListener("pointerdown", () => audio.unlock(), { passive: true });
 
 // ------------------------------------------------------------------ actions

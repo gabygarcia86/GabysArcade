@@ -43,6 +43,28 @@ export class Audio {
     this.musicEl = null;
     this.muted = false;
     this.lastPlayed = {};
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+    }
+  }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.ctx;
+    if (!c || document.hidden) return;
+    if (this.musicEl?.paused && !this.musicEl.ended) this.musicEl.play().catch(() => {});
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
   }
 
   // Call from inside a tap/click handler.
@@ -50,6 +72,12 @@ export class Audio {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       this.ctx = new AC();
       const c = this.ctx;
       this.master = c.createGain();
@@ -69,7 +97,7 @@ export class Audio {
       this.loadCustom();
       this.scheduler = setInterval(() => this.schedule(), 25);
     }
-    if (this.ctx.state === "suspended") this.ctx.resume();
+    this.wake();
     if (this.wantSong !== undefined) this.playMusic(this.wantSong);
   }
 
@@ -84,17 +112,18 @@ export class Audio {
     const t = this.ctx.currentTime;
     this.musicBus.gain.setTargetAtTime(this.musicVolume * 0.5, t, 0.05);
     this.sfxBus.gain.setTargetAtTime(this.sfxVolume, t, 0.05);
-    if (this.musicEl) this.musicEl.volume = Math.min(1, this.musicVolume * (this.musicEl.dataset.boost || 1));
+    if (this.musicEl) {
+      this.musicEl.volume = Math.min(1, this.musicVolume * (this.musicEl.dataset.boost || 1));
+      this.musicEl.muted = this.musicVolume === 0; // iPhones ignore volume
+    }
   }
 
   suspend(on) {
     if (!this.ctx) return;
-    if (on) this.ctx.suspend();
-    else this.ctx.resume();
-    if (this.musicEl) {
-      if (on) this.musicEl.pause();
-      else this.musicEl.play().catch(() => {});
-    }
+    if (on) {
+      this.ctx.suspend().catch(() => {});
+      if (this.musicEl) this.musicEl.pause();
+    } else this.wake();
   }
 
   makeNoise() {
@@ -665,6 +694,7 @@ export class Audio {
       el.dataset.song = name;
       el.dataset.boost = spec.volume || 1;
       el.volume = Math.min(1, this.musicVolume * (spec.volume || 1));
+      el.muted = this.musicVolume === 0; // iPhones ignore volume
       el.addEventListener("error", () => {
         if (this.musicEl === el) {
           this.musicEl = null;

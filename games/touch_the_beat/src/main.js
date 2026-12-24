@@ -67,8 +67,11 @@ class App {
 
     // audio may only start after a user gesture on mobile
     const unlock = () => this.audio.unlock().catch(() => {});
-    window.addEventListener('pointerdown', unlock, { capture: true });
-    window.addEventListener('keydown', unlock, { capture: true });
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, unlock, { capture: true, passive: true });
+    }
 
     let resizeTimer = 0;
     const onResize = () => {
@@ -83,7 +86,8 @@ class App {
       if (document.hidden) {
         if (this.game.active) this.game.pause();
         this.songSelect.stopPreview();
-      }
+        this.audio.suspend().catch(() => {});
+      } else this.audio.resume().catch(() => {});
     });
 
     await this.library.init();

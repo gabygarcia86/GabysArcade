@@ -201,6 +201,7 @@ export class Game {
     this.cam.orbit(f, 26, 9, 0.04);
   }
   async toMenu() {
+    this.audio.resume();
     if (this.save.campaign && this.save.campaign.finished) this.save.endCampaign();
     this.state = 'loading';
     this.cinematic = false;
@@ -276,11 +277,11 @@ export class Game {
     this.controls.exitLock();
     this.ui.setHud(false);
     this.ui.pauseMenu();
-    if (this.audio.ctx) this.audio.ctx.suspend();
+    this.audio.suspend();
   }
   resume() {
     if (this.state !== 'paused') return;
-    if (this.audio.ctx) this.audio.ctx.resume();
+    this.audio.resume();
     this.ui.hide();
     this.ui.setHud(true);
     this.state = 'playing';

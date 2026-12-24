@@ -89,8 +89,8 @@
     let actx = null, dest = null;
     const sounds = o.sound ? p.frames.filter((f) => f.sound) : [];
     if (sounds.length) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      actx = new AC();
+      // The app's own context: Safari wouldn't start a new one here, outside a tap.
+      actx = GAS.audio.audioCtx();
       dest = actx.createMediaStreamDestination();
       stream.addTrack(dest.stream.getAudioTracks()[0]);
       for (const f of sounds) await GAS.audio.getBuffer(f.sound.ref);
@@ -113,9 +113,11 @@
     const total = t;
 
     rec.start(200);
-    if (actx && actx.state === "suspended") await actx.resume();
+    // Safari may leave resume() waiting for a tap, so don't let it hold up the export.
+    if (actx && actx.state !== "running") await Promise.race([actx.resume().catch(() => {}), GAS.wait(1000)]);
     await GAS.wait(150);
     const t0 = performance.now() + 60;
+    const playing = [];
     const a0 = actx ? actx.currentTime + 0.06 : 0;
     if (actx) {
       for (const item of timeline) {
@@ -128,6 +130,7 @@
         g.gain.value = item.f.sound.volume ?? 1;
         src.connect(g).connect(dest);
         src.start(a0 + item.t / 1000);
+        playing.push(src);
       }
     }
 
@@ -148,7 +151,7 @@
     rec.stop();
     await stopped;
     stream.getTracks().forEach((tr) => tr.stop());
-    if (actx) actx.close();
+    for (const src of playing) { src.stop(); src.disconnect(); }
     canvas.remove();
     if (cancelled()) return null;
     const ext = mime.includes("mp4") ? "mp4" : "webm";

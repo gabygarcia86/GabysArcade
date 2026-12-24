@@ -22,12 +22,43 @@ export class AudioEngine {
     this.nextStepTime = 0;
     this.step = 0;
     this.tension = 0;
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) this.ctx?.suspend().catch(() => {});
+      else this.wake();
+    });
+  }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.ctx;
+    if (!c || document.hidden) return;
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
   }
 
   unlock() {
     if (!this.ctx) {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!Context) return;
+      try {
+        // Without this, the iPhone's silent switch mutes all Web Audio.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch (e) {
+        // Optional: older versions don't have it.
+      }
       this.ctx = new Context();
       this.master = this.ctx.createGain();
       this.master.gain.value = this.settings.sound ? 0.55 : 0;
@@ -40,7 +71,7 @@ export class AudioEngine {
 
       this.startRollingLoop();
     }
-    if (this.ctx.state === "suspended") this.ctx.resume();
+    this.wake();
     this.syncMusic();
   }
 

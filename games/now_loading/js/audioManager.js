@@ -146,15 +146,45 @@ export class AudioManager {
     this.musicKey = null;
     this.buffers = {};
     this.lastSfx = {};
+    this.halted = false; // suspend() was called: music files wait for resume()
+    // iPhones and iPads only count the end of a touch or a click, not pointerdown. These stay
+    // on for good, because Safari can stop the sound again at any time.
+    for (const type of ["pointerdown", "touchend", "click", "keydown"]) {
+      window.addEventListener(type, () => this.wake(), { capture: true, passive: true });
+    }
+  }
+
+  /**
+   * Restarts stopped sound; runs on every tap and key press. Safari also has an "interrupted"
+   * state (after a call, Siri or locking the phone), and iOS wants a sound started during the
+   * tap itself, so this plays one silent sample.
+   */
+  wake() {
+    const c = this.ac;
+    if (!c || document.hidden) return;
+    const track = this.fileMusic?.el;
+    if (track?.paused && !this.halted) track.play().catch(() => {});
+    if (c.state === "running") return;
+    c.resume().catch(() => {});
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silence.connect(c.destination);
+    silence.start();
   }
 
   unlock() {
     if (this.ac) {
-      if (this.ac.state === "suspended") this.ac.resume();
+      this.wake();
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    try {
+      // Without this, the iPhone's silent switch mutes all Web Audio.
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {
+      // Optional: older versions don't have it.
+    }
     this.ac = new AC();
     this.master = this.ac.createGain();
     this.comp = this.ac.createDynamicsCompressor();
@@ -182,15 +212,20 @@ export class AudioManager {
     this.master.gain.value = m;
     this.musicGain.gain.value = this.vol.music * 0.55;
     this.sfxGain.gain.value = this.vol.sfx;
-    if (this.fileMusic) this.fileMusic.el.volume = Math.min(1, m * this.vol.music * this.fileMusic.boost);
+    if (this.fileMusic) {
+      const level = Math.min(1, m * this.vol.music * this.fileMusic.boost);
+      this.fileMusic.el.volume = level;
+      this.fileMusic.el.muted = level === 0; // iPhones ignore volume
+    }
   }
   suspend() {
-    this.ac?.suspend();
+    this.halted = true;
+    this.ac?.suspend().catch(() => {});
     this.fileMusic?.el.pause();
   }
   resume() {
-    this.ac?.resume();
-    this.fileMusic?.el.play().catch(() => {});
+    this.halted = false;
+    this.wake();
   }
   now() {
     return this.ac ? this.ac.currentTime : 0;
@@ -209,7 +244,9 @@ export class AudioManager {
       el.loop = true;
       this.fileMusic = { el, boost: file.volume || 1 };
       this.applyVolumes();
-      el.play().catch(() => {
+      el.play().catch((error) => {
+        // refused outside a tap (iPhones): wake() starts it on the next one
+        if (error.name === "NotAllowedError") return;
         // the file couldn't play: fall back to the generated song
         if (this.fileMusic?.el === el) {
           this.fileMusic = null;
