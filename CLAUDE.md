@@ -12,7 +12,7 @@ A static HTML5 games-and-apps site served by GitHub Pages from `main` (root). Th
 - `data/site-config.js`: Formspree endpoint and Coming Soon PIN hash.
 - `assets/`: the arcade shell's shared CSS/JS (`core.js`, `layout.js`, `arcade.js`, `coming-soon-guard.js`, ...). It's for the site, not for individual games.
 - `games/<folder>/` and `apps/<folder>/`: one self-contained project each, with `index.html`, `icon/`, a `README.md`, and usually `leaderboard.sql`.
-- `tools/check-catalog.mjs`: validates the catalog against the folders.
+- `tools/check-catalog.mjs`: validates the catalog against the folders, and warns when the site reaches 800 MB (GitHub Pages stops at 1 GB).
 
 Typical layout of a game folder (create only the folders the game actually uses):
 
@@ -221,7 +221,13 @@ Claude has desktop art apps available through MCP: **Blender**, **Pixel Craft St
 - **Keep source and exports apart:** sources go in `blender/` or `art_source/`, exports in `assets/`. Never export over a source file.
 - **Never overwrite or delete** existing assets or sources without permission (see 3). Resolve filename clashes with a new name, never by replacing.
 - **Preserve** transparency, original dimensions (unless resizing was asked for) and animation timing.
-- **Optimize every export the game loads.** Sprite sheets, textures and models should be as small as possible while still looking good: pack sprite sheets tightly with trimmed frames, use palette PNG for pixel art and WebP or compressed PNG for painted art, size textures to how large they appear on screen (power-of-two where the engine needs it), and reuse materials and atlases. Report the file sizes.
+- **Optimize every export the game loads.** Sprite sheets, textures and models should be as small as possible while still looking good: pack sprite sheets tightly with trimmed frames, save images as WebP (see the next rule), size textures to how large they appear on screen (power-of-two where the engine needs it), and reuse materials and atlases. Report the file sizes.
+- **Use WebP for new game images**, and don't ship a PNG copy beside them:
+  - **Sprite sheets:** WebP at 50% quality.
+  - **Pixel art** (Pixel Craft Studio, and pixel-style sheets from Sprite Stacker Studio): **lossless** WebP, sheets included. Lossy WebP smears hard edges and adds colors that weren't in the palette.
+  - **Other images** (logos, UI, backgrounds, textures): WebP at the lowest quality that still looks clean.
+  - Look at every lossy export at the size the game shows it. If it looks bad, show the user and ask before using another setting.
+  - PNG is only for `icon/` sets and for tools or formats that need it, such as the sprite stack export (see 8.7). Don't convert an existing game's images unless asked.
 - **Validate exports:** confirm each file exists, opens, has the expected dimensions and frame count, and loads in the game. Tell the user if any export failed.
 - **Be honest about what a file is.** Say when a texture map was generated or estimated rather than painted. Never present a flat image as a 3D model. Don't claim an export works in an engine unless you've checked that it does.
 - **Pass on warnings** the tools return, including exports marked experimental.
@@ -250,11 +256,11 @@ Use lowercase `snake_case`: `<category>_<name>_<variant>`, numbered with three d
 
 ```text
 character_knight.blend           character_knight.glb
-character_knight_idle.png        character_knight_idle.json
-enemy_slime_attack.png           effect_explosion_001.png
-tileset_forest.png               ui_healthbar.png
-texture_metal_albedo.png         texture_metal_normal.png
-character_knight_slice_001.png   character_knight_v2.glb
+character_knight_idle.webp       character_knight_idle.json
+enemy_slime_attack.webp          effect_explosion_001.webp
+tileset_forest.webp              ui_healthbar.webp
+texture_metal_albedo.webp        texture_metal_normal.webp
+character_knight_slice_001.webp  character_knight_v2.glb
 character_knight.sss             character_knight.stack.json
 ```
 
@@ -279,6 +285,7 @@ Never use generic names such as `untitled`, `new_sprite_12`, `final_final` or `i
 - Draw with `pcs_draw_pixels`. Put body, head and accessories on separate layers so they can be animated, and name the animations (`idle`, `walk`, `run`, `jump`, `attack`, `hurt`, `death`).
 - **Pixel art must stay crisp.** No anti-aliasing, smoothing, blurring, bilinear filtering or resampling nobody asked for. Scale only by whole numbers with nearest-neighbor, and keep the original colors and transparency. In the game, draw with `imageSmoothingEnabled = false` (canvas) or `NearestFilter` (three.js).
 - Export sprite sheets (`pcs_create_sprite_sheet`, `pcs_set_packing_options`, `pcs_export_sprite_sheet`) with JSON metadata: frame names, positions, sizes, order, durations, animation names, and pivots or hitboxes where the game uses them. Use padding, or extrusion for tilesets, to stop bleeding between frames.
+- Save images and sheets as lossless WebP: `format: "webp"` with `webp_lossless: true` for sprite sheets, or `pcs_export_webp`, which is lossless by default. Set it explicitly on sheets, and don't pass a lower `quality` instead.
 - Before exporting, check for empty, duplicate or missing frames, wrong frame order, sprite sheet misalignment, unexpected background colors and accidental scaling.
 - Save the project (`pcs_save_project`) into `art_source/pixel_craft/` when the work is worth keeping.
 
@@ -287,7 +294,7 @@ Never use generic names such as `untitled`, `new_sprite_12`, `final_final` or `i
 - Draw large flat shapes first and details after, on separate, named layers. Check with `view_canvas`.
 - **Characters for animation:** one layer per body part, hidden areas painted in full (an upper arm continues under the sleeve), joints set as pivots, then build bones and animations. Check with `preview_animation`.
 - **Texture maps:** related maps (albedo, normal, height, roughness, metallic, emission, AO) share the same dimensions and are exported together into one folder per asset. Don't treat ordinary artwork as physically accurate material data, and say when a map was generated or estimated.
-- **Animation exports:** sprite sheets or PNG sequences for the game. GIF, WebP or video only for previews. Exporting must never change the source timeline.
+- **Animation exports:** sprite sheets (WebP at 50% quality, see 8.1) or WebP frame sequences for the game. GIF, animated WebP or video only for previews. Exporting must never change the source timeline.
 - Check `get_supported_runtimes` before exporting skeletal data, and tell the user about exports marked experimental. Spine data needs a Spine license to be used with the Spine Runtimes.
 - Warn before any export that flattens, converts or compresses something the format can't keep, and explain what will be lost. Never lower quality silently.
 

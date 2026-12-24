@@ -12,7 +12,7 @@
         <meta property="og:title" content="Contact | Gaby's Arcade">
         <meta property="og:description"
             content="Send a comment about a game or report a bug.">
-        <meta property="og:image" content="https://gabygarcia86.github.io/GabysArcade/icon/icon-256.png">
+        <meta property="og:image" content="https://www.gabysarcade.com/icon/icon-256.png">
         <link rel="icon" href="icon/favicon.ico?v=2" type="image/x-icon">
         <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
         <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
@@ -70,6 +70,13 @@
                             aria-describedby="comment-message-error"></textarea>
                         <p class="field-error" id="comment-message-error"></p>
                     </div>
+                    <div class="field">
+                        <label for="comment-email" data-name="your email">Your email (optional)</label>
+                        <input id="comment-email" name="email" type="email" maxlength="254" autocomplete="email"
+                            placeholder="Only if you’d like a reply"
+                            aria-describedby="comment-email-error">
+                        <p class="field-error" id="comment-email-error"></p>
+                    </div>
                     <div class="hp-field" aria-hidden="true">
                         <label for="comment-gotcha">Leave this field empty</label>
                         <input id="comment-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
@@ -125,6 +132,13 @@
                             placeholder="What happened, and what were you doing when it happened?"
                             aria-describedby="bug-description-error"></textarea>
                         <p class="field-error" id="bug-description-error"></p>
+                    </div>
+                    <div class="field">
+                        <label for="bug-email" data-name="your email">Your email (optional)</label>
+                        <input id="bug-email" name="email" type="email" maxlength="254" autocomplete="email"
+                            placeholder="Only if you’d like a reply"
+                            aria-describedby="bug-email-error">
+                        <p class="field-error" id="bug-email-error"></p>
                     </div>
                     <div class="hp-field" aria-hidden="true">
                         <label for="bug-gotcha">Leave this field empty</label>

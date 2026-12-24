@@ -1,7 +1,8 @@
-// Checks data/catalog.js against the real folders. Run from anywhere:
+// Checks data/catalog.js against the real folders, and the size of the site. Run from anywhere:
 //   node tools/check-catalog.mjs
 // Errors would show up as broken cards on the site. Warnings are worth a look.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -9,6 +10,10 @@ import vm from "node:vm";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const COMING_SOON = /^\s*coming\s+soon\b/i;
 const GUARD_SCRIPT = "assets/js/coming-soon-guard.js";
+const MB = 1024 * 1024;
+// GitHub Pages limits a published site to 1 GB. The warning leaves time to plan a move.
+const SITE_LIMIT_MB = 1024;
+const SITE_WARNING_MB = 800;
 
 const errors = [];
 const warnings = [];
@@ -75,8 +80,38 @@ function checkSection(entries, baseFolder) {
   console.log(`${baseFolder}: ${entries.length} catalog entries, ${folders.length} folders`);
 }
 
+// Counts committed files plus new ones that aren't ignored, so it's right before a commit too.
+function checkSiteSize() {
+  let files;
+  try {
+    const list = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 64 * MB,
+    });
+    files = new Set(list.split("\0").filter(Boolean));
+  } catch (error) {
+    warnings.push(`site size: couldn't be measured (${error.message.split("\n")[0]})`);
+    return;
+  }
+
+  let bytes = 0;
+  for (const file of files) {
+    bytes += statSync(path.join(root, file), { throwIfNoEntry: false })?.size ?? 0;
+  }
+  const size = Math.round(bytes / MB);
+  console.log(`site size: ${size} MB of GitHub Pages' ${SITE_LIMIT_MB} MB limit`);
+  if (bytes >= SITE_WARNING_MB * MB) {
+    warnings.push(
+      `site size: ${size} MB is past the ${SITE_WARNING_MB} MB mark. GitHub Pages stops at ${SITE_LIMIT_MB} MB, ` +
+        "so plan the move to Cloudflare Pages (see Site size in the README)",
+    );
+  }
+}
+
 checkSection(catalog.games, "games");
 checkSection(catalog.apps, "apps");
+checkSiteSize();
 
 warnings.forEach((message) => console.warn(`WARNING  ${message}`));
 errors.forEach((message) => console.error(`ERROR    ${message}`));

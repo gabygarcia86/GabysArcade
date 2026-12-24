@@ -2,7 +2,7 @@
 
 **A playground for imagination!** A free collection of HTML5 games and apps with no logins, no ads and no microtransactions.
 
-Live site: <https://gabygarcia86.github.io/GabysArcade/>
+Live site: <https://www.gabysarcade.com/>
 
 It's a static site with no framework and no build step. Edit a file, push, and the change goes live.
 
@@ -50,7 +50,7 @@ GabysArcade/
 │       ├── coming-soon-guard.js   Blocks direct links to Coming Soon games
 │       └── 404.js                 Falling-emoji effect for the 404 page
 ├── tools/
-│   ├── check-catalog.mjs  Finds catalog mistakes before you publish
+│   ├── check-catalog.mjs  Finds catalog mistakes and checks the site size before you publish
 │   └── hash-pin.mjs       Generates a new PIN hash
 ├── icon/                 Site logo and favicons
 ├── images/               Site images, including the About portrait and 404 art
@@ -63,7 +63,7 @@ GabysArcade/
 - **The catalog is the single list of games and apps.** `data/catalog.js` holds the metadata, and cards are generated from it. No card is written by hand in the HTML.
 - **Each game's `<title>` sets its name and status.** When a page loads, the site reads the `<title>` from every game's `index.html`. If the title starts with `Coming Soon`, the game goes in the Coming Soon section. Otherwise it's public.
 - **Every folder still needs a catalog entry.** A browser can't list the folders on GitHub Pages, so a new folder won't appear on its own. `node tools/check-catalog.mjs` warns you if you forget one.
-- **All paths are relative**, so the site works at `/GabysArcade/`, at a custom domain, or on your own computer.
+- **All paths are relative**, so the site works at its own domain, at `/GabysArcade/` on github.io, or on your own computer.
 
 ## Preview locally
 
@@ -83,7 +83,7 @@ Before publishing, run the catalog check (this needs [Node.js](https://nodejs.or
 node tools/check-catalog.mjs
 ```
 
-It reports missing folders, icons, descriptions and Coming Soon guards, and flags titles that don't match. Folder names are checked with exact capitals, because GitHub Pages is case-sensitive even though Windows isn't.
+It reports missing folders, icons, descriptions and Coming Soon guards, and flags titles that don't match. Folder names are checked with exact capitals, because GitHub Pages is case-sensitive even though Windows isn't. It also prints the [size of the site](#site-size).
 
 ## Publish to GitHub Pages
 
@@ -96,6 +96,22 @@ git push
 ```
 
 In the repository on GitHub, **Settings → Pages** should show **Deploy from a branch**, with `main` and `/ (root)` selected. Deployment usually takes a minute or two. GitHub can cache files for about ten minutes, so hard refresh (Ctrl+F5) if you still see the old version.
+
+### Custom domain
+
+The site's address is <https://www.gabysarcade.com/>. The domain is registered at GoDaddy, which also holds its DNS records. GitHub Pages still hosts the site.
+
+| Type | Name | Value |
+| --- | --- | --- |
+| `A` | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153` (one record each) |
+| `CNAME` | `www` | `gabygarcia86.github.io` |
+| `TXT` | `_github-pages-challenge-gabygarcia86` | GitHub's code. Keep it, because it stops anyone else from claiming the domain on GitHub |
+
+The domain is set in **Settings → Pages → Custom domain**. GitHub stores it in a `CNAME` file in the root of the repository. Don't delete that file, or the domain stops working.
+
+### Site size
+
+GitHub Pages limits a published site to 1 GB. `node tools/check-catalog.mjs` prints the current size and warns from 800 MB, which is the time to plan a move to [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/). The size includes the Blender and art source files, because they're published with everything else.
 
 ## Add a new game
 
@@ -243,7 +259,7 @@ Each star saves the game's `folder` value to the browser's `localStorage` under 
 
 GitHub Pages only serves files, so it can't send email. The forms post to [Formspree](https://formspree.io), a hosted form service that emails each submission to you. It was chosen because it accepts submissions from static sites, needs no server code, and keeps your email address out of the website's code. The form address isn't a secret, so it's safe to commit.
 
-**The forms aren't connected yet.** Until they are, the Contact page shows a notice, and submitting tells the visitor nothing was sent.
+The forms are connected through `contactFormEndpoint` in `data/site-config.js`. If that's ever empty, the Contact page shows a notice, and submitting tells the visitor nothing was sent.
 
 ### Connect the forms
 
@@ -263,8 +279,10 @@ If a test shows "Your message was not sent", look at the form's settings in Form
 
 | Form | Fields |
 | --- | --- |
-| General Comments | Form type, Game, Message |
-| Report a Bug / Issue | Form type, Game, Device, Browser, Issue description |
+| General Comments | Form type, Game, Message, email (optional) |
+| Report a Bug / Issue | Form type, Game, Device, Browser, Issue description, email (optional) |
+
+Visitors can leave their email if they'd like a reply. It's sent as `email`, which Formspree uses as the reply address, so you can answer by replying to the notification. It's left out when empty, and a mistyped address is caught before sending.
 
 The Game list is built from the public games and apps in the catalog, plus "The website itself" and "A game not listed here".
 
@@ -290,9 +308,9 @@ To use a different service, change `contactFormEndpoint` and, if that service ex
 | Page titles, descriptions, social sharing | The `<head>` of each page |
 | Browser theme color | `theme-color` in each page's `<head>` |
 
-**If you move to a custom domain,** update `sitemap.xml` and the `og:image` address in each page's `<head>`. These are the only places that use the full web address, because search engines and social sites require one.
+**If the domain ever changes,** update `sitemap.xml`, the `og:image` address in each page's `<head>` and the allowed addresses in the two AI proxies (`apps/comic_book_studio/server/` and `apps/cruise_finder/server/`). In Supabase, update the site address and redirect URLs too, or sign-in emails lead to the old address.
 
-**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). There's deliberately no `robots.txt`, because crawlers only read it from the root of a domain, and this site lives in the `/GabysArcade/` folder. If you move to a custom domain, you can add one.
+**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). There's no `robots.txt`, so search engines may read every page.
 
 ## Troubleshooting
 

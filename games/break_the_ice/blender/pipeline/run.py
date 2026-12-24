@@ -17,7 +17,7 @@ Outputs
   assets/models/ice.glb           ice block types, debris shards, crack overlays, ice hammer
   assets/models/environment.glb   icebergs, floes, cliffs, igloo camp
   assets/models/extras.glb        score power-ups and hazards (leaping fish, wave, iceberg)
-  assets/ui/logo.webp, logo.png   the 3D title logo, rendered with Cycles (a GPU helps)
+  assets/ui/logo.webp             the 3D title logo, rendered with Cycles (a GPU helps)
   assets/textures/*.png           procedural textures (also packed into the GLBs)
   blender/break_the_ice.blend     editable source, one scene per asset group
 

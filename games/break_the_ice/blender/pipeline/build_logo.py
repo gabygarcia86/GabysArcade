@@ -1,7 +1,7 @@
 """
 Break The Ice: the 3D title logo (scene BTI_Logo).
 
-Rendered with Cycles to a transparent image, assets/ui/logo.webp (plus logo.png), which
+Rendered with Cycles to a transparent image, assets/ui/logo.webp, which
 the menu shows in place of plain text.
 
   BREAK  chunky white letters, deep blue extruded sides, a navy outline, snow drifts on top
@@ -674,8 +674,8 @@ def _frame_camera(sc, margin=1.06):
         dg.update()
 
 
-def _crop_save(src_png, out_png, out_webp, pad=10):
-    """Trims transparent margins, then writes the PNG and a much smaller WebP."""
+def _crop_save(src_png, out_webp, pad=10):
+    """Trims transparent margins, then writes the WebP."""
     import numpy as np
     img = bpy.data.images.load(src_png, check_existing=False)
     w, h = img.size
@@ -689,9 +689,6 @@ def _crop_save(src_png, out_png, out_webp, pad=10):
     out = bpy.data.images.new("LG_LogoCrop", x1 - x0, y1 - y0, alpha=True)
     out.colorspace_settings.name = img.colorspace_settings.name
     out.pixels.foreach_set(crop.ravel())
-    out.filepath_raw = out_png
-    out.file_format = "PNG"
-    out.save()
     out.filepath_raw = out_webp
     out.file_format = "WEBP"
     out.save(quality=90)
@@ -710,6 +707,7 @@ def render_logo(sc):
     raw = os.path.join(LOGO_OUT, "_logo_render.png")
     sc.render.filepath = raw
     bpy.ops.render.render(write_still=True, scene=sc.name)
-    size = _crop_save(raw, os.path.join(LOGO_OUT, "logo.png"), os.path.join(LOGO_OUT, "logo.webp"))
+    webp = os.path.join(LOGO_OUT, "logo.webp")
+    size = _crop_save(raw, webp)
     os.remove(raw)
-    return {"size": size, "png": os.path.getsize(os.path.join(LOGO_OUT, "logo.png")), "webp": os.path.getsize(os.path.join(LOGO_OUT, "logo.webp"))}
+    return {"size": size, "webp": os.path.getsize(webp)}
