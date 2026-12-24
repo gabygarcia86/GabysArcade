@@ -322,7 +322,7 @@ To use a different service, change `contactFormEndpoint` and, if that service ex
 
 **If the domain ever changes,** update `sitemap.xml`, the `og:image` address in each page's `<head>` and the allowed addresses in the two AI proxies (`apps/comic_book_studio/server/` and `apps/cruise_finder/server/`). In Supabase, update the site address and redirect URLs too, or sign-in emails lead to the old address.
 
-**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). It lists the main pages and every public game and app, but no Coming Soon games. Touch the Beat is always left out on purpose (`NOT_IN_SITEMAP` in `tools/check-catalog.mjs`). The catalog check makes sure it stays that way. Google reads it again on its own, so there's no need to resubmit it after a change. There's no `robots.txt`, so search engines may read every page.
+**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). It lists the main pages and every public game and app, but no Coming Soon games. Touch the Beat is always left out on purpose (`NOT_IN_SITEMAP` in `tools/check-catalog.mjs`), and its page has a `noindex` tag that keeps it out of search results. The catalog check keeps the sitemap that way, but it doesn't check the tag. Google reads the sitemap again on its own, so there's no need to resubmit it after a change. There's no `robots.txt`, so search engines may read every page.
 
 ## Troubleshooting
 
