@@ -1,0 +1,50 @@
+# Publishes the site to GitHub Pages without the files players don't need (Blender and
+# art sources, notes, SQL, tests, tools). The list is in tools/prepare-site.mjs.
+# Needs Settings > Pages > Source set to "GitHub Actions".
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  # On a pull request it only checks that the site can be prepared. Nothing is published.
+  pull_request:
+  # Adds a "Run workflow" button to the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces one that's still waiting, but never stops a deployment halfway.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Copy the files players need
+        run: node tools/prepare-site.mjs _site
+      - name: Upload the site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

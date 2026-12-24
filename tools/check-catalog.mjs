@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { isPublished } from "./prepare-site.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const COMING_SOON = /^\s*coming\s+soon\b/i;
@@ -111,6 +112,7 @@ function checkSitemap() {
 }
 
 // Counts committed files plus new ones that aren't ignored, so it's right before a commit too.
+// Only published files count toward the limit (see prepare-site.mjs).
 function checkSiteSize() {
   let files;
   try {
@@ -126,11 +128,14 @@ function checkSiteSize() {
   }
 
   let bytes = 0;
+  let skippedBytes = 0;
   for (const file of files) {
-    bytes += statSync(path.join(root, file), { throwIfNoEntry: false })?.size ?? 0;
+    const fileBytes = statSync(path.join(root, file), { throwIfNoEntry: false })?.size ?? 0;
+    if (isPublished(file)) bytes += fileBytes;
+    else skippedBytes += fileBytes;
   }
   const size = Math.round(bytes / MB);
-  console.log(`site size: ${size} MB of GitHub Pages' ${SITE_LIMIT_MB} MB limit`);
+  console.log(`site size: ${size} MB of GitHub Pages' ${SITE_LIMIT_MB} MB limit (${Math.round(skippedBytes / MB)} MB more stays in the repository only)`);
   if (bytes >= SITE_WARNING_MB * MB) {
     warnings.push(
       `site size: ${size} MB is past the ${SITE_WARNING_MB} MB mark. GitHub Pages stops at ${SITE_LIMIT_MB} MB, ` +
