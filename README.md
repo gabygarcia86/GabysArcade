@@ -107,7 +107,7 @@ In the repository on GitHub, **Settings → Pages → Source** should show **Git
 The site is copied as it is, with no build step, but files players don't need stay in the repository only:
 
 - the `blender/`, `art_source/`, `supabase/`, `server/`, `tests/` and `tools/` folders at the top of a game, an app or the repository. Deeper folders with the same names, such as `src/supabase/`, are published.
-- every `.md`, `.sql` and art project file (`.blend`, `.pcs`, `.ams`, `.sss` and `.sssheet`), each project's `package.json`, and anything whose name starts with a dot
+- every `.md`, `.sql` and art project file (`.blend`, `.pcs`, `.ams`, `.sss` and `.sssheet`), every `README.txt`, each project's `package.json`, and anything whose name starts with a dot. Other `.txt` files, such as font and library licenses, are published.
 
 **A game must never load anything from those places.** It would work on your computer and give a 404 online. The list is at the top of `tools/prepare-site.mjs`.
 

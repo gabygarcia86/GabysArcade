@@ -655,7 +655,7 @@
       const check = (key, label, val) => `<label class="setting check"><span>${label}</span><input type="checkbox" data-setting="${key}" ${val ? "checked" : ""}></label>`;
       let body = "";
       if (tab === "audio") {
-        body = range("master", "Master volume", s.master) + range("music", "Music volume", s.music) + range("sfx", "Sound effects volume", s.sfx) + `<p class="muted small">Add your own music and sound effects in the audio folder (see audio/README.txt). MP3, OGG and WAV work.</p>`;
+        body = range("master", "Master volume", s.master) + range("music", "Music volume", s.music) + range("sfx", "Sound effects volume", s.sfx);
       } else if (tab === "video") {
         const fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
         body = `<label class="setting"><span>Full screen</span><button class="btn small" data-act="fullscreen">${fs ? "Exit full screen" : "Enter full screen"}</button></label>

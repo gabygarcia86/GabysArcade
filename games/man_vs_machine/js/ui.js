@@ -457,7 +457,7 @@
         <h2>Credits</h2>
         <p><b>Man VS Machines</b> is part of Gaby's Arcade.</p>
         <p>Game design, code, art and sound are all made in the browser: every robot, explosion and sound effect is generated live with HTML5 Canvas and the Web Audio API. There are no image or sound files.</p>
-        <p class="muted">Font: Oxanium (SIL Open Font License).<br>Add your own music any time: see <code>audio/README.txt</code>.</p>
+        <p class="muted">Font: Oxanium (SIL Open Font License).</p>
         <p class="muted">Thanks for playing. Humanity is counting on you.</p>
         <button class="btn" data-act="back" data-focus>Back</button>
       </div>`;
