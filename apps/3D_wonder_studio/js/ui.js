@@ -516,12 +516,12 @@ export class UI {
 
   _dock_shapes() {
     return Object.entries(SHAPES).map(([id, shape]) =>
-      this._thumb(`assets/thumbs/shape-${id}.png`, shape.label, () => this.app.addShape(id), `shape-${id}`));
+      this._thumb(`assets/thumbs/shape-${id}.webp`, shape.label, () => this.app.addShape(id), `shape-${id}`));
   }
 
   _dock_parts() {
     return Object.entries(FUN_PARTS).map(([id, part]) =>
-      this._thumb(`assets/thumbs/part-${id}.png`, part.label, () => this.app.beginPlacing(id), `part-${id}`));
+      this._thumb(`assets/thumbs/part-${id}.webp`, part.label, () => this.app.beginPlacing(id), `part-${id}`));
   }
 
   _thumb(src, label, run, id) {
@@ -770,7 +770,7 @@ export class UI {
     const body = h("div", {},
       first && h("p", { class: "dialog-lead" }, "Pick something to start with, then push, pull and paint it into anything you like."),
       h("div", { class: "starter-grid" },
-        Object.entries(TEMPLATES).map(([id, t]) => card(id, t.label, t.hint, () => app.loadTemplate(id), `assets/thumbs/template-${id}.png`)),
+        Object.entries(TEMPLATES).map(([id, t]) => card(id, t.label, t.hint, () => app.loadTemplate(id), `assets/thumbs/template-${id}.webp`)),
         card("blank", "Blank Canvas", "Build it all yourself", () => app.loadBlank())),
       first && h("div", { class: "starter-links" },
         h("button", { class: "btn ghost", type: "button", onclick: () => { closeDialog(); this.showTutorials(); } }, "Show me how"),
