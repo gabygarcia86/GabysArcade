@@ -83,7 +83,7 @@ Before publishing, run the catalog check (this needs [Node.js](https://nodejs.or
 node tools/check-catalog.mjs
 ```
 
-It reports missing folders, icons, descriptions and Coming Soon guards, and flags titles that don't match. Folder names are checked with exact capitals, because GitHub Pages is case-sensitive even though Windows isn't. It also prints the [size of the site](#site-size).
+It reports missing folders, icons, descriptions and Coming Soon guards, flags titles that don't match, and checks that `sitemap.xml` lists every public game and app. Folder names are checked with exact capitals, because GitHub Pages is case-sensitive even though Windows isn't. It also prints the [size of the site](#site-size).
 
 ## Publish to GitHub Pages
 
@@ -136,7 +136,13 @@ GitHub Pages limits a published site to 1 GB. `node tools/check-catalog.mjs` pri
    },
    ```
 
-3. Run `node tools/check-catalog.mjs`, preview, and push.
+3. Add the game's page to `sitemap.xml`, so search engines can find it. Skip this for a Coming Soon game:
+
+   ```xml
+   <url><loc>https://www.gabysarcade.com/games/space_llamas/</loc></url>
+   ```
+
+4. Run `node tools/check-catalog.mjs`, preview, and push.
 
 The game appears with its title, description, thumbnail and categories. To put a game in more than one category, list them all, like `categories: ["Shooter", "Arcade"]`. It shows a label for each one and appears under each filter. A new category name creates its own filter automatically.
 
@@ -185,7 +191,7 @@ Apps work like games, using the `apps` list in `data/catalog.js`:
 },
 ```
 
-Put the files in `apps/pixel_painter/`, with `index.html` and `icon/icon-256.png`. Two differences from games: an app's displayed name comes from the catalog `title`, not from its `<title>` tag, and the Coming Soon rule doesn't apply.
+Put the files in `apps/pixel_painter/`, with `index.html` and `icon/icon-256.png`. Two differences from games: an app's displayed name comes from the catalog `title`, not from its `<title>` tag, and the Coming Soon rule doesn't apply. Add the app's page to `sitemap.xml` too.
 
 ## Coming Soon games
 
@@ -229,11 +235,17 @@ Edit its files and push. Nothing else changes.
    ```
 
 2. Make the same change to `title` in `data/catalog.js`. The live site doesn't need this, but it keeps the backup name correct, and the catalog check will warn you otherwise.
-3. Optional: delete the `coming-soon-guard.js` line. It switches itself off when the title changes, so leaving it in is harmless.
-4. Optional: set `added` to today's date.
-5. Run `node tools/check-catalog.mjs`, then push.
+3. Add the game's page to `sitemap.xml`, so search engines can find it:
 
-To move a game back, put `Coming Soon` back in both titles and make sure the guard line is there.
+   ```xml
+   <url><loc>https://www.gabysarcade.com/games/latke_toss/</loc></url>
+   ```
+
+4. Optional: delete the `coming-soon-guard.js` line. It switches itself off when the title changes, so leaving it in is harmless.
+5. Optional: set `added` to today's date.
+6. Run `node tools/check-catalog.mjs`, then push. It reports an error if the sitemap is missing a public game or still lists a Coming Soon one.
+
+To move a game back, put `Coming Soon` back in both titles, make sure the guard line is there, and remove the game from `sitemap.xml`.
 
 ### Change the PIN
 
@@ -310,7 +322,7 @@ To use a different service, change `contactFormEndpoint` and, if that service ex
 
 **If the domain ever changes,** update `sitemap.xml`, the `og:image` address in each page's `<head>` and the allowed addresses in the two AI proxies (`apps/comic_book_studio/server/` and `apps/cruise_finder/server/`). In Supabase, update the site address and redirect URLs too, or sign-in emails lead to the old address.
 
-**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). There's no `robots.txt`, so search engines may read every page.
+**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). It lists the main pages and every public game and app, but no Coming Soon games. Touch the Beat is always left out on purpose (`NOT_IN_SITEMAP` in `tools/check-catalog.mjs`). The catalog check makes sure it stays that way. Google reads it again on its own, so there's no need to resubmit it after a change. There's no `robots.txt`, so search engines may read every page.
 
 ## Troubleshooting
 
