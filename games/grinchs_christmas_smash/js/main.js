@@ -185,9 +185,9 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       game.pause();
-      if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend().catch(() => {});
-    } else if (audio.ctx && audio.ctx.state === "suspended") {
-      audio.ctx.resume().catch(() => {});
+      audio.suspend();
+    } else {
+      audio.resume();
     }
   });
   window.addEventListener("pagehide", () => storage.save());
