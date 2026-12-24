@@ -12,7 +12,7 @@ From the repository root:
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/> and enter through the Coming Soon card. Opening the game's URL directly sends you back to the arcade until you've entered the PIN. To publish the game, remove `Coming Soon - ` from the `<title>` in `index.html` and from its entry in `data/catalog.js`.
+Open <http://localhost:8000/games/grinchs_christmas_smash/>, or start from the arcade at <http://localhost:8000/>.
 
 ## Set up the leaderboard
 
@@ -105,6 +105,7 @@ The whole 1920 x 1080 stage is always in view at the same proportions, so the ph
 | `js/particles.js` | Particles, floating text, shockwaves and falling snow |
 | `js/hud.js` | In-game score, goal bar, combo meter and banners |
 | `js/ui.js` | Menus and screens, the snowball tray |
+| `js/keyboardView.js` | Keeps the name field in view while a phone's keyboard is open |
 | `js/leaderboard.js` | Supabase leaderboard |
 | `js/storage.js` | Saved settings and progress |
 | `js/audio.js` | Synthesized sound effects and music |

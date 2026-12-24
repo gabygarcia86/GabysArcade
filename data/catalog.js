@@ -128,7 +128,7 @@ window.ARCADE_CATALOG = {
     },
     {
       folder: "grinchs_christmas_smash",
-      title: "Coming Soon - Grinch's Christmas Smash!",
+      title: "Grinch's Christmas Smash!",
       description:
         "Fling snowballs at towers of presents, ornaments, snowmen and Christmas trees, and trigger chain reactions to smash Christmas to bits.",
       categories: ["Arcade", "Holiday"],
@@ -145,7 +145,7 @@ window.ARCADE_CATALOG = {
         "mouse",
         "touch",
       ],
-      added: "",
+      added: "2026-12-24",
     },
     {
       folder: "jedi_story",

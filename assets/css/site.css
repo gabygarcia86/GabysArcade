@@ -389,6 +389,160 @@ textarea {
   transform: translateY(-6px) rotate(-45deg);
 }
 
+/* Install button, on phones and tablets (see install.js) */
+
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 46px;
+  margin-left: auto;
+  padding: 0 13px 0 11px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cyan);
+  background: rgba(69, 224, 255, 0.1);
+  border: 1px solid rgba(69, 224, 255, 0.5);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.install-btn svg,
+.install-dialog svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.install-dialog {
+  text-align: center;
+}
+
+.install-dialog img {
+  display: block;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+
+.install-dialog h2 {
+  margin: 10px 0 0;
+}
+
+.install-dialog section {
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(7, 11, 22, 0.5);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.install-dialog h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.install-dialog h3 svg {
+  color: var(--cyan);
+}
+
+.install-dialog p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.install-dialog .install-steps {
+  color: var(--text);
+}
+
+.install-steps svg {
+  vertical-align: -5px;
+  color: var(--cyan);
+}
+
+.install-dialog .btn {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.install-dialog [hidden] {
+  display: none;
+}
+
+@media (min-width: 761px) {
+  .install-btn {
+    order: 1;
+    margin-left: 0;
+  }
+
+  .has-install .site-nav {
+    margin-left: auto;
+  }
+}
+
+/* Small phones: leave out the logo so the panel fits without scrolling. */
+@media (max-height: 640px) {
+  .install-dialog img {
+    display: none;
+  }
+
+  .pin-dialog.install-dialog h2 {
+    margin: 0;
+  }
+}
+
+/* A phone on its side: the two choices go next to each other. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .pin-dialog.install-dialog {
+    width: min(700px, calc(100vw - 32px));
+    padding: 16px 20px;
+  }
+
+  .install-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .install-dialog section {
+    margin-top: 12px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 440px) {
+  .has-install {
+    gap: 10px;
+  }
+
+  .has-install .brand {
+    gap: 9px;
+  }
+
+  .has-install .brand-name {
+    font-size: 0.94rem;
+    letter-spacing: 0.07em;
+  }
+}
+
+/* The name goes on two lines here, so everything fits. */
+@media (max-width: 380px) {
+  .has-install .brand-name span {
+    display: block;
+    line-height: 1.2;
+  }
+}
+
 @media (max-width: 760px) {
   .nav-toggle {
     display: block;

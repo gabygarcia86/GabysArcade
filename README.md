@@ -20,6 +20,7 @@ It's a static site with no framework and no build step. Edit a file, push, and t
 - [Favorites](#favorites)
 - [Contact forms](#contact-forms)
 - [Visitor stats](#visitor-stats)
+- [Install button on phones](#install-button-on-phones)
 - [Replace the About portrait and biography](#replace-the-about-portrait-and-biography)
 - [Branding, colors and metadata](#branding-colors-and-metadata)
 - [Troubleshooting](#troubleshooting)
@@ -35,6 +36,7 @@ GabysArcade/
 ├── about.html            About page (your text lives here)
 ├── 404.html              "Page not found" page
 ├── sitemap.xml           Page list for search engines
+├── manifest.json         Name, icon and colors of the installed app
 ├── .nojekyll             Tells GitHub Pages to serve files exactly as they are
 ├── data/
 │   ├── catalog.js        ★ Every game and app. This is the file you'll edit most
@@ -47,6 +49,7 @@ GabysArcade/
 │       ├── core.js                Loads the catalog, reads game titles, stores favorites
 │       ├── layout.js              Header, navigation, footer and disclaimer
 │       ├── arcade.js              Cards, search, filters, sorting, PIN dialog
+│       ├── install.js             Install button in the Home and Games headers, on phones
 │       ├── contact.js             Contact form validation and sending
 │       ├── coming-soon-guard.js   Blocks direct links to Coming Soon games
 │       ├── stats.js               Counts visits with GoatCounter
@@ -344,6 +347,19 @@ Pages show up by address, such as `/games/turkey_toss/`. Type one of these in th
 - **What isn't counted:** local previews, Coming Soon test builds, and visitors whose browser blocks it. Treat the numbers as good estimates.
 - **What's never sent:** anything a visitor types or makes, and the part of an address after `?` or `#`, which can hold sign-in codes.
 - **To change it:** everything is in `assets/js/stats.js`. Keep the privacy text in `about.html` accurate when you do.
+
+## Install button on phones
+
+On phones and tablets, the Home and Games page headers have an **Install** button. It opens a panel with two choices: install the arcade as an app, or bookmark it.
+
+- **Android:** Chrome, Edge and Samsung Internet let the page open their install prompt, so the panel has an **Install app** button. If the browser doesn't offer the prompt, for example because the app is already installed, the panel says where to tap instead.
+- **iPhone and iPad:** no browser there lets a page start the install, so the panel shows the steps.
+- **Bookmarks:** no browser lets a page add one, so the panel always shows the steps.
+- The button doesn't show on computers or inside the installed app.
+
+To add the button to another page, copy the `manifest.json` and `install.js` lines from the `<head>` of `games.html`.
+
+The app's name, icon and colors are in `manifest.json`. The app always opens on the Home page. The panel's text is in `assets/js/install.js`. The install prompt needs `https://` or `localhost`.
 
 ## Replace the About portrait and biography
 
