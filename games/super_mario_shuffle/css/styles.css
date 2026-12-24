@@ -551,8 +551,32 @@ body.in-game #hud-buttons {
 .sub-head .title-ribbon {
   margin: 0 auto;
 }
+.sub-head .icon-btn {
+  flex: none;
+}
 .sub-head .spacer {
   width: 46px;
+  flex: none;
+}
+/* Phones: the title fits between Back and the sound and full screen buttons, which float over
+   the top-right corner. It shrinks first, then wraps to two lines on the smallest screens. */
+@media (max-width: 560px) {
+  .sub-head {
+    gap: 8px;
+    min-height: 50px;
+  }
+  .sub-head .title-ribbon {
+    min-width: 0;
+    padding: 5px 8px 6px;
+    border-width: 3px;
+    box-shadow: 0 4px 0 var(--ink);
+    font-size: clamp(14px, calc((100vw - 212px) / 9.6), 22px);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .sub-head .spacer {
+    width: 96px;
+  }
 }
 .sub-body {
   width: 100%;
