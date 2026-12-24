@@ -118,7 +118,7 @@ Then open **Settings › AI travel assistant**, enter `http://localhost:8788`, p
 | Setting | Default |
 | --- | --- |
 | `PORT` | `8788` |
-| `ALLOWED_ORIGINS` | `https://gabygarcia86.github.io` plus common localhost ports |
+| `ALLOWED_ORIGINS` | `https://www.gabysarcade.com`, `https://gabysarcade.com` and `https://gabygarcia86.github.io`, plus common localhost ports |
 | `AI_MODEL` | `claude-opus-5-5` |
 | `RATE_LIMIT_PER_MIN` | `20` requests per IP per minute |
 

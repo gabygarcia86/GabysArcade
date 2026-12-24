@@ -120,7 +120,7 @@ Skip this if you use the existing project above.
 1. **Authentication → Sign In / Providers**: make sure **Email** is on.
 2. Turn on **Allow anonymous sign-ins** too: that's how **PLAY ONLINE AS GUEST** works. If another arcade game already turned it on, leave it on. Without it, players can still create email accounts.
 3. **Authentication → URL Configuration**: add your game's addresses to **Redirect URLs**, for example:
-   - `https://<your-github-name>.github.io/GabysArcade/games/rise_of_empires/`
+   - `https://www.gabysarcade.com/games/rise_of_empires/`
    - `http://localhost:8080/games/rise_of_empires/`
 
    Confirmation and password-reset emails send players back to these pages.
@@ -248,7 +248,7 @@ The game is part of the arcade site, so publishing the repository publishes the 
 
 1. Commit and push the `games/rise_of_empires` folder (and the catalog entry in `data/catalog.js`).
 2. In the GitHub repository, **Settings → Pages**: Source **Deploy from a branch**, branch **main**, folder **/(root)**.
-3. The game is at `https://<your-github-name>.github.io/GabysArcade/games/rise_of_empires/`.
+3. The game is at `https://www.gabysarcade.com/games/rise_of_empires/`.
 4. Add that address to Supabase's **Redirect URLs** (Step 1) so account emails come back to the game.
 
 To take the game out of **Coming Soon**:

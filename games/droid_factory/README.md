@@ -93,7 +93,7 @@ Everything is prefixed `droid_factory_`, so it sits safely beside the other arca
 ### Step 1: Sign-in settings
 
 1. **Authentication → Sign In / Providers**: make sure **Email** is on. Also turn on **Allow anonymous sign-ins**: that's how **Play as online guest** works. If another arcade game already turned it on, leave it on.
-2. **Authentication → URL Configuration**: add your game's address to **Redirect URLs**, for example `https://<your-github-name>.github.io/GabysArcade/games/droid_factory/` and `http://localhost:8080/games/droid_factory/`. Password-reset emails send players back to that page.
+2. **Authentication → URL Configuration**: add your game's address to **Redirect URLs**, for example `https://www.gabysarcade.com/games/droid_factory/` and `http://localhost:8080/games/droid_factory/`. Password-reset emails send players back to that page.
 3. Optional: under **Sign In / Providers → Email**, **Confirm email** decides whether new players must click a link before they can sign in. The game handles both.
 
 ### Step 2: Create the database

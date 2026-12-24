@@ -2,7 +2,7 @@
 
 **A playground for imagination!** A free collection of HTML5 games and apps with no logins, no ads and no microtransactions.
 
-Live site: <https://gabygarcia86.github.io/GabysArcade/>
+Live site: <https://www.gabysarcade.com/>
 
 It's a static site with no framework and no build step. Edit a file, push, and the change goes live.
 
@@ -63,7 +63,7 @@ GabysArcade/
 - **The catalog is the single list of games and apps.** `data/catalog.js` holds the metadata, and cards are generated from it. No card is written by hand in the HTML.
 - **Each game's `<title>` sets its name and status.** When a page loads, the site reads the `<title>` from every game's `index.html`. If the title starts with `Coming Soon`, the game goes in the Coming Soon section. Otherwise it's public.
 - **Every folder still needs a catalog entry.** A browser can't list the folders on GitHub Pages, so a new folder won't appear on its own. `node tools/check-catalog.mjs` warns you if you forget one.
-- **All paths are relative**, so the site works at `/GabysArcade/`, at a custom domain, or on your own computer.
+- **All paths are relative**, so the site works at its own domain, at `/GabysArcade/` on github.io, or on your own computer.
 
 ## Preview locally
 
@@ -96,6 +96,18 @@ git push
 ```
 
 In the repository on GitHub, **Settings → Pages** should show **Deploy from a branch**, with `main` and `/ (root)` selected. Deployment usually takes a minute or two. GitHub can cache files for about ten minutes, so hard refresh (Ctrl+F5) if you still see the old version.
+
+### Custom domain
+
+The site's address is <https://www.gabysarcade.com/>. The domain is registered at GoDaddy, which also holds its DNS records. GitHub Pages still hosts the site.
+
+| Type | Name | Value |
+| --- | --- | --- |
+| `A` | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153` (one record each) |
+| `CNAME` | `www` | `gabygarcia86.github.io` |
+| `TXT` | `_github-pages-challenge-gabygarcia86` | GitHub's code. Keep it, because it stops anyone else from claiming the domain on GitHub |
+
+The domain is set in **Settings → Pages → Custom domain**. GitHub stores it in a `CNAME` file in the root of the repository. Don't delete that file, or the domain stops working.
 
 ### Site size
 
@@ -296,9 +308,9 @@ To use a different service, change `contactFormEndpoint` and, if that service ex
 | Page titles, descriptions, social sharing | The `<head>` of each page |
 | Browser theme color | `theme-color` in each page's `<head>` |
 
-**If you move to a custom domain,** update `sitemap.xml` and the `og:image` address in each page's `<head>`. These are the only places that use the full web address, because search engines and social sites require one.
+**If the domain ever changes,** update `sitemap.xml`, the `og:image` address in each page's `<head>` and the allowed addresses in the two AI proxies (`apps/comic_book_studio/server/` and `apps/cruise_finder/server/`). In Supabase, update the site address and redirect URLs too, or sign-in emails lead to the old address.
 
-**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). There's deliberately no `robots.txt`, because crawlers only read it from the root of a domain, and this site lives in the `/GabysArcade/` folder. If you move to a custom domain, you can add one.
+**Search engines:** to help Google find the site, submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). There's no `robots.txt`, so search engines may read every page.
 
 ## Troubleshooting
 

@@ -14,7 +14,7 @@ import Anthropic from "@anthropic-ai/sdk";
 const PORT = Number(process.env.PORT || 8787);
 const MODEL = process.env.AI_MODEL || "claude-opus-5-5";
 const RATE = Number(process.env.RATE_LIMIT_PER_MIN || 12);
-const ORIGINS = (process.env.ALLOWED_ORIGINS || "https://gabygarcia86.github.io,http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000,http://127.0.0.1:8000,http://localhost:8080")
+const ORIGINS = (process.env.ALLOWED_ORIGINS || "https://www.gabysarcade.com,https://gabysarcade.com,https://gabygarcia86.github.io,http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000,http://127.0.0.1:8000,http://localhost:8080")
   .split(",").map((s) => s.trim()).filter(Boolean);
 const MAX_BODY = 20_000;
 

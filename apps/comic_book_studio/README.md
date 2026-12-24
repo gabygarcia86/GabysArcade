@@ -97,7 +97,7 @@ Then open **Settings › AI service**, enter the proxy's address (for example `h
 | Setting | Default |
 | --- | --- |
 | `PORT` | `8787` |
-| `ALLOWED_ORIGINS` | `https://gabygarcia86.github.io` plus common localhost ports. Requests from other sites get no CORS access |
+| `ALLOWED_ORIGINS` | `https://www.gabysarcade.com`, `https://gabysarcade.com` and `https://gabygarcia86.github.io`, plus common localhost ports. Requests from other sites get no CORS access |
 | `AI_MODEL` | `claude-opus-5-5` |
 | `RATE_LIMIT_PER_MIN` | `12` requests per IP per minute |
 
