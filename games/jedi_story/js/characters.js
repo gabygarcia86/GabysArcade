@@ -1282,7 +1282,7 @@
   // Dialogue portraits that use a picture instead of the drawn bust, keyed by speaker id.
   // Paths are from games/jedi_story/index.html. Square pictures fit best.
   const PORTRAITS = {
-    mentor: "../../assets/images/Gale.jpg",
+    mentor: "../../assets/images/Gale.webp",
   };
   const portraitImages = {};
   for (const [who, src] of Object.entries(PORTRAITS)) {
