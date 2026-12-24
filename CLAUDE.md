@@ -12,7 +12,7 @@ A static HTML5 games-and-apps site served by GitHub Pages from `main` (root). Th
 - `data/site-config.js`: Formspree endpoint and Coming Soon PIN hash.
 - `assets/`: the arcade shell's shared CSS/JS (`core.js`, `layout.js`, `arcade.js`, `coming-soon-guard.js`, ...). It's for the site, not for individual games.
 - `games/<folder>/` and `apps/<folder>/`: one self-contained project each, with `index.html`, `icon/`, a `README.md`, and usually `leaderboard.sql`.
-- `tools/check-catalog.mjs`: validates the catalog against the folders.
+- `tools/check-catalog.mjs`: validates the catalog against the folders, and warns when the site reaches 800 MB (GitHub Pages stops at 1 GB).
 
 Typical layout of a game folder (create only the folders the game actually uses):
 

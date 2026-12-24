@@ -53,7 +53,13 @@
       const verb = field.tagName === "SELECT" ? "Please choose" : "Please enter";
       setFieldError(field, missing ? `${verb} ${label}.` : "");
     });
-    const firstInvalid = fields.find((field) => field.hasAttribute("aria-invalid"));
+
+    // The email is optional, but a mistyped one would make a reply impossible.
+    const email = form.elements.email;
+    email.value = email.value.trim();
+    setFieldError(email, email.validity.valid ? "" : "Please check your email address, or leave it empty.");
+
+    const firstInvalid = form.querySelector('[aria-invalid="true"]');
     firstInvalid?.focus();
     return !firstInvalid;
   }
@@ -68,6 +74,8 @@
 
   async function send(form) {
     const data = new FormData(form);
+    // Formspree uses "email" as the reply address, so leave it out when it's empty.
+    if (!data.get("email")) data.delete("email");
     data.set("Form type", SERVICE_LABELS[form.dataset.contactForm]);
     data.set("_subject", `Gaby’s Arcade: ${SERVICE_LABELS[form.dataset.contactForm]} (${data.get("Game")})`);
 
@@ -139,10 +147,11 @@
 
   forms.forEach((form) => {
     form.addEventListener("submit", handleSubmit);
-    // Clears a field's error as soon as the visitor fixes it.
+    // Clears a field's error as soon as the visitor fixes it. An optional field may also be emptied.
     form.addEventListener("input", (event) => {
-      if (event.target.hasAttribute("aria-invalid") && event.target.value.trim()) {
-        setFieldError(event.target, "");
+      const { target } = event;
+      if (target.hasAttribute("aria-invalid") && (target.value.trim() || !target.required)) {
+        setFieldError(target, "");
       }
     });
   });
