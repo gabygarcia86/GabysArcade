@@ -235,14 +235,14 @@ super_mario_shuffle/
 │   ├── boardUI.js             The match screen and all card interactions
 │   ├── uiManager.js           Menus, lobby, collection, settings, modals
 │   ├── howToPlay.js           Interactive tutorial
+│   ├── cardArt.js             Cuts the cards out of the sprite sheet
 │   ├── animationManager.js    Generated background, particles, banners
 │   ├── audioManager.js        Music, sound effects, built-in beeps
 │   └── settings.js            Saved preferences
 ├── data/
 │   ├── cards.json             Every card (from the spreadsheet) with ability specs
 │   └── locations.json         The 9 locations
-├── assets/                    Card artwork the game loads (WebP)
-├── art_source/cards/          Your original card artwork (JPG, unchanged, not published)
+├── assets/sprites/            Card sprite sheet the game loads (WebP + JSON)
 ├── audio/                     Empty: add your own audio (see audio/README.txt)
 ├── icon/                      Your game icons
 ├── supabase/
@@ -264,7 +264,16 @@ super_mario_shuffle/
 
 Decks: **65 Character, 25 Power-Up, 18 Coin** cards and **9 Locations**. Card backs are the `__Front_*` images in each art folder.
 
-The game loads WebP copies from `assets/`. Your original JPGs are in `art_source/cards/`, in the same folders. To add or replace a card, keep the original there, save a WebP copy at 80% quality and the same size (206 × 281) in the matching `assets/` folder, and use its path in the data file.
+All 83 card images are on one sprite sheet: `assets/sprites/shuffle_cards.webp`, with `shuffle_cards.json` listing where each card is. When the game starts, `js/cardArt.js` cuts them out. In the data files, `art` is the card's name on the sheet, which is its original file name without `.jpg`.
+
+The original card artwork and the Art Motion Studio project (`shuffle_cards.artatlas`) are kept in a backup outside this repo. They are also in the Git history, in `art_source/` at commit `1a7967f`.
+
+To add or replace a card:
+
+1. Make the original 206 × 281, with no see-through parts.
+2. Open `shuffle_cards.artatlas` from the backup in Art Motion Studio, and add the image or swap the old one for it.
+3. Export over the two files in `assets/sprites/`, keeping their names. Use WebP at 50% quality with `JSON (hash)` data, and leave rotation and trimming off.
+4. For a new card, add it to the data file with its name on the sheet as `art`, then run `node tools/build-edge.mjs`.
 
 Every spreadsheet card maps to an existing image. Where the printed art differs from the spreadsheet, the game follows the spreadsheet:
 
@@ -280,7 +289,7 @@ Other data notes:
 
 - **Star Power** has quantity **2** (your decision), so Super Star Showdown can happen.
 - **Poison Mushroom** is spelled as on the card art. The spreadsheet's "Posion Mushroom" is kept as `spreadsheetName`.
-- `Location_EndLevelFlag.jpg` (in `art_source/cards/card_locations/`) isn't in the spreadsheet, so it isn't in the location deck.
+- `Location_EndLevelFlag.jpg` (in the artwork backup) isn't in the spreadsheet, so it isn't in the location deck.
 - **Warp Pipe Whirlwind** was removed (your decision): no card in the spreadsheet is a Pipe card.
 
 ## Rules as implemented

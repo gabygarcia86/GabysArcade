@@ -5,6 +5,7 @@ import { SHAPES } from "./geometry.js";
 import { icon } from "./icons.js";
 import { PRESETS } from "./materials.js";
 import { FUN_PARTS, TEMPLATES } from "./templates.js";
+import { thumbImage } from "./thumbs.js";
 import { CHALLENGES, TUTORIALS } from "./tutorials.js";
 
 const TOOL_GROUPS = [
@@ -516,17 +517,18 @@ export class UI {
 
   _dock_shapes() {
     return Object.entries(SHAPES).map(([id, shape]) =>
-      this._thumb(`assets/thumbs/shape-${id}.webp`, shape.label, () => this.app.addShape(id), `shape-${id}`));
+      this._thumb(`shape-${id}`, shape.label, () => this.app.addShape(id)));
   }
 
   _dock_parts() {
     return Object.entries(FUN_PARTS).map(([id, part]) =>
-      this._thumb(`assets/thumbs/part-${id}.webp`, part.label, () => this.app.beginPlacing(id), `part-${id}`));
+      this._thumb(`part-${id}`, part.label, () => this.app.beginPlacing(id)));
   }
 
-  _thumb(src, label, run, id) {
+  // `id` is the button's id and the picture's name on the sprite sheet.
+  _thumb(id, label, run) {
     return h("button", { class: "thumb", type: "button", onclick: run, id, tip: `Add ${label}` },
-      h("img", { src, alt: "", width: 48, height: 48, draggable: false }), h("span", {}, label));
+      thumbImage(id, 48), h("span", {}, label));
   }
 
   _dock_colors() {
@@ -763,14 +765,14 @@ export class UI {
       closeDialog();
       if (await this.guardUnsaved()) run();
     };
-    const card = (id, label, hint, run, src) =>
+    const card = (id, label, hint, run, picture) =>
       h("button", { class: "starter", type: "button", id: `starter-${id}`, onclick: () => pick(run) },
-        src ? h("img", { src, alt: "", width: 112, height: 112, draggable: false }) : h("span", { class: "starter-blank", html: icon("plus", 40) }),
+        picture ? thumbImage(picture, 112) : h("span", { class: "starter-blank", html: icon("plus", 40) }),
         h("strong", {}, label), h("span", {}, hint));
     const body = h("div", {},
       first && h("p", { class: "dialog-lead" }, "Pick something to start with, then push, pull and paint it into anything you like."),
       h("div", { class: "starter-grid" },
-        Object.entries(TEMPLATES).map(([id, t]) => card(id, t.label, t.hint, () => app.loadTemplate(id), `assets/thumbs/template-${id}.webp`)),
+        Object.entries(TEMPLATES).map(([id, t]) => card(id, t.label, t.hint, () => app.loadTemplate(id), `template-${id}`)),
         card("blank", "Blank Canvas", "Build it all yourself", () => app.loadBlank())),
       first && h("div", { class: "starter-links" },
         h("button", { class: "btn ghost", type: "button", onclick: () => { closeDialog(); this.showTutorials(); } }, "Show me how"),

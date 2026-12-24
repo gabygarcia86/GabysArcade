@@ -1,0 +1,87 @@
+{
+	"frames": {
+		"load_icon_0": {
+			"frame": {
+				"x": 4,
+				"y": 4,
+				"w": 200,
+				"h": 200
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 200,
+				"h": 200
+			},
+			"sourceSize": {
+				"w": 200,
+				"h": 200
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"load_icon_1": {
+			"frame": {
+				"x": 212,
+				"y": 4,
+				"w": 200,
+				"h": 200
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 200,
+				"h": 200
+			},
+			"sourceSize": {
+				"w": 200,
+				"h": 200
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"load_icon_2": {
+			"frame": {
+				"x": 420,
+				"y": 4,
+				"w": 200,
+				"h": 200
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 200,
+				"h": 200
+			},
+			"sourceSize": {
+				"w": 200,
+				"h": 200
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		}
+	},
+	"meta": {
+		"app": "Art Motion Studio",
+		"version": "1.0",
+		"image": "postal_loading_icons.webp",
+		"format": "RGBA8888",
+		"size": {
+			"w": 624,
+			"h": 208
+		},
+		"scale": "1"
+	}
+}

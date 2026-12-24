@@ -10,6 +10,7 @@ import { ProjectManager, downloadBlob, safeName } from "./project-manager.js";
 import { StudioScene } from "./scene.js";
 import { Symmetry } from "./symmetry.js";
 import { FUN_PARTS, TEMPLATES } from "./templates.js";
+import { thumbsReady } from "./thumbs.js";
 import { Tutor } from "./tutorials.js";
 import { UI } from "./ui.js";
 
@@ -433,4 +434,4 @@ function start() {
   document.body.classList.add("is-ready");
 }
 
-start();
+thumbsReady.then(start);
