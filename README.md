@@ -19,6 +19,7 @@ It's a static site with no framework and no build step. Edit a file, push, and t
 - [Coming Soon games](#coming-soon-games)
 - [Favorites](#favorites)
 - [Contact forms](#contact-forms)
+- [Visitor stats](#visitor-stats)
 - [Replace the About portrait and biography](#replace-the-about-portrait-and-biography)
 - [Branding, colors and metadata](#branding-colors-and-metadata)
 - [Troubleshooting](#troubleshooting)
@@ -48,6 +49,7 @@ GabysArcade/
 │       ├── arcade.js              Cards, search, filters, sorting, PIN dialog
 │       ├── contact.js             Contact form validation and sending
 │       ├── coming-soon-guard.js   Blocks direct links to Coming Soon games
+│       ├── stats.js               Counts visits with GoatCounter
 │       └── 404.js                 Falling-emoji effect for the 404 page
 ├── tools/
 │   ├── check-catalog.mjs  Finds catalog mistakes and checks the site size before you publish
@@ -83,7 +85,7 @@ Before publishing, run the catalog check (this needs [Node.js](https://nodejs.or
 node tools/check-catalog.mjs
 ```
 
-It reports missing folders, icons, descriptions and Coming Soon guards, flags titles that don't match, and checks that `sitemap.xml` lists every public game and app. Folder names are checked with exact capitals, because GitHub Pages is case-sensitive even though Windows isn't. It also prints the [size of the site](#site-size).
+It reports missing folders, icons, descriptions and Coming Soon guards, flags titles that don't match, and checks that `sitemap.xml` lists every public game and app and that every page counts its visits. Folder names are checked with exact capitals, because GitHub Pages is case-sensitive even though Windows isn't. It also prints the [size of the site](#site-size).
 
 ## Publish to GitHub Pages
 
@@ -136,13 +138,19 @@ GitHub Pages limits a published site to 1 GB. `node tools/check-catalog.mjs` pri
    },
    ```
 
-3. Add the game's page to `sitemap.xml`, so search engines can find it. Skip this for a Coming Soon game:
+3. Add this line to the game's `<head>`, after the `<title>`, so its visits are counted (see [Visitor stats](#visitor-stats)). Apps need it too:
+
+   ```html
+   <script src="../../assets/js/stats.js" defer></script>
+   ```
+
+4. Add the game's page to `sitemap.xml`, so search engines can find it. Skip this for a Coming Soon game:
 
    ```xml
    <url><loc>https://www.gabysarcade.com/games/space_llamas/</loc></url>
    ```
 
-4. Run `node tools/check-catalog.mjs`, preview, and push.
+5. Run `node tools/check-catalog.mjs`, preview, and push.
 
 The game appears with its title, description, thumbnail and categories. To put a game in more than one category, list them all, like `categories: ["Shooter", "Arcade"]`. It shows a label for each one and appears under each filter. A new category name creates its own filter automatically.
 
@@ -301,6 +309,25 @@ The Game list is built from the public games and apps in the catalog, plus "The 
 The success message only appears after the service confirms it received the submission. On any failure, the visitor is told the message was not sent and their text stays in the form. The button is disabled while sending, which prevents duplicates.
 
 To use a different service, change `contactFormEndpoint` and, if that service expects different field names, update `send()` in `assets/js/contact.js`.
+
+## Visitor stats
+
+The site counts visits with [GoatCounter](https://www.goatcounter.com). Sign in at <https://gabysarcade.goatcounter.com> to see them. It doesn't use cookies, and the About page tells visitors about it.
+
+Pages show up by address, such as `/games/turkey_toss/`. Type one of these in the dashboard's filter box to see the rest:
+
+| Filter | What it shows |
+| --- | --- |
+| `coming-soon/` | Coming Soon cards visitors clicked |
+| `favorite/` | Games added to favorites |
+| `1-min/`, `5-min/`, `15-min/` | Games and apps still open and on screen after that long |
+| `error/` | Games and apps that hit a JavaScript error, with the file and line |
+| `404/` | Broken links visitors followed |
+
+- **Leave out your own visits:** open <https://www.gabysarcade.com/#skip-my-visits> once in every browser and on every device you use. Open it again to undo that.
+- **What isn't counted:** local previews, Coming Soon test builds, and visitors whose browser blocks it. Treat the numbers as good estimates.
+- **What's never sent:** anything a visitor types or makes, and the part of an address after `?` or `#`, which can hold sign-in codes.
+- **To change it:** everything is in `assets/js/stats.js`. Keep the privacy text in `about.html` accurate when you do.
 
 ## Replace the About portrait and biography
 

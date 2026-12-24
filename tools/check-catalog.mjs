@@ -10,6 +10,7 @@ import vm from "node:vm";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const COMING_SOON = /^\s*coming\s+soon\b/i;
 const GUARD_SCRIPT = "assets/js/coming-soon-guard.js";
+const STATS_SCRIPT = "assets/js/stats.js";
 const SITE_PAGES = ["games.html", "apps.html", "contact.html", "about.html"];
 // Public, but always left out of sitemap.xml on purpose.
 const NOT_IN_SITEMAP = ["games/touch_the_beat"];
@@ -63,6 +64,10 @@ function checkSection(entries, baseFolder) {
     }
     if (entry.added && !/^\d{4}-\d{2}-\d{2}$/.test(entry.added)) {
       errors.push(`${label}: added must look like YYYY-MM-DD`);
+    }
+
+    if (existsSync(entryPage) && !readFileSync(entryPage, "utf8").includes(STATS_SCRIPT)) {
+      errors.push(`${label}: add <script src="../../${STATS_SCRIPT}" defer></script> after the <title>, or its visits aren't counted`);
     }
 
     let comingSoon = false;
@@ -136,6 +141,9 @@ function checkSiteSize() {
 
 checkSection(catalog.games, "games");
 checkSection(catalog.apps, "apps");
+for (const page of ["index.html", "404.html", ...SITE_PAGES]) {
+  if (!readFileSync(path.join(root, page), "utf8").includes(STATS_SCRIPT)) errors.push(`${page}: missing ${STATS_SCRIPT}`);
+}
 checkSitemap();
 checkSiteSize();
 

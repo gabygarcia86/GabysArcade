@@ -73,6 +73,7 @@ Follow README "Add a new game". In short:
 
 - `games/<folder>/index.html` with a `<title>`, plus a catalog entry in `data/catalog.js` whose `title` matches that `<title>` exactly.
 - New games start as Coming Soon: `<title>Coming Soon - Name</title>` in both places, and `<script src="../../assets/js/coming-soon-guard.js"></script>` right after the `<title>`.
+- Every game and app loads `<script src="../../assets/js/stats.js" defer></script>` in its `<head>`, after the `<title>` (and the guard), so its visits are counted. Never send names, messages or anything a player types or makes to the stats, and keep the privacy text in `about.html` accurate.
 - `categories` is always a list. `added` is a real `YYYY-MM-DD` date or `""`.
 - All paths are relative. A game's link back to the arcade is `../../index.html`.
 - Libraries are plain ES modules. three.js comes from jsDelivr through an import map (`"three": "https://cdn.jsdelivr.net/npm/three/build/three.module.js"`) or from a copy in the game's own folder. Follow the game's existing approach; don't add a new CDN dependency without a reason.

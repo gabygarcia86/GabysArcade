@@ -488,7 +488,7 @@
         body.append(
           h("p", null, h("b", null, "Gaby's Animation Studio"), " lets you make cartoons frame by frame, right in your browser."),
           h("ul", { class: "about-list" },
-            h("li", null, "🔒 No accounts, no ads and no tracking."),
+            h("li", null, "🔒 No accounts and no ads."),
             h("li", null, "💾 Your projects are saved on this device only. Nothing is uploaded."),
             h("li", null, "📤 Export makes a file on your computer. You decide who sees it."),
             h("li", null, "🎨 All stickers, effects and sounds were made just for this app.")),
