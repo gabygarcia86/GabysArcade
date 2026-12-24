@@ -15,6 +15,8 @@ const SKIPPED_FOLDERS = new Set(["blender", "art_source", "supabase", "server", 
 // Skipped everywhere: notes, database scripts, and projects from Blender (.blend), Pixel Craft
 // Studio (.pcs), Art Motion Studio (.ams) and Sprite Stacker Studio (.sss, .sssheet).
 const SKIPPED_TYPES = /\.(md|sql|blend|pcs|ams|sss|sssheet)$/i;
+// Notes saved as text. Other .txt files, such as font and library licenses, are published.
+const README_TEXT = /(^|\/)readme\.txt$/i;
 
 export function isPublished(file) {
   const parts = file.split("/");
@@ -24,7 +26,7 @@ export function isPublished(file) {
   if (parts.some((part) => part.startsWith("."))) return false;
   if (local.length > 1 && SKIPPED_FOLDERS.has(local[0])) return false;
   if (local.length === 1 && local[0] === "package.json") return false;
-  return !SKIPPED_TYPES.test(file);
+  return !SKIPPED_TYPES.test(file) && !README_TEXT.test(file);
 }
 
 function prepareSite(outputFolder) {

@@ -13,7 +13,7 @@ A static HTML5 games-and-apps site served by GitHub Pages from `main`. There's n
 - `assets/`: the arcade shell's shared CSS/JS (`core.js`, `layout.js`, `arcade.js`, `coming-soon-guard.js`, ...). It's for the site, not for individual games.
 - `games/<folder>/` and `apps/<folder>/`: one self-contained project each, with `index.html`, `icon/`, a `README.md`, and usually `leaderboard.sql`.
 - `tools/check-catalog.mjs`: validates the catalog against the folders, checks that `sitemap.xml` lists every public game and app, and warns when the site reaches 800 MB (GitHub Pages stops at 1 GB).
-- `tools/prepare-site.mjs`: decides which files `.github/workflows/publish.yml` puts on the website. **Not published:** `blender/`, `art_source/`, `supabase/`, `server/`, `tests/` and `tools/` at the top of a project, and every `.md`, `.sql` and art project file (`.blend`, `.pcs`, `.ams`, `.sss`, `.sssheet`). A game must never load anything from those places: it would work locally and 404 online.
+- `tools/prepare-site.mjs`: decides which files `.github/workflows/publish.yml` puts on the website. **Not published:** `blender/`, `art_source/`, `supabase/`, `server/`, `tests/` and `tools/` at the top of a project, and every `.md`, `.sql`, `README.txt` and art project file (`.blend`, `.pcs`, `.ams`, `.sss`, `.sssheet`). A game must never load anything from those places: it would work locally and 404 online.
 
 Typical layout of a game folder (create only the folders the game actually uses):
 
