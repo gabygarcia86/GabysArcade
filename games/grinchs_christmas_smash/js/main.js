@@ -218,6 +218,7 @@
     requestAnimationFrame(frame);
   }
 
+  G.setupKeyboardView(".panel");
   resize();
   ui.showSplash();
   requestAnimationFrame(frame);

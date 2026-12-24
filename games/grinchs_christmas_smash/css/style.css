@@ -936,6 +936,7 @@ table.board {
 
 .name-form input {
   flex: 1 1 180px;
+  min-width: 0;
   max-width: 260px;
   min-height: 46px;
   padding: 0 14px;
@@ -1116,8 +1117,8 @@ table.board {
   }
 
   .hud-btn {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
     font-size: 1.25rem;
   }

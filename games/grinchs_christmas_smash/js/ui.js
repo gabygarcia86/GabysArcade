@@ -758,6 +758,7 @@
         input.focus();
         return;
       }
+      input.blur(); // closes the phone's keyboard, so the result is in view
       this.submitting = true;
       if (button) button.disabled = true;
       status.textContent = "Sending...";

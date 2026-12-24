@@ -105,6 +105,7 @@ The whole 1920 x 1080 stage is always in view at the same proportions, so the ph
 | `js/particles.js` | Particles, floating text, shockwaves and falling snow |
 | `js/hud.js` | In-game score, goal bar, combo meter and banners |
 | `js/ui.js` | Menus and screens, the snowball tray |
+| `js/keyboardView.js` | Keeps the name field in view while a phone's keyboard is open |
 | `js/leaderboard.js` | Supabase leaderboard |
 | `js/storage.js` | Saved settings and progress |
 | `js/audio.js` | Synthesized sound effects and music |
