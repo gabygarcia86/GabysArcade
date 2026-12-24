@@ -697,6 +697,10 @@ table.board {
   white-space: nowrap;
 }
 
+.online-board td.name {
+  max-width: 150px;
+}
+
 .board td.num {
   font-family: var(--head);
   text-align: right;
@@ -1084,7 +1088,7 @@ table.board {
 .rotate-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--safe-b) + 90px);
+  bottom: calc(var(--safe-b) + 20px + var(--tray-h, 70px)); /* just above the snowball tray (see placeHint in ui.js) */
   transform: translateX(-50%);
   z-index: 6;
   padding: 8px 16px;
@@ -1128,8 +1132,9 @@ table.board {
     height: 17px;
   }
 
+  /* On narrow screens it goes below the score and goal rows (see hud.js). */
   .finish {
-    top: calc(var(--safe-t) + 62px);
+    top: max(calc(var(--safe-t) + 62px), calc(var(--hud-below, 0px) + 10px));
   }
 }
 
@@ -1176,39 +1181,34 @@ table.board {
   }
 
   .ammo {
-    padding: 5px 8px;
+    padding: 3px 8px;
   }
 
-  .slot {
-    width: 38px;
-    height: 38px;
-  }
-
+  /* The balls themselves show how many are left, and the tray must not hide the targets. */
   .ammo-count {
-    font-size: 1.5rem;
+    display: none;
   }
 
   .ammo-name {
     display: none;
   }
 
+  .ammo-slots {
+    gap: 2px;
+  }
+
   .slot {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .slot.sel {
+    transform: none;
   }
 
   .slot img {
-    width: 26px;
-    height: 26px;
-  }
-
-  .ammo-count img {
-    width: 22px;
-    height: 22px;
-  }
-
-  .ammo-count {
-    font-size: 1.25rem;
+    width: 32px;
+    height: 32px;
   }
 
   .ammo {
@@ -1249,6 +1249,34 @@ table.board {
 }
 
 @media (max-width: 560px) and (orientation: portrait) {
+  .ammo {
+    max-width: calc(100vw - 20px);
+    gap: 6px;
+  }
+
+  .ammo-count,
+  .ammo-name {
+    display: none;
+  }
+
+  .ammo-slots {
+    gap: 3px;
+  }
+
+  .rotate-hint {
+    font-size: 0.8rem;
+  }
+
+  /* The online top 10 keeps place, name, score and level; the rest doesn't fit. */
+  .online-board th:nth-child(n + 5),
+  .online-board td:nth-child(n + 5) {
+    display: none;
+  }
+
+  .online-board td.name {
+    max-width: 27vw;
+  }
+
   .screen.title > .title-wrap {
     margin: auto auto 12px;
   }

@@ -69,7 +69,10 @@
         this.fsBtn.blur();
       });
       for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, () => this.updateHudButtons());
-      window.addEventListener("resize", () => this.updateHudButtons()); // the buttons shrink on small screens
+      window.addEventListener("resize", () => {
+        this.updateHudButtons(); // the buttons shrink on small screens
+        this.placeHint();
+      });
       this.finishBtn.addEventListener("click", () => {
         this.audio.play("click");
         this.game.requestFinish();
@@ -214,6 +217,12 @@
         <div class="ammo-slots">${slots}</div>
         ${cur && g.shot === "ready" ? `<div class="ammo-name">${esc(G.SNOWBALLS[cur].name)}</div>` : ""}`;
       this.finishBtn.hidden = !(g.goalReached && !g.levelEnding && g.state === "play");
+      this.placeHint();
+    }
+
+    // The "turn your device" message sits just above the tray, which grows with the snowballs.
+    placeHint() {
+      document.documentElement.style.setProperty("--tray-h", `${this.ammoBox.offsetHeight}px`);
     }
 
     // ---------------------------------------------------------------- Splash and title
@@ -820,7 +829,7 @@
             </tr>`;
           })
           .join("");
-        box.innerHTML = `<table class="board">
+        box.innerHTML = `<table class="board online-board">
           <thead><tr><th>#</th><th>Name</th><th>Score</th><th>Level</th><th>Smashed</th><th>Combo</th></tr></thead>
           <tbody>${body}</tbody>
         </table>

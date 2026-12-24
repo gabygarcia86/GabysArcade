@@ -1,7 +1,8 @@
 /*
  * The in-game heads-up display, drawn on the canvas in screen space: level and score
  * (top left), the goal bar with star markers and destruction % (top centre), lives (top
- * right, beside the pause button), the combo meter and big pop-up banners.
+ * right, beside the pause button), the combo meter and big pop-up banners. On a phone held
+ * upright, the score and the goal bar get a row each below the buttons.
  * The snowball tray and the Finish button are HTML (see ui.js) so they're easy to tap.
  */
 (function (G) {
@@ -50,16 +51,42 @@
       const safeL = game.safe.l * dpr;
       const safeT = game.safe.t * dpr;
       const safeR = game.safe.r * dpr;
+      let below = 0; // where those rows end
       if (game.state !== "menu" && game.state !== "over") {
-        this.drawScore(ctx, game, u, 12 * dpr + safeL, 10 * dpr + safeT);
-        this.drawGoal(ctx, game, u, W / 2, 10 * dpr + safeT);
+        const left = 12 * dpr + safeL;
+        const top = 10 * dpr + safeT;
         // Lives sit just left of the pause / sound / full screen buttons.
-        const right = (20 + (game.hudRightW || 50)) * dpr;
-        if (game.mode === "campaign" && game.run) this.drawLives(ctx, game, u, W - right - safeR, 33 * dpr + safeT);
-        this.drawCombo(ctx, game, u, W / 2, 104 * u + safeT);
+        const right = (20 + (game.hudRightW || 50)) * dpr + safeR;
+        // The space for the goal bar between the score and the lives.
+        const from = left + 230 * u;
+        const to = W - right - 94 * u;
+        const goalW = Math.min(340 * u, to - from);
+        if (H > W && goalW < 340 * u) {
+          const w = W - left - 12 * dpr - safeR;
+          const v = Math.min(w / 340, 1.1 * dpr);
+          const row = top + 52 * dpr;
+          this.drawScoreRow(ctx, game, v, left, row, w);
+          this.drawGoal(ctx, game, v, left + w / 2, row + 48 * v, w);
+          below = row + 118 * v;
+          this.drawCombo(ctx, game, v * 0.7, left + 68 * v, below + 26 * v); // left of the Finish button
+        } else {
+          this.drawScore(ctx, game, u, left, top);
+          // In the middle of the screen, or as near to it as fits.
+          this.drawGoal(ctx, game, u, G.clamp(W / 2, from + goalW / 2, to - goalW / 2), top, goalW);
+          this.drawCombo(ctx, game, u, W / 2, 104 * u + safeT);
+        }
+        if (game.mode === "campaign" && game.run) this.drawLives(ctx, game, u, W - right, 33 * dpr + safeT);
+        this.setBelow(Math.ceil(below / dpr));
       }
-      this.drawBanners(ctx, u, W, H);
+      this.drawBanners(ctx, u, W, Math.max(H * 0.3, below && below + 75 * dpr));
       ctx.restore();
+    }
+
+    // The Finish button is HTML, so the style sheet needs to know where the rows end.
+    setBelow(px) {
+      if (px === this.below) return;
+      this.below = px;
+      document.documentElement.style.setProperty("--hud-below", `${px}px`);
     }
 
     panel(ctx, x, y, w, h, r) {
@@ -102,8 +129,30 @@
       }
     }
 
-    drawGoal(ctx, game, u, cx, y) {
-      const w = 340 * u;
+    // The level and score in one low row, for narrow screens.
+    drawScoreRow(ctx, game, u, x, y, w) {
+      const h = 42 * u;
+      this.panel(ctx, x, y, w, h, 14 * u);
+      const run = game.mode === "campaign" && game.run && game.run.score > 0 ? `RUN ${G.fmt(game.run.score)}` : "";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${22 * u * (1 + this.bump * 0.08)}px ${FONT}`;
+      ctx.fillText(G.fmt(this.scoreShown), x + w - 14 * u, y + (run ? 16 : 22) * u);
+      if (run) {
+        ctx.font = `700 ${10 * u}px ${FONT}`;
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        ctx.fillText(run, x + w - 14 * u, y + 33 * u);
+      }
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffd23f";
+      ctx.font = `800 ${13 * u}px ${FONT}`;
+      ctx.fillText(`LEVEL ${game.levelIndex + 1}${game.mode === "practice" ? " · PRACTICE" : ""}`, x + 14 * u, y + 14 * u);
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.font = `700 ${11 * u}px ${FONT}`;
+      ctx.fillText(game.level ? game.level.name.toUpperCase() : "", x + 14 * u, y + 30 * u, w - 130 * u);
+    }
+
+    drawGoal(ctx, game, u, cx, y, w = 340 * u) {
       const h = 70 * u;
       const x = cx - w / 2;
       this.panel(ctx, x, y, w, h, 14 * u);
@@ -213,14 +262,14 @@
       ctx.restore();
     }
 
-    drawBanners(ctx, u, W, H) {
+    drawBanners(ctx, u, W, y) {
       this.banners.forEach((b, i) => {
         const k = b.t / b.dur;
         const pop = G.easeOutElastic(Math.min(1, b.t * 2.2));
         const a = Math.min(1, (b.dur - b.t) * 3);
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.translate(W / 2, H * 0.3 + i * 100 * u - k * 14 * u);
+        ctx.translate(W / 2, y + i * 100 * u - k * 14 * u);
         ctx.scale(pop, pop);
         ctx.rotate(Math.sin(b.t * 6) * 0.02);
         ctx.textAlign = "center";
