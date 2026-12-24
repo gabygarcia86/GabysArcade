@@ -6,7 +6,7 @@ export const GAMES = [
   { folder: "droid_factory", title: "Droid Factory", soon: true },
   { folder: "galactic_squadron", title: "Galactic Squadron", soon: false },
   { folder: "galactic_squadron_racer", title: "Galactic Squadron Racer", soon: false },
-  { folder: "grinchs_christmas_smash", title: "Grinch's Christmas Smash!", soon: true },
+  { folder: "grinchs_christmas_smash", title: "Grinch's Christmas Smash!", soon: false },
   { folder: "jedi_story", title: "Jedi Story", soon: false },
   { folder: "jet_ski_paradise", title: "Jet Ski Paradise", soon: true },
   { folder: "latke_toss", title: "Latke Toss", soon: false },

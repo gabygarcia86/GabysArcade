@@ -12,7 +12,7 @@ From the repository root:
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/> and enter through the Coming Soon card. Opening the game's URL directly sends you back to the arcade until you've entered the PIN. To publish the game, remove `Coming Soon - ` from the `<title>` in `index.html` and from its entry in `data/catalog.js`.
+Open <http://localhost:8000/games/grinchs_christmas_smash/>, or start from the arcade at <http://localhost:8000/>.
 
 ## Set up the leaderboard
 
