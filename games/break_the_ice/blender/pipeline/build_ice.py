@@ -441,7 +441,7 @@ def build_ice():
     clear_scene(sc)  # noqa: F821
     purge_orphans()  # noqa: F821
     col = collection(sc, "BI_Ice")  # noqa: F821
-    frost = frost_texture(os.path.join(GAME, "assets", "textures", "ice_frost.png"))  # noqa: F821
+    frost = frost_texture(os.path.join(GAME, "blender", "textures", "ice_frost.png"))  # noqa: F821
     spec = {
         "BI_Ice": dict(color="#8fd8f7", rough=0.12, base_img=frost),
         "BI_IceCracked": dict(color="#bfe8fa", rough=0.3, base_img=frost),

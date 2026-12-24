@@ -837,7 +837,7 @@ def build_penguin():
     clear_scene(sc)  # noqa: F821
     col = collection(sc, "PG_Penguin")  # noqa: F821
 
-    tex_dir = os.path.join(GAME, "assets", "textures")  # noqa: F821
+    tex_dir = os.path.join(GAME, "blender", "textures")  # noqa: F821
     feather = feather_normal_map(os.path.join(tex_dir, "penguin_feathers_normal.png"))
     body_tex = body_color_map(os.path.join(tex_dir, "penguin_body_color.png"))
 

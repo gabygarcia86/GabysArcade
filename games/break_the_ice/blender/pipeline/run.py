@@ -20,7 +20,8 @@ Outputs
   assets/models/environment.glb   icebergs, floes, cliffs, igloo camp
   assets/models/extras.glb        score power-ups and hazards (leaping fish, wave, iceberg)
   assets/ui/logo.webp             the 3D title logo, rendered with Cycles (a GPU helps)
-  assets/textures/*.png           procedural textures (also packed into the GLBs)
+  blender/textures/*.png          procedural textures (packed into the GLBs, so the game
+                                  never loads these files)
   blender/break_the_ice.blend     editable source, one scene per asset group
 
 Work happens in scenes called BTI_*; nothing in other scenes is touched.
