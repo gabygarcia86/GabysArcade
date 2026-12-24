@@ -132,7 +132,7 @@ The editable source is `blender/break_the_ice.blend`, which has one scene per fi
 blender -b blender/break_the_ice.blend --python blender/pipeline/run.py
 ```
 
-Add `-- penguin`, `-- ice`, `-- environment`, `-- extras` or `-- logo` at the end to rebuild only one. Opening the .blend first keeps the scenes you don't rebuild. The scripts overwrite the files in `assets/models/`, `blender/exports/` and `blender/break_the_ice.blend`, so commit or copy any hand edits first. In Blender itself, open `run.py` in the Scripting tab and choose **Run Script**.
+Add `-- penguin`, `-- ice`, `-- environment`, `-- extras` or `-- logo` at the end to rebuild only one. Opening the .blend first keeps the scenes you don't rebuild. The scripts overwrite the files in `assets/models/`, `blender/exports/`, `blender/textures/` and `blender/break_the_ice.blend`, so commit or copy any hand edits first. In Blender itself, open `run.py` in the Scripting tab and choose **Run Script**.
 
 The game loads the penguin from `penguin_v2.glb`, a compressed copy of `blender/exports/penguin.glb` with the same triangles and look. **After rebuilding the penguin, compress it again**, or the game keeps showing the old one:
 
@@ -143,7 +143,7 @@ node blender/pipeline/compress_penguin.mjs blender/exports/penguin.glb assets/mo
 
 The script explains why the ready-made `gltf-transform meshopt` command damages some outfits.
 
-The penguin outfits are built by `build_skins.py` (the first set) and `build_skins_more.py` (Viking to Grim Reaper), which run as part of the penguin build. Clothes that hug the body (coats, robes, armour, bandages) bend with Pebble the way the body does; held things (the spoon, staff, shield, guitar) follow the flippers, and shoes follow the feet. Each penguin that changes Pebble's whole body has its own texture, generated in the script and saved in `assets/textures/`.
+The penguin outfits are built by `build_skins.py` (the first set) and `build_skins_more.py` (Viking to Grim Reaper), which run as part of the penguin build. Clothes that hug the body (coats, robes, armour, bandages) bend with Pebble the way the body does; held things (the spoon, staff, shield, guitar) follow the flippers, and shoes follow the feet. Each penguin that changes Pebble's whole body has its own texture, generated in the script and saved in `blender/textures/`. The models already contain them, so the game never loads those files.
 
 The title logo is also built in Blender (`build_logo.py`, scene BTI_Logo). It's 3D text in Oxanium ExtraBold, the game's display font (a static copy is in `blender/fonts`). BREAK has snow drifts on top; ICE has real cracks cut through it, shifted chunks and flying shards. Cycles renders it to `assets/ui/logo.webp`, trimmed to the logo; a GPU makes that take under a minute.
 
@@ -168,8 +168,9 @@ js/render/               Renderer, camera, water, effects, scenery, menu thumbna
 js/audio/                Generated sound and music; audio-config.js for your own files
 js/ui/                   ui.js (screens and HUD), leaderboard.js (Supabase),
                          snapshot.js (Share Score screenshot)
-assets/                  Models, textures, the logo (ui/) and the audio folder
-blender/                 .blend source and the build scripts
+assets/                  Models, the logo (ui/) and the audio folder
+blender/                 .blend source, build scripts, textures and full-size exports
+                         (not published)
 leaderboard.sql          Supabase table and access rules
 ```
 
