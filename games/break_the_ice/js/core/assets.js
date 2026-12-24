@@ -1,15 +1,16 @@
 /*
  * Loads the three Blender-made GLB files and prepares their materials.
- *   penguin.glb      Pebble: skinned mesh, rig, 11 clips, skin accessories
+ *   penguin_v2.glb   Pebble: skinned mesh, rig, 11 clips, skin accessories (compressed)
  *   ice.glb          Ice_<Type> blocks, Shard_0..4, Crack_1..3, IceHammer
  *   environment.glb  icebergs, floes, glacier wall, igloo camp
  *   extras.glb       score power-ups (PU_*) and hazards (HZ_*)
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const FILES = {
-  penguin: "assets/models/penguin.glb",
+  penguin: "assets/models/penguin_v2.glb",
   ice: "assets/models/ice.glb",
   environment: "assets/models/environment.glb",
   extras: "assets/models/extras.glb",
@@ -17,6 +18,7 @@ const FILES = {
 
 export async function loadAssets(onProgress) {
   const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder); // the penguin is compressed
   const progress = { penguin: 0, ice: 0, environment: 0, extras: 0 };
   const report = () => {
     const vals = Object.values(progress);
