@@ -79,7 +79,7 @@ registerScreen("credits", () => {
       el("h4", { text: "Game design, code and 3D models" }),
       el("p", { text: "Made for Gaby's Arcade. Every unit, board, battlefield and prop is an original model built in Blender for this game." }),
       el("h4", { text: "Music and sound" }),
-      el("p", { text: "Procedural medieval score and sound effects synthesized live with the Web Audio API. Add your own music: see audio/README.md." }),
+      el("p", { text: "Procedural medieval score and sound effects synthesized live with the Web Audio API." }),
       el("h4", { text: "Technology" }),
       el("p", {}, "3D rendering by ", el("a", { href: "https://threejs.org", target: "_blank", rel: "noopener", style: { color: "var(--gold-hi)" }, text: "three.js" }),
         ". Online play, accounts and leaderboards by ", el("a", { href: "https://supabase.com", target: "_blank", rel: "noopener", style: { color: "var(--gold-hi)" }, text: "Supabase" }), "."),

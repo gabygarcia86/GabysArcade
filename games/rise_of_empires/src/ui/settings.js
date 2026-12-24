@@ -59,7 +59,7 @@ export function settingsPanel({ inBattle = false } = {}) {
     el("h4", { style: { marginTop: "14px" }, text: "Sound" }),
     row("Mute all", "", toggle("muted")),
     row("Master volume", "", slider("master", 0, 1, 0.05)),
-    row("Music", "Add your own music: see audio/README.md", slider("music", 0, 1, 0.05)),
+    row("Music", "", slider("music", 0, 1, 0.05)),
     row("Sound effects", "", slider("sfx", 0, 1, 0.05, undefined, () => audio.play("click"))),
     el("h4", { style: { marginTop: "14px" }, text: "Controls" }),
     row("Camera sensitivity", "Rotate, zoom and pan speed", slider("camSensitivity", 0.4, 2, 0.1, (v) => `${v.toFixed(1)}×`, () => app.board && app.board.applySensitivity())),

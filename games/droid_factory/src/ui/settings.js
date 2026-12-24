@@ -47,7 +47,7 @@ export function createSettings(app) {
       el("h2", { text: "SETTINGS" }),
       el("h4", { text: "AUDIO" }),
       slider("master", "Master volume", "Everything"),
-      slider("music", "Music", "Menu and battle music (add your own tracks in the audio folder)"),
+      slider("music", "Music", "Menu and battle music"),
       slider("sfx", "Sound effects", "Weapons, explosions and interface"),
       toggle("muted", "Mute all", "Silence the game", () => app.updateTopbar()),
       el("h4", { text: "GRAPHICS" }),

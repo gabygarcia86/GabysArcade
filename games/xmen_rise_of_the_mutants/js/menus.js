@@ -788,7 +788,7 @@
       const check = (key, label, val) => `<label class="setting check"><span>${label}</span><input type="checkbox" data-setting="${key}" ${val ? "checked" : ""}></label>`;
       let body = "";
       if (tab === "audio") {
-        body = range("master", "Master volume", s.master) + range("music", "Music volume", s.music) + range("sfx", "Sound effects volume", s.sfx) + `<p class="muted small">Custom music and sound effects can be added in the audio folder. See audio/README.txt.</p>`;
+        body = range("master", "Master volume", s.master) + range("music", "Music volume", s.music) + range("sfx", "Sound effects volume", s.sfx);
       } else if (tab === "video") {
         body = `<label class="setting"><span>Full screen</span><button class="btn small" data-act="fullscreen">${document.fullscreenElement ? "Exit full screen" : "Enter full screen"}</button></label>
           <label class="setting"><span>Graphics quality</span><select data-setting="quality">${["high", "medium", "low"].map((q) => `<option value="${q}" ${s.quality === q ? "selected" : ""}>${q[0].toUpperCase() + q.slice(1)}</option>`).join("")}</select></label>
