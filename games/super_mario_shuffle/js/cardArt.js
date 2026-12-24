@@ -18,10 +18,11 @@ function cutCard(sheet, { frame }) {
   const canvas = document.createElement("canvas");
   canvas.width = frame.w;
   canvas.height = frame.h;
-  canvas.getContext("2d").drawImage(sheet, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("a card couldn't be cut out"))));
-  });
+  canvas.getContext("2d", { willReadFrequently: true }).drawImage(sheet, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
+  // Not toBlob: browsers put that off while the page is busy, which made loading 2 seconds longer.
+  // JPEG is the fastest to make, and no card has see-through parts.
+  const jpeg = atob(canvas.toDataURL("image/jpeg", 0.95).split(",")[1]);
+  return URL.createObjectURL(new Blob([Uint8Array.from(jpeg, (char) => char.charCodeAt(0))], { type: "image/jpeg" }));
 }
 
 /**
@@ -45,7 +46,7 @@ export async function loadCardArt(db, onProgress) {
   await Promise.all(
     [...names].map(async (name) => {
       if (!data.frames[name]) throw new Error(`"${name}" isn't on the card sheet`);
-      urls[name] = await cutCard(sheet, data.frames[name]);
+      urls[name] = cutCard(sheet, data.frames[name]);
       pictures.push(await loadPicture(urls[name]));
       onProgress(++done / names.size);
     }),

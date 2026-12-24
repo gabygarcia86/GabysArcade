@@ -14,17 +14,24 @@ const sheet = (async () => {
 sheet.catch((error) => console.warn("The shape pictures didn't load.", error));
 
 // Empty edges were trimmed off in the sheet, so each picture is put back in its full size.
-async function cut(name) {
-  const { picture, frames } = await sheet;
+function cut(name, { picture, frames }) {
   const { frame, spriteSourceSize: place, sourceSize } = frames[name];
   const canvas = document.createElement("canvas");
   canvas.width = sourceSize.w;
   canvas.height = sourceSize.h;
   canvas.getContext("2d").drawImage(picture, frame.x, frame.y, frame.w, frame.h, place.x, place.y, frame.w, frame.h);
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve));
-  if (!urls.has(name)) urls.set(name, URL.createObjectURL(blob));
-  return urls.get(name);
+  // Not toBlob: browsers put that off while the page is busy, and the pictures would show late.
+  urls.set(name, canvas.toDataURL());
 }
+
+/**
+ * Settles once every picture is ready, or after a second on a slow connection. Starting the 3D view
+ * keeps the browser busy, so pictures that aren't ready before it show up late.
+ */
+export const thumbsReady = Promise.race([
+  sheet.then((loaded) => Object.keys(loaded.frames).forEach((name) => cut(name, loaded))).catch(() => {}),
+  new Promise((resolve) => setTimeout(resolve, 1000)),
+]);
 
 /** An <img> for one picture on the sheet. It fills in by itself once the sheet has loaded. */
 export function thumbImage(name, size) {
@@ -32,6 +39,11 @@ export function thumbImage(name, size) {
   img.alt = "";
   img.draggable = false;
   if (urls.has(name)) img.src = urls.get(name);
-  else cut(name).then((url) => { img.src = url; }, () => {}); // The label still says what it is.
+  else {
+    sheet.then((loaded) => {
+      if (!urls.has(name)) cut(name, loaded);
+      img.src = urls.get(name);
+    }).catch(() => {}); // The label still says what it is.
+  }
   return img;
 }
