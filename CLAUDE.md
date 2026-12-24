@@ -389,7 +389,7 @@ Build 3D models and worlds with the techniques below. Use each one wherever the 
 | 8 | **Soft shadows (PCSS)** | Shadows that are sharp at the contact point and softer farther away, such as a railing shading a deck | Medium: a small, plain soft shadow map. Low: blob or baked shadows |
 | 9 | **Ambient occlusion** | Subtle darkening where things meet | Baked into the models only |
 | 10 | **Planar reflection** | Still water, polished floors and mirrors that reflect the real scene | Environment map |
-| 11 | **Flow map** | Ripples and foam that follow the current around rocks and banks | Keep it, with fewer texture layers |
+| 11 | **Flow map** | Ripples and foam that follow the current around rocks and banks |   Keep it, with fewer texture layers |
 | 12 | **Particle systems** | Mist and spray under waterfalls, dust, sparks, embers, falling leaves | Fewer, larger particles |
 | 13 | **Volumetric lighting** | Light catching haze: sun shafts, lamp cones, fog | Medium: simple see-through light cones. Low: fog only |
 | 14 | **Bloom** | Lanterns, neon, fire and magic that really glow | Off. Use glow sprites |
