@@ -1,0 +1,2007 @@
+{
+	"frames": {
+		"__Front_Character_Card": {
+			"frame": {
+				"x": 4,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Blooper": {
+			"frame": {
+				"x": 4,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_BlueShell": {
+			"frame": {
+				"x": 4,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Bombomb": {
+			"frame": {
+				"x": 4,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Boo": {
+			"frame": {
+				"x": 4,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_BoomerBill": {
+			"frame": {
+				"x": 4,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Bowser": {
+			"frame": {
+				"x": 4,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_BowserJr": {
+			"frame": {
+				"x": 4,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_BrickBlock": {
+			"frame": {
+				"x": 218,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_ChainChomp": {
+			"frame": {
+				"x": 432,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_CheepCheep": {
+			"frame": {
+				"x": 646,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Daisy": {
+			"frame": {
+				"x": 860,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_DryBones": {
+			"frame": {
+				"x": 1074,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_DryBonesShell": {
+			"frame": {
+				"x": 1288,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Goomba": {
+			"frame": {
+				"x": 1502,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_GoombaX5": {
+			"frame": {
+				"x": 1716,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_GreenShell": {
+			"frame": {
+				"x": 1930,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Hammer": {
+			"frame": {
+				"x": 2144,
+				"y": 4,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_HammerBro": {
+			"frame": {
+				"x": 218,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_KingBombomb": {
+			"frame": {
+				"x": 218,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_KingBoo": {
+			"frame": {
+				"x": 218,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_KoopaTroopa": {
+			"frame": {
+				"x": 218,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Lakitu": {
+			"frame": {
+				"x": 218,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Luigi": {
+			"frame": {
+				"x": 218,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Magikoopa": {
+			"frame": {
+				"x": 218,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Mario": {
+			"frame": {
+				"x": 432,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_MechaKoopa": {
+			"frame": {
+				"x": 646,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_MontyMole": {
+			"frame": {
+				"x": 860,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Nabbit": {
+			"frame": {
+				"x": 1074,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_ParaGoomba": {
+			"frame": {
+				"x": 1288,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_ParaKoopaTroopa": {
+			"frame": {
+				"x": 1502,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_PiranhaPlant": {
+			"frame": {
+				"x": 1716,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Pokey": {
+			"frame": {
+				"x": 1930,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_PrincessPeach": {
+			"frame": {
+				"x": 2144,
+				"y": 293,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_QuestionBlock": {
+			"frame": {
+				"x": 432,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Rosalina": {
+			"frame": {
+				"x": 432,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_ShyGuy": {
+			"frame": {
+				"x": 432,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Spikey": {
+			"frame": {
+				"x": 432,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_SpikeyShell": {
+			"frame": {
+				"x": 432,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Thwomp": {
+			"frame": {
+				"x": 432,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Toad": {
+			"frame": {
+				"x": 646,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Toadette": {
+			"frame": {
+				"x": 646,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Waluigi": {
+			"frame": {
+				"x": 646,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Wario": {
+			"frame": {
+				"x": 646,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Wiggler": {
+			"frame": {
+				"x": 646,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Char_Yoshi": {
+			"frame": {
+				"x": 646,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"__Front_PowerUp Card": {
+			"frame": {
+				"x": 860,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_1Up": {
+			"frame": {
+				"x": 1074,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_BeeMushroom": {
+			"frame": {
+				"x": 1288,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_BlueMushroom": {
+			"frame": {
+				"x": 1502,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_CatSuit": {
+			"frame": {
+				"x": 1716,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_DoubleCherry": {
+			"frame": {
+				"x": 1930,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_Feather": {
+			"frame": {
+				"x": 2144,
+				"y": 582,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_FireFlower": {
+			"frame": {
+				"x": 860,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_FrogSuit": {
+			"frame": {
+				"x": 860,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_GoldFlower": {
+			"frame": {
+				"x": 860,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_GoombaShoe": {
+			"frame": {
+				"x": 860,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_IceFlower": {
+			"frame": {
+				"x": 860,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_LuigiCap": {
+			"frame": {
+				"x": 1074,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_MarioCap": {
+			"frame": {
+				"x": 1288,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_MegaMushroom": {
+			"frame": {
+				"x": 1502,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_PenguinSuit": {
+			"frame": {
+				"x": 1716,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_PoisonMushroom": {
+			"frame": {
+				"x": 1930,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_PropellerMushroom": {
+			"frame": {
+				"x": 2144,
+				"y": 871,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_RedMushroom": {
+			"frame": {
+				"x": 1074,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_StarPower": {
+			"frame": {
+				"x": 1074,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"PowerUp_TanookieLeaf": {
+			"frame": {
+				"x": 1074,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"__Front_Coin_Card": {
+			"frame": {
+				"x": 1074,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Coin_CoinX1": {
+			"frame": {
+				"x": 1288,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Coin_CoinX2": {
+			"frame": {
+				"x": 1502,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Coin_CoinX3": {
+			"frame": {
+				"x": 1716,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Coin_CoinX4": {
+			"frame": {
+				"x": 1930,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Coin_CoinX5": {
+			"frame": {
+				"x": 2144,
+				"y": 1160,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_Airship": {
+			"frame": {
+				"x": 1288,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_BowsersCastle": {
+			"frame": {
+				"x": 1288,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_LuigisMansion": {
+			"frame": {
+				"x": 1288,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_MushroomKingdom": {
+			"frame": {
+				"x": 1502,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_RainbowRoad": {
+			"frame": {
+				"x": 1502,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_StarRoad": {
+			"frame": {
+				"x": 1502,
+				"y": 2027,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_ToadHouse": {
+			"frame": {
+				"x": 1716,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_WarpZone": {
+			"frame": {
+				"x": 1930,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"Location_YoshisIsland": {
+			"frame": {
+				"x": 2144,
+				"y": 1449,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"__Front_Location_Card": {
+			"frame": {
+				"x": 1716,
+				"y": 1738,
+				"w": 206,
+				"h": 281
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 206,
+				"h": 281
+			},
+			"sourceSize": {
+				"w": 206,
+				"h": 281
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		}
+	},
+	"meta": {
+		"app": "Art Motion Studio",
+		"version": "1.0",
+		"image": "shuffle_cards.webp",
+		"format": "RGBA8888",
+		"size": {
+			"w": 2354,
+			"h": 2312
+		},
+		"scale": "1"
+	}
+}

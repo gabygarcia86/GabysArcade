@@ -1,11 +1,12 @@
 /*
  * Super Mario Shuffle: boot.
  *   1. Load the card data and build the rules engine.
- *   2. Start the generated background and preload every card image.
+ *   2. Start the generated background and cut the card artwork out of its sprite sheet.
  *   3. Wait for the first tap: it unlocks audio and enters full screen (browsers only
  *      allow both after the player interacts), then opens the main menu.
  */
 import { buildCardDb } from "./cardManager.js";
+import { loadCardArt } from "./cardArt.js";
 import { createRules } from "./gameRules.js";
 import { Background, FX } from "./animationManager.js";
 import { AudioManager } from "./audioManager.js";
@@ -17,25 +18,6 @@ async function loadJson(path) {
   const res = await fetch(path, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return res.json();
-}
-
-function preload(urls, onProgress) {
-  let done = 0;
-  return Promise.all(
-    urls.map(
-      (u) =>
-        new Promise((resolve) => {
-          const img = new Image();
-          img.decoding = "async";
-          img.onload = img.onerror = () => {
-            done++;
-            onProgress(done / urls.length);
-            resolve();
-          };
-          img.src = encodeURI(u);
-        }),
-    ),
-  );
 }
 
 function fatal(message) {
@@ -69,15 +51,24 @@ async function boot() {
   ui.board = board;
   ui.init();
 
-  const urls = [...db.cardList.map((c) => c.art), ...db.locationList.map((l) => l.art), ...Object.values(db.backs), db.locationBack];
   let loaded = false;
   const fill = document.getElementById("loader-fill");
   const text = document.getElementById("loader-text");
-  const loading = preload(urls, (p) => {
+  const loading = loadCardArt(db, (p) => {
     fill.style.width = Math.round(p * 100) + "%";
     fill.parentElement.setAttribute("aria-valuenow", String(Math.round(p * 100)));
     text.textContent = p < 1 ? `Shuffling the deck… ${Math.round(p * 100)}%` : "Ready!";
-  }).then(() => (loaded = true));
+  }).then(
+    () => {
+      ui.drawCardArt();
+      loaded = true;
+    },
+    (err) => {
+      console.error(err);
+      fatal("The card artwork couldn't be loaded. Check your connection and reload the page.");
+      return new Promise(() => {}); // Stays on this message instead of opening the menu.
+    },
+  );
 
   const splash = document.getElementById("screen-splash");
   let started = false;

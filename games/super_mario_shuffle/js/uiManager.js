@@ -55,9 +55,6 @@ export class UIManager {
 
     this.initDifficulty();
     this.initMultiplayer();
-    this.initSplashCards();
-    this.initMenuCards();
-    renderHowTo($("#howto"), this.db, { audio: this.audio });
     $("#howto").addEventListener("howto-done", () => this.show(this.returnTo || "menu"));
     this.initCollection();
     this.renderSettings();
@@ -67,6 +64,14 @@ export class UIManager {
         if (m) m.remove();
       }
     });
+  }
+
+  /** Fills in everything that shows card artwork. Runs once the artwork has loaded. */
+  drawCardArt() {
+    this.initSplashCards();
+    this.initMenuCards();
+    renderHowTo($("#howto"), this.db, { audio: this.audio });
+    this.renderCollection("all");
   }
 
   buildLogo(el) {
@@ -727,7 +732,6 @@ export class UIManager {
       const def = this.db.cards[b.dataset.card] || this.db.locations[b.dataset.card];
       if (def) this.openCardModal(def);
     };
-    this.renderCollection("all");
   }
 
   renderCollection(tab) {

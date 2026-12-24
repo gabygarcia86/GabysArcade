@@ -74,139 +74,146 @@ const ctx = canvas.getContext("2d", { alpha: false });
 const portraitOverlay = document.getElementById("portraitOverlay");
 const gameShell = document.getElementById("game-shell");
 
+// Each sheet is a .webp picture and a .json file that lists its sprites. They're made in
+// Art Motion Studio (see the README). The loading icons come first, so they show right away.
+const LOADING_SHEET = "assets/sprites/postal_loading_icons";
+const SPRITE_SHEET = "assets/sprites/postal_sprites";
+const SPRITE_SHEETS = [LOADING_SHEET, SPRITE_SHEET];
+
+// Names without a folder are sprites in the sheets above. The rest are files.
 const ASSET_PATHS = {
   loadingIcons: [
-    "assets/loading/load_icon_0.webp",
-    "assets/loading/load_icon_1.webp",
-    "assets/loading/load_icon_2.webp",
+    "load_icon_0",
+    "load_icon_1",
+    "load_icon_2",
   ],
   rotatePhone: "assets/loading/rotate_phone.webp",
   startScreen: "assets/start_screen/start_screen.webp",
-  startButton: "assets/start_screen/btn_start.webp",
+  startButton: "btn_start",
   background_0: "assets/background/background_0.webp",
   background_1: "assets/background/background_1.webp",
   gameOverScreen: "assets/game_over/game_over_screen.webp",
-  playAgainButton: "assets/game_over/btn_play_again.webp",
-  timerBg: "assets/ui/ui_timer_background.webp",
-  scoreBg: "assets/ui/ui_score_background.webp",
-  healthBg: "assets/ui/ui_health_bar_background.webp",
-  healthFill: "assets/ui/ui_health_bar_fill.webp",
-  pauseBtn: "assets/ui/btn_pause.webp",
-  playBtn: "assets/ui/btn_play.webp",
-  restartBtn: "assets/ui/btn_restart.webp",
-  audioOn: "assets/ui/btn_audio_on.webp",
-  audioOff: "assets/ui/btn_audio_off.webp",
-  fullScreenBtn: "assets/ui/btn_full_screen.webp",
-  joystickBg: "assets/controls/btn_move_background.webp",
-  joystickThumb: "assets/controls/btn_move_joystick.webp",
-  actionJump: "assets/controls/btn_action_jump_active.webp",
-  actionPunch: "assets/controls/btn_action_punch_active.webp",
-  actionKick: "assets/controls/btn_action_kick_active.webp",
-  actionShoot: "assets/controls/btn_action_shoot_active.webp",
-  projectile: "assets/char/shoot/shoot_envelope.webp",
-  playerStatic: "assets/char/player/player1_static.webp",
-  playerWin: "assets/char/player/player1_win_000.webp",
+  playAgainButton: "btn_play_again",
+  timerBg: "ui_timer_background",
+  scoreBg: "ui_score_background",
+  healthBg: "ui_health_bar_background",
+  healthFill: "ui_health_bar_fill",
+  pauseBtn: "btn_pause",
+  playBtn: "btn_play",
+  restartBtn: "btn_restart",
+  audioOn: "btn_audio_on",
+  audioOff: "btn_audio_off",
+  fullScreenBtn: "btn_full_screen",
+  joystickBg: "btn_move_background",
+  joystickThumb: "btn_move_joystick",
+  actionJump: "btn_action_jump_active",
+  actionPunch: "btn_action_punch_active",
+  actionKick: "btn_action_kick_active",
+  actionShoot: "btn_action_shoot_active",
+  projectile: "shoot_envelope",
+  playerStatic: "player1_static",
+  playerWin: "player1_win_000",
   playerDeath: [
-    "assets/char/player/player1_death_000.webp",
-    "assets/char/player/player1_death_001.webp",
-    "assets/char/player/player1_death_002.webp",
-    "assets/char/player/player1_death_003.webp",
-    "assets/char/player/player1_death_004.webp",
+    "player1_death_000",
+    "player1_death_001",
+    "player1_death_002",
+    "player1_death_003",
+    "player1_death_004",
   ],
   playerWalk: [
-    "assets/char/player/player1_walk_000.webp",
-    "assets/char/player/player1_walk_001.webp",
-    "assets/char/player/player1_walk_002.webp",
-    "assets/char/player/player1_walk_003.webp",
-    "assets/char/player/player1_walk_004.webp",
-    "assets/char/player/player1_walk_005.webp",
-    "assets/char/player/player1_walk_006.webp",
+    "player1_walk_000",
+    "player1_walk_001",
+    "player1_walk_002",
+    "player1_walk_003",
+    "player1_walk_004",
+    "player1_walk_005",
+    "player1_walk_006",
   ],
   playerHit: [
-    "assets/char/player/player1_hit_000.webp",
-    "assets/char/player/player1_hit_001.webp",
-    "assets/char/player/player1_hit_002.webp",
-    "assets/char/player/player1_hit_003.webp",
-    "assets/char/player/player1_hit_004.webp",
-    "assets/char/player/player1_hit_005.webp",
-    "assets/char/player/player1_hit_006.webp",
+    "player1_hit_000",
+    "player1_hit_001",
+    "player1_hit_002",
+    "player1_hit_003",
+    "player1_hit_004",
+    "player1_hit_005",
+    "player1_hit_006",
   ],
   playerPunch: [
-    "assets/char/player/player1_punch_000.webp",
-    "assets/char/player/player1_punch_001.webp",
-    "assets/char/player/player1_punch_002.webp",
-    "assets/char/player/player1_punch_003.webp",
-    "assets/char/player/player1_punch_004.webp",
+    "player1_punch_000",
+    "player1_punch_001",
+    "player1_punch_002",
+    "player1_punch_003",
+    "player1_punch_004",
   ],
   playerKick: [
-    "assets/char/player/player1_kick_000.webp",
-    "assets/char/player/player1_kick_001.webp",
-    "assets/char/player/player1_kick_002.webp",
-    "assets/char/player/player1_kick_003.webp",
-    "assets/char/player/player1_kick_004.webp",
+    "player1_kick_000",
+    "player1_kick_001",
+    "player1_kick_002",
+    "player1_kick_003",
+    "player1_kick_004",
   ],
   playerJump: [
-    "assets/char/player/player1_jump_000.webp",
-    "assets/char/player/player1_jump_001.webp",
-    "assets/char/player/player1_jump_002.webp",
-    "assets/char/player/player1_jump_003.webp",
-    "assets/char/player/player1_jump_004.webp",
+    "player1_jump_000",
+    "player1_jump_001",
+    "player1_jump_002",
+    "player1_jump_003",
+    "player1_jump_004",
   ],
-  enemyStatic: "assets/char/enemy/enemy1_static.webp",
-  enemyWin: "assets/char/enemy/enemy1_win_000.webp",
+  enemyStatic: "enemy1_static",
+  enemyWin: "enemy1_win_000",
   enemyWalk: [
-    "assets/char/enemy/enemy1_walk_000.webp",
-    "assets/char/enemy/enemy1_walk_001.webp",
-    "assets/char/enemy/enemy1_walk_002.webp",
-    "assets/char/enemy/enemy1_walk_003.webp",
-    "assets/char/enemy/enemy1_walk_004.webp",
-    "assets/char/enemy/enemy1_walk_005.webp",
-    "assets/char/enemy/enemy1_walk_006.webp",
+    "enemy1_walk_000",
+    "enemy1_walk_001",
+    "enemy1_walk_002",
+    "enemy1_walk_003",
+    "enemy1_walk_004",
+    "enemy1_walk_005",
+    "enemy1_walk_006",
   ],
   enemyHit: [
-    "assets/char/enemy/enemy1_hit_000.webp",
-    "assets/char/enemy/enemy1_hit_001.webp",
-    "assets/char/enemy/enemy1_hit_002.webp",
-    "assets/char/enemy/enemy1_hit_003.webp",
-    "assets/char/enemy/enemy1_hit_004.webp",
-    "assets/char/enemy/enemy1_hit_005.webp",
-    "assets/char/enemy/enemy1_hit_006.webp",
+    "enemy1_hit_000",
+    "enemy1_hit_001",
+    "enemy1_hit_002",
+    "enemy1_hit_003",
+    "enemy1_hit_004",
+    "enemy1_hit_005",
+    "enemy1_hit_006",
   ],
   enemyPunch: [
-    "assets/char/enemy/enemy1_punch_000.webp",
-    "assets/char/enemy/enemy1_punch_001.webp",
-    "assets/char/enemy/enemy1_punch_002.webp",
-    "assets/char/enemy/enemy1_punch_003.webp",
-    "assets/char/enemy/enemy1_punch_004.webp",
+    "enemy1_punch_000",
+    "enemy1_punch_001",
+    "enemy1_punch_002",
+    "enemy1_punch_003",
+    "enemy1_punch_004",
   ],
   enemyKick: [
-    "assets/char/enemy/enemy1_kick_000.webp",
-    "assets/char/enemy/enemy1_kick_001.webp",
-    "assets/char/enemy/enemy1_kick_002.webp",
-    "assets/char/enemy/enemy1_kick_003.webp",
-    "assets/char/enemy/enemy1_kick_004.webp",
+    "enemy1_kick_000",
+    "enemy1_kick_001",
+    "enemy1_kick_002",
+    "enemy1_kick_003",
+    "enemy1_kick_004",
   ],
   enemyDeath: [
-    "assets/char/enemy/enemy1_death_000.webp",
-    "assets/char/enemy/enemy1_death_001.webp",
-    "assets/char/enemy/enemy1_death_002.webp",
-    "assets/char/enemy/enemy1_death_003.webp",
-    "assets/char/enemy/enemy1_death_004.webp",
-    "assets/char/enemy/enemy1_death_005.webp",
+    "enemy1_death_000",
+    "enemy1_death_001",
+    "enemy1_death_002",
+    "enemy1_death_003",
+    "enemy1_death_004",
+    "enemy1_death_005",
   ],
   playerSpeech: [
-    "assets/char/speech/speech_0.webp",
-    "assets/char/speech/speech_1.webp",
-    "assets/char/speech/speech_2.webp",
-    "assets/char/speech/speech_3.webp",
-    "assets/char/speech/speech_4.webp",
-    "assets/char/speech/speech_5.webp",
-    "assets/char/speech/speech_6.webp",
+    "speech_0",
+    "speech_1",
+    "speech_2",
+    "speech_3",
+    "speech_4",
+    "speech_5",
+    "speech_6",
   ],
   fxHit: [
-    "assets/fx/fx_hit/fx_hit_000.webp",
-    "assets/fx/fx_hit/fx_hit_001.webp",
-    "assets/fx/fx_hit/fx_hit_002.webp",
+    "fx_hit_000",
+    "fx_hit_001",
+    "fx_hit_002",
   ],
   music: "audio/music_base_loop.mp3",
   btnClick: "audio/btn_click.mp3",
@@ -240,6 +247,7 @@ const BUTTONS = {
 
 const game = {
   state: "loading",
+  loadFailed: false,
   score: 0,
   timer: 180,
   countdownBeep: null,
@@ -343,6 +351,35 @@ function decodeImage(path, img) {
   return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
 }
 
+// Cuts a sheet into one picture per sprite, stored by name in assets.images. Empty edges were
+// trimmed off in the sheet, so each sprite is put back at its place in its full size.
+async function loadSpriteSheet(sheet) {
+  const picture = makeImage(`${sheet}.webp`);
+  const [data] = await Promise.all([
+    fetch(`${sheet}.json`).then((response) =>
+      response.ok ? response.json() : Promise.reject(new Error(`${response.status}`)),
+    ),
+    new Promise((resolve, reject) => {
+      picture.onload = resolve;
+      picture.onerror = () => reject(new Error("the picture didn't load"));
+    }),
+  ]);
+
+  await Promise.all(
+    Object.entries(data.frames).map(([name, sprite]) => {
+      const { frame, spriteSourceSize: place, sourceSize } = sprite;
+      const cut = document.createElement("canvas");
+      cut.width = sourceSize.w;
+      cut.height = sourceSize.h;
+      cut
+        .getContext("2d")
+        .drawImage(picture, frame.x, frame.y, frame.w, frame.h, place.x, place.y, frame.w, frame.h);
+      assets.images[name] = cut;
+      return decodeImage(name, cut);
+    }),
+  );
+}
+
 function loadSoundBuffers() {
   for (const path of Object.keys(assets.sounds)) {
     if (path === ASSET_PATHS.music) continue;
@@ -366,8 +403,8 @@ function preloadAssets() {
     ASSET_PATHS.loadingIcons[
       Math.floor(Math.random() * ASSET_PATHS.loadingIcons.length)
     ];
-  const paths = [...new Set(flattenAssetList())];
-  const total = paths.length;
+  const paths = [...new Set(flattenAssetList())].filter((path) => path.includes("/"));
+  const total = SPRITE_SHEETS.length + paths.length;
   let loaded = 0;
 
   const markDone = () => {
@@ -375,12 +412,22 @@ function preloadAssets() {
     game.loadingProgress = Math.min(100, (loaded / total) * 100);
     if (loaded >= total) {
       setTimeout(() => {
-        if (game.state === "loading") {
+        if (game.state === "loading" && !game.loadFailed) {
           setState("start");
         }
       }, 200);
     }
   };
+
+  SPRITE_SHEETS.forEach((sheet) => {
+    loadSpriteSheet(sheet)
+      .catch((error) => {
+        console.warn(`Sprite sheet ${sheet} not loaded: ${error.message}`);
+        // The game can't be played without this one, so the loading screen says so and stays.
+        if (sheet === SPRITE_SHEET) game.loadFailed = true;
+      })
+      .finally(markDone);
+  });
 
   paths.forEach((path) => {
     if (path.endsWith(".webp")) {
@@ -1671,6 +1718,11 @@ function drawLoadingScreen() {
   ctx.fillStyle = "#fff";
   ctx.textAlign = "center";
   ctx.font = "bold 32px Arial";
+  if (game.loadFailed) {
+    ctx.fillText("The game couldn't load. Check your connection,", GAME_WIDTH / 2, 430);
+    ctx.fillText("then reload the page.", GAME_WIDTH / 2, 474);
+    return;
+  }
   ctx.fillText("Loading…", GAME_WIDTH / 2, 430);
 
   const barX = GAME_WIDTH / 2 - 220;
