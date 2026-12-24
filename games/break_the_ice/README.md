@@ -136,7 +136,7 @@ Add `-- penguin`, `-- ice`, `-- environment`, `-- extras` or `-- logo` at the en
 
 The penguin outfits are built by `build_skins.py` (the first set) and `build_skins_more.py` (Viking to Grim Reaper), which run as part of the penguin build. Clothes that hug the body (coats, robes, armour, bandages) bend with Pebble the way the body does; held things (the spoon, staff, shield, guitar) follow the flippers, and shoes follow the feet. Each penguin that changes Pebble's whole body has its own texture, generated in the script and saved in `assets/textures/`.
 
-The title logo is also built in Blender (`build_logo.py`, scene BTI_Logo). It's 3D text in Oxanium ExtraBold, the game's display font (a static copy is in `blender/fonts`). BREAK has snow drifts on top; ICE has real cracks cut through it, shifted chunks and flying shards. Cycles renders it to `assets/ui/logo.webp` (with `logo.png` as a fallback), trimmed to the logo; a GPU makes that take under a minute.
+The title logo is also built in Blender (`build_logo.py`, scene BTI_Logo). It's 3D text in Oxanium ExtraBold, the game's display font (a static copy is in `blender/fonts`). BREAK has snow drifts on top; ICE has real cracks cut through it, shifted chunks and flying shards. Cycles renders it to `assets/ui/logo.webp`, trimmed to the logo; a GPU makes that take under a minute.
 
 The ocean, sky, snow, splashes and ripples are drawn by shaders in `js/render/`.
 
