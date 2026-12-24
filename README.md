@@ -51,8 +51,11 @@ GabysArcade/
 │       ├── coming-soon-guard.js   Blocks direct links to Coming Soon games
 │       ├── stats.js               Counts visits with GoatCounter
 │       └── 404.js                 Falling-emoji effect for the 404 page
+├── .github/workflows/
+│   └── publish.yml        Publishes the site on every push to `main`
 ├── tools/
 │   ├── check-catalog.mjs  Finds catalog mistakes and checks the site size before you publish
+│   ├── prepare-site.mjs   Picks which files go on the website
 │   └── hash-pin.mjs       Generates a new PIN hash
 ├── icon/                 Site logo and favicons
 ├── images/               Site images, including the About portrait and 404 art
@@ -89,7 +92,7 @@ It reports missing folders, icons, descriptions and Coming Soon guards, flags ti
 
 ## Publish to GitHub Pages
 
-The site publishes straight from the repository:
+Every push to `main` publishes the site. Merging a pull request into `main` counts as a push.
 
 ```bash
 git add .
@@ -97,7 +100,20 @@ git commit -m "Describe your change"
 git push
 ```
 
-In the repository on GitHub, **Settings → Pages** should show **Deploy from a branch**, with `main` and `/ (root)` selected. Deployment usually takes a minute or two. GitHub can cache files for about ten minutes, so hard refresh (Ctrl+F5) if you still see the old version.
+In the repository on GitHub, **Settings → Pages → Source** should show **GitHub Actions**. The workflow in `.github/workflows/publish.yml` does the rest, and usually takes a few minutes. The repository's **Actions** tab shows its progress under **Publish site**. To publish again without a new change, open **Publish site** there and choose **Run workflow**. GitHub can cache files for about ten minutes, so hard refresh (Ctrl+F5) if you still see the old version.
+
+### What gets published
+
+The site is copied as it is, with no build step, but files players don't need stay in the repository only:
+
+- the `blender/`, `art_source/`, `supabase/`, `server/`, `tests/` and `tools/` folders at the top of a game, an app or the repository. Deeper folders with the same names, such as `src/supabase/`, are published.
+- every `.md`, `.sql` and `.blend` file, each project's `package.json`, and anything whose name starts with a dot
+
+**A game must never load anything from those places.** It would work on your computer and give a 404 online. The list is at the top of `tools/prepare-site.mjs`.
+
+To try the site exactly as it will be published, run `node tools/prepare-site.mjs _site` and serve the new `_site` folder. Git ignores that folder, and you can delete it afterwards.
+
+If publishing ever breaks, set **Settings → Pages → Source** back to **Deploy from a branch**, with `main` and `/ (root)`. That publishes the whole repository, including the files above.
 
 ### Custom domain
 
@@ -109,11 +125,11 @@ The site's address is <https://www.gabysarcade.com/>. The domain is registered a
 | `CNAME` | `www` | `gabygarcia86.github.io` |
 | `TXT` | `_github-pages-challenge-gabygarcia86` | GitHub's code. Keep it, because it stops anyone else from claiming the domain on GitHub |
 
-The domain is set in **Settings → Pages → Custom domain**. GitHub stores it in a `CNAME` file in the root of the repository. Don't delete that file, or the domain stops working.
+The domain is set in **Settings → Pages → Custom domain**. Keep the `CNAME` file in the root of the repository too: the catalog check reads the site's address from it, and the domain needs it if you ever go back to **Deploy from a branch**.
 
 ### Site size
 
-GitHub Pages limits a published site to 1 GB. `node tools/check-catalog.mjs` prints the current size and warns from 800 MB, which is the time to plan a move to [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/). The size includes the Blender and art source files, because they're published with everything else.
+GitHub Pages limits a published site to 1 GB. `node tools/check-catalog.mjs` prints the current size and warns from 800 MB, which is the time to plan a move to [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/). Only [published files](#what-gets-published) count, so Blender and art source files don't use up the limit.
 
 ## Add a new game
 
@@ -357,6 +373,7 @@ Pages show up by address, such as `/games/turkey_toss/`. Type one of these in th
 | --- | --- | --- |
 | New game doesn't appear | No catalog entry, or a mistake in `catalog.js` | Run `node tools/check-catalog.mjs`. If no cards appear at all, look for a missing comma or quote in `catalog.js` |
 | Game works locally, 404 online | Capitals in a path don't match. Windows ignores case, GitHub Pages doesn't | Match `folder`, and every path in the game, to the exact capitals on disk |
+| One file works locally, 404 online | It's in a folder that isn't published, such as `blender/` or `tools/` | Move it to the game's `assets/` folder. See [What gets published](#what-gets-published) |
 | Thumbnail shows a letter | `icon/icon-256.png` is missing or misnamed | Check the path and capitals, or set `icon` in the catalog |
 | Game stuck in Coming Soon | The `<title>` still starts with those words, or the old page is cached | Check `index.html`, wait ten minutes, then hard refresh |
 | A public game shows as Coming Soon only when opened from `file://` | Browsers block reading titles there, so the catalog title is used | Preview with a local server, or update the catalog `title` |
@@ -364,5 +381,5 @@ Pages show up by address, such as `/games/turkey_toss/`. Type one of these in th
 | Coming Soon game sends you home after the PIN | Browser storage is blocked, so the 12-hour pass couldn't be saved | Allow site data for the arcade |
 | Contact form says "not connected" | `contactFormEndpoint` is empty | See [Connect the forms](#connect-the-forms) |
 | Contact form says "not sent" | The service rejected the message or couldn't be reached | Check the form address and your Formspree dashboard |
-| Changes don't show online | Pages is still deploying, or the browser has cached the old page | Check the repository's **Actions** tab, wait a few minutes, then hard refresh |
+| Changes don't show online | The site is still publishing, publishing failed, or the browser has cached the old page | Check **Publish site** in the repository's **Actions** tab, wait a few minutes, then hard refresh |
 | Back button in a game gives a 404 | The game's link has the wrong depth | It must be `../../index.html` from a game folder |
