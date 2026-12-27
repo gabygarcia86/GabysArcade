@@ -222,3 +222,4 @@ Sound starts on the first tap and plays even with the silent switch on (iOS 16.4
 - Update with new music
 - Update credits to reflect new music and copyright warning
 - Like the spidey game, for mobile, when its in portrait mode, prompt the user to rotate to landscape for best experience
+- Get screenshots of every boss, review the art and make improvements the the art for the bosses
