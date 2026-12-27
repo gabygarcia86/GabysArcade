@@ -70,12 +70,49 @@ const ghost_secretary = G((r) => {
 });
 
 // ---------- 3. The Mannequin Office ----------
+/** Blow a mannequin to pieces. Its collider goes at once, so it can never box the player in. */
+function shatter(r, m) {
+  r.colliders.splice(r.colliders.indexOf(m.body), 1);
+  r.actors.splice(r.actors.indexOf(m), 1);
+  const dx = m.x - r.p.x, dz = m.z - r.p.z, d = Math.hypot(dx, dz) || 1;
+  m.mesh.frustumCulled = false; // the pieces leave the space it used to fill
+  const bits = Object.values(m.parts).map((o) => {
+    r.group.attach(o); // from here on every bone flies by itself, in the room's space
+    return { o, vx: (dx / d) * rand(0.8, 2.6) + rand(-2.2, 2.2), vy: rand(1.8, 4.6), vz: (dz / d) * rand(0.8, 2.6) + rand(-2.2, 2.2), sx: rand(-11, 11), sz: rand(-11, 11), rest: o.name === "Head" || o.name === "Body" ? 0.13 : 0.05, flat: Math.random() < 0.5 ? -Math.PI / 2 : Math.PI / 2, down: false };
+  });
+  const colors = ["#e9ddcb", "#cfc0a8", "#8d7f6d"];
+  r.burst("smoke", m.x, 0.9, m.z, 9, { spread: [0.15, 0.4, 0.15], life: [0.4, 0.9], alpha: 0.55 });
+  r.burst("scrap", m.x, 1.1, m.z, 34, { spread: [0.15, 0.45, 0.15], colors, up: 1.5 });
+  r.burst("spark", m.x, 1.1, m.z, 16, { spread: 0.15 });
+  r.sfx("pop", m.x, 1.1, m.z, { rate: 0.55 }); r.sfx("thud", m.x, 1, m.z); r.after(0.55, () => r.sfx("bump", m.x, 0.1, m.z, { vol: 0.5 }));
+  r.game.player.shake = Math.max(r.game.player.shake, 0.4);
+  let t = 0;
+  const fly = r.tick((dt) => {
+    t += dt;
+    for (const b of bits) {
+      const p = b.o.position;
+      b.vy -= 11 * dt;
+      p.x += b.vx * dt; p.y += b.vy * dt; p.z += b.vz * dt;
+      if (Math.abs(p.x) > r.hw - 0.2) { p.x = clamp(p.x, 0.2 - r.hw, r.hw - 0.2); b.vx *= -0.4; }
+      if (Math.abs(p.z) > r.hd - 0.2) { p.z = clamp(p.z, 0.2 - r.hd, r.hd - 0.2); b.vz *= -0.4; }
+      if (p.y < b.rest && b.vy < 0) { p.y = b.rest; b.vy = b.vy < -1.5 ? -b.vy * 0.35 : 0; b.vx *= 0.55; b.vz *= 0.55; b.down = true; }
+      if (b.down) { b.o.rotation.x = dampAngle(b.o.rotation.x, b.flat, 12, dt); b.o.rotation.z = dampAngle(b.o.rotation.z, 0, 12, dt); } // it ends up lying down
+      else { b.o.rotation.x += b.sx * dt; b.o.rotation.z += b.sz * dt; }
+      b.o.scale.setScalar(clamp((2.6 - t) / 0.5, 0.001, 1));
+    }
+    if (t < 2.6) return;
+    r.untick(fly);
+    for (const b of bits) b.o.removeFromParent();
+    m.obj.removeFromParent(); m.mesh.skeleton.dispose();
+  });
+}
 const mannequin_office = G((r) => {
   r.look({ floor: { tex: "carpet_grid", color: "#77808c" }, wall: { tex: "plaster", color: "#c4c6c4", bands: [{ y0: 0, y1: 0.9, color: "#8d8a80" }] }, skirt: "#3a3c40" });
   gloom(r, { ambient: 0.28, color: "#e0e4ea" }); r.panels(3, 2, { power: 0.55, color: "#e8ecf4", dead: (i, j) => i === 1 && j === 1 }); r.flicker(0.006);
   for (const [x, z, ry] of [[-3.8, -2.8, 0.1], [3.8, -2.8, -0.1], [-3.8, 2.8, 3.2], [3.8, 2.8, 3], [0, 0.4, 0.5]]) desk(r, x, z, ry, { plain: true });
   const spots = [[-3.8, -1.3], [3.6, -1.2], [-2, 2.4], [2.2, 3.6], [0, -3.9], [-5.2, 0.5], [5.2, 0.4], [1.4, -1.6]], set = (m) => { const p = m.parts; p.ArmL && p.ArmL.rotation.set(rand(-2.4, 0.4), 0, rand(0, 0.6)); p.ArmR && p.ArmR.rotation.set(rand(-2.4, 0.4), 0, -rand(0, 0.6)); p.ForeL && (p.ForeL.rotation.x = -rand(0, 1.4)); p.ForeR && (p.ForeR.rotation.x = -rand(0, 1.4)); if (p.Head) p.Head.rotation.set(rand(-0.2, 0.2), rand(-0.6, 0.6), rand(-0.25, 0.25)); };
-  const list = spots.map(([x, z]) => { const m = r.actor("mannequin", { x, z, pose: "free", ry: rand(0, 6) }); m.body.soft = true; set(m); m.was = true; return m; });
+  const popped = (r.state.popped ||= []); // the ones blown up stay gone for the rest of the run
+  const list = spots.flatMap(([x, z], id) => { if (popped.includes(id)) return []; const m = r.actor("mannequin", { x, z, pose: "free", ry: rand(0, 6) }); m.body.soft = true; set(m); m.was = true; m.id = id; return [m]; });
   let close = 0;
   r.tick((dt) => {
     if (!r.here) return;
@@ -87,7 +124,12 @@ const mannequin_office = G((r) => {
       if (m.range > 1.25) { m.step(r.p.x, r.p.z, 2.1, dt, 1.2); if (Math.random() < dt * 0.9) r.sfx("creak", m.x, 1, m.z, { vol: 0.4, rate: rand(0.8, 1.3) }); } else if (!(m.near > r.t)) { m.near = r.t + 14; m.face(r.p.x, r.p.z); m.parts.ArmR?.rotation.set(-1.5, 0, 0); if (++close === 1) r.after(0.8, () => r.sfx("whisper", m.x, 1.6, m.z)); }
     }
   });
-  list.slice(0, 8).forEach((m) => r.use({ actor: m, size: 0.4, label: "INTRODUCE YOURSELF", on: () => { r.msg(pick(["Firm handshake. Came off in your hand. You put it back.", "It says nothing. Management material.", "Its name tag says YOU."])); r.sfx("creak", m.x, 1.2, m.z); } }));
+  // They can crowd round the player, so using one always clears the way. The cost lets it win over a door it stands in front of.
+  list.slice().forEach((m) => { const u = r.use({ actor: m, size: 0.55, cost: -0.35, label: "BLOW UP MANNEQUIN", on: () => {
+    list.splice(list.indexOf(m), 1); r.uses.splice(r.uses.indexOf(u), 1); popped.push(m.id);
+    shatter(r, m);
+    r.msg(list.length ? pick(["Firm handshake. A bit too firm.", "It said nothing. Management material.", "Its name tag said YOU.", "Let go, effective immediately.", "It fell apart under pressure."]) : "That's all of them. Now it's just an office.");
+  } }); });
   r.sign("Employees are reminded to keep still while being observed.", { w: 0.95 }); r.poster("Posture", "Perfect."); wallArt(r, 1, 1); dress(r, 2);
 });
 

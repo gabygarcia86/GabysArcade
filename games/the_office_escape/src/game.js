@@ -238,7 +238,7 @@ export class Game {
       const s = off / size + dist * 0.2 + cost;
       if (s < score) { score = s; best = target; }
     };
-    for (const u of r.uses) if (!u.when || u.when()) look(u.x, u.y, u.z, u.size, u.range, u.item ? -0.7 : u.minor ? 0.35 : 0, u);
+    for (const u of r.uses) if (!u.when || u.when()) look(u.x, u.y, u.z, u.size, u.range, u.cost ?? (u.item ? -0.7 : u.minor ? 0.35 : 0), u);
     for (const v of r.views) { const label = v.d.edge && v.label; if (label) look(v.d.x, v.d.y + 1.15, v.d.z, 0.75, 2.2, 0, { label, on: () => this.world.use(r, v.d) }); }
     this.target = best;
     const label = best && (typeof best.label === "function" ? best.label() : best.label);
