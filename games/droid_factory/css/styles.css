@@ -385,7 +385,8 @@ h4 { font-family: var(--head); letter-spacing: 0.14em; font-size: 12px; color: v
 input[type="range"] { accent-color: var(--amber); }
 
 /* ------------------------------------------------------------------ HUD */
-.hud { padding: calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) calc(10px + var(--safe-b)) calc(12px + var(--safe-l)); flex-direction: column; pointer-events: none; }
+/* .screen.hud, not .hud: the phone rule for .screen further down leaves room for the menu top bar, which battles hide */
+.screen.hud { padding: calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) calc(10px + var(--safe-b)) calc(12px + var(--safe-l)); flex-direction: column; pointer-events: none; }
 .hud > * { pointer-events: none; }
 .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hud-fighter { width: min(340px, 40vw); }
@@ -495,6 +496,14 @@ body.touch-ui .wslot .wa b { font-size: 16px; }
 body.touch-ui .hud-help { display: none; }
 .tbtn[hidden] { display: none; }
 body.touch-ui .hud-fighter.foe { margin-right: 100px; } /* clear of the full-screen and pause buttons */
+body.touch-ui .pause-btn, body.touch-ui .fs-btn { top: calc(10px + var(--safe-t)); }
+/* phone held upright: no room for the buttons beside the health bars, so they go right below */
+@media (orientation: portrait) and (max-width: 600px) {
+  body.touch-ui .hud-fighter { min-width: 0; }
+  body.touch-ui .hud-fighter.foe { margin-right: 0; }
+  body.touch-ui .hud-fighter .nm span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.touch-ui .pause-btn, body.touch-ui .fs-btn { top: calc(68px + var(--safe-t)); }
+}
 
 /* ------------------------------------------------------------------ modal, toasts, rotate */
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(3, 5, 8, 0.7); backdrop-filter: blur(4px); padding: 16px; animation: screenIn 0.2s; }
