@@ -297,7 +297,7 @@ export class Room {
   fart(x, y, z, size = 1) { this.sfx("fart", x, y, z, { size }); this.burst("fart", x, y, z, 14 * size, { spread: 0.18 * size }); }
 
   // ---------- interaction ----------
-  /** o: { x, y, z }, { prop } or { actor }, plus label, on(), when(), range, size */
+  /** o: { x, y, z }, { prop } or { actor }, plus label, on(), when(), range, size, cost (below 0 is picked first) */
   use(o) {
     const u = { label: "INTERACT", range: 2.3, ...o };
     if (o.prop) {
