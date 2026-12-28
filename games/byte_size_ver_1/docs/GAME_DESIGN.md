@@ -116,7 +116,7 @@ Energy refills by itself, so a special weapon is never lost for good. Finishing 
 
 ## Upgrades
 
-15 upgrades with 35 steps in four groups: Health, Firewall, AV Gun and Movement. The first steps cost only Byte Points. Strong ones also need silicon chips. The levels and bonus rooms hold 21 chips, first boss wins give 10 more, and each rematch gives 2.
+15 upgrades with 35 steps in four groups: Health, Firewall, AV Gun and Movement. The first steps cost only Byte Points. Strong ones also need silicon chips. The levels and bonus rooms hold 21 chips, first boss wins give 10 more, and each rematch gives 2. All steps together cost about 59,000 Byte Points. Collecting everything once earns about 4,000 in World 1, 13,500 by the end of World 3 and 25,000 in the whole game, so players have to choose.
 
 ## Points
 

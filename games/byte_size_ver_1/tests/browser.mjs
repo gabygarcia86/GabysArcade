@@ -62,7 +62,7 @@ const GROUPS = {
     await title(p);
     // Buy an upgrade; it must survive a reload
     await click(p, "[data-act=upgrades]"); await click(p, '[data-act="tab:AV GUN"]'); await click(p, '[data-act="buy:damage"]');
-    ok(await saved(p, "upgrades.damage") === 1 && await saved(p, "bp") === 5700, "an upgrade is paid for and saved");
+    ok(await saved(p, "upgrades.damage") === 1 && await saved(p, "bp") === 5600, "an upgrade is paid for and saved");
     await click(p, "[data-act=back]");
     await reload(p); ok(await p.eval("byteSize.save.upgrades.damage") === 1, "the upgrade is there after a reload");
     await title(p); await play(p, "03");
