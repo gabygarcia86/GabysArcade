@@ -1,0 +1,328 @@
+{
+	"frames": {
+		"hd_platter_top_n": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "hd_platter_top_n"
+		},
+		"hd_platter_side_n": {
+			"frame": {
+				"x": 83,
+				"y": 1,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "hd_platter_side_n"
+		},
+		"hd_case_top_n": {
+			"frame": {
+				"x": 165,
+				"y": 1,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "hd_case_top_n"
+		},
+		"hd_case_side_n": {
+			"frame": {
+				"x": 1,
+				"y": 83,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "hd_case_side_n"
+		},
+		"hd_file_top_n": {
+			"frame": {
+				"x": 83,
+				"y": 83,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "hd_file_top_n"
+		},
+		"hd_file_side_n": {
+			"frame": {
+				"x": 165,
+				"y": 83,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "hd_file_side_n"
+		},
+		"hd_corrupt_top_n": {
+			"frame": {
+				"x": 1,
+				"y": 165,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "hd_corrupt_top_n"
+		},
+		"hd_corrupt_side_n": {
+			"frame": {
+				"x": 83,
+				"y": 165,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "hd_corrupt_side_n"
+		},
+		"hd_grave_top_n": {
+			"frame": {
+				"x": 165,
+				"y": 165,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "hd_grave_top_n"
+		},
+		"hd_grave_side_n": {
+			"frame": {
+				"x": 1,
+				"y": 247,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "hd_grave_side_n"
+		},
+		"hd_backup_top_n": {
+			"frame": {
+				"x": 83,
+				"y": 247,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "hd_backup_top_n"
+		},
+		"hd_backup_side_n": {
+			"frame": {
+				"x": 165,
+				"y": 247,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "hd_backup_side_n"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "tileset_drive_normal.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 246,
+			"h": 328
+		},
+		"scale": "1",
+		"animations": []
+	}
+}

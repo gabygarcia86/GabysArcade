@@ -1,0 +1,314 @@
+{
+	"frames": {
+		"case_fan_idle_00": {
+			"frame": {
+				"x": 200,
+				"y": 83,
+				"w": 39,
+				"h": 60
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 39,
+				"h": 60
+			},
+			"sourceSize": {
+				"w": 44,
+				"h": 64
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8214
+			},
+			"duration": 71.43,
+			"group": "case_fan_idle"
+		},
+		"case_fan_idle_01": {
+			"frame": {
+				"x": 2,
+				"y": 118,
+				"w": 39,
+				"h": 60
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 39,
+				"h": 60
+			},
+			"sourceSize": {
+				"w": 44,
+				"h": 64
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8214
+			},
+			"duration": 71.43,
+			"group": "case_fan_idle"
+		},
+		"case_fan_idle_02": {
+			"frame": {
+				"x": 43,
+				"y": 118,
+				"w": 39,
+				"h": 60
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 39,
+				"h": 60
+			},
+			"sourceSize": {
+				"w": 44,
+				"h": 64
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8214
+			},
+			"duration": 71.43,
+			"group": "case_fan_idle"
+		},
+		"case_fan_idle_03": {
+			"frame": {
+				"x": 84,
+				"y": 133,
+				"w": 39,
+				"h": 60
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 39,
+				"h": 60
+			},
+			"sourceSize": {
+				"w": 44,
+				"h": 64
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8214
+			},
+			"duration": 71.43,
+			"group": "case_fan_idle"
+		},
+		"vram_chip": {
+			"frame": {
+				"x": 118,
+				"y": 79,
+				"w": 80,
+				"h": 52
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 2,
+				"w": 80,
+				"h": 52
+			},
+			"sourceSize": {
+				"w": 88,
+				"h": 56
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.6158
+			},
+			"duration": 100,
+			"group": "vram_chip"
+		},
+		"pixel_tree": {
+			"frame": {
+				"x": 209,
+				"y": 2,
+				"w": 40,
+				"h": 79
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 13,
+				"y": 3,
+				"w": 40,
+				"h": 79
+			},
+			"sourceSize": {
+				"w": 66,
+				"h": 86
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9349
+			},
+			"duration": 100,
+			"group": "pixel_tree"
+		},
+		"heat_pipe": {
+			"frame": {
+				"x": 118,
+				"y": 2,
+				"w": 89,
+				"h": 75
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 3,
+				"w": 89,
+				"h": 75
+			},
+			"sourceSize": {
+				"w": 94,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7068
+			},
+			"duration": 100,
+			"group": "heat_pipe"
+		},
+		"led_pole": {
+			"frame": {
+				"x": 173,
+				"y": 133,
+				"w": 18,
+				"h": 58
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 3,
+				"w": 18,
+				"h": 58
+			},
+			"sourceSize": {
+				"w": 24,
+				"h": 64
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8958
+			},
+			"duration": 100,
+			"group": "led_pole"
+		},
+		"teapot": {
+			"frame": {
+				"x": 193,
+				"y": 145,
+				"w": 49,
+				"h": 42
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 14,
+				"y": 5,
+				"w": 49,
+				"h": 42
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 52
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.874
+			},
+			"duration": 100,
+			"group": "teapot"
+		},
+		"broken_column": {
+			"frame": {
+				"x": 125,
+				"y": 133,
+				"w": 46,
+				"h": 59
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 5,
+				"w": 46,
+				"h": 59
+			},
+			"sourceSize": {
+				"w": 50,
+				"h": 66
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8003
+			},
+			"duration": 100,
+			"group": "broken_column"
+		},
+		"shroud": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 114,
+				"h": 114
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 5,
+				"y": 3,
+				"w": 114,
+				"h": 114
+			},
+			"sourceSize": {
+				"w": 126,
+				"h": 120
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7552
+			},
+			"duration": 100,
+			"group": "shroud"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "props_gpu.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 251,
+			"h": 195
+		},
+		"scale": "1",
+		"animations": [
+			{
+				"name": "case_fan_idle",
+				"fps": 14,
+				"loop": "loop",
+				"frames": [
+					"case_fan_idle_00",
+					"case_fan_idle_01",
+					"case_fan_idle_02",
+					"case_fan_idle_03"
+				]
+			}
+		]
+	}
+}
