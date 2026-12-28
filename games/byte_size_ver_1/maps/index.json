@@ -1,0 +1,218 @@
+[
+ {
+  "id": "01",
+  "world": 1,
+  "name": "Welcome to the Motherboard",
+  "file": "maps/world1/level_01.json"
+ },
+ {
+  "id": "02",
+  "world": 1,
+  "name": "Circuit City",
+  "file": "maps/world1/level_02.json"
+ },
+ {
+  "id": "03",
+  "world": 1,
+  "name": "Capacitor Canyon",
+  "file": "maps/world1/level_03.json"
+ },
+ {
+  "id": "04",
+  "world": 1,
+  "name": "The Overclocked Factory",
+  "file": "maps/world1/level_04.json"
+ },
+ {
+  "id": "05",
+  "world": 1,
+  "name": "The Virus Nest",
+  "file": "maps/world1/level_05.json"
+ },
+ {
+  "id": "06",
+  "world": 2,
+  "name": "Memory Lane",
+  "file": "maps/world2/level_06.json"
+ },
+ {
+  "id": "07",
+  "world": 2,
+  "name": "Cache Me If You Can",
+  "file": "maps/world2/level_07.json"
+ },
+ {
+  "id": "08",
+  "world": 2,
+  "name": "The Data Stream",
+  "file": "maps/world2/level_08.json"
+ },
+ {
+  "id": "09",
+  "world": 2,
+  "name": "RAM Rush",
+  "file": "maps/world2/level_09.json"
+ },
+ {
+  "id": "10",
+  "world": 2,
+  "name": "Memory Overload",
+  "file": "maps/world2/level_10.json"
+ },
+ {
+  "id": "11",
+  "world": 3,
+  "name": "Pixel Plains",
+  "file": "maps/world3/level_11.json"
+ },
+ {
+  "id": "12",
+  "world": 3,
+  "name": "Shader Showdown",
+  "file": "maps/world3/level_12.json"
+ },
+ {
+  "id": "13",
+  "world": 3,
+  "name": "Rendering Rapids",
+  "file": "maps/world3/level_13.json"
+ },
+ {
+  "id": "14",
+  "world": 3,
+  "name": "GPU Overdrive",
+  "file": "maps/world3/level_14.json"
+ },
+ {
+  "id": "15",
+  "world": 3,
+  "name": "The Artifact Zone",
+  "file": "maps/world3/level_15.json"
+ },
+ {
+  "id": "16",
+  "world": 4,
+  "name": "Core Command",
+  "file": "maps/world4/level_16.json"
+ },
+ {
+  "id": "17",
+  "world": 4,
+  "name": "Heat Sink Highway",
+  "file": "maps/world4/level_17.json"
+ },
+ {
+  "id": "18",
+  "world": 4,
+  "name": "Logic Gate Labyrinth",
+  "file": "maps/world4/level_18.json"
+ },
+ {
+  "id": "19",
+  "world": 4,
+  "name": "Overclocked",
+  "file": "maps/world4/level_19.json"
+ },
+ {
+  "id": "20",
+  "world": 4,
+  "name": "Critical Temperature",
+  "file": "maps/world4/level_20.json"
+ },
+ {
+  "id": "21",
+  "world": 5,
+  "name": "The Storage Sector",
+  "file": "maps/world5/level_21.json"
+ },
+ {
+  "id": "22",
+  "world": 5,
+  "name": "File System Frenzy",
+  "file": "maps/world5/level_22.json"
+ },
+ {
+  "id": "23",
+  "world": 5,
+  "name": "Recycle Bin Run",
+  "file": "maps/world5/level_23.json"
+ },
+ {
+  "id": "24",
+  "world": 5,
+  "name": "Firewall Fortress",
+  "file": "maps/world5/level_24.json"
+ },
+ {
+  "id": "25",
+  "world": 5,
+  "name": "The Final Download",
+  "file": "maps/world5/level_25.json"
+ },
+ {
+  "id": "bonus_1",
+  "world": 1,
+  "name": "Silicon Valley",
+  "file": "maps/world1/bonus_1.json"
+ },
+ {
+  "id": "bonus_2",
+  "world": 2,
+  "name": "Lucky RAM Dip",
+  "file": "maps/world2/bonus_2.json"
+ },
+ {
+  "id": "bonus_3",
+  "world": 3,
+  "name": "Pixel Rain",
+  "file": "maps/world3/bonus_3.json"
+ },
+ {
+  "id": "bonus_4",
+  "world": 4,
+  "name": "Overclock Sprint",
+  "file": "maps/world4/bonus_4.json"
+ },
+ {
+  "id": "bonus_5",
+  "world": 5,
+  "name": "The Temp Folder",
+  "file": "maps/world5/bonus_5.json"
+ },
+ {
+  "id": "boss_1",
+  "world": 1,
+  "name": "",
+  "file": "maps/world1/boss_1.json"
+ },
+ {
+  "id": "boss_2",
+  "world": 2,
+  "name": "",
+  "file": "maps/world2/boss_2.json"
+ },
+ {
+  "id": "boss_3",
+  "world": 3,
+  "name": "",
+  "file": "maps/world3/boss_3.json"
+ },
+ {
+  "id": "boss_4",
+  "world": 4,
+  "name": "",
+  "file": "maps/world4/boss_4.json"
+ },
+ {
+  "id": "boss_5",
+  "world": 5,
+  "name": "",
+  "file": "maps/world5/boss_5.json"
+ },
+ {
+  "id": "warp_room",
+  "world": 0,
+  "name": "Backdoor Lounge",
+  "file": "maps/special/warp_room.json"
+ }
+]

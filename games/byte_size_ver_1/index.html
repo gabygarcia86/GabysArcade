@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <title>Coming Soon - Byte Size Ver. 1.0</title>
     <script src="../../assets/js/coming-soon-guard.js"></script>
+    <script src="../../assets/js/stats.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="An epic pixel-art adventure through the inner workings of a computer! Battle viruses, collect floppy disks and evolve from a tiny Byte into a mighty Terabyte!">
+    <meta name="theme-color" content="#07070f">
     <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
     <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
@@ -11,5 +15,36 @@
     <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
     <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="assets/fonts/bytesize.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/main.js"></script>
   </head>
+  <body>
+    <canvas id="game" width="480" height="270" aria-label="Byte Size game screen"></canvas>
+
+    <div id="touch" aria-hidden="true">
+      <div class="ctl pad" data-ctl="pad"><i class="l"></i><i class="r"></i><i class="u"></i><i class="d"></i></div>
+      <div class="ctl btn jump" data-ctl="jump"><span>JUMP</span></div>
+      <div class="ctl btn fire" data-ctl="fire"><span>SHOOT</span></div>
+      <div class="ctl btn swap" data-ctl="swap"><span>GUN</span></div>
+    </div>
+
+    <div id="mapbar" hidden></div>
+    <div id="ui" class="scroller"></div>
+
+    <div id="corner" hidden>
+      <button type="button" data-a="pause" aria-label="Pause"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></button>
+      <button type="button" data-a="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0 3h1V2h1V1h1v6H2V6H1V5H0z"/><path class="on" d="M4 3h1v2H4zM6 2h1v4H6z"/><path class="off" d="M4 2h1v1h1v1H5v1H4V4h0zM7 2h1v1H7zM6 3h1v2H6zM7 5h1v1H7zM5 5h1v1H5z"/></svg></button>
+      <button type="button" data-a="full" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path class="on" d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z"/><path class="off" d="M2 0h1v3H0V2h2zM5 0h1v2h2v1H5zM0 5h3v3H2V6H0zM5 5h3v1H6v2H5z"/></svg></button>
+    </div>
+
+    <div id="touchbar" hidden>
+      <b>Jump 100%</b>
+      <div><button type="button" data-a="less" aria-label="Smaller">-</button><button type="button" data-a="more" aria-label="Larger">+</button></div>
+      <div><button type="button" data-a="defaults">Defaults</button><button type="button" data-a="cancel">Cancel</button><button type="button" class="hot" data-a="save">Save</button></div>
+    </div>
+
+    <div id="boot"><p>BYTE SIZE VER. 1.0</p><div class="load"><i></i></div><p id="bootmsg">Loading bits...</p></div>
+    <noscript><p class="noscript">Byte Size needs JavaScript. Even the viruses use it.</p></noscript>
+  </body>
 </html>

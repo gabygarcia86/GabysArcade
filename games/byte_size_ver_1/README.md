@@ -1,1 +1,103 @@
 # Byte Size Ver. 1.0
+
+A pixel-art platformer set inside a computer. You are Byte, eight bits of courage with a gun made of antivirus software. Run, jump and shoot through 25 levels, beat five bosses and grow from a Byte into a Terabyte.
+
+The game runs straight from its files: no build step and no installation. It's listed as **Coming Soon** in the arcade.
+
+- [How to play](#how-to-play)
+- [Controls](#controls)
+- [Run it on your computer](#run-it-on-your-computer)
+- [Set up the leaderboard](#set-up-the-leaderboard)
+- [Add your own music and sounds](#add-your-own-music-and-sounds)
+- [Change the game](#change-the-game)
+- [Test it](#test-it)
+- [Publish it](#publish-it)
+
+More detail: [game design](docs/GAME_DESIGN.md), [technical specs](docs/TECHNICAL_SPECS.md), [art guide](docs/ASSET_GUIDE.md), [leaderboard database](database/README.md), [audio](audio/README.md).
+
+## How to play
+
+- **Goal:** reach the portal at the end of each level. Five levels open the world's boss, and beating the boss opens the next world.
+- **Evolution:** each of the first four bosses makes you one size bigger, with a new ability. The Master Virus stays locked in until you've beaten all four.
+- **Health:** the firewall takes hits first, then your hearts. When the hearts run out you get the Blue Screen of Death, where you can restore the last checkpoint, restart, go to the map or send in your score.
+- **Floppy disks:** every level hides three. Finding all three gives extra points and turns the level gold on the map.
+- **Secrets:** weak blocks, hidden rooms, a bonus room in every world and warp doors that skip ahead.
+- **Upgrades:** bytes give Byte Points (BP), and silicon chips are hidden in levels and won from bosses. Spend both under **Upgrades**, from the main menu or the map.
+- **Score:** only your best run of each level counts, plus one-time rewards for disks, secrets, bosses and warps. Replaying a level can raise your best but can't be used to farm points.
+
+Progress saves by itself in your browser. **Options > Game** can erase it. It asks first.
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Move | Arrows or A / D | Stick or D-pad | Direction pad |
+| Jump (hold to go higher) | Space | A / Cross | JUMP |
+| Shoot (hold to charge the Malware Buster) | Z or left mouse button | X / Square or right trigger | SHOOT |
+| Change weapon | X or right mouse button | Y / Triangle or right shoulder | GUN |
+| Climb up, open a door | Up or W | Up | Up on the pad |
+| Climb down, Data Slam in the air | Down or S | Down | Down on the pad |
+| Drop through a thin platform | Down + jump | Down + jump | Down + JUMP |
+| Pause | Esc or P | Start | Pause button |
+
+- Change any key under **Options > Controls**.
+- **Options > Touch** sets the size and transparency of the touch buttons. **Edit touch layout** lets you drag every control and resize it with − and +. **Restore default layout** puts everything back.
+- Pause, sound and full screen are always at the top right. The game goes full screen on your first tap, click or key press where the browser allows it. iPhones don't, so there it fills the page.
+- **Options > Game** can turn off screen shake and flashing.
+
+## Run it on your computer
+
+Browsers block parts of the game when you open `index.html` directly, so use a small web server from the arcade's main folder, for example VS Code's **Live Server** extension. Open the Coming Soon card on the Home page and enter the PIN. Direct links to a Coming Soon game go back to the Home page until you've done that.
+
+## Set up the leaderboard
+
+Do this once, and again whenever the SQL file changes:
+
+1. Open the Supabase project and go to **SQL Editor > New query**.
+2. Paste all of [`database/supabase_leaderboard.sql`](database/supabase_leaderboard.sql) and choose **Run**.
+3. Open **Leaderboard** in the game. It should say that there are no scores yet.
+
+Until then the game says that the online leaderboard isn't set up yet and keeps scores on the device. [`database/README.md`](database/README.md) explains the settings, how to test, how to remove a score, and why scores can't be fully trusted.
+
+## Add your own music and sounds
+
+The game makes all its music and sounds in code, so it needs no audio files. To replace one, put an MP3 or M4A file in `audio/` and add one line to `audio/tracks.js`. [`audio/README.md`](audio/README.md) lists every name.
+
+## Change the game
+
+| What | Where |
+| --- | --- |
+| Points, hearts, Supabase settings, world and boss names | `config.js` |
+| Enemies, weapons, upgrade prices, map positions | `js/data.js` |
+| Boss health, phases, attacks and jokes | `js/bosses.js` |
+| Levels | `tools/levels/world1.mjs` to `world5.mjs`, then run `build-maps.mjs` |
+| Cutscenes | `js/cinema.js` |
+| Music and sound effects | `js/songs.js` and `js/audio.js` |
+| Art | `art_source/pixel_craft/`, see the [art guide](docs/ASSET_GUIDE.md) |
+
+After changing a level, run this from the game folder:
+
+```text
+node tools/build-maps.mjs          builds maps/ and proves that every level can be finished
+node tools/build-maps.mjs 7        the same for level 7 only
+node tools/max-score.mjs           the highest possible score
+```
+
+If the highest possible score goes above 550,000, raise the limit in the SQL file and run that file again.
+
+## Test it
+
+From the game folder, with Node 22 or newer:
+
+```text
+node tools/build-maps.mjs --traps   every level, disk and secret can be reached, and nothing traps you
+node tests/routes.mjs               the real game follows those routes to every goal
+node tests/combat.mjs               every enemy and boss, and all levels with enemies
+node tests/browser.mjs              saving, touch, typing, leaderboard, sound and layout, in Chrome
+```
+
+The browser tests use a pretend leaderboard, so they never send anything to Supabase.
+
+## Publish it
+
+Run the SQL and play it on a real phone first. Then follow "Move a game from Coming Soon to the public library" in the arcade's main README.

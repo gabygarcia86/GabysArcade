@@ -1,0 +1,153 @@
+/*
+ * Browser tests: node tests/browser.mjs [group ...]     (all groups run side by side, one Chrome each)
+ * Groups: save, touch, typing, board, sound, layout. The online leaderboard is simulated, so nothing is sent.
+ */
+import { serve, launch, sleep, SAVE, SIZES } from "./browser_kit.mjs";
+
+const ready = (p) => p.until("window.byteSize && byteSize.mode === 'ready'", 30000);
+const title = async (p) => { await p.until("window.byteSize && byteSize.mode !== 'boot'", 30000); await p.eval("byteSize.app.toTitle()"); await p.until("byteSize.mode === 'title' && !byteSize.wipe"); };
+const click = async (p, sel) => { const ok = await p.eval(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`); if (!ok) throw new Error(`Can't click ${sel}`); await sleep(150); };
+const play = async (p, id) => { await p.eval(`byteSize.app.play('${id}')`); await p.until(`byteSize.mode === 'play' && !byteSize.wipe && byteSize.id === '${id}'`); };
+const saved = (p, path) => p.eval(`JSON.parse(localStorage.getItem('byteSize.save.v1')).${path}`);
+const reload = async (p) => { await p.reload(); await ready(p); };
+
+// Stands in for the Supabase client. window.net: "ok", "off" or "slow"
+const FAKE = `window.rows = Array.from({ length: 9 }, (_, i) => ({ id: "r" + i, nickname: i ? "Player_" + i : "<b>x</b>", score: 90000 - i * 9000, worlds_completed: 2, levels_completed: 11, evolution: "megabyte", created_at: "2026-12-0" + (i + 1) }));
+  window.net ??= "ok"; window.inserts = 0;`;
+const MODULE = `export const createClient = () => ({ from() { const q = { select: () => q, order: () => q, limit: async () => { if (net === "off") throw new TypeError("Failed to fetch"); await new Promise((r) => setTimeout(r, 300)); return { data: [...rows].sort((a, b) => b.score - a.score).slice(0, 10) }; }, insert: async (r) => { await new Promise((r) => setTimeout(r, 300)); if (net === "off") throw new TypeError("Failed to fetch"); inserts++; rows.push({ ...r, created_at: new Date().toISOString() }); return { error: null }; } }; return q; } });`;
+async function fakeServer(p) {
+  await p.send("Fetch.enable", { patterns: [{ urlPattern: "*supabase*" }] });
+  const old = p.socket.onmessage;
+  p.socket.onmessage = (m) => { const d = JSON.parse(m.data); if (d.method === "Fetch.requestPaused") p.send("Fetch.fulfillRequest", { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "text/javascript" }, { name: "access-control-allow-origin", value: "*" }], body: Buffer.from(MODULE).toString("base64") }); else old(m); };
+}
+
+const GROUPS = {
+  save: ["desktop", SAVE(2, 0), async (p, ok) => {
+    await title(p);
+    // Buy an upgrade; it must survive a reload
+    await click(p, "[data-act=upgrades]"); await click(p, '[data-act="tab:AV GUN"]'); await click(p, '[data-act="buy:damage"]');
+    ok(await saved(p, "upgrades.damage") === 1 && await saved(p, "bp") === 5700, "an upgrade is paid for and saved");
+    await click(p, "[data-act=back]");
+    await reload(p); ok(await p.eval("byteSize.save.upgrades.damage") === 1, "the upgrade is there after a reload");
+    await title(p); await play(p, "03");
+    ok(await p.eval("byteSize.stage.stats.damage") === 1.25 && await p.eval("byteSize.stage.load.weaponLevel") === 2, "the upgrade works in the level");
+    // Keys
+    const x0 = await p.eval("byteSize.stage.p.x"); await p.key("ArrowRight", { hold: 400 }); ok(await p.eval("byteSize.stage.p.x") > x0 + 20, "the arrow key moves");
+    const x1 = await p.eval("byteSize.stage.p.x"); await p.key("KeyA", { hold: 400 }); ok(await p.eval("byteSize.stage.p.x") < x1 - 10, "A moves back");
+    await sleep(500); const y0 = await p.eval("byteSize.stage.p.y"); await p.key("Space", { hold: 180 }); ok(await p.eval("byteSize.stage.p.y") < y0 - 8, "Space jumps");
+    await p.key("KeyZ"); await sleep(40); ok(await p.eval("byteSize.stage.shots.length") > 0, "Z shoots");
+    const w0 = await p.eval("byteSize.stage.p.weapon"); await p.key("KeyX"); await sleep(80); ok(await p.eval("byteSize.stage.p.weapon") !== w0, "X changes weapon");
+    // Pause stops time
+    await p.key("Escape"); await p.until("byteSize.paused"); const t = await p.eval("byteSize.stage.t"); await sleep(400);
+    ok(await p.eval("byteSize.stage.t") === t && await p.eval("!!document.querySelector('[data-act=resume]')"), "Escape pauses and the clock stands still");
+    await p.key("Escape"); await sleep(300); ok(!await p.eval("byteSize.paused") && await p.eval("byteSize.stage.t") > t, "Escape again resumes");
+    // Finish the level: results, then the next node opens
+    await p.eval("(() => { const s = byteSize.stage, g = s.objects.find((o) => o.t === 'goal'); s.newDisks[0] = true; s.p.x = g.px; s.p.y = g.py - 24; })()");
+    await p.until("document.querySelector('[data-act=next]')"); ok(await saved(p, "levels['03'].done") === true, "a finished level is saved"); ok((await saved(p, "weapons")).includes(1), "its weapon is unlocked");
+    await sleep(700); await click(p, "[data-act=next]"); await p.until("byteSize.mode === 'map' && !byteSize.wipe");
+    // Walk to the next level with the keyboard and start it
+    await p.key("ArrowRight"); await p.until("byteSize.map.node === '4' && !byteSize.map.walking"); await p.key("Enter"); await p.until("byteSize.mode === 'play' && byteSize.id === '04' && !byteSize.wipe"); ok(true, "walking the map and Enter start the next level");
+    // Game over: the four options and the checkpoint
+    await p.eval("(() => { const s = byteSize.stage, c = s.objects.find((o) => o.t === 'checkpoint'); s.p.x = c.px; s.p.y = c.py - 24; })()"); await sleep(200);
+    await p.eval("(() => { const s = byteSize.stage; s.p.inv = 0; s.p.armor = 0; s.p.hearts = 1; s.hurt(1, 0, { always: true }); })()");
+    await p.until("document.querySelector('#ui.bsod')"); await sleep(800);
+    ok(await p.eval("['restart','submit','board','menu','revive'].every((a) => document.querySelector(`[data-act=${a}]`))") && await p.eval("document.querySelector('#ui').textContent.includes('0x0000BYTE')"), "the blue screen has every option");
+    await click(p, "[data-act=revive]"); await p.until("byteSize.mode === 'play' && !byteSize.stage.over && !byteSize.wipe"); ok(await p.eval("byteSize.stage.p.hearts") >= 3, "Restore Checkpoint continues the level");
+    // Change a key
+    await p.key("Escape"); await sleep(200); await click(p, "[data-act=options]"); await click(p, '[data-act="page:Controls"]'); await click(p, '[data-act="key:jump"]'); await p.key("KeyK"); await sleep(150);
+    ok(await p.eval("byteSize.settings.keys.jump.join()") === "KeyK", "a key can be changed"); await click(p, "[data-act=keys]"); ok(await p.eval("byteSize.settings.keys.jump.join()") === "Space", "and restored");
+    // Reset needs a confirmation
+    await click(p, '[data-act="page:Game"]'); await click(p, "[data-act=reset]"); ok(await p.eval("!!document.querySelector('[role=alertdialog]')"), "reset asks first"); await click(p, "[data-act=yes]"); await p.until("byteSize.mode === 'title' && !byteSize.wipe");
+    ok(await p.eval("byteSize.save.bp === 0 && !byteSize.save.started") && await p.eval("!!document.querySelector('[data-act=start].big') && !document.querySelector('[data-act=continue]')"), "reset clears the save and Continue disappears");
+    await click(p, "[data-act=start]"); await p.until("byteSize.mode === 'film' && !byteSize.wipe"); await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(true, "Start plays the intro and Skip leads to the map");
+  }],
+  touch: ["landscape", SAVE(4, 0), async (p, ok) => {
+    const box = (id) => p.eval(`(() => { const r = document.querySelector('[data-ctl=${id}]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; })()`);
+    const near = (a, b, d = 3) => a.every((v, k) => Math.abs(v - b[k]) <= d);
+    await title(p); await play(p, "02"); await p.eval("byteSize.stage.p.inv = 9999");
+    const [px, py, pw] = await box("pad"), x0 = await p.eval("byteSize.stage.p.x");
+    await p.touch("touchStart", [[px + pw * 0.35, py]]); await sleep(350); ok(await p.eval("byteSize.stage.p.x") > x0 + 15, "the pad moves right");
+    const [jx, jy] = await box("jump"); const y0 = await p.eval("byteSize.stage.p.y"); await p.touch("touchStart", [[px + pw * 0.35, py], [jx, jy]]); await sleep(170); ok(await p.eval("byteSize.stage.p.y") < y0 - 6, "jumping while running works with two fingers"); await p.touch("touchEnd", []);
+    const t1 = await p.eval("byteSize.stage.t"); await p.until(`byteSize.stage.t > ${t1 + 50}`); // game frames, because a busy computer runs slower
+    ok(!await p.eval("document.querySelector('[data-ctl=pad]').classList.contains('right')") && Math.abs(await p.eval("byteSize.stage.p.vx")) < 0.05, "letting go stops");
+    const [fx, fy] = await box("fire"); await p.touch("touchStart", [[fx, fy]]); await sleep(120); ok(await p.eval("byteSize.stage.p.cool > 0 || byteSize.stage.shots.length > 0"), "Shoot shoots"); await p.touch("touchEnd", []);
+    const open = async () => { await click(p, "#corner [data-a=pause]"); await sleep(150); await click(p, "[data-act=options]"); await click(p, '[data-act="page:Touch"]'); await click(p, "[data-act=layout]"); };
+    const drag = async (id, dx, dy) => { const [x, y] = await box(id); await p.touch("touchStart", [[x, y]]); await p.touch("touchMove", [[x + dx / 2, y + dy / 2]]); await p.touch("touchMove", [[x + dx, y + dy]]); await p.touch("touchEnd", []); await sleep(80); };
+    const first = await box("jump");
+    await open(); const t = await p.eval("byteSize.stage.t"), shots = await p.eval("byteSize.stage.shots.length");
+    await drag("jump", -150, -60); await click(p, "#touchbar [data-a=more]"); await click(p, "#touchbar [data-a=more]");
+    const moved = await box("jump"); ok(near([moved[0], moved[1]], [first[0] - 150, first[1] - 60]) && moved[2] > first[2] + 8, "a control can be dragged and enlarged");
+    ok(await p.eval("byteSize.stage.t") === t && await p.eval("byteSize.stage.shots.length") === shots, "the game stands still while editing");
+    await click(p, "#touchbar [data-a=save]"); await reload(p); await title(p); await play(p, "02"); ok(near(await box("jump"), moved), "the layout is back after a reload");
+    await p.size("phone"); await sleep(300); const up = await box("jump"); ok(Math.abs(up[0] / 390 - moved[0] / 844) < 0.06 && Math.abs(up[1] / 844 - moved[1] / 390) < 0.06, "and keeps its place when the screen turns"); await p.size("landscape"); await sleep(300);
+    await open(); await drag("jump", 100, 30); await click(p, "#touchbar [data-a=cancel]"); await sleep(100); ok(near(await box("jump"), moved), "Cancel undoes the changes");
+    await click(p, "[data-act=layout]"); await drag("fire", 200, -400); const f = await box("fire"), c = await p.eval("(() => { const r = document.querySelector('#corner').getBoundingClientRect(); return [r.left, r.bottom]; })()"); ok(f[0] + f[2] / 2 <= c[0] + 1 || f[1] - f[2] / 2 >= c[1] - 1, "controls can't cover the corner buttons"); await click(p, "#touchbar [data-a=cancel]");
+    await click(p, "[data-act=touch]"); ok(near(await box("jump"), first), "Restore default layout works");
+    await p.eval("(() => { const e = document.querySelector('[data-set=size]'); e.value = 0.6; e.dispatchEvent(new Event('input')); })()"); ok(await p.eval("[...document.querySelectorAll('.ctl')].every((e) => e.offsetWidth >= 44)") , "the smallest size is still 44 pixels");
+  }],
+  typing: ["small", `${FAKE}${SAVE(4, 0)}`, async (p, ok) => {
+    await fakeServer(p);
+    for (const [name, size] of [["320 x 568", "small"], ["360 x 740", [360, 740, 3, true]], ["landscape", [740, 360, 3, true]]]) {
+      await p.size(size); await sleep(200); await title(p); await click(p, "[data-act=board]"); await sleep(200); await click(p, "[data-act=submit]");
+      ok(await p.eval("document.activeElement.tagName") !== "INPUT", `${name}: the field isn't focused by itself`);
+      const inside = await p.eval("(() => { const f = document.querySelector('form').getBoundingClientRect(), b = document.querySelector('.panel').getBoundingClientRect(); return [...document.querySelectorAll('form *')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= b.left && r.right <= b.right; }) && document.querySelector('#ui').scrollWidth <= innerWidth; })()"); ok(inside, `${name}: the form fits its box`);
+      ok(await p.eval("parseFloat(getComputedStyle(document.querySelector('input')).fontSize)") >= 16, `${name}: the font is at least 16 px`);
+      await p.eval("document.querySelector('input').focus()"); await sleep(1000);
+      const q = await p.eval("(() => { const r = document.querySelector('input').getBoundingClientRect(); return [r.top, r.bottom / innerHeight]; })()"); ok(q[0] >= 0 && q[1] <= 0.3, `${name}: the field is in the top part of the screen (${Math.round(q[1] * 100)}%)`);
+      // A keyboard that the browser does report
+      await p.eval("(() => { const vv = visualViewport; Object.defineProperty(vv, 'height', { configurable: true, value: innerHeight * 0.5 }); vv.dispatchEvent(new Event('resize')); })()"); await sleep(150);
+      const r = await p.eval("document.querySelector('input').getBoundingClientRect().bottom / innerHeight"); ok(r <= 0.35, `${name}: still visible above a reported keyboard`);
+      const t = await p.eval("byteSize.mode"); await p.type("Ab z"); await sleep(60); ok(await p.eval("document.querySelector('input').value").then((v) => v.includes("Ab")) && await p.eval("byteSize.mode") === t, `${name}: typing doesn't steer the game`);
+      await p.eval("delete visualViewport.height; document.querySelector('input').blur()"); await sleep(500); ok(await p.eval("document.querySelector('#ui').style.paddingBottom") === "", `${name}: the layout is restored`);
+    }
+  }],
+  board: ["desktop", `${FAKE}${SAVE(4, 0)}`, async (p, ok) => {
+    await fakeServer(p); await title(p); await click(p, "[data-act=board]"); ok(await p.eval("!!document.querySelector('.spin')"), "a loading sign shows"); await p.until("document.querySelector('tbody tr')");
+    ok(await p.eval("document.querySelectorAll('tbody tr').length") === 9 && !await p.eval("!!document.querySelector('td b')"), "scores show and names can't inject HTML");
+    await click(p, "[data-act=submit]");
+    const send = async (name) => { await p.eval(`(() => { const f = document.querySelector('form'); f.nick.value = ${JSON.stringify(name)}; f.requestSubmit(); f.requestSubmit(); })()`); await sleep(200); };
+    for (const bad of ["ab", "has space", "x".repeat(17), "sh1t", "<img>"]) { await send(bad); ok(await p.eval("!!document.querySelector('.msg .red')") && await p.eval("inserts") === 0, `"${bad.slice(0, 17)}" is refused`); }
+    await send("Gaby_Test"); await p.until("document.querySelector('tr.me')"); ok(await p.eval("inserts") === 1 && await p.eval("document.querySelector('tr.me').textContent.includes('Gaby_Test')"), "a double click sends one score, and it's highlighted");
+    await click(p, "[data-act=back]"); await click(p, "[data-act=board]"); await sleep(500); ok(!await p.eval("!!document.querySelector('[data-act=submit]')"), "the same score can't be sent twice");
+    // Offline
+    await p.eval("net = 'off'; byteSize.save.submitted = 0"); await click(p, "[data-act=back]"); await click(p, "[data-act=board]"); await sleep(300); ok(await p.eval("document.querySelector('.msg').textContent.includes(\"Can't reach\")"), "a friendly message without a connection");
+    await click(p, "[data-act=submit]"); await send("Offline_1"); await p.until("document.querySelector('tr.me')"); ok(await p.eval("document.querySelector('.msg').textContent.includes('saved on this device')"), "the score is kept on the device"); await p.eval("net = 'ok'"); await click(p, "[data-act=retry]"); await send("Offline_1"); await p.until("inserts === 2"); ok(true, "and can be sent later");
+  }],
+  sound: ["phone", `${SAVE(4, 0)} Object.defineProperty(navigator, "audioSession", { value: { type: "auto" } }); { const A = window.AudioContext; window.AudioContext = class extends A { constructor() { super(); window.ctx = this; window.resumes = 0; } get state() { return window.fakeState || super.state; } resume() { window.resumes++; window.fakeState = null; return super.resume(); } }; }`, async (p, ok) => {
+    await ready(p); ok(!await p.eval("!!window.ctx"), "no sound before the first tap");
+    await p.touch("touchStart", [[190, 500]]); await p.touch("touchEnd", []); await p.until("byteSize.mode === 'title'"); await sleep(400);
+    ok(await p.eval("ctx.state") === "running" && await p.eval("navigator.audioSession.type") === "playback", "the first tap starts the sound, with the playback session"); ok(await p.eval("byteSize.audioState().song") === "menu", "the menu music plays");
+    await p.eval("fakeState = 'interrupted'; resumes = 0"); await p.touch("touchStart", [[190, 60]]); await p.touch("touchEnd", []); await sleep(100); ok(await p.eval("resumes") > 0, "a tap brings back interrupted sound");
+    await play(p, "01"); await p.eval("fakeState = 'interrupted'; resumes = 0; document.dispatchEvent(new Event('visibilitychange'))"); ok(await p.eval("resumes") > 0, "so does returning to the page");
+    await click(p, "#corner [data-a=mute]"); ok(await p.eval("byteSize.settings.muted && document.querySelector('#corner [data-a=mute]').getAttribute('aria-pressed') === 'true' && JSON.parse(localStorage.getItem('byteSize.settings.v1')).muted"), "mute shows its state and is remembered");
+    for (const s of await p.eval("import('./js/audio.js').then((a) => { a.setMuted(false); window.audio = a; return a.SFX_NAMES; })")) await p.eval(`audio.sfx('${s}')`);
+    for (const s of await p.eval("audio.SONG_NAMES")) { await p.eval(`audio.playMusic('${s}')`); await sleep(220); } ok(true, "every effect and song plays without an error");
+  }],
+  layout: ["small", `${FAKE}${SAVE(25, 4)}`, async (p, ok) => {
+    await fakeServer(p); await ready(p); await p.eval("document.head.insertAdjacentHTML('beforeend', '<style>.panel { animation: none !important }</style>')"); // measured at full size
+    // Nothing may be wider than the screen, and buttons must be big enough, on every menu at every size
+    const wide = async (what) => { const bad = await p.eval("(() => { const u = document.querySelector('#ui'), out = []; if (u.scrollWidth > innerWidth + 1) out.push('too wide'); for (const b of u.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width < 43.5 || r.height < 43.5) out.push('small: ' + b.textContent); if (b.scrollWidth > b.clientWidth + 1) out.push('cut off: ' + b.textContent.trim().slice(0, 30)); if (r.left < 0 || r.right > innerWidth) out.push('outside: ' + b.textContent.slice(0, 30)); } return out.join(', '); })()"); if (bad) ok(false, `${what}: ${bad}`); };
+    for (const s of Object.keys(SIZES)) {
+      await p.size(s); await sleep(120); await title(p); await wide(`${s} title`);
+      for (const [a, subs] of [["levels", ["w:3", "w:5"]], ["upgrades", ["tab:HEALTH", "tab:FIREWALL", "tab:AV GUN", "tab:MOVEMENT"]], ["options", ["page:Sound", "page:Controls", "page:Touch", "page:Game"]], ["credits", []], ["board", []]]) { await click(p, `[data-act=${a}]`); await wide(`${s} ${a}`); for (const q of subs) { await click(p, `[data-act="${q}"]`); await wide(`${s} ${q}`); } await click(p, "[data-act=back]"); }
+      await p.eval("byteSize.menus.final()"); await wide(`${s} final`);
+      await p.eval("byteSize.menus.bsod({ score: 123456, kills: 200, disks: 40, time: 5000, joke: 'x', revive() {}, restart() {}, map() {}, menu() {} })"); await wide(`${s} blue screen`);
+    }
+    ok(true, `every menu fits at ${Object.keys(SIZES).length} screen sizes`);
+  }],
+};
+
+const srv = await serve(), pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(GROUPS);
+let failed = 0;
+await Promise.all(pick.map(async (name) => {
+  const [size, before, f] = GROUPS[name], b = await launch(), out = [];
+  const ok = (good, what) => { out.push(`  ${good ? "ok  " : "FAIL"} ${what}`); if (!good) failed++; };
+  let p;
+  try { p = await b.page(srv.url, size, { before }); await f(p, ok); } catch (e) { ok(false, `stopped: ${e.message}`); }
+  for (const q of new Set(p?.problems || [])) ok(false, `console: ${q}`);
+  await b.close();
+  console.log(`${name}\n${out.join("\n")}`);
+}));
+srv.close();
+console.log(failed ? `${failed} problem(s).` : "All browser tests passed.");
+process.exitCode = failed ? 1 : 0;

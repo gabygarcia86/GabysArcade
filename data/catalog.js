@@ -68,6 +68,29 @@ window.ARCADE_CATALOG = {
       added: "2026-12-18",
     },
     {
+      folder: "byte_size_ver_1",
+      title: "Coming Soon - Byte Size Ver. 1.0",
+      description:
+        "An epic pixel-art adventure through the inner workings of a computer! Battle viruses, defeat malware, collect floppy disks, upgrade your weapons, and evolve from a tiny Byte into a mighty Terabyte!",
+      categories: ["Platformer", "Action", "Adventure"],
+      tags: [
+        "2d",
+        "pixel art",
+        "retro",
+        "computer",
+        "virus",
+        "robots",
+        "run and gun",
+        "bosses",
+        "upgrades",
+        "secrets",
+        "world map",
+        "leaderboard",
+        "touch",
+      ],
+      added: "2026-12-28",
+    },
+    {
       folder: "droid_factory",
       title: "Coming Soon - Droid Factory",
       description:
