@@ -18,8 +18,9 @@ export default [
     // Ground route on the long memory bank
     l.t("a", 110, 21, 6).t("b", 118, 21, 6).t("a", 126, 21, 6).c(111, 19, 4).c(119, 19, 4).c(127, 19, 4).pool(110, 28, 26).ens("flybug", [[116, 16], [128, 15]]);
     l.g(136, 21, 18).cp(138, 21).en("lockvirus", 146, 18).en("sparkbug", 150, 21).a(142, 17, 4, 1).item("energy", 144, 16).p(150, 19, 3);
-    // Tower of forgetting: a disk that only exists between two beats
-    l.a(154, 17, 4, 13).a(166, 17, 4, 13).t("a", 159, 14, 2).t("b", 163, 14, 2).t("a", 159, 11, 2).t("b", 163, 11, 2).disk(161, 8).p(160, 9, 4).c(159, 13).c(163, 13).pool(158, 28, 8).ens("virus", [[162, 6]]);
+    // Tower of forgetting: an island to cross on, and above it a blue block, then a red one, up to a disk. Never put
+    // two blocks of one color above each other within a jump: they're solid at the same time, so the upper one is a ceiling
+    l.a(154, 17, 4, 13).a(166, 17, 4, 13).p(159, 17, 6).t("a", 160, 14, 3).t("b", 165, 12, 3).disk(161, 8).p(160, 9, 4).c(161, 16, 2).c(161, 13).c(166, 11).pool(158, 28, 8).ens("virus", [[162, 6]]);
     l.t("a", 172, 17, 2).t("b", 176, 18, 2).t("a", 180, 19, 2).arc(171, 15, 10, 1).pool(170, 28, 14).g(184, 21, 22).ens("deadpixel", [[190, 21], [196, 21]]).en("hopper", 193, 21).goal(202, 21);
     l.ens("speedvirus", [[134, 16], [178, 18]]).ens("splitvirus", [[60, 22], [170, 21]]).en("mailbomb", 100, 22);
   }),
