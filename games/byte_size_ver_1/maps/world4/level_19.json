@@ -196,6 +196,8 @@
 {"t":"crusher","x":224,"y":9,"drop":10,"period":120,"phase":0},
 {"t":"goal","x":231,"y":19},
 {"t":"enemy","x":200,"y":10,"kind":"speedvirus"},
-{"t":"enemy","x":226,"y":13,"kind":"heavyvirus"}
+{"t":"enemy","x":226,"y":13,"kind":"heavyvirus"},
+{"t":"item","x":84,"y":22,"kind":"armor"},
+{"t":"item","x":203,"y":14,"kind":"shield"}
 ]
 }

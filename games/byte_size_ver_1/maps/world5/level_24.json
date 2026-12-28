@@ -186,6 +186,8 @@
 {"t":"item","x":207,"y":22,"kind":"byte"},
 {"t":"goal","x":219,"y":24},
 {"t":"enemy","x":202,"y":24,"kind":"giantbug"},
-{"t":"enemy","x":92,"y":24,"kind":"datavirus"}
+{"t":"enemy","x":92,"y":24,"kind":"datavirus"},
+{"t":"item","x":107,"y":29,"kind":"armor"},
+{"t":"item","x":162,"y":11,"kind":"shield"}
 ]
 }

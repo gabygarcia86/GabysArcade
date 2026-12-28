@@ -38,7 +38,7 @@ export const FORMS = Object.freeze([
   { id: "kilobyte", name: "KILOBYTE", size: "1,024 bytes", perk: "DATA SLAM: press down in the air to pound the ground and smash blocks." },
   { id: "megabyte", name: "MEGABYTE", size: "1,024 kilobytes", perk: "RGB MAGNET: bytes and pickups fly towards you." },
   { id: "gigabyte", name: "GIGABYTE", size: "1,024 megabytes", perk: "HEAT SINK: weapon energy recharges twice as fast." },
-  { id: "terabyte", name: "TERABYTE", size: "1,024 gigabytes", perk: "SELF-REPAIR: your Firewall slowly patches itself." },
+  { id: "terabyte", name: "TERABYTE", size: "1,024 gigabytes", perk: "SELF-REPAIR: armor you wear slowly patches itself." },
 ]);
 
 export const WORLDS = Object.freeze([

@@ -173,6 +173,8 @@
 {"t":"item","x":245,"y":18,"kind":"byte"},
 {"t":"item","x":246,"y":18,"kind":"byte"},
 {"t":"item","x":247,"y":18,"kind":"byte"},
-{"t":"goal","x":257,"y":20}
+{"t":"goal","x":257,"y":20},
+{"t":"item","x":119,"y":8,"kind":"armor"},
+{"t":"item","x":205,"y":16,"kind":"shield"}
 ]
 }

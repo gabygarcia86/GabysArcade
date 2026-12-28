@@ -137,6 +137,10 @@
 {"t":"item","x":173,"y":18,"kind":"byte"},
 {"t":"item","x":174,"y":16,"kind":"byte"},
 {"t":"item","x":175,"y":16,"kind":"byte"},
-{"t":"goal","x":181,"y":22}
+{"t":"goal","x":181,"y":22},
+{"t":"sign","x":19,"y":22,"text":"You start every level without ARMOR. Pick up firewall bricks: each one stops a hit!"},
+{"t":"item","x":23,"y":21,"kind":"shield"},
+{"t":"item","x":78,"y":23,"kind":"armor"},
+{"t":"item","x":135,"y":17,"kind":"shield"}
 ]
 }

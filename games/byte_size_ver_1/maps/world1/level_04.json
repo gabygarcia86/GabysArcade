@@ -152,6 +152,8 @@
 {"t":"disk","x":199,"y":11,"n":2},
 {"t":"enemy","x":201,"y":20,"kind":"hopper"},
 {"t":"crusher","x":209,"y":10,"drop":10,"period":160,"phase":0},
-{"t":"goal","x":216,"y":20}
+{"t":"goal","x":216,"y":20},
+{"t":"item","x":115,"y":22,"kind":"armor"},
+{"t":"item","x":158,"y":15,"kind":"shield"}
 ]
 }

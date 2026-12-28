@@ -152,6 +152,8 @@
 {"t":"enemy","x":202,"y":21,"kind":"errormsg"},
 {"t":"goal","x":206,"y":21},
 {"t":"enemy","x":180,"y":17,"kind":"nullpointer"},
-{"t":"enemy","x":117,"y":22,"kind":"screentear"}
+{"t":"enemy","x":117,"y":22,"kind":"screentear"},
+{"t":"item","x":64,"y":9,"kind":"armor"},
+{"t":"item","x":168,"y":21,"kind":"shield"}
 ]
 }

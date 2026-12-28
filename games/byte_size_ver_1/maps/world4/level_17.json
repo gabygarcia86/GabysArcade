@@ -154,6 +154,8 @@
 {"t":"disk","x":184,"y":25,"n":2},
 {"t":"enemy","x":209,"y":21,"kind":"brokenusb"},
 {"t":"enemy","x":214,"y":21,"kind":"firebot"},
-{"t":"goal","x":221,"y":21}
+{"t":"goal","x":221,"y":21},
+{"t":"item","x":90,"y":15,"kind":"armor"},
+{"t":"item","x":186,"y":14,"kind":"shield"}
 ]
 }

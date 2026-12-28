@@ -238,8 +238,9 @@ export class LevelArt {
   items(g, seen, t) {
     for (const i of this.s.items) if (seen(i.x, i.y, 10)) {
       if (i.life && i.life < 120 && t % 8 < 4) continue;
-      const bob = i.fixed && i.kind !== "byte" ? Math.round(Math.sin(t * 0.06 + i.x) * 2) : 0;
+      const bob = (i.fixed && i.kind !== "byte" ? Math.round(Math.sin(t * 0.06 + i.x) * 2) : 0) - (i.kind === "armor" ? 11 : 0); // the suit is tall: keep it off the floor
       if (i.kind === "floppy" && !i.taken && t % 40 < 20) pixelRing(g, i.x, i.y + bob, 13 + (t % 40) / 4, "rgba(255,224,82,0.6)");
+      if (i.kind === "armor") for (const k of [0, 1]) { const q = (t + k * 24) % 48; pixelRing(g, i.x, i.y + bob, 15 + q / 4, `rgba(255,177,59,${(0.75 * (1 - q / 48)).toFixed(2)})`, q < 14 ? 2 : 1); }
       drawSprite(g, `item_${i.kind}`, "idle", t + (i.kind === "byte" ? i.x * 0.7 : 0), i.x, i.y + bob, { alpha: i.taken ? 0.35 : 1 });
     }
     for (const c of this.s.closed) this.gate(g, c.x, c.y, c.h / T, 1 - Math.min(1, (this.s.t - c.born) / 10));
@@ -276,7 +277,7 @@ export class LevelArt {
     drawSprite(g, name, p.anim, p.animT, x, y, p.inv > 84 && p.inv < 900 ? { ...o, color: "#ffffff" } : p.admin > 0 && t % 6 < 2 ? { ...o, color: "#fff3b0" } : o);
     if (p.charge > 10) { const q = p.charge >= 70 ? 2 : p.charge >= 32 ? 1 : 0; drawSprite(g, `shot_charge_${"sml"[q]}`, "play", t, x + p.face * 17, p.y + 11, { alpha: 0.9 }); if (t % 4 === 0) pixelRing(g, x + p.face * 17, p.y + 11, 16 - (t % 12), q === 2 ? "#ffe052" : "#ff86cc"); }
     // The firewall: a shell with a look for every tier
-    if (p.armor > 0 && !p.dead) drawSprite(g, `armor_${Math.max(1, Math.min(5, Math.ceil(p.armorMax / 2)))}`, "play", t, x, p.y + p.h / 2, { alpha: p.inv > 60 && p.inv < 900 ? 0.95 : 0.24 + 0.34 * (p.armor / p.armorMax) });
+    if (p.armor > 0 && !p.dead) drawSprite(g, `armor_${Math.max(1, Math.min(5, Math.ceil(p.armorMax / 2)))}`, "play", t, x, p.y + p.h / 2, { alpha: p.inv > 60 && p.inv < 900 ? 1 : 0.55 + 0.35 * (p.armor / p.armorMax) });
     if (p.gliding) { g.fillStyle = "#ffffff"; g.fillRect(x - 13, p.y - 17, 26, 3); g.fillStyle = "#37b6ff"; g.fillRect(x - 11, p.y - 20, 22, 3); g.fillStyle = "#c9d6e8"; for (const q of [-12, -6, 6, 12]) g.fillRect(x + q, p.y - 14, 1, 9); }
   }
   shot(g, q) {
@@ -294,6 +295,13 @@ export class LevelArt {
     if (b.line) { g.fillStyle = "rgba(220,230,255,0.7)"; g.fillRect(Math.round(b.x), 0, 1, Math.round(b.y - 8)); }
     if (b.kind === "shockwave") { drawSprite(g, "shot_shockwave", "play", b.t, b.x, b.y + 2, { flip: b.vx < 0, alpha: b.life < 12 ? b.life / 12 : 1 }); return; }
     if (b.bit !== undefined) { drawSprite(g, `shot_bit_${b.bit}`, "play", b.t, b.x, b.y, { color: b.t % 12 < 2 ? "#ffffff" : undefined, sx: 0.8, sy: 0.8 }); return; }
+    if (b.kind === "spark" && b.ground) return drawSprite(g, "shot_enemy_spark", "idle", b.t, b.x, b.y - 5);
+    const s = sprites[`shot_enemy_${b.kind}`];
+    // Pointed ones turn the way they fly, in steps of 45 degrees. The pictures aim right and down
+    if (s?.anims.diag) { const a = Math.abs(b.vy) / (Math.abs(b.vx) + 0.01); drawSprite(g, `shot_enemy_${b.kind}`, a > 2.4 ? "down" : a > 0.42 ? "diag" : "play", b.t, b.x, b.y, { flip: b.vx < 0, sy: b.vy < 0 ? -1 : 1 }); return; }
+    // About to go: mines, spores and bombs blink
+    if (b.soft && b.life < 36 && b.t % 6 < 3) { drawSprite(g, `shot_enemy_${b.kind}`, "idle", b.t, b.x, b.y, { color: "#ffffff" }); return; }
+    if (OWN_SIZE.has(b.kind)) { drawSprite(g, `shot_enemy_${b.kind}`, "idle", b.t, b.x, b.y, { flip: b.vx < 0 }); return; }
     drawSprite(g, `shot_enemy_${b.kind}`, "play", b.t, b.x, b.y, { flip: b.vx < 0, sx: b.r > 6 && b.kind !== "hook" ? 1.2 : 1, sy: b.r > 6 && b.kind !== "hook" ? 1.2 : 1 });
   }
   temps(g, t) { for (const b of this.s.temps) { if (b.warn > 0 && t % 6 < 3) continue; if (b.life < 40 && t % 6 < 3) continue; for (let x = 0; x < b.w; x += T) this.tile(g, b.bit ? 13 : 11, 3, Math.round(b.x + x), Math.round(b.y)); } }
@@ -340,6 +348,9 @@ export class LevelArt {
     }
   }
 }
+
+// Enemy shots whose picture never needs stretching
+const OWN_SIZE = new Set(["shield", "bomb", "spore", "mine", "lag", "scan", "close", "bone", "clip", "key"]);
 
 // Follows the player: looks ahead, moves up and down only when needed
 export class Camera {

@@ -45,7 +45,9 @@ A map is JSON: `rows` with one character per 16-pixel tile, and `objects` with t
 
 Other tiles, such as conveyor belts and blocks that come and go, are explained in `js/physics.js`.
 
-Levels are written with the small language in `tools/level_kit.mjs`. `tools/build-maps.mjs` then searches each one with `tools/solver.mjs`, which moves the player using the game's own `physics.js` and `motion.js`. It fails when the goal, a disk, a secret or a checkpoint can't be reached with the basic abilities.
+Levels are written with the small language in `tools/level_kit.mjs`. `tools/build-maps.mjs` then searches each one with `tools/solver.mjs`, which moves the player using the game's own `physics.js` and `motion.js`. It fails when the goal, a disk, a secret or a checkpoint can't be reached with the basic abilities. It also fails when an electric trap is buried in a wall or the floor, or when a level has no armor.
+
+**Add things to a finished level at the end of its objects,** as `tools/levels/armor.mjs` does. Saves remember found chips, hearts and secrets by their place in that list, so anything put in between breaks them.
 
 **Add a level:** give it a new ID and a new file. Never rename or reuse an existing one, because saves refer to levels by ID.
 

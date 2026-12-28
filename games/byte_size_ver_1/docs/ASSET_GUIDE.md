@@ -27,6 +27,8 @@ The arcade icons in `icon/` are supplied separately. Nothing here writes to that
 - Each world has its own colors: green circuits, blue memory, pink graphics, orange heat, red storage.
 - Dangerous things are red, orange or spiky. Useful things are cyan, green or gold.
 
+- Enemies that shoot have a `cast` animation: four frames of a growing glow, the shot, and a breath. The glow sits at `at` in `CASTS` in `js/data.js`, which the art scripts and the game both read, so build the sheet again after moving it.
+
 ## Files
 
 Sheets are lossless WebP, trimmed and packed with 1 pixel between frames. Beside each is a JSON file with, for every sprite, its `size`, `pivot`, `frames` (`x, y, width, height, offset x, offset y`) and `anims` (`from`, `n`, `fps`, `loop`). Backgrounds, maps and tilesets are plain images without JSON.

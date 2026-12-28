@@ -149,6 +149,8 @@
 {"t":"item","x":176,"y":34,"kind":"heart"},
 {"t":"sign","x":186,"y":36,"text":"Something huge is behind this port. It says it is a FREE GIFT."},
 {"t":"goal","x":190,"y":36},
-{"t":"enemy","x":160,"y":30,"kind":"mailbomb"}
+{"t":"enemy","x":160,"y":30,"kind":"mailbomb"},
+{"t":"item","x":85,"y":22,"kind":"armor"},
+{"t":"item","x":138,"y":19,"kind":"shield"}
 ]
 }

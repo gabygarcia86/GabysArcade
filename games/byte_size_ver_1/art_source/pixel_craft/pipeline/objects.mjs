@@ -2,6 +2,7 @@
 import { Img, R, INK, rng, mix, bayer, png } from "./px.mjs";
 import { WORLDS } from "./tiles.mjs";
 import { FORMS } from "./hero.mjs";
+import { bone, tinyBomb } from "./enemies.mjs";
 
 const PI2 = Math.PI * 2, S = Math.sin, C = Math.cos;
 const loop = (n, fps) => ({ n, fps, loop: true });
@@ -140,6 +141,32 @@ export const ITEMS = [
     for (let y = 5; y < 15; y += 3) im.line(4, y, 13, y, R.orange[1]);
     im.line(6, 5, 6, 7, R.orange[1]).line(10, 5, 10, 7, R.orange[1]).line(8, 8, 8, 10, R.orange[1]).rect(4, 3 + P.i * 3, 2, 2, "#ffffff");
   }, { fps: 6 }),
+  // The full suit: a chest plate of firewall bricks with shoulder guards and a glowing core
+  obj("item_armor", 38, 34, 8, (im, P) => {
+    const t = new Img(38, 34), glow = [0, 1, 2, 1][P.i % 4];
+    // Breastplate: wide chest, narrow waist, open neck
+    t.poly([[9, 6], [14, 5], [16, 9], [21, 9], [23, 5], [28, 6], [29, 15], [26, 24], [11, 24], [8, 15]], R.red[0]);
+    for (let j = 0; j < 5; j++) for (let i = -1; i < 5; i++) {
+      const bx = 8 + i * 6 + (j % 2) * 3, by = 6 + j * 4;
+      for (let v = 0; v < 3; v++) for (let u = 0; u < 5; u++) if (t.get(bx + u, by + v)) t.set(bx + u, by + v, v === 0 ? R.orange[3] : u === 4 || v === 2 ? R.orange[1] : R.orange[2]);
+    }
+    t.line(14, 5, 16, 9, R.gold[4], 2).line(23, 5, 21, 9, R.gold[2], 2).line(16, 10, 21, 10, R.gold[3], 2);
+    // Belt and the plates that hang from it
+    t.rect(11, 23, 16, 3, R.gold[2]).rect(11, 23, 16, 1, R.gold[4]).rect(17, 22, 4, 5, R.gold[3]).rect(18, 23, 2, 3, INK);
+    for (const [x, h] of [[11, 4], [16, 5], [22, 4]]) t.box(x, 26, 5, h, R.steel, 2);
+    // Shoulder guards: two sloping steel plates on each side
+    for (const k of [-1, 1]) {
+      const q = (x) => 18.5 + k * x;
+      t.poly([[q(8), 5], [q(13), 5], [q(17), 11], [q(17), 15], [q(10), 13]], R.steel[1]).poly([[q(7), 3], [q(12), 3], [q(16), 8], [q(16), 11], [q(9), 9]], k < 0 ? R.steel[3] : R.steel[2]);
+      t.line(q(7), 3, q(12), 3, R.steel[4]).line(q(12), 3, q(16), 8, R.steel[4]).line(q(9), 9, q(16), 11, R.gold[3]).set(q(12), 6, R.gold[4]);
+    }
+    // The shield sign in the middle, lit from inside
+    t.poly([[14, 12], [18.5, 11], [23, 12], [22, 18], [18.5, 21], [15, 18]], R.navy[1]).poly([[16, 13], [18.5, 12], [21, 13], [20, 17], [18.5, 19], [17, 17]], [R.cyan[2], R.cyan[3], R.cyan[4]][glow]);
+    // A light sweeps across it once per loop
+    const at = P.i * 9 - 9;
+    t.each((x, y, v) => v && Math.abs(x + (y - 15) * 0.5 - at) < 1.6 && t.set(x, y, mix(v, "#ffffff", 0.6)));
+    im.blit(t);
+  }, { fps: 9 }),
   obj("item_armor_piece", 26, 26, 4, (im, P) => {
     im.box(4, 4, 18, 18, R.red, 1);
     for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) im.rect(5 + i * 6 - (j % 2) * 3 + (j % 2 && !i ? 3 : 0), 5 + j * 4, j % 2 && !i ? 2 : 5, 3, R.orange[2]).rect(5 + i * 6 - (j % 2) * 3 + (j % 2 && !i ? 3 : 0), 5 + j * 4, j % 2 && !i ? 2 : 5, 1, R.orange[4]);
@@ -187,6 +214,8 @@ const burst = (im, P, r0, r1, ramp, n, seed) => {
   for (let i = 0; i < n; i++) { const a = r() * PI2, d = rad * (0.6 + r() * 0.7), s = Math.max(1, 3 - k * 3); im.rect(cx + C(a) * d, cy + S(a) * d, s, s, ramp[4 - Math.min(3, Math.round(k * 3))]); }
 };
 const once = (n, fps) => ({ play: { n, fps } });
+const spinning = (name, w, art) => obj(name, w, w, 8, (im, P) => { const t = new Img(w, w); art(t); im.blit(t.rot(P.t * PI2, w / 2 - 0.5, w / 2 - 0.5)); }, { fps: 18 });
+const aimed = (name, w, art) => obj(name, w, w, { play: loop(1, 1), diag: loop(1, 1), down: loop(1, 1) }, (im, P) => { const t = new Img(w, w); art(t); im.blit(t.rot({ play: 0, diag: Math.PI / 4, down: Math.PI / 2 }[P.anim], w / 2 - 0.5, w / 2 - 0.5)); });
 export const EFFECTS = [
   obj("effect_explosion", 48, 48, once(8, 18), (im, P) => burst(im, P, 6, 21, ["#4a0818", "#e02a38", "#f0701a", "#ffe052", "#ffffff"], 14, 4), { noline: true }),
   obj("effect_explosion_blue", 48, 48, once(8, 18), (im, P) => burst(im, P, 6, 21, ["#0b2a86", "#0f52d6", "#1f86ff", "#6cf0ff", "#ffffff"], 14, 6), { noline: true }),
@@ -197,6 +226,14 @@ export const EFFECTS = [
   obj("effect_muzzle", 20, 20, once(3, 26), (im, P) => { const r = [5, 7, 3][P.i]; for (let i = 0; i < 8; i++) { const a = i * 0.785 + P.i * 0.4; im.line(6, 9.5, 6 + C(a) * r, 9.5 + S(a) * r, "#6cf0ff", 2); } im.ell(6, 9.5, r * 0.5, r * 0.5, "#ffffff"); }, { noline: true, pivot: [6, 10] }),
   obj("effect_warp", 64, 64, once(10, 16), (im, P) => { const k = P.t; for (let i = 0; i < 120; i++) { const a = i * 0.52 + k * 9, d = (((i * 13) % 31) / 31) * 30 * (1 - k * 0.7); im.rect(32 + C(a) * d, 32 + S(a) * d, 2, 2, [R.purple[3], R.pink[3], R.cyan[3], "#ffffff"][i % 4]); } }, { noline: true }),
   obj("effect_evolve", 96, 96, loop(6, 12) && { play: loop(6, 12) }, (im, P) => { for (let i = 0; i < 16; i++) { const a = (i / 16) * PI2 + P.t * 0.39, l = 28 + ((i * 7 + P.i * 5) % 18); im.poly([[48 + C(a - 0.05) * 14, 48 + S(a - 0.05) * 14], [48 + C(a) * l, 48 + S(a) * l], [48 + C(a + 0.05) * 14, 48 + S(a + 0.05) * 14]], i % 2 ? "#ffe052" : "#ffffff"); } }, { noline: true }),
+  // Putting on armour: bricks fly in from all sides and lock into a ring
+  obj("effect_armor_up", 72, 72, once(9, 18), (im, P) => {
+    for (let i = 0; i < 12; i++) {
+      const k = Math.min(1, P.i / 5), a = (i / 12) * PI2 + (1 - k) * 1.4, d = 20 + (1 - k) * 15, x = 35.5 + C(a) * d, y = 35.5 + S(a) * d;
+      if (P.i < 7 || (i + P.i) % 3 === 0) im.box(x - 3, y - 2, 7, 4, i % 2 ? R.orange : R.red, 2);
+    }
+    if (P.i > 3) { const r = 17 + (P.i - 4) * 4; for (let k = 0; k < 40; k++) { const a = (k / 40) * PI2; if (P.i < 7 || k % 2) im.rect(35.5 + C(a) * r, 35.5 + S(a) * r, P.i < 6 ? 2 : 1, P.i < 6 ? 2 : 1, P.i < 6 ? "#ffffff" : R.yellow[3]); } }
+  }, { noline: true }),
   // Player shots
   ...[["s", 5, 3], ["m", 7, 4], ["l", 9, 5.4]].map(([n, rx, ry]) => obj(`shot_av_${n}`, 26, 16, 2, (im, P) => { im.ell(15, 7.5, rx, ry, R.blue[2]).ell(16, 7.5, rx - 1.5, ry - 1.2, R.cyan[3]).ell(17, 7.5, rx - 3, Math.max(1, ry - 2.4), "#ffffff"); for (let i = 0; i < 3; i++) im.rect(2 + i * 3 + P.i, 6 + ((i + P.i) % 3), 2, 1, "#6cf0ff"); }, { noline: true, pivot: [15, 8], fps: 14 })),
   obj("shot_fire", 18, 18, 3, (im, P) => { im.ball(8.5, 8.5, 6 - P.i * 0.6, 6 - P.i * 0.6, ["#961028", "#e02a38", "#f0701a", "#ffe052", "#ffffff"], { bias: 0.2, lx: 0.5 }); im.poly([[4, 5], [0, 8 + P.i], [4, 12]], "#f0701a"); }, { noline: true, fps: 16 }),
@@ -210,6 +247,27 @@ export const EFFECTS = [
   obj("shot_enemy_gear", 18, 18, 4, (im, P) => { for (let i = 0; i < 6; i++) { const a = i * 1.047 + P.t * 1.047; im.rect(8 + C(a) * 6 - 1, 8 + S(a) * 6 - 1, 4, 4, R.steel[2]); } im.ell(8.5, 8.5, 5, 5, R.steel[3]).ell(8.5, 8.5, 2, 2, INK); }, { fps: 14 }),
   obj("shot_enemy_fire", 18, 18, 3, (im, P) => { im.ball(9.5, 8.5, 5.4, 5.4, R.orange, { bias: 0.15 }); im.poly([[6, 4], [0, 8 + P.i], [6, 13]], R.red[2]).ell(10, 8.5, 2.4, 2.4, "#fffbc0"); }, { fps: 14 }),
   obj("shot_enemy_hook", 20, 22, 2, (im, P) => { im.line(10, 0, 10, 13, R.steel[3], 2).line(10, 13, 7, 17, R.steel[3], 2).line(7, 17, 3, 15, R.steel[3], 2).line(3, 15, 3, 11, R.steel[4], 2).set(4, 10, "#fff").rect(9, 0, 3, 2, P.i ? R.red[3] : R.red[2]); }, { fps: 6 }),
+  // One for every enemy that shoots. Those with "diag" and "down" point where they fly
+  obj("shot_enemy_spit", 14, 14, 3, (im, P) => im.ball(6.5, 6.5, 4.4 + S(P.t * PI2) * 0.7, 4.4 - S(P.t * PI2) * 0.7, R.lime, { bias: 0.1 }).set(4 + P.i, 9, R.lime[4]).set(9, 5 + P.i, R.lime[1]), { fps: 10 }),
+  aimed("shot_enemy_stinger", 18, (im) => im.poly([[1, 5], [11, 7], [11, 10], [1, 12]], R.gold[1]).poly([[7, 6], [17, 8.5], [7, 11]], R.steel[3]).line(8, 7, 15, 8, "#ffffff").rect(3, 6, 1, 5, INK).rect(1, 6, 1, 5, R.yellow[3])),
+  obj("shot_enemy_rivet", 14, 14, 4, (im, P) => im.ball(6.5, 6.5, 4.4, 4.4, R.steel, { bias: 0.08 }).ball(6.5, 6.5, 2.4, 2.4, R.cyan, { bias: 0.15 }).set(6.5 + C(P.t * PI2) * 3.4, 6.5 + S(P.t * PI2) * 3.4, "#ffffff"), { fps: 14 }),
+  obj("shot_enemy_bomb", 20, 20, 4, (im, P) => tinyBomb(im, 9.5, 11, 5.4, P.i), { fps: 9 }),
+  obj("shot_enemy_glitch", 18, 16, 4, (im, P) => { const q = rng(P.i * 5 + 2); for (let y = 0; y < 5; y++) { const o = Math.round((q() - 0.5) * 6); im.rect(5 + o, 3 + y * 2, 7, 2, ["#ff3fa8", "#6cf0ff", "#ffffff", "#7e3cd0"][(y + P.i) % 4]); } }, { fps: 14 }),
+  obj("shot_enemy_spark", 20, 18, 4, (im, P) => { const q = rng(P.i * 9 + 4); im.ball(9.5, 9, 3.4, 3.4, ["#ffffff", R.yellow[4], R.yellow[3]], { bias: 0.1 }); for (let k = 0; k < 5; k++) { const a = k * 1.26 + P.i * 0.6, x = 9.5 + C(a) * 5, y = 9 + S(a) * 4; im.line(9.5, 9, x, y + (q() - 0.5) * 3, R.yellow[3]).line(x, y, x + C(a) * 3 + (q() - 0.5) * 3, y + S(a) * 3, k % 2 ? "#6cf0ff" : R.yellow[4]); } }, { fps: 16 }),
+  // A tiny virus of its own: slow, but it follows you. One shot pops it
+  obj("shot_enemy_spore", 20, 20, 4, (im, P) => { for (let k = 0; k < 7; k++) { const a = k * 0.898 + P.t * 0.898; im.line(9.5, 9.5, 9.5 + C(a) * 7, 9.5 + S(a) * 7, R.pink[1]).rect(9 + C(a) * 7, 9 + S(a) * 7, 2, 2, R.pink[3]); } im.ball(9.5, 9.5, 4.8, 4.8, R.pink, { bias: 0.06 }).rect(7, 8, 2, 3, "#ffffff").rect(11, 8, 2, 3, "#ffffff").set(8, 9, INK).set(12, 9, INK).line(6, 7, 8, 8, INK).line(13, 7, 11, 8, INK); }, { fps: 10 }),
+  obj("shot_enemy_mine", 20, 20, 4, (im, P) => { for (let k = 0; k < 8; k++) { const a = k * 0.785; im.line(9.5, 9.5, 9.5 + C(a) * 7, 9.5 + S(a) * 7, R.cyan[1], k % 2 ? 1 : 2); } im.ball(9.5, 9.5, 5, 5, R.navy, { bias: 0.12 }).ell(9.5, 9.5, 2, 2, P.i % 2 ? R.red[3] : R.red[1]).set(7, 7, "#ffffff"); }, { fps: 7 }),
+  spinning("shot_enemy_key", 20, (im) => im.ell(5, 9.5, 4, 4, R.gold[3]).ell(5, 9.5, 1.6, 1.6, 0).rect(8, 9, 10, 2, R.gold[2]).rect(8, 9, 10, 1, R.gold[4]).rect(14, 11, 2, 3, R.gold[2]).rect(17, 11, 1, 2, R.gold[2]).set(3, 7, "#ffffff")),
+  aimed("shot_enemy_feather", 20, (im) => im.poly([[1, 9], [6, 5], [15, 7], [18, 9.5], [14, 12], [6, 13]], R.red[2]).line(4, 7, 14, 8, R.red[3]).line(1, 9, 18, 9, R.orange[4]).line(6, 11, 8, 13, INK).line(9, 11, 11, 13, R.red[1])),
+  spinning("shot_enemy_shield", 30, (im) => im.poly([[15, 1], [26, 6], [24, 18], [15, 28], [6, 18], [4, 6]], R.blue[2]).poly([[15, 1], [15, 28], [6, 18], [4, 6]], R.blue[3]).rect(14, 6, 3, 15, "#ffffff").rect(9, 11, 13, 3, "#ffffff").line(5, 6, 15, 2, R.blue[4])),
+  spinning("shot_enemy_clip", 20, (im) => im.line(3, 6, 15, 6, R.steel[3], 2).line(16, 7, 16, 12, R.steel[3], 2).line(15, 13, 5, 13, R.steel[2], 2).line(4, 12, 4, 10, R.steel[2], 2).line(5, 9, 12, 9, R.steel[4], 2)),
+  obj("shot_enemy_pixel", 14, 14, 4, (im, P) => im.box(3, 3, 8, 8, [R.pink, R.cyan, R.yellow, R.green][P.i], 2).rect(5, 5, 2, 2, "#ffffff"), { fps: 12 }),
+  // Hangs in the air as a "loading" ring, then goes
+  obj("shot_enemy_lag", 20, 20, 8, (im, P) => { im.ell(9.5, 9.5, 5.4, 5.4, R.lav[1]).ell(9.5, 9.5, 2.6, 2.6, R.lav[3]); for (let k = 0; k < 8; k++) { const q = (P.i - k + 8) % 8; im.rect(9 + C(k * 0.785) * 6.4, 9 + S(k * 0.785) * 6.4, 2, 2, q < 1 ? "#ffffff" : q < 3 ? R.lav[3] : R.lav[1]); } }, { fps: 14 }),
+  aimed("shot_enemy_cursor", 20, (im) => im.poly([[18, 9.5], [4, 2], [7, 8], [1, 8], [1, 11], [7, 11], [4, 17]], "#ffffff").line(4, 17, 17, 10, R.white[1]).line(1, 11, 7, 11, R.white[1])),
+  obj("shot_enemy_scan", 12, 34, 3, (im, P) => { for (let y = 0; y < 30; y++) { const o = Math.round(S(y * 0.5 + P.i * 2.1) * 1.4), c = ["#ff3fa8", "#ffe052", "#6cf0ff", "#86e84a", "#7e3cd0"][Math.floor(y / 6)]; im.rect(4 + o, 2 + y, 4, 1, c).set(7 + o, 2 + y, "#ffffff"); } }, { fps: 14 }),
+  obj("shot_enemy_close", 18, 18, 2, (im, P) => im.box(2, 2, 14, 14, R.red, P.i ? 3 : 2).line(5, 5, 12, 12, "#ffffff", 2).line(12, 5, 5, 12, "#ffffff", 2), { fps: 9 }),
+  spinning("shot_enemy_bone", 22, (im) => bone(im, 10.5, 10.5, 0, 6)),
   obj("shot_shockwave", 24, 26, 3, (im, P) => { for (let y = 0; y < 22; y++) { const w = 3 + (y / 22) ** 2 * 7 + S(y * 0.8 + P.i * 2); im.rect(11 - w * 0.6, 3 + y, w, 1, y > 14 ? R.red[2] : y > 7 ? R.orange[3] : R.yellow[4]); } }, { fps: 14, pivot: [11, 25] }),
   // Firewall armour, drawn over the player. One look per level.
   ...[1, 2, 3, 4, 5].map((k) => obj(`armor_${k}`, 56, 56, 4, (im, P) => {

@@ -45,6 +45,32 @@ export const ENEMIES = {
   errormsg: E("software", "Error Message", 5, "medium", 28, 26, 0.9, { spiky: true }),
   zombieprocess: E("software", "Zombie Process", 4, "medium", 20, 34, 0.35),
 };
+/*
+ * Enemies that stop, charge up and shoot. at: where the shot leaves, from the middle of the feet
+ * (x forward). glow: the colour ramp of the charge in the art. rest: frames between two shots.
+ * art_source/pixel_craft/pipeline/enemies.mjs reads this too, so picture and shot always match.
+ */
+export const CASTS = {
+  crawler: { at: [10, -5], glow: "lime", rest: 190, range: 190 },
+  flybug: { at: [2, -3], glow: "yellow", rest: 170, range: 220 },
+  armorbug: { at: [-3, -20], glow: "cyan", rest: 190, range: 220 },
+  hopper: { at: [13, -13], glow: "lime", rest: 150, range: 220 },
+  bombug: { at: [0, -24], rest: 200, range: 210 },
+  glitchbug: { at: [12, -11], glow: "pink", rest: 170, range: 230 },
+  giantbug: { at: [23, -12], glow: "lime", rest: 170, range: 260 },
+  virus: { at: [10, -10], glow: "pink", rest: 220, range: 210 },
+  wingvirus: { at: [0, -5], glow: "orange", rest: 180, range: 230 },
+  shieldvirus: { at: [14, -14], rest: 210, range: 220 },
+  attachment: { at: [13, -19], glow: "cyan", rest: 180, range: 220 },
+  deadpixel: { at: [10, -15], glow: "pink", rest: 170, range: 220 },
+  lagghost: { at: [10, -13], glow: "lav", rest: 200, range: 240 },
+  nullpointer: { at: [0, -17], glow: "purple", rest: 0, range: 260 },
+  screentear: { at: [9, -28], glow: "cyan", rest: 170, range: 250 },
+  brokenusb: { at: [16, -8], glow: "cyan", rest: 170, range: 230 },
+  firebot: { at: [14, -32], glow: "orange", rest: 160, range: 240 },
+  zombieprocess: { at: [10, -30], rest: 170, range: 220 },
+};
+export const CAST = { fps: 9, fire: 27, end: 40 }; // frames of the shared "cast" animation
 export const TIER_BP = { small: 4, medium: 8, large: 20, special: 30 };
 
 // ---------------------------------------------------------------- Weapons
@@ -61,8 +87,8 @@ export const WEAPON_ITEM = { weapon_spread: 1, weapon_beam: 2, weapon_charge: 3,
 export const UPGRADES = [
   { id: "heart", cat: "HEALTH", icon: "ui_heart_full", name: "Extra Heart", text: "One more heart, permanently.", costs: [[600, 1], [1800, 2]], show: (n) => `+${n} ${n === 1 ? "heart" : "hearts"}` },
   { id: "luck", cat: "HEALTH", icon: "ui_heart_empty", name: "Backup Copy", text: "Enemies drop hearts more often.", costs: [[350, 0], [1100, 1]], show: (n) => `${6 + n * 5}% drop rate` },
-  { id: "armor", cat: "FIREWALL", icon: "ui_shield_full", name: "Thicker Firewall", text: "One more firewall segment.", costs: [[400, 0], [1000, 1], [2200, 2]], show: (n) => `+${n} ${n === 1 ? "segment" : "segments"}` },
-  { id: "patch", cat: "FIREWALL", icon: "ui_shield_empty", name: "Auto-Patch", text: "The firewall repairs itself when you avoid damage.", costs: [[900, 1], [2000, 2]], show: (n) => (n ? `1 segment every ${n === 1 ? 20 : 11} s` : "off") },
+  { id: "armor", cat: "FIREWALL", icon: "ui_shield_full", name: "Thicker Firewall", text: "Firewall armor you find blocks one more hit.", costs: [[400, 0], [1000, 1], [2200, 2]], show: (n) => `+${n} ${n === 1 ? "segment" : "segments"}` },
+  { id: "patch", cat: "FIREWALL", icon: "ui_shield_empty", name: "Auto-Patch", text: "Armor you wear repairs itself while you avoid damage. It can't bring back armor that broke.", costs: [[900, 1], [2000, 2]], show: (n) => (n ? `1 segment every ${n === 1 ? 20 : 11} s` : "off") },
   { id: "reactive", cat: "FIREWALL", icon: "ui_shield_full", name: "Reactive Ports", text: "Losing a segment blasts everything close to you.", costs: [[1500, 2]], show: (n) => (n ? "on" : "off") },
   { id: "damage", cat: "AV GUN", icon: "ui_weapon_0", name: "Signature Update", text: "Every weapon hits harder.", costs: [[300, 0], [700, 0], [1400, 1], [2400, 1], [3600, 2]], show: (n) => `${100 + n * 25}% damage` },
   { id: "rate", cat: "AV GUN", icon: "ui_weapon_4", name: "Fast Scan", text: "Less time between shots.", costs: [[350, 0], [900, 0], [1800, 1], [3000, 1]], show: (n) => `${100 + n * 14}% fire rate` },

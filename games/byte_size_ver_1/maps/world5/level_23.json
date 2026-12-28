@@ -182,6 +182,7 @@
 {"t":"sign","x":255,"y":17,"text":"Restored to original location. You smell like old JPEGs."},
 {"t":"goal","x":262,"y":17},
 {"t":"enemy","x":80,"y":19,"kind":"mailbomb"},
-{"t":"enemy","x":256,"y":17,"kind":"attachment"}
+{"t":"enemy","x":256,"y":17,"kind":"attachment"},
+{"t":"item","x":113,"y":17,"kind":"armor"}
 ]
 }

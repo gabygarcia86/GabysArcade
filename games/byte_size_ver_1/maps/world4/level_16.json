@@ -138,6 +138,7 @@
 {"t":"enemy","x":194,"y":20,"kind":"shieldvirus"},
 {"t":"goal","x":201,"y":24},
 {"t":"enemy","x":104,"y":28,"kind":"splitvirus"},
-{"t":"enemy","x":60,"y":15,"kind":"speedvirus"}
+{"t":"enemy","x":60,"y":15,"kind":"speedvirus"},
+{"t":"item","x":88,"y":21,"kind":"armor"}
 ]
 }

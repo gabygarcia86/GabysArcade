@@ -1,12 +1,12 @@
 /*
  * Fights without a screen: every enemy for 25 seconds, every boss against a simple robot player,
- * and a walk through every level with the enemies switched on. Reports crashes, bad numbers,
- * attacks that never happened and how long bosses last.
- *   node tests/combat.mjs [enemies|bosses|levels]
+ * a walk through every level with the enemies switched on, and the rules for armor. Reports
+ * crashes, bad numbers, attacks that never happened and how long bosses last.
+ *   node tests/combat.mjs [enemies|bosses|levels|armor]
  */
 import { readFileSync } from "node:fs";
 import { Stage, DEFAULT_LOADOUT } from "../js/stage.js";
-import { ENEMIES } from "../js/data.js";
+import { ENEMIES, CASTS } from "../js/data.js";
 import { BOSSES } from "../js/bosses.js";
 import { spawnEnemy } from "../js/enemies.js";
 
@@ -19,10 +19,10 @@ const fail = (t) => { bad++; console.log("FAIL", t); };
 
 if (!what || what === "enemies") {
   const rows = Array.from({ length: 17 }, (_, y) => (y >= 14 ? "#".repeat(60) : "#" + ".".repeat(58) + "#"));
-  const line = [];
+  const line = [], used = new Set(), sheet = read("assets/sprites/effects/effects_shots.json").sprites;
   for (const kind in ENEMIES) {
     const s = new Stage({ id: "x", world: 1, w: 60, h: 17, rows, start: [30, 14], objects: [] }, structuredClone(DEFAULT_LOADOUT), { rand: rng(7) });
-    const list = [spawnEnemy(s, kind, 40 * 16, ENEMIES[kind].air ? 11 * 16 : 14 * 16)].flat(), anims = new Set();
+    const list = [spawnEnemy(s, kind, 40 * 16, ENEMIES[kind].air ? 11 * 16 : 14 * 16)].flat(), anims = new Set(), shots = new Set();
     let hurt = 0, far = 0;
     const x0 = list[0].x;
     for (let t = 0; t < 1500; t++) {
@@ -30,16 +30,21 @@ if (!what || what === "enemies") {
       s.step({ ...none, x: Math.floor(t / 90) % 4 === 1 ? 1 : Math.floor(t / 90) % 4 === 3 ? -1 : 0 });
       sane(s, kind);
       for (const e of s.drain()) if (e.type === "hurt") hurt++;
+      for (const q of s.bolts) shots.add(q.kind);
       for (const e of list) { anims.add(e.anim); far = Math.max(far, Math.abs(e.x - x0)); }
       if (s.p.dead) { s.p.dead = false; }
     }
-    if (!anims.has("attack") && !["crawler", "swarmlet", "virus"].includes(kind)) fail(`${kind} never attacked (${[...anims]})`);
+    if (!anims.has("attack") && !anims.has("cast")) fail(`${kind} never attacked (${[...anims]})`);
+    if (kind in CASTS && (!anims.has("cast") || !shots.size)) fail(`${kind} never shot (${[...anims]})`);
+    for (const q of shots) used.add(q);
     // Then shoot it until it's gone
     let t = 0;
     for (const e of list) while (!e.dead && !e.gone && t++ < 3000) { s.p.hearts = 3; s.step(none); s.hitEnemy(e, 1, { kind: "charge", face: e.face, pierce: true }); }
     if (list.some((e) => !e.dead && !e.gone)) fail(`${kind} can't be defeated`);
     line.push(`${kind} ${hurt}`);
   }
+  for (const q of used) if (!sheet[`shot_enemy_${q}`] && !sheet[`shot_${q}`]) fail(`no picture for the shot "${q}"`);
+  console.log(`${used.size} kinds of shots: ${[...used].join(" ")}`);
   console.log("Hits on a player who doesn't fight back, 25 s:", line.join(", "));
 }
 
@@ -93,6 +98,29 @@ if (!what || what === "levels") {
     } catch (e) { fail(`${l.id}: ${e.stack}`); }
   }
   console.log("Levels walked with enemies on.");
+}
+
+if (!what || what === "armor") {
+  // Nobody starts with armor, whatever they own; pickups give it; it's gone after a restored checkpoint
+  const L = () => { const l = structuredClone(DEFAULT_LOADOUT); l.armorMax = 5; l.stats.patch = 600; return l; }, eq = (a, b, t) => { if (a !== b) fail(`${t}: ${a}, expected ${b}`); };
+  for (const l of read("maps/index.json")) {
+    const s = new Stage(read(l.file), L(), { rand: rng(5) }), suits = s.items.filter((i) => i.kind === "armor"), patches = s.items.filter((i) => i.kind === "shield");
+    eq(s.p.armor, 0, `${l.id} starts with armor`);
+    if (/^\d|boss/.test(l.id) && !suits.length) fail(`${l.id} has no armor pickup`);
+    for (let t = 0; t < 1300; t++) { s.p.inv = 9; s.p.hearts = 3; s.enemies = []; s.bolts = []; s.zones = []; s.boss = null; if (s.purge) s.purge.on = false; s.flood = null; s.step(none); if (s.over) break; }
+    eq(s.p.armor, 0, `${l.id} self-repair without armor`);
+    if (!suits.length) continue;
+    const [i] = suits, before = s.items.length, at = (q) => { s.p.x = q.x - s.p.w / 2; s.p.y = q.y - s.p.h / 2; s.p.vy = 0; s.over = null; s.p.dead = false; s.trans = null; s.p.inv = 9; s.stepItems(); };
+    if (patches[0]) { at(patches[0]); eq(s.p.armor, 1, `${l.id} patch`); }
+    at(i); eq(s.p.armor, 5, `${l.id} suit`);
+    if (patches[1]) { at(patches[1]); eq(s.items.includes(patches[1]), true, `${l.id} a patch stays when the firewall is full`); }
+    s.p.inv = 0; s.hurt(1, 0); eq(s.p.armor, 4, `${l.id} a hit`);
+    s.check = { x: s.p.x + 200, y: s.p.y }; s.revive();
+    eq(s.p.armor, 0, `${l.id} after a restored checkpoint`);
+    eq(s.items.filter((q) => q.kind === "armor").length, suits.length, `${l.id} the suit is back`);
+    eq(s.taken.length, 0, `${l.id} armor counted as a find`);
+  }
+  console.log("Armor rules checked in every level.");
 }
 process.exitCode = bad ? 1 : 0;
 console.log(bad ? `${bad} problem(s)` : "Combat is fine.");

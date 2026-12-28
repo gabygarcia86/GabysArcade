@@ -120,6 +120,8 @@
 {"t":"item","x":152,"y":19,"kind":"byte"},
 {"t":"item","x":159,"y":18,"kind":"heart"},
 {"t":"enemy","x":167,"y":24,"kind":"errormsg"},
-{"t":"goal","x":173,"y":24}
+{"t":"goal","x":173,"y":24},
+{"t":"item","x":78,"y":27,"kind":"armor"},
+{"t":"item","x":143,"y":25,"kind":"shield"}
 ]
 }

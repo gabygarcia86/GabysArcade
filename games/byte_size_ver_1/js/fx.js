@@ -3,6 +3,12 @@ import { drawSprite, animLength } from "./assets.js";
 import { drawText } from "./font.js";
 
 const R = Math.random, MAX = 420;
+// Colours of the splash an enemy shot leaves
+const TINT = {
+  spit: ["#d0f24c", "#96cc1c", "#f8ffb0"], stinger: ["#ffe052", "#b7c1d6"], rivet: ["#eef3fb", "#6cf0ff"], bomb: ["#5c5c88", "#ffa84a", "#ffffff"], glitch: ["#ff3fa8", "#6cf0ff", "#ffffff"], spark: ["#fffbc0", "#ffe052", "#6cf0ff"],
+  mine: ["#6cf0ff", "#3450b0"], key: ["#ffd868", "#dca035"], feather: ["#ff6a5e", "#961028"], shield: ["#3fc3ff", "#ffffff"], clip: ["#b7c1d6", "#eef3fb"], pixel: ["#ec3fa8", "#14c4e0", "#f2b61e", "#35b83a"], lag: ["#b3b8f0", "#4c4f96"], cursor: ["#ffffff", "#b478f4"],
+  scan: ["#ff3fa8", "#ffe052", "#6cf0ff"], close: ["#ff6a5e", "#ffffff"], bone: ["#f0f4ff", "#a4aed0"], fire: ["#ffe052", "#f0701a", "#e02a38"], mail: ["#f0f4ff", "#e02a38"], gear: ["#b7c1d6", "#7f8aa8"],
+};
 export class Fx {
   constructor() { this.clear(); }
   clear() { this.bits = []; this.anims = []; this.rings = []; this.texts = []; }
@@ -26,7 +32,7 @@ export class Fx {
       case "slamLand": this.burst(e.x, e.y, 18, ["#ffffff", "#8ff3ff", "#c9d6e8"], { speed: 3, up: 1.4 }); break;
       case "dust": this.burst(e.x, e.y, 3, ["#c9d6e8", "#8b9ab4"], { speed: 1.4, up: 0.8, life: 22 }); break;
       case "shoot": this.play("effect_muzzle", e.x - e.face * 4, e.y, { flip: e.face < 0 }); break;
-      case "spark": e.kind === "bolt" ? this.burst(e.x, e.y, 4, bad, { speed: 1.2, life: 14, size: 1 }) : this.play("effect_hit", e.x, e.y); break;
+      case "spark": e.kind === "bolt" ? (e.pop ? (this.play("effect_puff", e.x, e.y), this.burst(e.x, e.y, 9, TINT[e.bolt] || bad, { speed: 2.2, life: 20 })) : this.burst(e.x, e.y, 5, TINT[e.bolt] || bad, { speed: 1.3, life: 15, size: 1 })) : this.play("effect_hit", e.x, e.y); break;
       case "clink": this.burst(e.x, e.y, 5, ["#ffffff", "#ffe052"], { speed: 2, life: 14, size: 1 }); break;
       case "hit": case "bossHit": this.play("effect_hit", e.x, e.y); if (e.weak) this.burst(e.x, e.y, 5, ["#ffe052", "#ffffff"], { life: 18 }); break;
       case "kill": this.play(e.tier === "large" ? "effect_big_boom" : "effect_explosion", e.x, e.y); this.burst(e.x, e.y, e.tier === "small" ? 9 : 18, [...bad, "#ffffff"], { speed: 2.6 }); break;
@@ -36,7 +42,7 @@ export class Fx {
       case "stomp": this.burst(e.x, e.y, e.big ? 26 : 8, ["#c9d6e8", "#ffffff", "#8b9ab4"], { speed: e.big ? 4 : 2, up: 1.2 }); break;
       case "crash": this.burst(e.x, e.y, 26, ["#c9d6e8", "#ffe052", "#8b9ab4"], { speed: 4, up: 1 }); break;
       case "break": this.burst(e.x, e.y, 9, e.ch === "C" ? ["#5a6a86", "#2b3550", "#8b9ab4"] : ["#e08a4a", "#8a4326", "#ffcf8a"], { speed: 2.2, up: 1.6, g: 0.18, life: 40, size: 3 }); break;
-      case "take": if (e.kind === "byte") this.burst(e.x, e.y, 3, glow, { speed: 1, life: 14, size: 1 }); else { this.play("effect_sparkle", e.x, e.y); this.burst(e.x, e.y, 10, ["#ffe052", "#ffffff", "#8ff3ff"], { speed: 1.8, life: 28 }); if (e.kind === "floppy" || e.kind.startsWith("weapon") || e.kind === "heart_container" || e.kind === "armor_piece") this.ring(e.x, e.y, 46, "#ffe052", 26); } break;
+      case "take": if (e.kind === "armor") { this.play("effect_armor_up", s.px, s.py, { follow: s }); this.burst(e.x, e.y, 22, ["#ffa84a", "#ffe052", "#ffffff", "#f0701a"], { speed: 2.8, life: 34 }); } else if (e.kind === "byte") this.burst(e.x, e.y, 3, glow, { speed: 1, life: 14, size: 1 }); else { this.play("effect_sparkle", e.x, e.y); this.burst(e.x, e.y, 10, ["#ffe052", "#ffffff", "#8ff3ff"], { speed: 1.8, life: 28 }); if (e.kind === "floppy" || e.kind.startsWith("weapon") || e.kind === "heart_container" || e.kind === "armor_piece") this.ring(e.x, e.y, 46, "#ffe052", 26); } break;
       case "points": if (e.n >= 100) this.text(e.x, e.y, e.n.toLocaleString("en-US"), e.n >= 1000 ? "#ffe052" : "#ffffff"); break;
       case "hurt": this.burst(e.x, e.y, 14, ["#ff4a5e", "#ffffff", "#ff9aa6"], { speed: 2.6 }); break;
       case "armorHit": this.ring(e.x, e.y, 26, e.broke ? "#ff5a36" : "#ffb13b", 16); this.burst(e.x, e.y, e.broke ? 22 : 9, fire, { speed: 3 }); break;
@@ -59,7 +65,7 @@ export class Fx {
   step() {
     for (const b of this.bits) { b.t++; b.vy += b.g; b.x += b.vx; b.y += b.vy; b.vx *= 0.985; }
     this.bits = this.bits.filter((b) => b.t < b.life);
-    for (const a of this.anims) a.t++;
+    for (const a of this.anims) { a.t++; if (a.follow) { a.x = a.follow.px; a.y = a.follow.py; } }
     this.anims = this.anims.filter((a) => a.t < a.len);
     for (const r of this.rings) r.t++;
     this.rings = this.rings.filter((r) => r.t < r.life);

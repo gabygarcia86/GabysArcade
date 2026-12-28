@@ -137,6 +137,8 @@
 {"t":"enemy","x":178,"y":18,"kind":"speedvirus"},
 {"t":"enemy","x":60,"y":22,"kind":"splitvirus"},
 {"t":"enemy","x":170,"y":21,"kind":"splitvirus"},
-{"t":"enemy","x":100,"y":22,"kind":"mailbomb"}
+{"t":"enemy","x":100,"y":22,"kind":"mailbomb"},
+{"t":"item","x":81,"y":21,"kind":"armor"},
+{"t":"item","x":163,"y":8,"kind":"shield"}
 ]
 }

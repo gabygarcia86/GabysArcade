@@ -1,5 +1,7 @@
-/* Every ordinary enemy. All face right; the game flips them. Each has idle, move, attack, hurt and defeat. */
+/* Every ordinary enemy. All face right; the game flips them. Each has idle, move, attack, hurt and defeat;
+   those that shoot also have cast: four frames of charging up, the shot, and a breath after it. */
 import { Img, R, INK, dissolve, flat, rng, bayer, mix } from "./px.mjs";
+import { CASTS, CAST } from "../../../js/data.js";
 
 const PI2 = Math.PI * 2, S = Math.sin, C = Math.cos, ro = Math.round;
 
@@ -56,14 +58,29 @@ const bolt = (im, x, y, dx, dy, seed, c = "#fffbc0") => {
   }
 };
 
+export const tinyBomb = (im, x, y, r, i) => im.ball(x, y, r, r, i % 2 ? R.red : R.dark, { bias: i % 2 ? 0.1 : 0.08 }).rect(x - 1, y - r - 1, 3, 1, R.steel[3]).set(x + 2, y - r - 2, R.brown[3]).set(x + 3, y - r - 2 - (i % 2), "#ffe052").set(x - r * 0.4, y - r * 0.5, "#ffffff");
+export const bone = (im, cx, cy, a, len = 5) => { const dx = C(a) * len, dy = S(a) * len, nx = -S(a) * 1.7, ny = C(a) * 1.7; im.line(cx - dx, cy - dy, cx + dx, cy + dy, R.white[3], 2.4); for (const s of [-1, 1]) for (const t of [-1, 1]) im.ell(cx + dx * s + nx * t, cy + dy * s + ny * t, 1.6, 1.6, t < 0 ? "#ffffff" : R.white[2]); return im; };
+
 // ---------------------------------------------------------------- Factory
 const A = { idle: { n: 4, fps: 6, loop: true }, move: { n: 4, fps: 9, loop: true }, attack: { n: 4, fps: 9 }, hurt: { n: 2, fps: 10 }, defeat: { n: 5, fps: 13 } };
+const AIMED = [0.15, 0.2, 0.3, 0.1, 1, 0.5]; // the same for "cast": the fifth frame shoots
 const ATK = [0.25, 0, 1, 0.6]; // the second frame winds up, the third strikes
 function make(name, w, h, art, o = {}) {
-  const cy = h - 3;
+  const cy = h - 3, pivot = o.pivot ?? [ro(w / 2), h - 2], cast = CASTS[name];
+  // The glow that grows where the shot will come from, then the flash
+  const charge = (im, P) => {
+    const x = pivot[0] + cast.at[0], y = pivot[1] + cast.at[1], q = R[cast.glow];
+    if (P.i < 4) {
+      for (let k = 0; k < 5; k++) { const a = k * 1.26 + P.i * 0.7, d = 9 - P.i * 1.6; im.rect(x + C(a) * d, y + S(a) * d, P.i > 1 ? 1 : 2, 1, k % 2 ? "#ffffff" : q[3]); }
+      im.ball(x, y, 1.2 + P.i * 0.9, 1.2 + P.i * 0.9, q, { bias: 0.2 }).set(x, y, "#ffffff");
+    } else if (P.i === 4) {
+      for (let k = 0; k < 8; k++) { const a = k * 0.785, d = k % 2 ? 5 : 8; im.line(x, y, x + C(a) * d, y + S(a) * d, k % 2 ? q[3] : q[4], 1.6); }
+      im.ball(x, y, 3, 3, ["#ffffff"]);
+    } else for (let k = 0; k < 6; k++) im.set(x + C(k * 1.05) * 7, y + S(k * 1.05) * 6, q[3]);
+  };
   const pose = (P) => {
-    const m = P.anim === "move", a = P.anim === "attack", d = P.anim === "hurt" || P.anim === "defeat";
-    return { ...P, walk: m ? P.t : 0, stride: m ? 1 : 0, atk: a ? ATK[P.i] : 0, wind: a && P.i < 2 ? 1 : 0, dead: d, bob: S(P.t * PI2) };
+    const m = P.anim === "move", a = P.anim === "attack", d = P.anim === "hurt" || P.anim === "defeat", c = P.anim === "cast";
+    return { ...P, cast: c, aim: c && P.i < 4 ? P.i + 1 : 0, walk: m ? P.t : 0, stride: m ? 1 : 0, atk: a ? ATK[P.i] : c ? AIMED[P.i] : 0, wind: (a && P.i < 2) || (c && P.i < 4) ? 1 : 0, dead: d, bob: S(P.t * PI2) };
   };
   const paint = (P) => {
     const L = [];
@@ -73,10 +90,11 @@ function make(name, w, h, art, o = {}) {
       return im;
     };
     art(layer, P);
+    if (P.cast && cast.glow) charge(layer("charge", false), P);
     return L.map(([n, im, ol]) => [n, ol ? im.outline() : im]);
   };
   return {
-    name: `enemy_${name}`, id: name, w, h, pivot: o.pivot ?? [ro(w / 2), h - 2], anims: A,
+    name: `enemy_${name}`, id: name, w, h, pivot, anims: cast ? { ...A, cast: { n: 6, fps: CAST.fps } } : A,
     draw(P0) {
       const P = pose(P0);
       if (P0.anim === "hurt") return paint({ ...P, i: 0, t: 0 }).map(([n, im]) => [n, im.scale(P0.i ? 0.94 : 1.12, P0.i ? 1.08 : 0.86, w / 2, cy)]);
@@ -97,6 +115,7 @@ export const ENEMIES = [
     b.ball(12, y, 9, 6.5, R.red);
     b.line(4, y - 1, 14, y - 6, R.red[0]).rect(8, y - 3, 2, 2, INK).rect(12, y - 1, 2, 2, INK).rect(6, y + 1, 2, 2, INK);
     const h = l("head");
+    if (P.cast) h.oy = P.atk === 1 ? 1 : -1; // rears up to spit
     h.ball(21, y + 2, 5, 4.5, R.dark, { bias: 0.15 });
     h.line(22, y - 2, 25, y - 6 + P.bob, R.dark[2]).line(19, y - 2, 20, y - 7 - P.bob, R.dark[2]);
     eyes(h, 19, y, P, { w: 3, h: 3, gap: 4, noblink: true });
@@ -108,7 +127,9 @@ export const ENEMIES = [
     const b = l("body");
     b.ball(13, y + 1, 7, 5, R.yellow);
     for (let i = 0; i < 3; i++) b.line(8 + i * 4, y - 3, 7 + i * 4, y + 5, INK, 1.5);
-    b.poly([[6, y], [6, y + 3], [1 - P.atk * 2, y + 3 + P.atk]], R.steel[2]);
+    // The stinger; it curls forward under the body to shoot
+    if (P.cast) b.poly([[8, y + 4], [15, y + 4], [18 + P.atk, y + 8 + P.atk]], R.steel[3]).line(9, y + 5, 17, y + 8, R.steel[1]);
+    else b.poly([[6, y], [6, y + 3], [1 - P.atk * 2, y + 3 + P.atk]], R.steel[2]);
     const h = l("head");
     h.ball(22, y, 5.5, 5, R.orange);
     h.ball(20, y - 2, 2.8, 3, R.red, { bias: 0.1 }).ball(25, y - 2, 2.8, 3, R.red, { bias: 0.1 });
@@ -124,13 +145,15 @@ export const ENEMIES = [
     b.line(4, y - 2, 13, y - 8, R.steel[1]).line(13, y - 8, 15, y + 7, R.steel[1]).line(21, y - 6, 24, y + 2, R.steel[1]);
     for (const [u, v] of [[7, 1], [10, -3], [18, -3], [19, 3], [10, 4]]) b.set(u, y + v, R.steel[4]).set(u + 1, y + v + 1, R.steel[0]);
     b.rect(3, y + 5, 22, 2, R.cyan[2]).rect(3, y + 5, 22, 1, R.cyan[3]);
+    // The shell splits open to let its rivets out
+    if (P.cast) b.poly([[14 - 1 - P.aim, y - 9], [14 + 1 + P.aim, y - 9], [15, y + 3], [13, y + 3]], P.i > 2 ? R.cyan[4] : R.cyan[2]);
     const h = l("head");
     h.ball(25, y + 3, 5, 4.5, R.navy, { bias: 0.15 });
     h.poly([[26, y], [30 + P.atk * 2, y - 8 + P.atk * 4], [29, y + 1]], R.steel[3]);
     eyes(h, 23, y + 1, P, { w: 3, h: 3, gap: 4, iris: "#14c4e0", noblink: true, x: "#fff" });
   }),
   make("hopper", 34, 32, (l, P) => {
-    const air = P.anim === "move" ? [0, 1, 1, 0][P.i] : 0, y = 20 - (P.atk ? 2 : 0) + (P.wind ? 3 : 0);
+    const air = P.anim === "move" ? [0, 1, 1, 0][P.i] : P.cast ? 1 : 0, y = 20 - (P.atk ? 2 : 0) + (P.wind ? 3 : 0);
     const g = l("legs");
     if (air) g.limb(10, y, 4, y + 6, 3, R.green).limb(4, y + 6, 1, y + 9, 2, R.green);
     else g.limb(12, y, 5, y - 8, 3, R.green).limb(5, y - 8, 8, 29, 2, R.green);
@@ -142,6 +165,7 @@ export const ENEMIES = [
     h.ball(25, y - 4, 5.5, 6, R.lime);
     h.line(25, y - 9, 29, y - 15 + P.bob, R.green[1]).line(22, y - 9, 23, y - 15 - P.bob, R.green[1]);
     eyes(h, 22, y - 7, P, { w: 4, h: 5, gap: 4 });
+    if (P.aim) h.ball(28, y - 1, 1.5 + P.aim * 0.5, 1.5 + P.aim * 0.5, R.lime, { bias: 0.2 }); // full cheeks
     mouth(h, 24, y, 4, P);
   }),
   make("bombug", 28, 30, (l, P) => {
@@ -155,13 +179,15 @@ export const ENEMIES = [
     eyes(b, 11, y - 3, P, { w: 4, h: 5, gap: 6, x: "#fff" });
     const f = l("spark", false);
     if (!P.dead) f.set(19, y - 15, "#fff").set(20, y - 16 + (P.i % 2), "#ffe052").set(18 + (P.i % 2) * 2, y - 16, "#ffa84a").set(20, y - 14, "#ff6a5e").set(21, y - 15, "#ffe052");
+    // Pulls a small bomb out of its own cap and throws it
+    if (P.aim) tinyBomb(l("bomb"), 14, 8 - P.aim * 0.8, 2.4 + P.aim * 0.6, P.i);
   }),
   make("glitchbug", 32, 26, (l, P) => {
     bugLegs(l("legs"), 14, 18, 4, P, R.purple[1]);
     const t = new Img(32, 26), y = 13;
     t.ball(12, y, 9, 7, R.purple).rect(7, y - 4, 3, 2, "#6cf0ff").rect(12, y + 1, 4, 2, "#ff3fa8").rect(5, y + 2, 2, 2, "#6cf0ff").ball(22, y + 2, 5, 5, R.pink);
     eyes(t, 19, y, P, { w: 4, h: 4, gap: 4, iris: "#7e3cd0", noblink: true });
-    const b = l("body"), r = rng(P.i * 13 + (P.anim === "attack" ? 50 : 3));
+    const b = l("body"), r = rng(P.i * 13 + (P.anim === "attack" ? 50 : P.cast ? 70 : 3));
     const shift = [...Array(9)].map(() => (r() > 0.6 ? ro((r() - 0.5) * (5 + P.atk * 6)) : 0));
     t.each((x, yy, v) => v && b.set(x + shift[Math.floor(yy / 3)], yy, v));
     const g = l("glitch", false);
@@ -254,7 +280,7 @@ export const ENEMIES = [
     mouth(b, 17 + d, y + 3, 6, P, { open: 2 });
   }, { pivot: [19, 28] }),
   make("wingvirus", 46, 36, (l, P) => {
-    const y = 19 - ro(P.bob * 2), f = S(P.t * PI2);
+    const y = 19 - ro(P.bob * 2), f = P.cast ? (P.i < 4 ? 0.6 + P.i * 0.2 : -1) : S(P.t * PI2); // wings up, then a beat that throws feathers
     for (const s of [-1, 1]) {
       const w = l(s < 0 ? "wing_left" : "wing_right"), x = 23 + s * 7;
       const p = (a, b) => [x + s * a, y + b - f * a * 0.55];
@@ -289,7 +315,8 @@ export const ENEMIES = [
     b.ball(16, y, 9, 9, R.orange, { dither: true });
     eyes(b, 13, y - 4, P, { w: 4, h: 5, gap: 6 });
     mouth(b, 14, y + 4, 7, P);
-    const s = l("shield"), x = 27 + ro(P.atk * 5);
+    const s = l("shield"), x = 27 + (P.cast ? -P.aim : ro(P.atk * 5));
+    if (P.cast && P.i > 3) return void s.line(26, y + 4, 31, y + (P.i === 4 ? -1 : 2), R.orange[2], 2).ball(31, y + (P.i === 4 ? -1 : 2), 2, 2, R.orange); // thrown: only its arm is left
     s.poly([[x, y - 12], [x + 6, y - 9], [x + 7, y + 3], [x, y + 13], [x - 3, y + 4], [x - 3, y - 9]], R.blue[2]);
     s.line(x - 2, y - 9, x, y - 11, R.blue[4]).line(x - 2, y - 8, x - 2, y + 4, R.blue[3], 2).line(x + 6, y - 7, x + 6, y + 3, R.blue[1]).line(x + 2, y - 6, x + 2, y + 5, "#fff", 2).line(x - 1, y - 1, x + 5, y - 1, "#fff", 2);
   }, { pivot: [18, 32] }),
@@ -375,7 +402,7 @@ export const ENEMIES = [
 
   // ---- Glitches
   make("deadpixel", 28, 30, (l, P) => {
-    const y = 27, pal = ["#ff3fa8", "#6cf0ff", "#ffe052", "#86e84a", "#ffffff", "#7e3cd0"], r = rng(P.i * 7 + (P.anim === "attack" ? 90 : 1));
+    const y = 27, pal = ["#ff3fa8", "#6cf0ff", "#ffe052", "#86e84a", "#ffffff", "#7e3cd0"], r = rng(P.i * 7 + (P.anim === "attack" || P.cast ? 90 : 1));
     feet(l("feet"), 13, y + 1, 4, P, R.dark, 5);
     const b = l("body"), up = P.stride ? P.i % 2 : 0;
     for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) {
@@ -493,6 +520,7 @@ export const ENEMIES = [
     b.rect(8, y - 4, 17, 8, INK);
     eyes(b, 10, y - 3, P, { w: 5, h: 5, gap: 8, white: "#ffe052", x: "#ffe052" });
     const a = l("arms");
+    if (P.cast) return void a.limb(4, y + 4, 2, y + 11, 3, R.steel).limb(28, y + 4, 30, y - 5 + (P.atk === 1 ? 5 : 0), 3, R.steel).ball(31, y - 7 + (P.atk === 1 ? 6 : 0), 3, 3, R.orange, { bias: 0.15 });
     a.limb(4, y + 4, 2, y + 11, 3, R.steel).limb(28, y + 4, 30, y + 9 - P.atk * 7, 3, R.steel).ball(31, y + 10 - P.atk * 8, 3, 3, R.orange, { bias: P.atk * 0.2 });
   }),
   make("errormsg", 36, 36, (l, P) => {
@@ -517,6 +545,10 @@ export const ENEMIES = [
     eyes(h, 11, y - 6, P, { w: 5, h: 5, gap: 7, iris: "#7f8aa8", calm: true });
     mouth(h, 12, y + 2, 9, P, { open: 2 });
     const a = l("arms");
+    if (P.cast) { // a bone, held high and thrown
+      if (P.aim) { a.limb(22, y + 11, 25, y + 1, 3, R.lime, 1); bone(a, 25, y - 3, 0.5 + P.i * 0.5, 4); } else a.limb(22, y + 11, 29, y + 10, 3, R.lime, 1);
+      return void a.limb(8, y + 10, 16, y + 13, 3, R.lime, 1);
+    }
     const r = 4 + P.atk * 4 + P.stride * 2;
     a.limb(8, y + 10, 14 + r, y + 9, 3, R.lime, 1).limb(22, y + 12, 24 + r / 2, y + 13, 3, R.lime, 1);
   }),

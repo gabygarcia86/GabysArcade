@@ -144,6 +144,8 @@
 {"t":"item","x":175,"y":16,"kind":"byte"},
 {"t":"enemy","x":170,"y":13,"kind":"nullpointer"},
 {"t":"enemy","x":193,"y":21,"kind":"glitchbug"},
-{"t":"goal","x":199,"y":21}
+{"t":"goal","x":199,"y":21},
+{"t":"item","x":105,"y":24,"kind":"armor"},
+{"t":"item","x":146,"y":21,"kind":"shield"}
 ]
 }

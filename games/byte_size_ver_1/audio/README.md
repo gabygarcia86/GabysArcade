@@ -52,10 +52,10 @@ Your own files always play at normal speed. The built-in music speeds up when a 
 | Moving | `jump` `double` `land` `spring` `slam` `slamLand` `fall` `splash` `door` |
 | Weapons | `shoot_av` `shoot_spread` `shoot_beam` `shoot_charge` `shoot_big` (full charge) `shoot_binary` `chargeStart` `charged` `empty` `swap` |
 | Hits | `hit` `clink` (shot bounces off) `kill` `boom` `bigBlast` `break` |
-| Damage | `hurt` `armorHit` `armorBreak` `patch` `death` |
+| Damage | `hurt` `armorHit` `armorBreak` `armorUp` (putting on firewall armor) `patch` `death` |
 | Pickups | `byte` `gem` `pickup` `floppy` `weapon` `secret` `checkpoint` |
 | Levels | `switch` `gate` `zap` `flame` `stomp` `crusher` `fuse` `ambush` `siren` `glitch` |
-| Enemies | `enemyShoot` `mail` `alert` `ding` |
+| Enemies | `aim` (charging a shot) `enemyShoot` `mail` `alert` `ding` |
 | Bosses | `bossWarn` `bossLaugh` `bossIntro` `bossHit` `phase` `bossDefeat` |
 | Menus and map | `ui_move` `ui_ok` `ui_back` `ui_no` `buy` `points` `type` `type_low` `step` `unlock` `warp` |
 | Big moments | `levelComplete` `evolve` `gameOver` |

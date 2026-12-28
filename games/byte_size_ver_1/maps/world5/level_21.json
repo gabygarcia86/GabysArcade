@@ -164,6 +164,8 @@
 {"t":"enemy","x":204,"y":20,"kind":"corruptfile"},
 {"t":"goal","x":208,"y":20},
 {"t":"enemy","x":160,"y":21,"kind":"attachment"},
-{"t":"enemy","x":90,"y":25,"kind":"brokenusb"}
+{"t":"enemy","x":90,"y":25,"kind":"brokenusb"},
+{"t":"item","x":64,"y":14,"kind":"armor"},
+{"t":"item","x":154,"y":20,"kind":"shield"}
 ]
 }

@@ -155,7 +155,7 @@ export function upgrades(back, { keep = false, bought = null } = {}) {
   const guns = WEAPONS.map((w, k) => (l.weapons.includes(k) ? `<p>${icon(`ui_weapon_${k}`)} <span class="gold">${w.name}</span> ${w.text}</p>` : "")).join("");
   open(`<section class="panel wide"><h2>Upgrades</h2>
     <div class="purse"><span>${icon("ui_byte")}${num(save.bp)} <span class="dim">Byte Points</span></span><span>${icon("ui_chip")}${save.chips} <span class="dim">Silicon</span></span></div>
-    <p class="c dim" style="margin-bottom:.8em">${form.name}: ${l.maxHearts} hearts, ${l.armorMax} firewall, ${Math.round(st.damage * 100)}% damage, ${Math.round(st.speed * 100)}% speed</p>
+    <p class="c dim" style="margin-bottom:.8em">${form.name}: ${l.maxHearts} hearts, armor blocks ${l.armorMax}, ${Math.round(st.damage * 100)}% damage, ${Math.round(st.speed * 100)}% speed</p>
     <div class="tabs four big">${CATEGORIES.map((c) => button(`tab:${c}`, c, c === tab ? "on" : "")).join("")}</div>
     <div class="ups">${UPGRADES.filter((u) => u.cat === tab).map(card).join("")}</div>
     ${tab === "AV GUN" ? `<h3>Your weapons</h3><div class="col">${guns}</div>` : ""}

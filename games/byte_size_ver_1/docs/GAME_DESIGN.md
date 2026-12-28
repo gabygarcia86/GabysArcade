@@ -14,7 +14,7 @@ Play a level, take bytes and chips back to the upgrade shop, beat the boss, evol
 | 1 | Kilobyte | **Data Slam:** press down in the air to pound the ground and smash blocks |
 | 2 | Megabyte | **RGB Magnet:** pickups fly towards you |
 | 3 | Gigabyte | **Heat Sink:** weapon energy recharges twice as fast |
-| 4 | Terabyte | **Self-Repair:** the firewall slowly patches itself |
+| 4 | Terabyte | **Self-Repair:** worn armor slowly patches itself |
 
 All levels can be finished as a plain Byte with no upgrades. That matters because warps let players skip bosses, and with them evolutions. Skipped bosses must still be beaten before The Master Virus opens.
 
@@ -61,6 +61,44 @@ Each attack starts with a visible and audible warning. Health and attacks are in
 - **Bad software (8):** pop-up window, corrupted file, malware drone, broken USB device, rogue application, firewall breaker, error message, zombie process
 
 Jumping on an enemy works unless it's spiky.
+
+### Attacks
+
+Every enemy can hurt from a distance or with a move of its own. Most shooters stop, charge a glow for about half a second and then fire; the rest follow their own rhythm. Rules that keep it fair:
+
+- Those that charge take turns, at least 24 frames apart, and need to see the player.
+- Nobody shoots from off the screen, also on a narrow phone.
+- Hitting a small enemy while it charges cancels its shot.
+- Bombs, mines and spores can be shot down.
+- They shoot more often, and shots fly faster, in later worlds. Boss helpers shoot half as often.
+- Shots give no points, so the highest possible score stays the same.
+
+| Enemy | Attack | Enemy | Attack |
+| --- | --- | --- | --- |
+| Crawler | Lobbed acid | Shield virus | Throws its shield, which comes back. No shield until then |
+| Flying bug | Stinger | Heavy virus | Fan of five, then two spores |
+| Armored bug | Three rivets, or a charge up close | Attachment | Paper clip that bounces off walls |
+| Jumping bug | Spits at the top of its jump | Dead pixel | Burst of four pixels |
+| Exploding bug | Throws a bomb | Lag ghost | Three shots that hang, then fly |
+| Glitch bug | Two weaving shards | Null pointer | Fan of cursors after its dash |
+| Electric bug | Shock ring and sparks along the floor | Screen tear | Two tall strips. Jump over them |
+| Giant bug | Three globs, and shockwaves | Pop-up window | Three close buttons |
+| Bug swarm | Darts, one bug at a time | Broken USB | Two sparks, or a rush |
+| Basic virus | Spore that follows slowly | Firewall breaker | Two fireballs, or a flame up close |
+| Speed virus | Leaves mines on its dash | Zombie process | Throws a bone |
+| Encrypted virus | Three keys | Splitting virus | Two aimed drops |
+| Flying virus | Three feathers, and a dive | Data virus | Three data blocks |
+
+The flying envelope, spam bot, notification, mail bomb, corrupted file, drone, rogue application and error message keep the attacks they had.
+
+## Armor
+
+Nobody starts a level with armor, whatever they own. It has to be found:
+
+- **Firewall patch:** one segment. Also dropped by a few enemies and by some bosses.
+- **Firewall armor:** fills every segment. One in each level, a little off the shortest way, and one in each boss arena.
+- Checkpoints give a heart and energy, not armor. After a restored checkpoint armor is back to zero, and the pickups are back in their places.
+- The Thicker Firewall upgrade and armor pieces raise how many hits armor blocks. Auto-Patch and Self-Repair only work while at least one segment is left.
 
 ## Weapons
 

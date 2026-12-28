@@ -81,7 +81,7 @@
 {"t":"secret","x":37,"y":30,"w":10,"h":4},
 {"t":"enemy","x":52,"y":34,"kind":"crawler"},
 {"t":"enemy","x":58,"y":34,"kind":"crawler"},
-{"t":"zap","x":55,"y":34,"len":4,"dir":"v","on":70,"off":110,"phase":0},
+{"t":"zap","x":55,"y":30,"len":4,"dir":"v","on":70,"off":110,"phase":0},
 {"t":"item","x":70,"y":32,"kind":"heart"},
 {"t":"platform","x":49,"y":21,"w":3,"dx":6,"dy":0,"period":240,"phase":0},
 {"t":"item","x":50,"y":19,"kind":"byte"},
@@ -93,7 +93,7 @@
 {"t":"enemy","x":65,"y":22,"kind":"bombug"},
 {"t":"enemy","x":78,"y":18,"kind":"crawler"},
 {"t":"enemy","x":83,"y":18,"kind":"crawler"},
-{"t":"zap","x":80,"y":18,"len":4,"dir":"v","on":60,"off":120,"phase":40},
+{"t":"zap","x":80,"y":14,"len":4,"dir":"v","on":60,"off":120,"phase":40},
 {"t":"checkpoint","x":75,"y":18},
 {"t":"item","x":76,"y":16,"kind":"byte"},
 {"t":"item","x":77,"y":16,"kind":"byte"},
@@ -173,6 +173,8 @@
 {"t":"enemy","x":187,"y":15,"kind":"flybug"},
 {"t":"enemy","x":195,"y":18,"kind":"flybug"},
 {"t":"disk","x":195,"y":29,"n":2},
-{"t":"goal","x":209,"y":32}
+{"t":"goal","x":209,"y":32},
+{"t":"item","x":110,"y":17,"kind":"armor"},
+{"t":"item","x":145,"y":27,"kind":"shield"}
 ]
 }

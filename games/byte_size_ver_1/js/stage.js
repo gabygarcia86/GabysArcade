@@ -1,7 +1,7 @@
 /*
  * One playthrough of a level: the player, weapons, pickups, hazards and goals. There's no drawing,
  * sound or browser code here. Things worth showing or hearing go out through emit(), so
- * tests/play-stage.mjs can run whole levels in Node.
+ * tests/combat.mjs and tests/routes.mjs can run whole levels in Node.
  */
 import { TileMap, T, BREAKABLE, newBody, stepPlayer, touchesDeadly, overlap, moveX, PLAYER_H } from "./physics.js";
 import { environment, pulse } from "./motion.js";
@@ -10,6 +10,7 @@ import { GAME, SCORE } from "../config.js";
 import { spawnEnemy, stepEnemy, enemyBlocks, enemyDied } from "./enemies.js";
 import { spawnBoss, stepBoss, bossBlocks } from "./bosses.js";
 
+const ARMOR = new Set(["shield", "armor"]);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const DEFAULT_LOADOUT = {
   form: 0, hearts: 3, maxHearts: 3, armorMax: 2, weapons: [0], weapon: 0, disks: [false, false, false], found: [], weaponLevel: 1,
@@ -32,6 +33,7 @@ export class Stage {
     this.points = 0; this.bp = 0; this.kills = 0; this.bytes = 0; this.chips = 0; this.secretsFound = 0;
     this.newDisks = [false, false, false]; this.newSecrets = []; this.taken = []; this.newWeapons = [];
     this.hits = 0; this.over = null; this.overT = 0; this.freeze = 0; this.shake = 0; this.trans = null; this.deaths = 0;
+    this.sight = 240; // how far enemies may shoot from, in pixels. main.js sets it to half the screen
     this.closed = []; // ambush gates that are shut right now
     this.timeLeft = level.seconds ? level.seconds * 60 : null;
     this.objects = level.objects.map((o, id) => ({ ...o, id, px: o.x * T, py: o.y * T }));
@@ -60,7 +62,8 @@ export class Stage {
   newPlayer(x, y) {
     const L = this.load;
     return Object.assign(newBody(x, y), {
-      hearts: L.hearts, maxHearts: L.maxHearts, armor: L.armorMax, armorMax: L.armorMax, energy: this.stats.energyMax, weapon: L.weapon,
+      hearts: L.hearts, maxHearts: L.maxHearts, armor: 0, armorMax: L.armorMax, // armor is never given: it has to be found
+      energy: this.stats.energyMax, weapon: L.weapon,
       inv: 0, stun: 0, cool: 0, charge: 0, admin: 0, anim: "idle", animT: 0, fireT: 0, swapT: 0, landT: 0, idleT: 0, dead: false, deadT: 0,
       safe: { x, y }, patchT: 0, squash: 0,
     });
@@ -154,8 +157,8 @@ export class Stage {
       if (ok(x) && ok(x - 1) && ok(x + 1) && !bad) p.safe = { x: p.x, y: p.y };
     }
 
-    // The firewall patches itself
-    if (st.patch && p.armor < p.armorMax && ++p.patchT >= st.patch) { p.patchT = 0; p.armor++; this.emit("patch"); }
+    // The firewall patches itself, as long as some of it is left
+    if (st.patch && p.armor > 0 && p.armor < p.armorMax && ++p.patchT >= st.patch) { p.patchT = 0; p.armor++; this.emit("patch"); }
     p.energy = Math.min(st.energyMax, p.energy + st.energyRegen);
     this.weapons(p.stun > 0 ? { fire: i.fire, fireP: false, swapP: false } : i);
     this.animate(i);
@@ -232,7 +235,10 @@ export class Stage {
     if (this.purge) { this.purge.on = false; this.purge.wall = 0; this.purge.x = Math.max(this.purge.x, x / T + 6); }
     if (this.flood) { this.flood.y = Math.max(this.flood.y, y + 13 * T); }
     for (const o of this.objects) if (o.t === "ambush" && o.on && !o.done) { o.on = false; this.closed = this.closed.filter((g) => g.owner !== o.id); this.enemies = this.enemies.filter((e) => e.owner !== o.id); }
+    for (const e of this.enemies) { e.thrown = false; e.casting = 0; e.rest = 60; }
     if (this.boss) spawnBoss(this, this.level.boss);
+    // Armor that was picked up is back in its place, because the player starts without any
+    for (const o of this.objects) if (o.t === "item" && ARMOR.has(o.kind) && !this.items.some((i) => i.id === o.id)) this.addItem(o.kind, o.px + 8, o.py + 8, { id: o.id, fixed: true });
     this.emit("revive");
   }
 
@@ -289,6 +295,7 @@ export class Stage {
       const oy = k ? (k % 2 ? -1 : 1) * 12 : 0, area = { x: f > 0 ? x : x - len, y: y + oy - r, w: len, h: r * 2 };
       this.shots.push({ kind: "beam", x, y: y + oy, len, face: f, t: 0, life: 9, r, vx: 0, vy: 0, still: true, hits: new Set() });
       for (const e of this.enemies) if (!e.dead && overlap(e, area)) this.hitEnemy(e, 2.1 * this.stats.damage * (k ? 0.5 : 1), { kind: "beam", x: x, face: f, pierce: true });
+      for (const q of this.bolts) if (q.soft && !q.gone && overlap({ x: q.x - q.r, y: q.y - q.r, w: q.r * 2, h: q.r * 2 }, area)) this.pop(q);
       const b = this.boss;
       if (b && !b.dead && bossHit(b, area)) this.hitBoss(2.1 * this.stats.damage * (k ? 0.5 : 1), { kind: "beam", x: clamp(b.x + b.w / 2, area.x, area.x + len), y: y + oy, face: f });
     }
@@ -311,6 +318,7 @@ export class Stage {
     else this.emit("ring", { x, y, r });
     for (const e of this.enemies) if (!e.dead && Math.hypot(e.x + e.w / 2 - x, e.y + e.h / 2 - y) < r + e.w / 2) this.hitEnemy(e, dmg, { kind: "blast", x, face: e.x > x ? 1 : -1, pierce: true });
     if (this.boss && !this.boss.dead && bossHit(this.boss, { x: x - r, y: y - r, w: r * 2, h: r * 2 })) this.hitBoss(dmg, { kind: "blast", x, y, face: 1 });
+    for (const q of this.bolts) if (q.soft && !q.gone && Math.hypot(q.x - x, q.y - y) < r + q.r) this.pop(q);
     for (let ty = Math.floor((y - r * 0.8) / T); ty <= (y + r * 0.8) / T; ty++) for (let tx = Math.floor((x - r * 0.8) / T); tx <= (x + r * 0.8) / T; tx++) if (BREAKABLE.has(this.map.at(tx, ty))) this.breakTile(tx, ty);
   }
   breakTile(x, y) {
@@ -395,7 +403,8 @@ export class Stage {
         const b = this.boss;
         if (!s.gone && b && !b.dead && !s.hits.has(b) && bossHit(b, area)) { s.hits.add(b); this.hitBoss(s.dmg, { kind: s.kind, x: s.x, y: s.y, face: s.face }); this.endShot(s); }
         // The big one also wipes out enemy fire
-        if (s.pierce) for (const q of this.bolts) if (Math.hypot(q.x - s.x, q.y - s.y) < s.r + 6 && !q.tough) q.gone = true;
+        // Any shot pops the soft ones: bombs, mines and spores
+        for (const q of this.bolts) if (!s.gone && !q.gone && !q.tough && (s.pierce || q.soft) && !(q.wait > 0) && Math.hypot(q.x - s.x, q.y - s.y) < s.r + (q.soft ? q.r + 3 : 6)) { this.pop(q); if (!s.pierce) this.endShot(s); }
       }
       if (s.x < -20 || s.x > this.w + 20) s.gone = true;
     }
@@ -409,18 +418,33 @@ export class Stage {
   }
 
   // ---------------------------------------------------------------- Enemy fire and marked danger areas
+  /*
+   * more: g gravity, bounce, life, r radius (hh: half height when it's taller), wave, home (follows
+   * the player for that many frames), wait (not there yet), hang (floats, then flies at the player
+   * with speed), ground (runs along the floor), back (returns to that enemy), stay (goes through the
+   * player), ghost (through walls), soft (can be shot down), tough (nothing removes it), onEnd.
+   */
   bolt(kind, x, y, vx, vy, more = {}) { if (this.bolts.length < 90) this.bolts.push({ kind, x, y, vx, vy, t: 0, life: 260, r: 4, ...more }); }
   aim(kind, x, y, speed, spread = 0, more) {
     const a = Math.atan2(this.py - y, this.px - x) + spread;
     this.bolt(kind, x, y, Math.cos(a) * speed, Math.sin(a) * speed, more);
   }
   ring(kind, x, y, n, speed, turn = 0, more) { for (let k = 0; k < n; k++) { const a = turn + (k / n) * Math.PI * 2; this.bolt(kind, x, y, Math.cos(a) * speed, Math.sin(a) * speed, more); } }
+  pop(b) { b.gone = b.popped = true; this.emit("spark", { x: b.x, y: b.y, kind: "bolt", bolt: b.kind, pop: b.soft }); }
   stepBolts() {
     const p = this.p;
     for (const b of this.bolts) {
+      if (b.popped) continue;
       b.t++;
-      if (--b.life <= 0) { b.gone = true; continue; }
+      if (--b.life <= 0) { b.gone = true; b.onEnd?.(b); continue; }
       if (b.wait > 0) { b.wait--; continue; }
+      if (b.hang > 0 && --b.hang === 0) { const a = Math.atan2(this.py - b.y, this.px - b.x); b.vx = Math.cos(a) * b.speed; b.vy = Math.sin(a) * b.speed; }
+      if (b.back && b.t > 26) {
+        // Slows down, turns round and flies home
+        const o = b.back, dx = o.x + o.w / 2 - b.x, dy = o.y + o.h / 2 - b.y, d = Math.hypot(dx, dy) || 1, v = Math.min(3.6, (b.t - 26) * 0.14);
+        b.vx += ((dx / d) * v - b.vx) * 0.12; b.vy += ((dy / d) * v - b.vy) * 0.12;
+        if (o.dead || (b.t > 40 && d < 16)) { b.gone = true; b.onEnd?.(b); if (o.dead) this.emit("spark", { x: b.x, y: b.y, kind: "bolt", bolt: b.kind }); continue; }
+      }
       if (b.g) b.vy = Math.min(5, b.vy + b.g);
       if (b.home && b.t < b.home) { const a = Math.atan2(this.py - b.y, this.px - b.x), v = Math.hypot(b.vx, b.vy); b.vx += Math.cos(a) * 0.09; b.vy += Math.sin(a) * 0.09; const n = Math.hypot(b.vx, b.vy) || 1; b.vx *= v / n; b.vy *= v / n; }
       if (b.wave) b.y += Math.cos(b.t * 0.12) * b.wave;
@@ -430,12 +454,12 @@ export class Stage {
         const below = this.map.solidPx(b.x, b.y + 4) || this.map.oneWay(Math.floor(b.x / T), Math.floor((b.y + 4) / T));
         if (!below || this.blocked(b.x + Math.sign(b.vx) * 6, b.y - 6)) b.gone = true;
       } else if (!b.ghost && b.t > 3 && this.blocked(b.x, b.y)) {
-        if (b.bounce > 0) { b.bounce--; b.y -= b.vy; if (this.blocked(b.x, b.y)) { b.x -= b.vx; b.vx *= -1; } else b.vy = -Math.abs(b.vy) * 0.82; }
-        else { b.gone = true; this.emit("spark", { x: b.x, y: b.y, kind: "bolt" }); }
+        if (b.bounce > 0) { b.bounce--; b.y -= b.vy; if (this.blocked(b.x, b.y)) { b.x -= b.vx; b.vx *= -1; } else b.vy *= -0.82; }
+        else { b.gone = true; this.emit("spark", { x: b.x, y: b.y, kind: "bolt", bolt: b.kind }); }
       }
       if (b.y > this.h + 30 || b.x < -30 || b.x > this.w + 30 || b.y < -200) b.gone = true;
       const tall = b.kind === "shockwave" ? 16 : 0;
-      if (!b.gone && overlap({ x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 3 }, { x: b.x - b.r, y: b.y - b.r - tall, w: b.r * 2, h: b.r * 2 + tall }) && this.hurt(b.dmg || 1, b.x) && !b.stay) b.gone = true;
+      if (!b.gone && overlap({ x: p.x + 1, y: p.y + 2, w: p.w - 2, h: p.h - 3 }, { x: b.x - b.r, y: b.y - (b.hh ?? b.r) - tall, w: b.r * 2, h: (b.hh ?? b.r) * 2 + tall }) && this.hurt(b.dmg || 1, b.x) && !b.stay) b.gone = true;
       if (b.gone && b.onEnd) b.onEnd(b);
     }
     this.bolts = this.bolts.filter((b) => !b.gone);
@@ -462,7 +486,7 @@ export class Stage {
       const dx = this.px - i.x, dy = this.py - i.y;
       if (Math.abs(dx) > 300 && i.fixed) continue;
       const d = Math.hypot(dx, dy);
-      if (!i.taken && d < reach + 12 && d > 1 && (i.t > 20 || i.fixed) && !["floppy", "heart_container", "armor_piece"].includes(i.kind)) { i.pulled = true; i.x += (dx / d) * Math.min(d, 4.4); i.y += (dy / d) * Math.min(d, 4.4); }
+      if (!i.taken && d < reach + 12 && d > 1 && (i.t > 20 || i.fixed) && !["floppy", "heart_container", "armor_piece"].includes(i.kind) && !(i.fixed && ARMOR.has(i.kind) && p.armor >= p.armorMax)) { i.pulled = true; i.x += (dx / d) * Math.min(d, 4.4); i.y += (dy / d) * Math.min(d, 4.4); }
       else if (i.loose && !i.pulled) {
         i.vy = Math.min(4, i.vy + 0.2);
         const b = { x: i.x - 5, y: i.y - 5, w: 10, h: 10 };
@@ -478,14 +502,16 @@ export class Stage {
   take(i) {
     const p = this.p, { x, y } = i;
     if (i.taken) return; // the ghost of a disk already owned
-    if ((i.kind === "energy" && p.energy >= this.stats.energyMax && i.fixed) ) return;
+    // Left for later when there's no use for it now
+    if (i.fixed && ((i.kind === "energy" && p.energy >= this.stats.energyMax) || (ARMOR.has(i.kind) && p.armor >= p.armorMax))) return;
     i.gone = true;
-    if (i.fixed && i.id !== undefined && !["byte", "gem", "heart", "energy", "shield", "admin"].includes(i.kind)) this.taken.push(i.id);
+    if (i.fixed && i.id !== undefined && !["byte", "gem", "heart", "energy", "shield", "armor", "admin"].includes(i.kind)) this.taken.push(i.id);
     switch (i.kind) {
       case "byte": this.bytes++; this.bp += 5; this.points += SCORE.byte; break;
       case "gem": this.bp += 40; this.award(SCORE.gem, x, y); break;
       case "heart": p.hearts = Math.min(p.maxHearts, p.hearts + 1); break;
       case "shield": p.armor = Math.min(p.armorMax, p.armor + 1); break;
+      case "armor": p.armor = p.armorMax; p.patchT = 0; break;
       case "energy": p.energy = Math.min(this.stats.energyMax, p.energy + 45); break;
       case "admin": p.admin = GAME.adminModeFrames; break;
       case "silicon": this.chips++; break;
@@ -494,7 +520,7 @@ export class Stage {
       case "floppy": this.newDisks[i.n] = true; this.award(SCORE.disk, x, y); break;
       default: if (i.kind in WEAPON_ITEM) { const w = WEAPON_ITEM[i.kind]; if (!this.load.weapons.includes(w)) { this.load.weapons = [...this.load.weapons, w].sort(); this.newWeapons.push(w); } p.weapon = w; p.energy = this.stats.energyMax; }
     }
-    this.emit("take", { kind: i.kind, x, y, n: i.n });
+    this.emit("take", { kind: i.kind, x, y, n: i.kind === "shield" || i.kind === "armor" ? p.armor : i.n });
   }
   get disksHeld() { return this.load.disks.map((d, k) => d || this.newDisks[k]); }
 
@@ -552,7 +578,6 @@ export class Stage {
             for (const q of this.objects) if (q.t === "checkpoint") q.last = false;
             o.on = o.last = true;
             this.check = { x: px + 2, y: py - PLAYER_H };
-            p.armor = p.armorMax;
             p.hearts = Math.min(p.maxHearts, p.hearts + 1);
             p.energy = this.stats.energyMax;
             this.emit("checkpoint", { x: px + 8, y: py - 20 });

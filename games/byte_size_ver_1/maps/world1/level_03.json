@@ -189,6 +189,8 @@
 {"t":"enemy","x":162,"y":14,"kind":"envelope"},
 {"t":"enemy","x":160,"y":20,"kind":"crawler"},
 {"t":"enemy","x":164,"y":20,"kind":"crawler"},
-{"t":"goal","x":168,"y":20}
+{"t":"goal","x":168,"y":20},
+{"t":"item","x":49,"y":33,"kind":"armor"},
+{"t":"item","x":129,"y":23,"kind":"shield"}
 ]
 }

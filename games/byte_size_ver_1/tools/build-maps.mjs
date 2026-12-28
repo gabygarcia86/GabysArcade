@@ -13,6 +13,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { availableParallelism } from "node:os";
 import { solve } from "./solver.mjs";
 import { ENEMIES } from "../js/data.js";
+import { ARMOR } from "./levels/armor.mjs";
 
 // Worker threads only solve; the main thread builds, checks and writes
 if (!isMainThread) {
@@ -36,6 +37,7 @@ for (const f of files) {
   const { default: levels } = await import(`./levels/${f}.mjs`);
   for (const l of levels) {
     const data = l.json(), dir = path.join(ROOT, "maps", l.world ? `world${l.world}` : "special"), name = `${/^\d/.test(l.id) ? `level_${l.id}` : l.id}`;
+    for (const [kind, x, y, text] of ARMOR[l.id] || []) data.objects.push(kind === "sign" ? { t: "sign", x, y, text } : { t: "item", x, y, kind });
     index.push({ id: l.id, world: l.world, name: l.name, file: `maps/${l.world ? `world${l.world}` : "special"}/${name}.json` });
     if (only.length && !only.some((o) => l.id === o || +l.id === +o)) continue;
     mkdirSync(dir, { recursive: true });
@@ -47,6 +49,8 @@ for (const f of files) {
     for (const o of data.objects) {
       if (["goal", "checkpoint", "sign", "switch", "door", "bonus_door", "warp_door", "flame"].includes(o.t) && /[.LSxy]/.test(at(o.x, o.y))) problems.push(`${o.t} has no floor at ${o.x},${o.y}`);
       if (["disk", "item", "goal", "checkpoint", "sign", "switch", "door", "bonus_door", "warp_door"].includes(o.t) && /[#%^vw~]/.test(at(o.x, ["disk", "item"].includes(o.t) ? o.y : o.y - 1))) problems.push(`${o.t} ${o.kind || ""} inside a wall at ${o.x},${o.y}`);
+      // Electric traps belong in the air the player walks through, not inside the floor
+      if (o.t === "zap") for (let k = 0; k < o.len; k++) if (/[#%BDC]/.test(at(o.x + (o.dir === "h" ? k : 0), o.y + (o.dir === "h" ? 0 : k)))) { problems.push(`zap is buried at ${o.x},${o.y}`); break; }
       if (o.t === "platform" && 480 % o.period) problems.push(`platform period ${o.period} doesn't divide 480`);
       if (o.t === "crusher" && 480 % (o.period || 180)) problems.push(`crusher period ${o.period || 180} doesn't divide 480`);
     }
@@ -55,6 +59,9 @@ for (const f of files) {
       if (!d.air && !/[#%=BDCab<>T]/.test(at(o.x, o.y))) problems.push(`${o.kind} has no floor at ${o.x},${o.y}`);
       for (let j = 0; j < tall; j++) for (const i of [-wide + 1, 0, wide - 1]) if (/[#%BDCvw~^]/.test(at(o.x + i, foot - j))) { problems.push(`${o.kind} is inside something at ${o.x},${o.y}`); j = 99; break; }
     }
+    // Every level offers armor, on something you can stand on
+    if ((/^\d/.test(l.id) || l.id.startsWith("boss")) && !data.objects.some((o) => o.kind === "armor")) problems.push("no armor to find");
+    for (const o of data.objects) if (o.kind === "armor" && !/[#%=BT]/.test(at(o.x, o.y + 1) + at(o.x, o.y + 2))) problems.push(`armor hangs in the air at ${o.x},${o.y}`);
     const kinds = new Set(data.objects.flatMap((o) => (o.t === "enemy" ? [o.kind] : o.t === "ambush" ? o.foes.map((e) => e.kind) : [])));
     if (show) data.rows.forEach((r, y) => console.log(String(y).padStart(2), r));
     let line = `${l.id} ${l.name}: ${l.w}x${l.h}, ${count("enemy") + data.objects.filter((o) => o.t === "ambush").reduce((a, o) => a + o.foes.length, 0)} enemies of ${kinds.size} kinds`;

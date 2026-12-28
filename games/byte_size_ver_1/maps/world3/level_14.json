@@ -221,6 +221,8 @@
 {"t":"item","x":147,"y":12,"kind":"byte"},
 {"t":"goal","x":169,"y":14},
 {"t":"enemy","x":62,"y":18,"kind":"heavyvirus"},
-{"t":"enemy","x":58,"y":21,"kind":"glitchbug"}
+{"t":"enemy","x":58,"y":21,"kind":"glitchbug"},
+{"t":"item","x":78,"y":40,"kind":"armor"},
+{"t":"item","x":130,"y":33,"kind":"shield"}
 ]
 }

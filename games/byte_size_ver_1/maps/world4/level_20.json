@@ -249,6 +249,8 @@
 {"t":"item","x":57,"y":12,"kind":"energy"},
 {"t":"goal","x":73,"y":14},
 {"t":"enemy","x":30,"y":66,"kind":"swarmlet"},
-{"t":"enemy","x":56,"y":13,"kind":"errormsg"}
+{"t":"enemy","x":56,"y":13,"kind":"errormsg"},
+{"t":"item","x":56,"y":59,"kind":"armor"},
+{"t":"item","x":18,"y":36,"kind":"shield"}
 ]
 }

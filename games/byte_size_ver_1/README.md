@@ -19,7 +19,9 @@ More detail: [game design](docs/GAME_DESIGN.md), [technical specs](docs/TECHNICA
 
 - **Goal:** reach the portal at the end of each level. Five levels open the world's boss, and beating the boss opens the next world.
 - **Evolution:** each of the first four bosses makes you one size bigger, with a new ability. The Master Virus stays locked in until you've beaten all four.
-- **Health:** the firewall takes hits first, then your hearts. When the hearts run out you get the Blue Screen of Death, where you can restore the last checkpoint, restart, go to the map or send in your score.
+- **Armor:** you start every level, and every restored checkpoint, without armor. Look for it: a **firewall patch** (orange brick shield) blocks one hit, and **firewall armor** (the glowing breastplate) fills all your armor slots. Every level and every boss arena has a suit.
+- **Enemies shoot back:** they stop and charge up a glowing shot first, so watch for the glow. You can shoot down bombs, mines and the little viruses that follow you.
+- **Health:** armor takes hits first, then your hearts. When the hearts run out you get the Blue Screen of Death, where you can restore the last checkpoint, restart, go to the map or send in your score.
 - **Floppy disks:** every level hides three. Finding all three gives extra points and turns the level gold on the map.
 - **Secrets:** weak blocks, hidden rooms, a bonus room in every world and warp doors that skip ahead.
 - **Upgrades:** bytes give Byte Points (BP), and silicon chips are hidden in levels and won from bosses. Spend both under **Upgrades**, from the main menu or the map.
@@ -103,6 +105,9 @@ The game makes all its music and sounds in code, so it needs no audio files. To 
 | --- | --- |
 | Points, hearts, Supabase settings, world and boss names | `config.js` |
 | Enemies, weapons, upgrade prices, map positions | `js/data.js` |
+| How often and from how far enemies shoot | `CASTS` in `js/data.js` |
+| What each enemy shoots | `FIRE` in `js/enemies.js` |
+| Where armor lies | `tools/levels/armor.mjs`, then `node tools/build-maps.mjs` |
 | Boss health, phases, attacks and jokes | `js/bosses.js` |
 | Levels | `tools/levels/world1.mjs` to `world5.mjs`, then run `build-maps.mjs` |
 | Cutscenes | `js/cinema.js` |
@@ -126,7 +131,7 @@ From the game folder, with Node 22 or newer:
 ```text
 node tools/build-maps.mjs --traps   every level, disk and secret can be reached, and nothing traps you
 node tests/routes.mjs               the real game follows those routes to every goal
-node tests/combat.mjs               every enemy and boss, and all levels with enemies
+node tests/combat.mjs               every enemy and boss, all levels with enemies, armor
 node tests/browser.mjs              saving, touch, typing, leaderboard, sound and layout, in Chrome
 ```
 

@@ -219,6 +219,8 @@
 {"t":"item","x":130,"y":36,"kind":"byte"},
 {"t":"goal","x":142,"y":48},
 {"t":"enemy","x":138,"y":48,"kind":"brokenusb"},
-{"t":"enemy","x":114,"y":48,"kind":"errormsg"}
+{"t":"enemy","x":114,"y":48,"kind":"errormsg"},
+{"t":"item","x":55,"y":27,"kind":"armor"},
+{"t":"item","x":108,"y":47,"kind":"shield"}
 ]
 }
