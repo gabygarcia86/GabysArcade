@@ -18,8 +18,9 @@ export const LEVELS = {
       k.liquid(28, 22, 22, 24, 1.4, 0, [0, 2.4]).floor(30, 31, 4, 5, 4, "gpu_board", 2).floor(36, 32, 3, 3, 4, "gpu_led", 1.5).floor(41, 30, 4, 5, 4.5, "gpu_board", 2).bits(28, 33, 30, 33, 3, 4.6, 0.7).bits(34, 33, 36, 33, 3, 4.6, 0.7).foe("dead_pixel", 42, 32);
       k.floor(31, 40, 4, 3, 2.5, "gpu_led", 1).disk(2, 33, 41).floor(31, 37, 2, 2, 3, "gpu_board", 1).spring(34, 40, 11.5);
       // The chip in the middle, with the first checkpoint
-      k.floor(47, 25, 13, 13, 4.5, "gpu_core", 3).wall(47, 24, 13, 1, 4.5, 2.5).block(50, 27, 5, 4, 4.5, 6.5, "gpu_fins").check(49, 34).prop("heat_pipe", 57, 26).foes("byte_bug", [[54, 34], [57, 31]]).foe("ray_tracer", 52, 29).crates([[51, 31], [58, 36], [58, 35]]).item("heart", 58, 27).light(53, 33, 6, [0.4, 0.9, 1.3], 5);
-      k.floor(49, 27, 1, 1, 5.5, "gpu_fins").item("star", 53, 28, 6.5);
+      k.floor(47, 25, 13, 13, 4.5, "gpu_core", 3).wall(47, 24, 13, 1, 4.5, 2.5).block(50, 27, 5, 4, 4.5, 6.5, "gpu_fins").check(49, 34).prop("heat_pipe", 57, 26).foes("byte_bug", [[54, 34], [57, 31]]).foe("ray_tracer", 52, 29).crates([[53, 31], [58, 36], [58, 35]]).item("heart", 58, 27).light(53, 33, 6, [0.4, 0.9, 1.3], 5);
+      // Steps up to the star: a solid one in front, and a small one at the back
+      k.block(50, 31, 2, 2, 4.5, 5.5, "gpu_led").floor(49, 27, 1, 1, 5.5, "gpu_fins").item("star", 53, 28, 6.5);
       // Down below, for the curious
       k.floor(61, 33, 4, 4, 3, "gpu_led", 1.5).chest(63, 34, ["bits", "energy"]).stairs(60, 34, 2, 1, 3, "W");
       // North, over moving platforms to the exit
