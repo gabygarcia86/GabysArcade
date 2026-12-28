@@ -58,7 +58,8 @@ A song is downloaded when it's first needed. Sound effects are downloaded at the
 | `final` | The Digital Corruption |
 | `intro` | Opening film |
 | `danger` | Opening film, when the alarm goes off |
-| `evolve` | Evolution films |
+| `evolve` | Evolution films, until the transformation |
+| `evolved` | Evolution films, when the new form appears |
 | `ending` | Ending and final statistics |
 | `bsod` | Blue Screen of Death and Game Over |
 
@@ -74,7 +75,7 @@ Your own files always play at normal speed. The built-in music speeds up in late
 | `collectibles/` | `byte` `pickup` `heart` `floppy` `weapon` `life` `secret` `combo` `points` `crate` `crateHit` `chest` |
 | `environment/` | `fuse` `boom` `bigBoom` `wall` `spring` `updraft` `click` `button` `gate` `door` `locked` `tick` `vent` `zap` `crush` `crumble` `checkpoint` `warp` `rise` `ambush` `cleared` |
 | `ui/` | `ui_move` `ui_ok` `ui_back` `ui_no` `ui_open` `buy` `unlock` `walk` `levelUp` `stamp` `type` `type_pip` `type_low` |
-| `cinematics/` | `levelComplete` `gameOver` `crackle` `evoCharge` `evoGather` `evoCrack` `evoBurst` `evoLetter` `boot` |
+| `cinematics/` | `levelComplete` `gameOver` `crackle` `evoFind` `evoCharge` `evoTick` `evoGather` `evoCrack` `evoEyes` `evoBurst` `evoCrown` `evoLetter` `boot` |
 
 ## Volume
 

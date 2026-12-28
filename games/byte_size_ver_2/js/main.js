@@ -17,7 +17,8 @@ import { initAudio, sfx, onSound, playMusic, stopMusic, setMuted, hush, audioSta
 import * as hud from "./hud.js";
 import * as menus from "./menus.js";
 import { Overworld, useMapRenderer, levelAt, nodeOf, VAULT } from "./overworld.js";
-import { Film, useFilmRenderer, clearSets, intro, evolve, ending, titleScene } from "./cutscenes.js";
+import { Film, useFilmRenderer, clearSets, intro, ending, titleScene } from "./cutscenes.js";
+import { evolve, evolutionSheets } from "./evolution.js";
 import { setupKeyboardView } from "./keyboardView.js";
 import { logoURL } from "./logo.js";
 import { enterFullscreen, isFullscreen, toggleFullscreen, canFullscreen } from "./fullscreen.js";
@@ -76,7 +77,7 @@ function card(small, big) { const c = $("#card"); c.innerHTML = `<p>${small}</p>
 // Terrain of a level or map, built once and kept with it
 function terrain(lv) { R.setTerrain((lv.meshes ??= meshAll(lv)), (lv.occ ??= occupancy(lv)), lv.w, lv.d, lv.h); }
 // Pictures of other worlds leave the graphics memory. They come back when they're needed
-function tidy(keep) { for (const k of loaded()) if (/^(bosses|enemies|environment)\//.test(k) && !keep.some((p) => k.startsWith(p))) drop(k); const me = `characters/character_${FORMS[formOf()].id}`; for (const k of loaded()) if (k.startsWith("characters/character_") && k !== me) drop(k); }
+function tidy(keep) { for (const k of loaded()) if (/^(bosses|enemies|environment)\/|\/evolution_/.test(k) && !keep.some((p) => k.startsWith(p))) drop(k); const me = `characters/character_${FORMS[formOf()].id}`; for (const k of loaded()) if (k.startsWith("characters/character_") && k !== me) drop(k); }
 function roll(script, args, then) { cut(async () => { menus.close(); const f = new Film(script, args); await f.start(); setMode("film"); film = f; afterFilm = then; }); }
 function endFilm() { if (mode !== "film" || wipe || !film) return; const f = afterFilm; cut(async () => { film?.close(); clearSets(); await f(); }); }
 
@@ -105,9 +106,10 @@ function finished() {
   const next0 = nextOf(id), was = next0 && isOpen(next0), firstBoss = s.level.boss && !save.bosses[w - 1], r = complete(id, s); s.gone = true; showTouch(false); $("#corner").hidden = true; hud.showHud(false);
   const news = []; if (next0 && !was && isOpen(next0)) news.push(nodeOf(next0)); if (id === "24" && bossCount() < 4) r.tip = "The Digital Corruption is sealed in. Beat the bosses of worlds 1 to 4 to break the lock."; if (id.endsWith("3") || id.endsWith("8")) news.push("vault");
   const go = () => {
-    if (s.level.boss) { const to = firstBoss ? formOf() : Math.max(1, Math.min(w, formOf())), film = { from: to - 1, to, world: w, again: !firstBoss }; return roll(evolve, film, () => (w === 5 ? nextFilm(ending, {}, theEnd) : firstBoss ? showMap(w + 1, "in", ["1"]) : showMap(w, "b"))); }
+    if (s.level.boss) { const to = firstBoss ? formOf() : Math.max(1, Math.min(w, formOf())), film = { from: to - 1, to, world: w }; return roll(evolve, film, () => (w === 5 ? nextFilm(ending, {}, theEnd) : firstBoss ? showMap(w + 1, "in", ["1"]) : showMap(w, "b"))); }
     if (r.warp && r.first) return cut(() => showMap(r.warp, "in", ["1"])); cut(() => showMap(w, nodeOf(id), news));
   };
+  if (s.level.boss) for (const k of evolutionSheets(firstBoss ? formOf() : Math.max(1, Math.min(w, formOf())), w)) sheet(k).catch(() => {}); // the film starts without a wait
   stopMusic(0.4); menus.results(r, { next: go, replay: s.level.boss ? null : () => startLevel(id) });
 }
 const nextOf = (n) => (n[0] === "s" || +n % 5 === 0 ? null : String(+n + 1).padStart(2, "0"));

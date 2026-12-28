@@ -234,6 +234,31 @@ Made by `node tools/list-sprites.mjs` from the exported JSON files. Run it again
 | terabyte | sleep | 1 | 4 | 3 | yes | 64 x 66 |
 | terabyte | die | 1 | 8 | 9 | no | 74 x 68 |
 
+## characters/evolution_faces
+
+7 KB, 15 pictures.
+
+| Model | Animation | Directions | Frames | Speed | Repeats | Largest picture |
+| --- | --- | --- | --- | --- | --- | --- |
+| eyes_kilobyte | look | 1 | 3 | 6 | no | 208 x 200 |
+| eyes_megabyte | look | 1 | 3 | 6 | no | 240 x 184 |
+| eyes_gigabyte | look | 1 | 3 | 6 | no | 288 x 192 |
+| eyes_gigabyte_plus | look | 1 | 3 | 6 | no | 288 x 232 |
+| eyes_terabyte | look | 1 | 3 | 6 | no | 352 x 224 |
+
+## characters/evolution_forms
+
+140 KB, 96 pictures.
+
+| Model | Animation | Directions | Frames | Speed | Repeats | Largest picture |
+| --- | --- | --- | --- | --- | --- | --- |
+| evo_byte | spin | 16 | 1 | 1 | yes | 120 x 108 |
+| evo_kilobyte | spin | 16 | 1 | 1 | yes | 126 x 114 |
+| evo_megabyte | spin | 16 | 1 | 1 | yes | 126 x 108 |
+| evo_gigabyte | spin | 16 | 1 | 1 | yes | 129 x 120 |
+| evo_gigabyte_plus | spin | 16 | 1 | 1 | yes | 132 x 132 |
+| evo_terabyte | spin | 16 | 1 | 1 | yes | 159 x 153 |
+
 ## characters/npcs
 
 21 KB, 48 pictures.
@@ -265,6 +290,26 @@ Made by `node tools/list-sprites.mjs` from the exported JSON files. Run it again
 | hit | idle | 1 | 4 | 24 | no | 37 x 34 |
 | sparkle | idle | 1 | 5 | 14 | no | 21 x 20 |
 | firewall_plate | idle | 8 | 1 | 1 | yes | 24 x 29 |
+
+## effects/evolution_pad
+
+14 KB, 8 pictures.
+
+| Model | Animation | Directions | Frames | Speed | Repeats | Largest picture |
+| --- | --- | --- | --- | --- | --- | --- |
+| evo_pad | idle | 1 | 8 | 10 | yes | 172 x 91 |
+
+## effects/evolution_parts
+
+67 KB, 60 pictures.
+
+| Model | Animation | Directions | Frames | Speed | Repeats | Largest picture |
+| --- | --- | --- | --- | --- | --- | --- |
+| evo_part_1 | idle | 1 | 12 | 12 | yes | 111 x 120 |
+| evo_part_2 | idle | 1 | 12 | 12 | yes | 126 x 120 |
+| evo_part_3 | idle | 1 | 12 | 12 | yes | 123 x 111 |
+| evo_part_4 | idle | 1 | 12 | 12 | yes | 72 x 129 |
+| evo_part_5 | idle | 1 | 12 | 12 | yes | 141 x 114 |
 
 ## enemies/enemies_w1
 

@@ -125,7 +125,8 @@ tools/, tests/       Level checker, preview and tests, not published
 | Bosses: health, phases and attacks | `js/bosses.js` |
 | Traps, crates, gates and other things in levels | `js/objects.js` |
 | Levels and maps | `js/levels/`, see the [level guide](tools/README.md) |
-| Films: opening, evolutions, ending, credits | `js/cutscenes.js` |
+| Evolution films after every boss: words, colors, shows, power demos | `js/evolution.js` |
+| Other films: opening, ending, credits | `js/cutscenes.js` |
 | Menus, display while playing | `js/menus.js`, `js/hud.js`, `css/style.css` |
 | Music and sound effects | `js/songs.js`, `js/audio.js` |
 | Graphics: light, shadows, glow | `js/gl.js` |
@@ -143,8 +144,11 @@ node tools/check-levels.mjs        every level, disk and secret can be reached
 node tests/checkpoints.mjs         nothing hurts a player who has just come back
 node tests/enemies.mjs             every enemy attacks and can be beaten
 node tests/bosses.mjs              a simple robot beats all five bosses
+node tests/films.mjs               every boss leads to its evolution film, in Chrome
 node tests/shell.mjs               menus, saving, pausing, touch, typing, graphics and sound, in Chrome
 ```
+
+To watch a film without beating a boss, start the web server and open <http://localhost:8080/games/byte_size_ver_2/tools/film.html>.
 
 Add a name to run only a part, for example `node tests/shell.mjs pause touch`. The browser tests can't reach the internet, so they never send anything to Supabase.
 

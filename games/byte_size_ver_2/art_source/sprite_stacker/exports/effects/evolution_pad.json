@@ -1,0 +1,240 @@
+{
+	"frames": {
+		"evo_pad_idle_00": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		},
+		"evo_pad_idle_01": {
+			"frame": {
+				"x": 176,
+				"y": 2,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		},
+		"evo_pad_idle_02": {
+			"frame": {
+				"x": 2,
+				"y": 95,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		},
+		"evo_pad_idle_03": {
+			"frame": {
+				"x": 176,
+				"y": 95,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		},
+		"evo_pad_idle_04": {
+			"frame": {
+				"x": 2,
+				"y": 188,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		},
+		"evo_pad_idle_05": {
+			"frame": {
+				"x": 176,
+				"y": 188,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		},
+		"evo_pad_idle_06": {
+			"frame": {
+				"x": 2,
+				"y": 281,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		},
+		"evo_pad_idle_07": {
+			"frame": {
+				"x": 176,
+				"y": 281,
+				"w": 172,
+				"h": 91
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 20,
+				"w": 172,
+				"h": 91
+			},
+			"sourceSize": {
+				"w": 244,
+				"h": 132
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.524
+			},
+			"duration": 100,
+			"group": "evo_pad_idle"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "evolution_pad.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 350,
+			"h": 374
+		},
+		"scale": "1",
+		"animations": [
+			{
+				"name": "evo_pad_idle",
+				"fps": 10,
+				"loop": "loop",
+				"frames": [
+					"evo_pad_idle_00",
+					"evo_pad_idle_01",
+					"evo_pad_idle_02",
+					"evo_pad_idle_03",
+					"evo_pad_idle_04",
+					"evo_pad_idle_05",
+					"evo_pad_idle_06",
+					"evo_pad_idle_07"
+				]
+			}
+		]
+	}
+}
