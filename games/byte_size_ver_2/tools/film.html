@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8"><title>Film preview</title>
+<!-- Plays any film of the game without beating a boss first. Nothing here changes the saved game -->
+<style>body{margin:0;background:#0a0a20;color:#eaf6ff;font:16px sans-serif;display:flex;flex-direction:column;height:100vh}nav{display:flex;flex-wrap:wrap;gap:8px;padding:8px;align-items:center}button{min-height:44px;padding:0 14px;font:inherit}iframe{flex:1;border:0}</style>
+<nav><span>Click the game once for sound, then choose:</span></nav>
+<iframe src="../index.html" title="Byte Size Ver. 2.0" allow="autoplay; fullscreen"></iframe>
+<script type="module">
+  const frame = document.querySelector("iframe"), nav = document.querySelector("nav"), names = ["Kilobyte", "Megabyte", "Gigabyte", "Gigabyte+", "Terabyte"];
+  const play = (label, name, args) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { const w = frame.contentWindow, g = w.byteSize2; if (g && !g.wipe && g.mode !== "boot") { g.roll(g.films[name], args, () => { w.location.reload(); return new Promise(() => {}); }); frame.focus(); } }; nav.append(b); };
+  play("Opening", "intro", {}); names.forEach((n, i) => play(`${i + 1}. ${n}`, "evolve", { from: i, to: i + 1, world: i + 1 })); play("Ending", "ending", {});
+</script>

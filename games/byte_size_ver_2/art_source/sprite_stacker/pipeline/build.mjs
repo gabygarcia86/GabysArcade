@@ -51,7 +51,7 @@ for (const P of PROJECTS) {
     for (const [n, a] of an) { const k = JSON.stringify(a.dirs ?? m.dirs ?? 8); groups.set(k, [...(groups.get(k) || []), n]); }
     if (!an.length) groups.set(JSON.stringify(m.dirs ?? [45]), null);
     for (const [k, list] of groups) {
-      const dirs = JSON.parse(k), base = { sheet: P.id, model: m.name, elevation: 30, zoom: (m.zoom ?? 1) * ZOOM, ...(list && { animations: list.map((n) => `${m.name}_${n}`) }) };
+      const dirs = JSON.parse(k), base = { sheet: P.id, model: m.name, elevation: m.elevation ?? 30, zoom: (m.zoom ?? 1) * ZOOM, ...(list && { animations: list.map((n) => `${m.name}_${n}`) }) };
       for (const yaw of Array.isArray(dirs) ? dirs : dirs === 1 ? [0] : [null]) {
         const before = new Set(Object.keys(names));
         const r = await s.call("render_to_spritesheet", { ...base, ...(yaw === null ? { directions: dirs } : { yaw }) });

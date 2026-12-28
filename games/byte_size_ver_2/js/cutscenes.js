@@ -2,14 +2,15 @@
  * Films made with the game's own models: a stage built with the level kit, actors, a camera and a
  * script. A script is a generator: `yield 1.5` waits, `yield* f.say(...)` waits for a line to be read.
  * The player taps for the next line and can always skip the rest.
+ * The films in which Byte evolves are in evolution.js.
  */
 import { build } from "./kit.js";
 import { FORMS, WORLDS } from "./config.js";
 import { WEAPONS } from "./data.js";
-import { models, sheet, useTiles, spriteURL, lengthOf } from "./assets.js";
+import { models, sheet, useTiles, spriteURL } from "./assets.js";
 import { Stage } from "./stage.js";
 import { testLoad, settings, save, formOf } from "./save.js";
-import { cam, put, drawStage, lightsFor, bolt, drawFx as drawParts } from "./draw.js";
+import { cam, put, drawStage, lightsFor, drawFx as drawParts } from "./draw.js";
 import { screenX, screenY } from "./gl.js";
 import { meshAll, occupancy } from "./world.js";
 import { burst, pop, shake, fx, clearFx } from "./fx.js";
@@ -17,7 +18,7 @@ import { faceOf } from "./player.js";
 import { sfx, playMusic, stopMusic } from "./audio.js";
 import { icon } from "./icons.js";
 const EASE = { io: (t) => t * t * (3 - 2 * t), out: (t) => 1 - (1 - t) ** 3, in: (t) => t * t, line: (t) => t }, rnd = (a, b) => a + Math.random() * (b - a), esc = (s) => String(s).replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`);
-const CONFETTI = [[1, 0.35, 0.8], [0.35, 0.95, 1], [1, 0.9, 0.3], [0.5, 1, 0.4]], env = (w, more) => ({ ...WORLDS[w - 1].env, ...more });
+export const CONFETTI = [[1, 0.35, 0.8], [0.35, 0.95, 1], [1, 0.9, 0.3], [0.5, 1, 0.4]], env = (w, more) => ({ ...WORLDS[w - 1].env, ...more });
 let R = null; export const useFilmRenderer = (r) => { R = r; };
 
 // ---------------------------------------------------------------- The sets
@@ -52,9 +53,9 @@ export const clearSets = () => made.clear();
 
 // ---------------------------------------------------------------- The film
 export class Film {
-  constructor(script, args = {}) { this.script = script; this.args = args; this.actors = {}; this.tweens = []; this.hooks = []; this.t = 0; this.wait = 0; this.done = false; this.fade = 1; this.white = 0; this.glitch = 0; this.cam = { x: 12, y: 12, z: 3, zoom: 1 }; this.busy = false; this.line = null; this.box = document.getElementById("film"); }
+  constructor(script, args = {}) { this.script = script; this.args = args; this.actors = {}; this.tweens = []; this.hooks = []; this.t = 0; this.wait = 0; this.done = false; this.fade = 1; this.white = 0; this.glitch = 0; this.space = []; this.cam = { x: 12, y: 12, z: 3, zoom: 1 }; this.busy = false; this.line = null; this.box = document.getElementById("film"); }
   async start() { clearFx(); this.need = new Set(["characters/npcs", "effects/effects", `characters/character_${FORMS[formOf()].id}`]); this.run = this.script(this, this.args); const first = this.run.next(); await this.take(first); }
-  async take(r) { if (r.done) { this.done = true; return; } const v = r.value; if (typeof v === "number") this.wait = v; else if (v?.set !== undefined) { this.busy = true; try { await Promise.all((v.sheets || []).map(sheet)); const lv = await prepare(v.set); await useTiles(lv.sets, lv.palette); R.setTerrain((lv.meshes ??= meshAll(lv)), (lv.occ ??= occupancy(lv)), lv.w, lv.d, lv.h); this.lv = lv; this.s = new Stage(lv, testLoad(0)); this.s.p.away = true; this.actors = {}; this.hooks = []; fx.parts.length = fx.sprites.length = 0; } finally { this.busy = false; } } else if (v?.until) this.until = v.until; }
+  async take(r) { if (r.done) { this.done = true; return; } const v = r.value; if (typeof v === "number") this.wait = v; else if (v?.set !== undefined) { this.busy = true; try { await Promise.all((v.sheets || []).map(sheet)); const lv = await prepare(v.set); await useTiles(lv.sets, lv.palette); R.setTerrain((lv.meshes ??= meshAll(lv)), (lv.occ ??= occupancy(lv)), lv.w, lv.d, lv.h); this.lv = lv; this.s = new Stage(lv, testLoad(0)); this.s.p.away = true; this.actors = {}; this.hooks = []; this.space = []; fx.parts.length = fx.sprites.length = 0; } finally { this.busy = false; } } else if (v?.until) this.until = v.until; }
   // ---------- For the scripts
   *set(name, sheets) { yield { set: name, sheets }; }
   put(id, model, x, y, o = {}) { const z = o.z ?? this.s.world.floor(x, y, 20, 0.1); return (this.actors[id] = { m: model, anim: "idle", t: 0, x, y, z, dir: 0, scale: 1, alpha: 1, lift: 0, ...o }); }
@@ -64,6 +65,10 @@ export class Film {
   walk(id, x, y, speed = 3.4, anim = "walk", then = "idle") { const a = this.actors[id], d = Math.hypot(x - a.x, y - a.y), dur = d / speed; a.dir = faceOf(x - a.x, y - a.y); a.anim = anim; a.then = then; this.tween(a, { x, y }, dur, "line"); this.tweens.at(-1).end = () => { a.anim = then; a.t = 0; }; this.tweens.at(-1).step = () => { if (!a.fly) a.z = this.s.world.floor(a.x, a.y, a.z + 0.8, 0.1); }; return dur; }
   hop(id, high = 0.6, dur = 0.4) { const a = this.actors[id]; this.tweens.push({ o: a, from: {}, to: {}, dur, t: 0, ease: "line", step: (k) => { a.lift = Math.sin(k * Math.PI) * high; } }); return dur; }
   hook(f) { this.hooks.push(f); return f; }
+  later(sec, fn) { this.tweens.push({ o: this, from: {}, to: {}, dur: sec, t: 0, ease: "line", end: fn }); }
+  // Energy space grows out of a point and covers the set. A second one covers the first
+  open(kind, pal, [x, y, z], dur = 1.1) { const q = { kind, pal, x, y, z, cover: 0, power: 0 }; this.space.push(q); this.tween(q, { cover: 1 }, dur, "in"); this.tweens.at(-1).end = () => { this.space = this.space.slice(this.space.indexOf(q)); }; return q; }
+  shut(dur = 0.8) { const q = this.space.at(-1); if (!q) return; this.space = [q]; this.tween(q, { cover: 0 }, dur, "out"); this.tweens.at(-1).end = () => { this.space = []; }; }
   unhook(f) { this.hooks = this.hooks.filter((h) => h !== f); }
   *fadeIn(d = 0.6) { yield this.tween(this, { fade: 0 }, d); }
   *fadeOut(d = 0.5) { yield this.tween(this, { fade: 1 }, d); }
@@ -77,7 +82,7 @@ export class Film {
   quiet() { this.line = null; this.box.querySelector(".say").hidden = true; }
   title(big, small = "", cls = "") { const b = this.box.querySelector(".big"); b.hidden = !big; b.className = `big ${cls}`; b.innerHTML = big ? `<div class="b">${[...big].map((c, i) => `<span style="animation-delay:${i * 0.07}s">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</div><div class="s">${esc(small)}</div>` : ""; }
   tap() { const l = this.line; if (!l) return; if (l.n < l.words.length) l.t = 1e3; else l.done = true; }
-  close() { this.quiet(); this.title(""); this.box.querySelector(".roll").hidden = true; this.box.classList.remove("bars"); }
+  close() { this.quiet(); this.title(""); for (const c of [".roll", ".eyes", ".count", ".term"]) this.box.querySelector(c).hidden = true; this.box.classList.remove("bars"); }
   // ---------- Every step
   step(dt) {
     if (this.busy || this.done) return; this.t += dt; if (this.s) this.s.t += dt;
@@ -92,8 +97,8 @@ export class Film {
     if (!this.lv || this.busy) return this.black(view); const c = this.cam, s = this.s, q = settings.shake ? fx.shake : 0; s.p.x = c.x; s.p.y = c.y; s.p.z = c.z;
     cam.zoom = c.zoom * (view.portrait ? 0.86 : 1); cam.x = screenX(c.x, c.y) + rnd(-q, q) + (this.off?.x || 0) / cam.zoom; cam.y = screenY(c.x, c.y, c.z + 0.5) + rnd(-q, q) + (this.off?.y || 0) / cam.zoom + ((view.portrait ? 18 : 22) + Math.max(0, c.zoom - 1) * 28) / cam.zoom; cam.f = (c.x + c.y) * 0.612 + c.z * 0.5; cam.cut = null; if (cam.zoom === 1) { cam.x = Math.round(cam.x); cam.y = Math.round(cam.y); }
     const L = lightsFor(s); if (this.dim) for (const l of L) l.c = l.c.map((v) => v * (1 - this.dim)); for (const h of this.hooks) h.light?.(L);
-    const e = this.lv.env, k = 1 - (this.dim || 0) * 0.65; R.begin(cam, { ...e, sun: e.sun.map((v) => v * k), sky: e.sky.map((v) => v * k), lights: L, fogZ: 1.9 }, this.t); drawStage(s, { ...view, W: view.W / cam.zoom, H: view.H / cam.zoom });
-    for (const id in this.actors) { const a = this.actors[id]; if (a.hidden || a.alpha <= 0.01) continue; const M = models[a.m], one = M?.anims[a.anim]?.dirs.length === 1; if (!a.fly && a.shadow !== false) R.decal(10, a.x, a.y, this.s.world.floor(a.x, a.y, a.z + 0.3, 0.05) + 0.012, 0.36 * a.scale, 0.36 * a.scale, 0, 0, 0.02, 0.45 * a.alpha); put(a.m, a.anim, a.t, a.x, a.y, a.z + a.lift + (a.fly ? Math.sin(this.t * 2.4) * 0.07 : 0), { scale: a.scale, sx: a.sx, sy: a.sy, alpha: a.alpha < 1 ? a.alpha : undefined, key: a.key || WEAPONS[0].color, tint: a.tint, flash: a.flash, bias: 0.5, box: a.box, glow: a.glow }, one ? 0 : a.dir); }
+    const e = this.lv.env, k = 1 - (this.dim || 0) * 0.65; R.begin(cam, { ...e, sun: e.sun.map((v) => v * k), sky: e.sky.map((v) => v * k), lights: L, fogZ: 1.9 }, this.t); const inside = this.space.some((q) => q.cover > 0.35); if (!this.space.some((q) => q.cover >= 1)) drawStage(s, { ...view, W: view.W / cam.zoom, H: view.H / cam.zoom }); for (const q of this.space) R.space(q); this.view = view;
+    for (const id in this.actors) { const a = this.actors[id]; if (a.hidden || a.alpha <= 0.01) continue; const M = models[a.m], one = M?.anims[a.anim]?.dirs.length === 1; if (!inside && !a.fly && a.shadow !== false) R.decal(10, a.x, a.y, this.s.world.floor(a.x, a.y, a.z + 0.3, 0.05) + 0.012, 0.36 * a.scale, 0.36 * a.scale, 0, 0, 0.02, 0.45 * a.alpha); put(a.m, a.anim, a.t, a.x, a.y, a.z + a.lift + (a.fly ? Math.sin(this.t * 2.4) * 0.07 : 0), { scale: a.scale, sx: a.sx, sy: a.sy, alpha: a.alpha < 1 ? a.alpha : undefined, key: a.key || WEAPONS[0].color, tint: a.tint, flash: a.flash, box: a.box, bias: a.bias ?? 0.5, glow: a.glow ?? (inside ? 0.9 : undefined) }, one ? 0 : a.dir); }
     for (const h of this.hooks) h.draw ? h.draw(this, R, this.t) : h(this, R, this.t);
     drawParts(); R.end({ fade: Math.max(this.fade, this.wipe || 0), glitch: Math.max(this.glitch, settings.flashes ? fx.glitch : 0), tint: this.white > 0 && settings.flashes ? [1, 1, 1, Math.min(1, this.white)] : undefined, vignette: 0.9 });
   }
@@ -102,9 +107,8 @@ export class Film {
 
 // ---------------------------------------------------------------- Pieces the scripts share
 const hero = (form = formOf()) => `characters/character_${FORMS[form].id}`;
-const glitchCloud = (x, y, z, size, n = 26, alpha = 1) => (f, r, t) => { const k = Math.floor(t * 12); for (let i = 0; i < n; i++) { const h = (q) => { const v = Math.sin((i + 1) * q + k * 7.13) * 43758.5; return v - Math.floor(v); }; r.pixel(x + (h(12.9) - 0.5) * size, y + (h(78.2) - 0.5) * size, z + h(37.7) * size * 0.8, 6 + h(5.1) * 16, ...[[1, 0.2, 0.75], [0.25, 1, 1], [0.95, 0.95, 1], [0.08, 0.02, 0.14]][Math.floor(h(9.3) * 4)], 0.9 * alpha, i % 4 !== 3); } };
-const beams = (x, y, z, c, n = 8) => ({ on: 0, draw(f, r, t) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + t * 0.5, l = 3 + Math.sin(t * 3 + i * 2) * 0.8; r.beam(x, y, z, x + Math.cos(a) * l * this.on, y + Math.sin(a) * l * this.on, z + 0.4 + (i % 3) * 0.7, 3 + (i % 2) * 3, ...c, 0.5 * this.on); } r.glow(x, y, z, 190 * this.on, ...c, 0.5); } });
-const ringUp = (f, x, y, z, c) => { const q = { r: 0.3 }; f.tween(q, { r: 7 }, 0.9, "out"); const h = f.hook((_, r) => { for (const k of [0, 0.25]) r.decal(12, x, y, z + 0.05 + k, q.r, q.r, ...c, Math.max(0, 1 - q.r / 7)); }); setTimeout(() => f.unhook(h), 1200); };
+export const glitchCloud = (x, y, z, size, n = 26, alpha = 1) => (f, r, t) => { const k = Math.floor(t * 12); for (let i = 0; i < n; i++) { const h = (q) => { const v = Math.sin((i + 1) * q + k * 7.13) * 43758.5; return v - Math.floor(v); }; r.pixel(x + (h(12.9) - 0.5) * size, y + (h(78.2) - 0.5) * size, z + h(37.7) * size * 0.8, 6 + h(5.1) * 16, ...[[1, 0.2, 0.75], [0.25, 1, 1], [0.95, 0.95, 1], [0.08, 0.02, 0.14]][Math.floor(h(9.3) * 4)], 0.9 * alpha, i % 4 !== 3); } };
+export const ringUp = (f, x, y, z, c) => { const q = { r: 0.3 }; f.tween(q, { r: 7 }, 0.9, "out"); const h = f.hook((_, r) => { for (const k of [0, 0.25]) r.decal(12, x, y, z + 0.05 + k, q.r, q.r, ...c, Math.max(0, 1 - q.r / 7)); }); f.later(1.2, () => f.unhook(h)); };
 
 // ---------------------------------------------------------------- Opening
 export function* intro(f) {
@@ -149,47 +153,6 @@ export function* intro(f) {
   yield* f.say("PIP", "Let's start with Tuesday.", PIP); f.quiet();
   sfx("warp"); f.put("port", "exit_port", 15.5, 14.5); f.actors.port.shadow = false; burst(15.5, 14.5, 4, { n: 30, c: [[0.4, 0.9, 1], [1, 1, 1]], v: 3, up: 4, life: 0.6 }); f.look(13.5, 12.5, 3.6, 1, 1.4); yield 0.6; yield f.walk("byte", 15.3, 14.3, 4.6, "run"); f.tween(f.actors.byte, { alpha: 0, scale: 0.4 }, 0.3); sfx("warp"); yield 0.7;
   f.title("BYTE SIZE", "VER. 2.0", "logo"); sfx("evoBurst"); yield 2.6; yield* f.fadeOut(0.7);
-}
-
-// ---------------------------------------------------------------- Evolutions: one for each world
-const EVO = [
-  { size: "1,024 bytes of trouble", start: ["PIP", "The Trojan Horse was full of stolen data. It's all yours, Byte!"], me: "I feel... roomier!", joke: "You can finally store a whole email! A short one.", c: [0.3, 1, 0.72] },
-  { size: "1,024 kilobytes, zero spam", start: ["PIP", "All the deleted mail is turning back into memory. Open wide!"], me: "I remember everything! Even my passwords!", joke: "Please don't say them out loud.", c: [0.45, 0.75, 1] },
-  { size: "1,024 megabytes, slightly toasted", start: ["PIP", "The Beast's binary code is still hot. It might tingle."], me: "I can feel my GHz!", joke: "That's a lot of muscle for somebody without bones.", c: [1, 0.6, 0.2] },
-  { size: "Overclocked and out of warranty", start: ["PIP", "The hacker left the root access open. Nobody's looking..."], me: "sudo make me AWESOME!", joke: "You just lost your warranty. It looks great on you.", c: [0.55, 1, 0.35] },
-  { size: "1,024 gigabytes. ALL the holiday photos", start: ["PIP", "Every world is sending you its light. Byte... this is it."], me: "I'm... I'm a TERABYTE!", joke: "", c: [1, 0.55, 0.95] },
-];
-export function* evolve(f, { from, to, world, again = false }) {
-  const E = EVO[world - 1], A = FORMS[from], B = FORMS[to], C = E.c, PIP = { face: "pip/idle", voice: "type_pip", by: "pip" }, x = 13, y = 13, z = 4; f.box.classList.add("bars"); playMusic("evolve", {});
-  yield* f.set(world, [hero(from), hero(to), ...(world === 2 ? ["effects/effects"] : [])]);
-  f.put("hero", A.id, 19, 19, { dir: 4 }); f.put("pip", "pip", 16.6, 11.6, { fly: true, z: 3.6, dir: 7 }); f.look(14, 14, 3.6, 1); const core = f.put("core", "fragment", x, y, { z: z + 1.2, fly: true, scale: 1.6, glow: 1 }); f.hook((_, r, t) => { if (!core.hidden) { r.glow(x, y, core.z + 0.6, 110 + Math.sin(t * 5) * 14, ...C, 0.5); if (Math.random() < 0.3) burst(x, y, core.z + 0.5, { n: 1, c: C, v: 1, up: 2, g: 1, life: 0.8 }); } });
-  yield* f.fadeIn(0.6); f.walk("hero", 14.6, 14.6, 5, "run"); yield 1.2; yield* f.say(...E.start, PIP); f.quiet();
-  // Up onto the platform
-  yield f.walk("hero", 13.02, 13.02, 3, "walk"); f.actors.hero.dir = 0; f.look(13, 13, 5, 2, 1.6); yield 0.5; f.tween(core, { z: z + 0.5, scale: 0.5 }, 0.8, "in"); yield 0.8; core.hidden = true; sfx("pickup"); f.act("hero", "evolve"); f.white = 0.4; yield 0.3;
-  // Gathering power: each world does it its own way
-  const H = f.actors.hero, ray = f.hook(beams(x, y, z + 0.7, C)); let power = 0; f.tween(ray, { on: 1 }, 2.4); sfx("evoCharge"); H.shadow = false; f.tween(H, { lift: 0.9 }, 2.4);
-  const gather = f.hook((_, r, t) => {
-    power = Math.min(1, power + 0.006); const n = 10 + Math.floor(power * 26);
-    for (let i = 0; i < n; i++) { const q = (t * (0.35 + power * 0.6) + i / n) % 1, a = i * 2.4 + t * (1.5 + power * 4), d = (1 - q) * 3.4, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, Z = z + 0.4 + q * 1.2 + (i % 3) * 0.3;
-      if (world === 1) r.pixel(X, Y, Z, 5, ...[[1, 0.3, 0.35], [0.35, 1, 0.45], [0.35, 0.55, 1]][i % 3], q);
-      else if (world === 2 && i % 3 === 0) put("shot_mail", "idle", t + i, X, Y, Z, { glow: 1, scale: 0.9 * (1 - q * 0.6), alpha: q < 0.2 ? q * 5 : 1 });
-      else if (world === 3) { r.pixel(X, Y, Z, 6 - q * 3, 1, 0.8 - q * 0.5, 0.2, q); if (i % 4 === 0) put("shot_binary", "idle", t + i, X, Y, Z, { glow: 1, scale: 0.8 }); }
-      else if (world === 5) r.pixel(X, Y, Z, 6, ...WORLDS[i % 5].glow, q); else r.pixel(X, Y, Z, 4, ...C, q); }
-    if (world === 3 && Math.random() < 0.25 + power * 0.5) { const a = rnd(0, 6.28); bolt(x + Math.cos(a) * 3, y + Math.sin(a) * 3, z + rnd(1, 4), x, y, z + 1.4, [1, 0.8, 0.4]); }
-    if (world === 5) WORLDS.forEach((w, i) => { const a = (i / 5) * 6.283 + 0.6; r.beam(x + Math.cos(a) * 7, y + Math.sin(a) * 7, z + 5.5, x, y, z + 1.4, 3 + power * 6, ...w.glow, power); });
-  });
-  if (world === 4) { for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283, k = f.put(`twin${i}`, A.id, x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6, { anim: "evolve", alpha: 0.55, z: z, tint: i % 2 ? [1.4, 0.5, 1.2] : [0.5, 1.4, 1.4], shadow: false, lift: 0.9 }); f.tween(k, { x, y }, 2.5, "in"); } }
-  for (let i = 0; i < 5; i++) { yield 0.42; shake(2 + i); sfx("evoCrack", 1, { step: i }); H.flash = [1, 1, 1, 0.8]; f.tween(H, { sx: 1 + (i % 2 ? 0.12 : -0.1), sy: 1 + (i % 2 ? -0.1 : 0.14) }, 0.12); yield 0.08; H.flash = undefined; }
-  sfx("evoGather"); f.tween(H, { sx: 0.6, sy: 1.5 }, 0.5, "in"); yield 0.55;
-  // The change
-  for (let i = 0; i < 4; i++) delete f.actors[`twin${i}`]; f.unhook(gather); sfx("evoBurst"); shake(9); f.white = 1.5; ringUp(f, x, y, z, C); H.m = B.id; H.anim = "celebrate"; H.t = 0; H.sx = 1.5; H.sy = 0.6; f.tween(H, { sx: 1, sy: 1, lift: 0 }, 0.5, "out");
-  for (let i = 0; i < 4; i++) burst(x, y, z + 0.6 + i * 0.4, { n: 30, c: [C, [1, 1, 1], ...CONFETTI], v: 6 + i, up: 6, life: 1.3, size: 4 }); f.look(13, 13, 5.8, 1.6, 0.5); f.tween(ray, { on: 0.45 }, 1.5); yield 0.7;
-  [...B.name].forEach((_, i) => setTimeout(() => sfx("evoLetter", 1, { step: i }), i * 70)); f.title(B.name, E.size); H.shadow = true; yield 0.4 + lengthOf(models[B.id], "celebrate");
-  H.anim = "idle"; H.dir = 0; yield 1.4; f.title(""); f.look(13, 13, 4, 1.6, 0.5); // lower than the words, then above the text box
-  yield* f.say(B.name, E.me, { face: `${B.id}/idle`, by: "hero", anim: "talk" }); if (E.joke) yield* f.say("PIP", E.joke, PIP);
-  if (!again || to > 0) { f.quiet(); f.look(13, 13, 5.8, 1.6, 0.4); sfx("levelUp"); f.title("NEW POWER", B.perk, "perk"); H.anim = "celebrate"; H.t = 0; yield 3.6; f.title(""); f.look(13, 13, 4, 1.6, 0.4); }
-  if (world < 5) { H.anim = "idle"; yield* f.say("PIP", ["Next stop: RAM City. Mind the traffic, it's all 1s and 0s.", "The CPU is next. Bring sunscreen.", "Motherboard ahead! Call your mother, by the way.", "Only the hard drive is left. It's... not in great shape."][world - 1], PIP); f.quiet(); f.look(14.5, 14.5, 3.6, 1, 0.8); yield f.walk("hero", 19, 19, 6, "run") * 0.7; }
-  f.quiet(); yield* f.fadeOut(0.6);
 }
 
 // ---------------------------------------------------------------- The end

@@ -85,6 +85,13 @@ export const SONGS = {
       F5 Bb5 D6 Bb5 F5 Bb5 D6 F6 | G5 C6 E6 C6 G5 C6 E6 G6 | F#6:4 D6 A5 F#5:4 A5:4 | D6:8 A5 D6 F#6 A6
       B6:4 G6 D6 B5:4 D6:4 | A6:4 E6 C#6 A5:4 C#6:4 | F#6:4 D6 B5 F#5:4 B5:4 | A5 D6 F#6 D6 A6:4 F#6:4
       G6 F#6 E6 D6 B5:4 D6:4 | E6 D6 C#6 B5 A5:4 C#6:4 | D6:12 .:4 | D5 F#5 A5 D6 F#6:4 .:4` },
+  // The new form steps out of the light: the evolve tune, slower and proud
+  evolved: { bpm: 126, lead: "saw", bass: "bounce", arp: "up", drums: "pop", vol: 0.84, pad: 0.9, echo: 0.4,
+    chords: "D G A D Bm G E A D G F#m Bm G A D D",
+    notes: `D5:3 D5:1 A5:4 F#5:3 G5:1 A5:4 | B5:6 A5 G5:4 D5:4 | C#5:3 E5:1 A5:4 C#6:4 B5 A5 | F#5:6 G5 A5:8
+      B5:3 B5:1 D6:4 C#6:3 B5:1 F#5:4 | G5:6 A5 B5:4 D6:4 | E6:4 D6 B5 G#5:4 B5:4 | A5:3 B5:1 C#6 D6 E6:8
+      F#6:6 E6 D6:4 A5:4 | B5:3 D6:1 G6:4 F#6 E6 D6 B5 | C#6:6 A5 F#5:4 A5:4 | D6:6 C#6 B5:4 F#5:4
+      G5 B5 D6 G6 F#6:4 E6:4 | E6 C#6 A5 C#6 E6:4 A6:4 | F#6:6 E6 D6:8 | D5 A5 D6 F#6 D6:4 .:4` },
   ending: { bpm: 112, lead: "pulse", bass: "walk", arp: "sparkle", drums: "groove", vol: 0.95, pad: 0.9, echo: 0.45,
     chords: "D A Bm F#m G D G A D A Bm F#m G A D D",
     notes: `F#5:6 E5 D5:4 F#5:4 | A5:6 F#5 E5:4 C#5:4 | D5:6 F#5 B5:4 A5:4 | A5:8 F#5:4 .:4

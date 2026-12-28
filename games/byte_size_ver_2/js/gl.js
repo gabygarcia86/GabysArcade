@@ -168,6 +168,40 @@ void main() {
   float st = step(.9965, h(floor((s + uScroll * .12) / 3.))); e += uC * st * (.35 + .35 * sin(uTime * 2. + s.x));
   o = vec4(c + e, 1.); g = vec4(e * .7, 1.);
 }`;
+// Energy space, the place where Byte evolves: light that fills the picture, dithered into six colours.
+// p counts from the middle of the light, a is the angle (0 to 1) and d the distance in pixels
+const SPACE_VS = `#version 300 es
+layout(location=0) in vec2 aQ; out vec2 vUv; void main() { vUv = aQ; gl_Position = vec4(aQ * 2. - 1., .9999, 1.); }`;
+const SPACE_FS = (o) => `#version 300 es
+precision highp float; in vec2 vUv; uniform vec2 uSize, uC; uniform float uTime, uCover, uPow; uniform int uKind; uniform vec3 uPal[6];
+layout(location=0) out vec4 o; ${o.mrt ? "layout(location=1) out vec4 g;" : ""}
+float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+float bayer(ivec2 p) { int x = p.x & 3, y = p.y & 3, q = x ^ y; return (float(((q & 1) << 3) | ((y & 1) << 2) | (q & 2) | ((y & 2) >> 1)) + .5) / 16.; }
+vec3 hue(float x) { return clamp(abs(fract(x + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); }
+void main() {
+  vec2 cell = floor(vUv * uSize * .5), p = cell * 2. + 1. - uC; float d = length(p), a = atan(p.y, p.x) / 6.28319 + .5, t = uTime, b = bayer(ivec2(cell)), far = length(uSize) * .62, v = 0.; vec3 add = vec3(0.);
+  float edge = uCover * (far + 40.) - d - n(vec2(a * 40., t * 3.)) * 26. * (1. - uCover); if (uCover < 1. && edge < 0.) discard;
+  if (uKind == 1) { // graphics card: a tunnel of flickering triangles with an RGB frame
+    float w = 30. - 4.2 * log(d + 12.) + t * (1.4 + uPow * 2.), u = a * 16. + floor(w) * .5; vec2 i = floor(vec2(u, w)), f = fract(vec2(u, w)); float tri = step(f.x, f.y), q = h(i + tri * 7.3 + floor(t * 2.) * .37 * step(.8, h(i)));
+    float wide = clamp(9. / (d + 4.), .06, .3), line = max(max(step(f.x, wide), step(f.y, wide)), step(abs(f.x - f.y), wide)); v = .2 + q * q * 2.4; if (line > .5) { v = 2.6; add = (hue(i.y * .13 - t * .2) - .4) * .6 * smoothstep(20., 90., d); } v += max(0., (70. - d) / 24.); }
+  else if (uKind == 2) { // memory: walls of bits that switch on and off
+    float w = 40. - 3.6 * log(d + 14.) + t * (1.1 + uPow * 1.8), u = a * 32.; vec2 i = floor(vec2(u, w * 2.)), f = fract(vec2(u, w * 2.)); float on = step(.52, h(i + floor(t * 3. + h(i) * 3.) * .11)), box = step(.16, f.x) * step(f.x, .84) * step(.2, f.y) * step(f.y, .8);
+    v = .5 + box * (on * (1.5 + h(i * 1.7) * 1.4) + .5) + max(0., (60. - d) / 20.) - step(d, 60.) * box * .3; }
+  else if (uKind == 3) { // processor: glowing gears that turn into each other, and rising heat
+    float r = (d - 30.) / 44., i = floor(r), f = fract(r), way = mod(i, 2.) * 2. - 1., teeth = step(.5, fract(a * (10. + i * 6.) + t * way * (.12 + uPow * .3) / (1. + i * .3))), rim = step(f, .56 + teeth * .24) * step(.1, f), hot = n(vec2(p.x * .03, p.y * .03 - t * 2.2)) * .6 + n(vec2(p.x * .09, p.y * .07 - t * 4.)) * .4;
+    v = .3 + hot * 1.9 + rim * (d > 30. ? 1.15 : 0.) - d / 420. + max(0., (64. - d) / 18.); if (rim > .5 && f < .18) v += .9; }
+  else if (uKind == 4) { // motherboard: falling code
+    vec2 q = floor(vUv * uSize / vec2(10., 14.)), i = mod(floor(vUv * uSize), vec2(10., 14.)); float fall = fract(vUv.y + t * (.16 + h(q.xx) * .4 + uPow * .3) + h(q.xx + 3.)), head = pow(1. - fall, 3.), bit = step(.42, h(floor(i / 2.) + q * 3.1 + floor(t * 6. * h(q)) * .7)) * step(i.x, 7.) * step(i.y, 11.);
+    float ring = exp(-pow((fract(d / 190. - t * .5) - .5) * 9., 2.)); v = .35 + bit * head * 4.6 + ring * .9 + max(0., (58. - d) / 17.); }
+  else if (uKind == 5) { // hard drive: a giant record of light under a northern sky
+    float w = floor(d / 7.), sp = h(vec2(w, 3.)), data = step(.45, h(vec2(floor(a * 60. + t * (4. + sp * 9.) * (.5 + uPow)), w))), sky = n(vec2(p.x * .012 + sin(p.y * .02 + t) * .6, t * .3)) * (.5 + .5 * sin(p.x * .05 + n(vec2(p.x * .02, t)) * 5.));
+    v = .7 + data * (.5 + sp * 1.3) + sky * 1.8 - d / 330. + max(0., (62. - d) / 17.); add = (hue(a + t * .05 + d * .002) - .5) * .3 * smoothstep(10., 90., d); }
+  else if (uKind == 6) { // the big moment: sunbeams
+    float s = sin((a * 12. + t * .16) * 6.28319), q = sin((a * 30. - t * .24) * 6.28319); v = (s > 0. ? 3.05 : 1.5) + (q > .6 ? .7 : 0.) - d / 200. + max(0., (80. - d) / 24.) + .7 * exp(-pow((fract(d / 240. - t * .7) - .5) * 10., 2.)); }
+  else { v = 1.4 + uPow + 1.25 * sin((a * 3. + t * (.3 + uPow * .3)) * 6.28319 + 5. * log(d + 14.)) + max(0., (54. + uPow * 20. - d) / 19.) - d / 220.; float s = h(vec2(floor(a * 90.), 1.)), z = fract(s * 7. - t * (.3 + s * .5)); if (s > .6 && abs(d - (1. - z) * (1. - z) * far) < 9. * (1.2 - z)) v += 2.; }
+  if (uCover < 1. && edge < 12.) v = 4.6; int k = int(clamp(floor(v + b), 0., 5.)); vec3 c = uPal[k] + add * (.4 + .12 * float(k)); o = vec4(c, 1.); ${o.mrt ? "g = vec4(c * (k > 3 ? .5 : k == 3 ? .16 : 0.), 1.);" : ""}
+}`;
 const BLUR_FS = `#version 300 es
 precision highp float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uStep; layout(location=0) out vec4 o;
 void main() { vec3 c = texture(uTex, vUv).rgb * .227; c += (texture(uTex, vUv + uStep * 1.385).rgb + texture(uTex, vUv - uStep * 1.385).rgb) * .316; c += (texture(uTex, vUv + uStep * 3.231).rgb + texture(uTex, vUv - uStep * 3.231).rgb) * .0702; o = vec4(c, 1.); }`;
@@ -216,7 +250,7 @@ export function createRenderer(canvas) {
     for (const k in progs) gl.deleteProgram(progs[k].p);
     const o = { ...q, mrt, normals: q.normals && !!norms };
     const back = mrt ? BACK_FS : BACK_FS.replace("layout(location=1) out vec4 g;", "").replace(/g = vec4\(e.*?;/, "");
-    progs = { terrain: program(TERRAIN_VS, TERRAIN_FS(o), "terrain"), sprite: program(SPRITE_VS, SPRITE_FS(o), "sprite"), box: program(SPRITE_VS, SPRITE_FS({ ...o, box: true }), "box"), flat: program(FLAT_VS, FLAT_FS(o), "flat"), liquid: program(LIQ_VS, LIQ_FS(o), "liquid"), back: program(QUAD_VS, back, "back"), blur: program(QUAD_VS, BLUR_FS, "blur"), post: program(QUAD_VS, POST_FS, "post") };
+    progs = { terrain: program(TERRAIN_VS, TERRAIN_FS(o), "terrain"), sprite: program(SPRITE_VS, SPRITE_FS(o), "sprite"), box: program(SPRITE_VS, SPRITE_FS({ ...o, box: true }), "box"), flat: program(FLAT_VS, FLAT_FS(o), "flat"), liquid: program(LIQ_VS, LIQ_FS(o), "liquid"), back: program(QUAD_VS, back, "back"), space: program(SPACE_VS, SPACE_FS(o), "space"), blur: program(QUAD_VS, BLUR_FS, "blur"), post: program(QUAD_VS, POST_FS, "post") };
     targets();
   };
   function tex2d(w, h, linear) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = linear ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
@@ -249,11 +283,13 @@ export function createRenderer(canvas) {
   R.dropTerrain = () => { for (const c of chunks) { gl.deleteVertexArray(c.vao); gl.deleteBuffer(c.buf); } chunks = []; if (occTex) gl.deleteTexture(occTex); occTex = null; };
 
   // ---------- One frame
-  let cam, env, opaque, solid, clear, clearFlat, addFlat, ground, texts, liquids, alphaBoxes, sil;
-  R.begin = (camera, environment, time) => { cam = camera; env = environment; env.time = time; opaque = new Map(); solid = new Map(); clear = []; clearFlat = []; addFlat = []; ground = []; texts = []; liquids = []; alphaBoxes = []; sil = null; boxes.n = 0; };
+  let cam, env, early, spaces, opaque, solid, clear, clearFlat, addFlat, ground, texts, liquids, alphaBoxes, sil;
+  R.begin = (camera, environment, time) => { cam = camera; env = environment; env.time = time; early = null; spaces = []; opaque = new Map(); solid = new Map(); clear = []; clearFlat = []; addFlat = []; ground = []; texts = []; liquids = []; alphaBoxes = []; sil = null; boxes.n = 0; };
   const NONE = {};
   // o: scale, tint [r,g,b], alpha, flash [r,g,b,a], key [r,g,b], glow (1 = shines), bias (towards the camera), rot, box [w,d,h], add, sil
   R.sprite = (sheet, f, x, y, z, o = NONE) => { const it = [sheet, f, x, y, z, o]; if (o.sil) sil = it; if (o.add || (o.alpha ?? 1) < 1) { clear.push(it); return; } const m = o.box ? solid : opaque; let l = m.get(sheet); if (!l) m.set(sheet, (l = [])); l.push(it); };
+  // Energy space: everything drawn so far ends up behind it. o: kind, pal (6 colors), cover (0 to 1), power, x, y, z (its middle)
+  R.space = (o) => { if (!early) { early = opaque; opaque = new Map(); } spaces.push(o); };
   R.pixel = (x, y, z, size, r, g, b, a = 1, glow = true) => (glow ? addFlat : clearFlat).push(x, y, z, size, x, y, z, 0, r, g, b, a);
   R.beam = (x, y, z, X, Y, Z, w, r, g, b, a = 1) => addFlat.push(x, y, z, w, X, Y, Z, 1, r, g, b, a);
   R.glow = (x, y, z, size, r, g, b, a = 0.5) => addFlat.push(x, y, z, size, x, y, z, 2, r, g, b, a);
@@ -304,10 +340,18 @@ export function createRenderer(canvas) {
     { const { p, u } = progs.back; gl.useProgram(p); gl.uniform2f(u.uSize, R.W, R.H); gl.uniform2f(u.uScroll, cam.x, cam.y); if (u.uTime) gl.uniform1f(u.uTime, env.time); gl.uniform3f(u.uA, ...env.back[0]); gl.uniform3f(u.uB, ...env.back[1]); gl.uniform3f(u.uC, ...env.back[2]); gl.uniform1i(u.uKind, env.kind || 0); gl.bindVertexArray(post); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); calls++; }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     let pr = terrainSetup(); const z = cam.zoom || 1, hw = R.W / 2 / z, hh = R.H / 2 / z; let shown = 0;
-    for (const c of chunks) { const b = c.box; if (!c.n || b[2] < cam.x - hw || b[0] > cam.x + hw || b[3] < cam.y - hh || b[1] > cam.y + hh) continue; gl.bindVertexArray(c.vao); gl.drawArrays(gl.TRIANGLES, 0, c.n); calls++; tris += c.n / 3; shown++; }
+    const full = spaces.some((q) => q.cover >= 1);
+    for (const c of chunks) { const b = c.box; if (full || !c.n || b[2] < cam.x - hw || b[0] > cam.x + hw || b[3] < cam.y - hh || b[1] > cam.y + hh) continue; gl.bindVertexArray(c.vao); gl.drawArrays(gl.TRIANGLES, 0, c.n); calls++; tris += c.n / 3; shown++; }
     drawBoxes(pr);
     pr = progs.box; common(pr); gl.uniform4f(pr.u.uFlat, 0, 0, 0, 0); for (const [s, l] of solid) { l.forEach(pushSprite); if (textures.has(s)) flush(pr, s); spr.n = 0; }
-    pr = progs.sprite; common(pr); gl.uniform4f(pr.u.uFlat, 0, 0, 0, 0); for (const [s, l] of opaque) { l.forEach(pushSprite); if (textures.has(s)) flush(pr, s); spr.n = 0; }
+    pr = progs.sprite; common(pr); gl.uniform4f(pr.u.uFlat, 0, 0, 0, 0);
+    if (early) {
+      if (!full) for (const [s, l] of early) { l.forEach(pushSprite); if (textures.has(s)) flush(pr, s); spr.n = 0; }
+      const { p, u } = progs.space; gl.useProgram(p); gl.bindVertexArray(post); gl.depthFunc(gl.ALWAYS); gl.uniform2f(u.uSize, R.W, R.H); gl.uniform1f(u.uTime, env.time);
+      for (const q of spaces) { gl.uniform2f(u.uC, (screenX(q.x, q.y) - cam.x) * z + R.W / 2, R.H / 2 - (screenY(q.x, q.y, q.z) - cam.y) * z); gl.uniform1f(u.uCover, q.cover); gl.uniform1f(u.uPow, q.power || 0); gl.uniform1i(u.uKind, q.kind); gl.uniform3fv(u.uPal, q.pal.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); calls++; tris += 2; }
+      gl.depthFunc(gl.LEQUAL); gl.useProgram(pr.p);
+    }
+    for (const [s, l] of opaque) { l.forEach(pushSprite); if (textures.has(s)) flush(pr, s); spr.n = 0; }
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); gl.depthMask(false);
     if (sil) { gl.depthFunc(gl.GREATER); gl.uniform4f(pr.u.uFlat, ...GREATER); pushSprite(sil); if (textures.has(sil[0])) flush(pr, sil[0]); spr.n = 0; gl.uniform4f(pr.u.uFlat, 0, 0, 0, 0); gl.depthFunc(gl.LEQUAL); }
     if (liquids.length) { common(progs.liquid); liq.n = 0; for (const [x, y, Z, w, d, k, a, b] of liquids) put(liq, [x, y, Z, 0, w, d, 0, 0, k, a, b, 0]); gl.bindVertexArray(liq.vao); gl.bindBuffer(gl.ARRAY_BUFFER, liq.buf); gl.bufferData(gl.ARRAY_BUFFER, liq.data.subarray(0, liq.n * 12), gl.DYNAMIC_DRAW); gl.depthMask(true); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, liq.n); gl.depthMask(false); calls++; }

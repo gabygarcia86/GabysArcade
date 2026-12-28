@@ -16,6 +16,7 @@ export function sheet(key) {
   return files.get(key);
 }
 export const drop = (key) => { files.delete(key); images.delete(key); R?.dropSheet(key); };
+export const imageOf = (key) => images.get(key);
 export const loaded = () => [...images.keys()];
 export function tileset(name) {
   if (!tiles.has(name)) tiles.set(name, retry(async () => {
