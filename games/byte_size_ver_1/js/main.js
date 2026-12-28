@@ -14,6 +14,7 @@ import { initTouch, showTouch, editTouch, isEditing, cancelEdit, placeTouch } fr
 import { initAudio, sfx, playMusic, stopMusic, setMuted, hush, audioState } from "./audio.js";
 import { setupKeyboardView } from "./keyboardView.js";
 import { enterFullscreen, isFullscreen, toggleFullscreen, canFullscreen } from "./fullscreen.js";
+import { showLogo, hideLogo } from "./logo.js";
 import { Overworld, BONUS_NAMES, levelName } from "./overworld.js";
 import { Cinema, intro, evolve, ending } from "./cinema.js";
 import * as menus from "./menus.js";
@@ -283,6 +284,7 @@ function draw() {
   else if (mode === "film" && film) { if (!settings.flashes) film.white = Math.min(film.white, 0.25); if (!settings.shake) film.shake = 0; film.draw(g, W, H); }
   else if (mode === "play" && stage) drawLevel(g, W, H);
   else backdrop(g, W, H);
+  if (!["title", "ready"].includes(mode) || !view.portrait) hideLogo();
   if (flash > 0) { g.globalAlpha = flash; g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   if (wipe) drawWipe(g, W, H);
 }
@@ -303,7 +305,8 @@ function drawWipe(g, W, H) {
 // Behind the menus: Byte runs through all five worlds, with company
 function backdrop(g, W, H) {
   // In landscape the menu sits on the ground, so the ground is as high as the menu
-  const nav = document.querySelector(".title"), want = view.portrait ? H - 34 : H - (nav ? nav.offsetHeight / view.css + 14 : 40);
+  // and in portrait above the menu when that covers part of the picture
+  const nav = document.querySelector(".title"), menuTop = nav ? nav.offsetTop : Infinity, want = view.portrait ? Math.min(H - 34, Math.round(menuTop / view.css) - 6) : H - (nav ? nav.offsetHeight / view.css + 14 : 40);
   if (nav || !ground || mode === "ready") ground = Math.abs(ground - want) > H / 2 ? want : ground + (want - ground) * 0.15;
   const span = 900, k = Math.floor(t / span) % 5, key = WORLDS[k].key, x = t * 1.5, floor = Math.round(ground), top = floor + 40 - 288;
   g.fillStyle = "#07070f"; g.fillRect(0, 0, W, H);
@@ -318,8 +321,9 @@ function backdrop(g, W, H) {
   const edge = Math.min(t % span, span - (t % span));
   if (edge < 20) { g.globalAlpha = 1 - edge / 20; g.fillStyle = "#07070f"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   if (mode === "title" || mode === "ready") {
-    const room = view.portrait ? H - 60 : 112, y = Math.max(54, room / 2) + Math.round(Math.sin(t * 0.04) * 2);
-    if (!menus.isOpen() || document.querySelector("#ui.titled")) drawSprite(g, "ui_logo", "idle", t, W / 2, y);
+    const show = !menus.isOpen() || nav;
+    if (view.portrait && show) showLogo({ t, top: safe.t, bottom: Math.min(menuTop, (mode === "ready" ? H * 0.6 : H) * view.css), ground: (floor - 42) * view.css, mask: wipe && ((c) => drawWipe(c, W, H)) });
+    else { hideLogo(); if (show) drawSprite(g, "ui_logo", "idle", t, W / 2, 56 + Math.round(Math.sin(t * 0.04) * 2)); }
     if (mode === "ready" && t % 50 < 34) drawText(g, isTouch() ? "TAP TO START" : "PRESS ANY KEY", W / 2, view.portrait ? H * 0.62 : H * 0.6, { align: 0.5, color: "#ffe052", outline: "#0b0b1a" });
   }
 }

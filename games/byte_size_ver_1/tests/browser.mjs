@@ -134,6 +134,15 @@ const GROUPS = {
       await p.eval("byteSize.menus.bsod({ score: 123456, kills: 200, disks: 40, time: 5000, joke: 'x', revive() {}, restart() {}, map() {}, menu() {} })"); await wide(`${s} blue screen`);
     }
     ok(true, `every menu fits at ${Object.keys(SIZES).length} screen sizes`);
+    // The portrait title: the logo is as wide as the screen allows and never touches the menu
+    const shapes = [[320, 568, 2, true], [360, 640, 3, true], [390, 844, 3, true], [430, 932, 3, true], [393, 640, 1, false], [480, 520, 1, false], [570, 635, 1, false], [820, 1180, 2, true], [1080, 1300, 1, false]];
+    for (const z of shapes) {
+      await p.size(z); await sleep(120); await title(p); await sleep(400);
+      const r = await p.eval("(() => { const l = document.querySelector('#logo'), a = l.getBoundingClientRect(), b = document.querySelector('.title').getBoundingClientRect(); return { shown: !l.hidden, wide: a.width / innerWidth, top: a.top, gap: b.top - a.bottom, over: b.bottom - innerHeight }; })()");
+      if (!r.shown || r.wide < 0.85 || r.wide > 1 || r.top < 0 || r.gap < 0 || r.over > 0) ok(false, `logo at ${z[0]} x ${z[1]}: ${JSON.stringify(r)}`);
+    }
+    ok(true, `the logo was checked above the menu at ${shapes.length} portrait sizes`);
+    await p.size("landscape"); await sleep(300); ok(await p.eval("document.querySelector('#logo').hidden"), "landscape draws the logo in the picture");
   }],
 };
 

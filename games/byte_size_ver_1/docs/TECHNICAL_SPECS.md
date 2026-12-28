@@ -21,6 +21,7 @@ Plain JavaScript modules, one canvas for the game and HTML for the menus. No fra
 | `js/audio.js`, `js/songs.js` | Sound effects and music |
 | `js/leaderboard.js` | Online and on-device scores |
 | `js/assets.js`, `js/view.js` | Loading sheets, canvas size |
+| `js/logo.js` | The title logo in portrait, as large as the space above the menu allows |
 | `maps/` | Finished levels, made by `tools/build-maps.mjs`. Don't edit them by hand |
 
 `tools/`, `tests/`, `art_source/` and all `.md` and `.sql` files stay in Git but aren't published, so the game never loads from them.
