@@ -72,18 +72,31 @@ const GROUPS = {
     ok(!await p.eval("document.querySelector('[data-ctl=pad]').classList.contains('right')") && Math.abs(await p.eval("byteSize.stage.p.vx")) < 0.05, "letting go stops");
     const [fx, fy] = await box("fire"); await p.touch("touchStart", [[fx, fy]]); await sleep(120); ok(await p.eval("byteSize.stage.p.cool > 0 || byteSize.stage.shots.length > 0"), "Shoot shoots"); await p.touch("touchEnd", []);
     const open = async () => { await click(p, "#corner [data-a=pause]"); await sleep(150); await click(p, "[data-act=options]"); await click(p, '[data-act="page:Touch"]'); await click(p, "[data-act=layout]"); };
+    const resume = async () => { await click(p, "[data-act=back]"); await click(p, "[data-act=resume]"); await p.until("!byteSize.paused"); }; // the touch buttons are hidden while paused
     const drag = async (id, dx, dy) => { const [x, y] = await box(id); await p.touch("touchStart", [[x, y]]); await p.touch("touchMove", [[x + dx / 2, y + dy / 2]]); await p.touch("touchMove", [[x + dx, y + dy]]); await p.touch("touchEnd", []); await sleep(80); };
     const first = await box("jump");
     await open(); const t = await p.eval("byteSize.stage.t"), shots = await p.eval("byteSize.stage.shots.length");
     await drag("jump", -150, -60); await click(p, "#touchbar [data-a=more]"); await click(p, "#touchbar [data-a=more]");
     const moved = await box("jump"); ok(near([moved[0], moved[1]], [first[0] - 150, first[1] - 60]) && moved[2] > first[2] + 8, "a control can be dragged and enlarged");
     ok(await p.eval("byteSize.stage.t") === t && await p.eval("byteSize.stage.shots.length") === shots, "the game stands still while editing");
-    await click(p, "#touchbar [data-a=save]"); await reload(p); await title(p); await play(p, "02"); ok(near(await box("jump"), moved), "the layout is back after a reload");
+    // Nothing may start the game while the editor or Options is open
+    const still = async (what) => { await sleep(250); ok(await p.eval("byteSize.paused") && await p.eval("byteSize.stage.t") === t, what); };
+    await p.tap("#corner [data-a=pause]"); await still("the pause button can't start the game while editing"); ok(await p.eval("document.body.classList.contains('editing')"), "and the editor stays open");
+    await p.eval("document.dispatchEvent(new Event('fullscreenchange'))"); await p.tap("#corner [data-a=mute]"); await still("nor can sound or a change of full screen"); await p.tap("#corner [data-a=mute]");
+    await p.key("Escape"); await still("Escape closes only the editor"); ok(await p.eval("!document.body.classList.contains('editing') && !!document.querySelector('[data-act=layout]') && getComputedStyle(document.querySelector('#touch')).display === 'none'"), "and leads back to Options, without the touch buttons");
+    await p.tap("#corner [data-a=pause]"); await still("the pause button can't start the game from Options");
+    await p.key("Escape"); await still("Escape in Options leads to the Paused screen"); ok(await p.eval("document.activeElement.dataset.act") === "options", "where Options is selected, not Resume");
+    await p.tap("#corner [data-a=pause]"); await p.until(`!byteSize.paused && byteSize.stage.t > ${t}`); ok(await p.eval("getComputedStyle(document.querySelector('#touch')).display !== 'none'"), "there the pause button resumes, with the touch buttons");
+    await p.tap("#corner [data-a=pause]"); await sleep(150); ok(await p.eval("byteSize.paused && !!document.querySelector('[data-act=resume]')"), "and pauses again");
+    await click(p, "[data-act=resume]"); await open(); await drag("jump", -150, -60); await click(p, "#touchbar [data-a=more]"); await click(p, "#touchbar [data-a=more]");
+    await click(p, "#touchbar [data-a=save]"); await click(p, "[data-act=back]"); await click(p, "[data-act=resume]"); await p.until("!byteSize.paused"); ok(near(await box("jump"), moved), "a saved layout works right after resuming");
+    await reload(p); await title(p); await play(p, "02"); ok(near(await box("jump"), moved), "the layout is back after a reload");
     await p.size("phone"); await sleep(300); const up = await box("jump"); ok(Math.abs(up[0] / 390 - moved[0] / 844) < 0.06 && Math.abs(up[1] / 844 - moved[1] / 390) < 0.06, "and keeps its place when the screen turns"); await p.size("landscape"); await sleep(300);
-    await open(); await drag("jump", 100, 30); await click(p, "#touchbar [data-a=cancel]"); await sleep(100); ok(near(await box("jump"), moved), "Cancel undoes the changes");
-    await click(p, "[data-act=layout]"); await drag("fire", 200, -400); const f = await box("fire"), c = await p.eval("(() => { const r = document.querySelector('#corner').getBoundingClientRect(); return [r.left, r.bottom]; })()"); ok(f[0] + f[2] / 2 <= c[0] + 1 || f[1] - f[2] / 2 >= c[1] - 1, "controls can't cover the corner buttons"); await click(p, "#touchbar [data-a=cancel]");
-    await click(p, "[data-act=touch]"); ok(near(await box("jump"), first), "Restore default layout works");
-    await p.eval("(() => { const e = document.querySelector('[data-set=size]'); e.value = 0.6; e.dispatchEvent(new Event('input')); })()"); ok(await p.eval("[...document.querySelectorAll('.ctl')].every((e) => e.offsetWidth >= 44)") , "the smallest size is still 44 pixels");
+    await open(); await drag("jump", 100, 30); await click(p, "#touchbar [data-a=cancel]"); await resume(); ok(near(await box("jump"), moved), "Cancel undoes the changes");
+    await open(); await drag("fire", 200, -400); const f = await box("fire"), c = await p.eval("(() => { const r = document.querySelector('#corner').getBoundingClientRect(); return [r.left, r.bottom]; })()"); ok(f[0] + f[2] / 2 <= c[0] + 1 || f[1] - f[2] / 2 >= c[1] - 1, "controls can't cover the corner buttons"); await click(p, "#touchbar [data-a=cancel]");
+    await click(p, "[data-act=touch]"); await resume(); ok(near(await box("jump"), first), "Restore default layout works");
+    await click(p, "#corner [data-a=pause]"); await click(p, "[data-act=options]");
+    await p.eval("(() => { const e = document.querySelector('[data-set=size]'); e.value = 0.6; e.dispatchEvent(new Event('input')); })()"); await resume(); ok(await p.eval("[...document.querySelectorAll('.ctl')].every((e) => e.offsetWidth >= 44)") , "the smallest size is still 44 pixels");
   }],
   typing: ["small", `${FAKE}${SAVE(4, 0)}`, async (p, ok) => {
     await fakeServer(p);

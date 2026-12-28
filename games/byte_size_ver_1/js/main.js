@@ -60,7 +60,7 @@ app.toMap = () => { goFull(); cut(() => showMap()); };
 app.toTitle = () => { leaveLevel(); cut(showTitle); };
 app.play = (level) => { goFull(); const n = /^\d/.test(level) ? String(((+level - 1) % 5) + 1) : level.startsWith("boss") ? "b" : "+", w = /^\d/.test(level) ? Math.floor((+level - 1) / 5) + 1 : +level.split("_")[1]; map.enter(w, n); startLevel(level); };
 app.afterReset = () => { stage = null; map.enter(1, "s"); cut(showTitle); };
-app.editTouch = (done) => { $("#ui").inert = true; const on = mode === "play"; showTouch(true); placeTouch(); editTouch(() => { $("#ui").inert = false; showTouch(on); done(); }); };
+app.editTouch = (done) => { $("#ui").inert = true; showTouch(true); placeTouch(); editTouch(() => { $("#ui").inert = false; showTouch(false); done(); }); };
 
 function showTitle() { setMode("title"); stage = null; menus.title(); playMusic("menu"); }
 function showMap(world = save.pos.world, node = save.pos.node, news = []) {
@@ -210,7 +210,7 @@ function pause() {
     menus.pause({ level: `${labelOf(stage.level)}: ${stage.level.name}`, resume, restart: () => { leaveLevel(); startLevel(id, from); }, leave: () => { leaveLevel(); cut(() => showMap()); } });
   } else if (mode === "map") { paused = true; hush(true); sfx("ui_back"); menus.pause({ resume }); }
 }
-function resume() { menus.close(); paused = false; hush(false); releaseAll(); showTouch(mode === "play"); if (mode === "map") bar(true); }
+function resume() { if (isEditing()) return; menus.close(); paused = false; hush(false); releaseAll(); showTouch(mode === "play"); if (mode === "map") bar(true); }
 function corner() {
   const m = $("#corner [data-a=mute]"), f = $("#corner [data-a=full]");
   m.setAttribute("aria-pressed", settings.muted); m.setAttribute("aria-label", settings.muted ? "Turn sound on" : "Mute sound");
@@ -344,11 +344,12 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { store(); if (mode === "play") pause(); } });
   window.addEventListener("pagehide", store);
   $("#corner").addEventListener("click", (e) => {
-    const a = e.target.closest("button")?.dataset.a;
+    const b = e.target.closest("button"), a = b?.dataset.a;
+    if (!b || b.disabled) return;
     if (a === "pause") paused && menus.isOpen() ? resume() : pause();
     if (a === "mute") { setMuted(!settings.muted); corner(); sfx("ui_ok"); }
     if (a === "full") toggleFullscreen().then(corner);
-    e.target.closest("button")?.blur();
+    b.blur();
   });
   if (!canFullscreen()) $("#corner [data-a=full]").title = "This browser has no full screen. The game already fills the page.";
   $("#mapbar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) mapPress(b.dataset.a); });

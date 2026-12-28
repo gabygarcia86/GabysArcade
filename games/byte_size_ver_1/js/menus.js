@@ -32,13 +32,16 @@ export function initMenus() {
   });
 }
 export const isOpen = () => root.classList.contains("open");
-export function close() { cancelRebind(); turn++; document.activeElement?.blur?.(); root.className = "scroller"; root.innerHTML = ""; root.scrollTop = 0; onBack = onClick = null; }
+export function close() { cancelRebind(); turn++; document.activeElement?.blur?.(); root.className = "scroller"; root.innerHTML = ""; root.scrollTop = 0; onBack = onClick = null; pauseButton(true); }
+// The pause button at the top right stays above every screen. It's off while a screen is open, so a
+// tap on it in Options or the touch layout editor can't start the game. Only the Paused screen keeps it on
+const pauseButton = (on) => { document.querySelector("#corner [data-a=pause]").disabled = !on; };
 /*
  * Shows a screen. html: its content; act(name, button): a click; back(): Escape.
  * hold: milliseconds in which clicks are ignored, so a key that was still held from playing can't
- * close a screen before it's been seen.
+ * close a screen before it's been seen. resumes: the pause button may close this screen.
  */
-function open(html, { cls = "", act, back = null, hold = 0, focus = null, keep = false } = {}) {
+function open(html, { cls = "", act, back = null, hold = 0, focus = null, keep = false, resumes = false } = {}) {
   const top = keep ? root.scrollTop : 0;
   cancelRebind();
   turn++;
@@ -46,6 +49,7 @@ function open(html, { cls = "", act, back = null, hold = 0, focus = null, keep =
   root.innerHTML = html;
   if (keep) root.classList.add("still");
   root.scrollTop = top;
+  pauseButton(resumes);
   onClick = act; onBack = back; readyAt = performance.now() + hold;
   const first = (focus && root.querySelector(focus)) || root.querySelector("button.hot:not(:disabled)") || root.querySelector("button:not(:disabled)");
   // A focused text field would open a phone's keyboard, so only buttons get the focus
@@ -214,20 +218,21 @@ export function options(back, { keep = false, note = "" } = {}) {
 }
 
 // ---------------------------------------------------------------- Pause
-export function pause({ level, resume, restart, leave }) {
-  const again = () => pause({ level, resume, restart, leave });
+export function pause({ level, resume, restart, leave, focus = null }) {
+  // Coming back from a page selects that page's button, so a second press on Back can't hit Resume
+  const again = (from) => pause({ level, resume, restart, leave, focus: `[data-act="${from}"]` });
   open(`<section class="panel" style="max-width:calc(var(--u) * 170)"><h2>Paused</h2>${level ? `<p class="c dim">${esc(level)}</p>` : ""}<div class="col" style="margin-top:1em">
     ${button("resume", "Resume", "hot")}${restart ? button("restart", "Restart Level") : ""}${restart ? "" : button("upgrades", "Upgrades")}${button("options", "Options")}
     ${canFullscreen() ? button("full", isFullscreen() ? "Leave Full Screen" : "Full Screen") : ""}${restart ? button("leave", "Leave Level") : ""}${button("menu", "Main Menu")}</div></section>`, {
-    cls: "shade", back: resume,
+    cls: "shade", back: resume, resumes: true, focus,
     act(a) {
       sfx("ui_ok");
       if (a === "resume") resume();
       if (a === "restart") restart();
       if (a === "leave") leave();
-      if (a === "upgrades") upgrades(again);
-      if (a === "options") options(again);
-      if (a === "full") toggleFullscreen().then(() => setTimeout(() => { if (root.querySelector('[data-act="full"]')) again(); }, 120));
+      if (a === "upgrades") upgrades(() => again("upgrades"));
+      if (a === "options") options(() => again("options"));
+      if (a === "full") toggleFullscreen().then(() => setTimeout(() => { if (root.querySelector('[data-act="full"]')) again("full"); }, 120));
       if (a === "menu") app.toTitle();
     },
   });
