@@ -152,10 +152,10 @@ function showEnding() {
 const SOUND = {
   jump: "jump", double: "double", land: "land", spring: "spring", slam: "slam", slamLand: "slamLand", chargeStart: "chargeStart", charged: "charged", empty: "empty", swap: "swap", clink: "clink", hit: "hit", kill: "kill", boom: "boom", bigBlast: "bigBlast",
   break: "break", hurt: "hurt", patch: "patch", death: "death", switch: "switch", gate: "gate", checkpoint: "checkpoint", secret: "secret", door: "door", ambush: "ambush", ambushWon: "unlock", purge: "siren", purgeEnd: "unlock", fuse: "fuse", glitch: "glitch", zap: "zap",
-  alert: "alert", aim: "aim", unlock: "clink", enemyShoot: "enemyShoot", mail: "mail", ding: "ding", lag: "glitch", flame: "flame", stomp: "stomp", crash: "stomp", revived: "glitch", summon: "glitch", split: "glitch", bossWarn: "bossWarn", bossLaugh: "bossLaugh", siren: "siren", bossIntro: "bossIntro",
+  alert: "alert", aim: "aim", reform: "patch", unlock: "clink", enemyShoot: "enemyShoot", mail: "mail", ding: "ding", lag: "glitch", flame: "flame", stomp: "stomp", crash: "stomp", revived: "glitch", summon: "glitch", split: "glitch", bossWarn: "bossWarn", bossLaugh: "bossLaugh", siren: "siren", bossIntro: "bossIntro",
   bossHit: "bossHit", phase: "phase", bossDead: "bossDefeat", zoneOn: "zap", fall: "fall", splash: "splash", crushed: "crusher", crusher: "crusher", adminEnd: "swap", revive: "checkpoint",
 };
-const LOCAL = new Set(["crusher", "flame", "zap", "stomp", "fuse", "enemyShoot", "aim", "alert", "glitch", "mail", "ding"]);
+const LOCAL = new Set(["crusher", "flame", "zap", "stomp", "fuse", "enemyShoot", "aim", "reform", "alert", "glitch", "mail", "ding"]);
 const keyFor = (a) => (isTouch() ? { fire: "SHOOT", swap: "GUN", down: "DOWN", jump: "JUMP" }[a] : keyName(settings.keys[a][0]).toUpperCase());
 function hear(e) {
   const near = e.x === undefined || (e.x > cam.x - 50 && e.x < cam.x + view.W + 50 && e.y > cam.y - 60 && e.y < cam.y + view.H + 60);

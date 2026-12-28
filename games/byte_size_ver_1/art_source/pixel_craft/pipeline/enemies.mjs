@@ -1,5 +1,6 @@
 /* Every ordinary enemy. All face right; the game flips them. Each has idle, move, attack, hurt and defeat;
-   those that shoot also have cast: four frames of charging up, the shot, and a breath after it. */
+   those that shoot also have cast: four frames of charging up, the shot, and a breath after it.
+   The two that explode have ash (what is left of them) and reform (the parts fly back). */
 import { Img, R, INK, dissolve, flat, rng, bayer, mix } from "./px.mjs";
 import { CASTS, CAST } from "../../../js/data.js";
 
@@ -94,9 +95,25 @@ function make(name, w, h, art, o = {}) {
     return L.map(([n, im, ol]) => [n, ol ? im.outline() : im]);
   };
   return {
-    name: `enemy_${name}`, id: name, w, h, pivot, anims: cast ? { ...A, cast: { n: 6, fps: CAST.fps } } : A,
+    name: `enemy_${name}`, id: name, w, h, pivot, anims: { ...A, ...(cast ? { cast: { n: 6, fps: CAST.fps } } : null), ...(o.ash ? { ash: { n: 4, fps: 6, loop: true }, reform: { n: 6, fps: 10 } } : null) },
     draw(P0) {
       const P = pose(P0);
+      if (P0.anim === "ash" || (P0.anim === "reform" && P0.i < 3)) {
+        const heap = new Img(w, h), smoke = new Img(w, h);
+        o.ash(heap, P0, P0.anim === "reform" ? P0.i + 1 : 0);
+        const L = [["heap", new Img(w, h).blit(heap.outline(), 0, h > 30 ? 2 : 1)]]; // down on the floor
+        if (P0.anim === "ash") {
+          // Smoke curls up and thins out
+          for (let k = 0; k < 3; k++) { const t = ((P0.i / 4) + k / 3) % 1, r = 2.6 - t * 1.8; smoke.ell(w / 2 + S(t * 5 + k) * 2.5, cy - 8 - t * 13, r, r, t < 0.4 ? R.steel[2] : R.steel[1]); }
+          return [["smoke", smoke], ...L];
+        }
+        return [...L, ["parts", dissolve(flat(paint({ ...P, anim: "idle", i: 0, t: 0 }), w, h), 0.86 - P0.i * 0.22, w * 31 + h)]];
+      }
+      if (P0.anim === "reform") {
+        const base = flat(paint({ ...P, anim: "idle", i: 0, t: 0 }), w, h);
+        if (P0.i === 3) return [["parts", dissolve(base, 0.2, w * 31 + h)]];
+        return [["body", P0.i === 4 ? base.recolor(() => "#ffffff").scale(1.12, 0.86, w / 2, cy) : base.scale(0.94, 1.08, w / 2, cy)]];
+      }
       if (P0.anim === "hurt") return paint({ ...P, i: 0, t: 0 }).map(([n, im]) => [n, im.scale(P0.i ? 0.94 : 1.12, P0.i ? 1.08 : 0.86, w / 2, cy)]);
       if (P0.anim === "defeat") {
         const base = flat(paint({ ...P, i: 0, t: 0 }), w, h).scale(1.1, 0.88, w / 2, cy);
@@ -181,6 +198,15 @@ export const ENEMIES = [
     if (!P.dead) f.set(19, y - 15, "#fff").set(20, y - 16 + (P.i % 2), "#ffe052").set(18 + (P.i % 2) * 2, y - 16, "#ffa84a").set(20, y - 14, "#ff6a5e").set(21, y - 15, "#ffe052");
     // Pulls a small bomb out of its own cap and throws it
     if (P.aim) tinyBomb(l("bomb"), 14, 8 - P.aim * 0.8, 2.4 + P.aim * 0.6, P.i);
+  }, {
+    // Broken shell halves with the cap on top; its eyes look out, and the embers glow
+    ash(im, P, up) {
+      im.poly([[3, 27], [5, 21], [9, 19], [12, 23], [15, 20], [20, 20], [24, 27]], R.dark[2]).poly([[5, 26], [6, 22], [9, 20], [10, 24]], R.dark[3]).line(12, 23, 14, 27, INK).line(18, 21, 17, 24, INK);
+      im.rect(18, 17 - up, 6, 3, R.steel[1]).rect(18, 17 - up, 6, 1, R.steel[3]);
+      const wink = P.i === 2;
+      for (const x of [8, 14]) wink ? im.rect(x, 24, 3, 1, "#ff6a5e") : im.rect(x, 23, 3, 3, "#ffffff").rect(x + (P.i === 1 ? 0 : 2), 24, 1, 2, "#e02a38");
+      for (const [x, y, k] of [[5, 26, 0], [12, 26, 1], [19, 25, 2], [22, 26, 3]]) im.set(x, y, (P.i + k) % 4 < 2 ? "#ffa84a" : "#a83a0c");
+    },
   }),
   make("glitchbug", 32, 26, (l, P) => {
     bugLegs(l("legs"), 14, 18, 4, P, R.purple[1]);
@@ -385,6 +411,15 @@ export const ENEMIES = [
     f.line(16, y - 11, 20, y - 14, R.brown[3], 1.5);
     const s = l("spark", false);
     if (!P.dead) s.ball(21, y - 15, 1.6 + (P.i % 2) * 0.7, 1.6 + (P.i % 2) * 0.7, ["#ff6a5e", "#ffa84a", "#ffe052", "#ffffff"]);
+  }, {
+    // A burnt scrap of the letter over the broken shell
+    ash(im, P, up) {
+      im.poly([[4, 31], [6, 26], [11, 24], [16, 27], [21, 24], [27, 27], [29, 31]], R.dark[2]).poly([[6, 30], [8, 26], [11, 25], [12, 29]], R.dark[3]);
+      im.poly([[9, 26 - up], [22, 22 - up], [26, 26 - up], [23, 29], [12, 30]], R.white[1]).line(9, 26 - up, 17, 28, R.white[3]).line(17, 28, 25, 25 - up, R.white[3]);
+      for (const [x, y] of [[9, 26], [10, 25], [22, 22], [23, 23], [26, 26], [24, 28], [13, 30]]) im.set(x, y - (y < 27 ? up : 0), INK);
+      for (const x of [11, 18]) P.i === 2 ? im.rect(x, 27, 3, 1, "#e02a38") : im.rect(x, 26, 3, 3, "#ffffff").rect(x + (P.i === 1 ? 0 : 2), 27, 1, 2, "#e02a38");
+      for (const [x, y, k] of [[6, 30, 0], [15, 30, 1], [25, 29, 2], [28, 30, 3]]) im.set(x, y, (P.i + k) % 4 < 2 ? "#ffa84a" : "#a83a0c");
+    },
   }),
   make("attachment", 36, 34, (l, P) => {
     const w = P.anim === "move" ? S(P.t * PI2) * 2 : P.bob, r = P.atk * 5, b = l("clip"), q = R.steel;

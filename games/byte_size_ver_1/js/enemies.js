@@ -68,8 +68,21 @@ function airborne(s, e) { if (moveX(e, e.vx, s.env)) { e.vx *= -0.5; } return gr
 function explode(s, e, r) {
   s.emit("boom", { x: cx(e), y: cy(e), r });
   if (hyp(s.px - cx(e), s.py - cy(e)) < r + 6) s.hurt(1, cx(e));
-  for (const o of s.enemies) if (o !== e && !o.dead && hyp(cx(o) - cx(e), cy(o) - cy(e)) < r) s.hitEnemy(o, 4, { kind: "blast", face: 0, pierce: true });
-  e.dead = true; e.gone = true;
+  // Only a smoking heap is left, which pulls itself together again. A boss's helpers don't come back
+  if (e.minion) e.dead = e.gone = true;
+  else { go(e, "ash"); e.hidden = true; e.flash = 0; e.vx = 0; set(e, "ash"); }
+  for (const o of s.enemies) if (o !== e && !o.dead && !o.hidden && hyp(cx(o) - cx(e), cy(o) - cy(e)) < r) s.hitEnemy(o, 4, { kind: "blast", face: 0, pierce: true });
+}
+// After its explosion: a heap for a while, then the parts fly back and it carries on as before
+const ASH = 110, REFORM = 36;
+function rebuild(s, e) {
+  gravity(s, e);
+  set(e, e.st < ASH ? "ash" : "reform");
+  if (e.st === ASH) s.emit("reform", { x: cx(e), y: cy(e) });
+  if (e.st < ASH + REFORM) return;
+  e.hidden = false; e.hp = e.max; e.hops = 0; e.rest = 60; e.fuse = 80;
+  e.face = e.dir = toward(s, e);
+  set(e, "idle"); go(e, "a");
 }
 const waves = (s, e, v) => { for (const d of [-1, 1]) s.bolt("shockwave", cx(e) + d * e.w / 2, e.y + e.h - 2, d * v, 0, { ground: true, r: 6, life: 80, stay: true }); s.emit("stomp", { x: cx(e), y: e.y + e.h }); };
 
@@ -181,7 +194,9 @@ const AI = {
     else if (airborne(s, e)) { go(e, "a"); }
   },
   bombug(s, e, d) {
-    if (e.s === "a") { patrol(s, e, d.v); if (dist(s, e) < 46) { go(e, "b"); s.emit("fuse", { x: cx(e), y: e.y }); } }
+    if (e.s === "ash") return rebuild(s, e);
+    if (e.fuse > 0) e.fuse--; // just rebuilt: not again at once
+    if (e.s === "a") { patrol(s, e, d.v); if (dist(s, e) < 46 && !(e.fuse > 0)) { go(e, "b"); s.emit("fuse", { x: cx(e), y: e.y }); } }
     else { set(e, "attack"); gravity(s, e); e.flash = e.st % 12 < 5 ? 2 : 0; if (e.st > 52) explode(s, e, 42); }
   },
   glitchbug(s, e, d) {
@@ -317,8 +332,10 @@ const AI = {
     if (k === 155 && inView(s, e, 260)) { s.ring("orb", cx(e), cy(e), 8, 1.6, e.t); s.emit("enemyShoot", { x: cx(e), y: cy(e) }); }
   },
   mailbomb(s, e, d) {
+    if (e.s === "ash") return rebuild(s, e);
+    if (e.fuse > 0) e.fuse--;
     if (e.s === "b") { set(e, "attack"); gravity(s, e); e.flash = e.st % 10 < 4 ? 2 : 0; if (e.st > 40) { s.ring("mail", cx(e), cy(e), 6, 2, 0.3, { g: 0.07, r: 6 }); explode(s, e, 46); } return; }
-    if (e.ground !== false) { set(e, "idle"); gravity(s, e); e.face = toward(s, e); if (dist(s, e) < 48 || (e.hops || 0) > 5) { go(e, "b"); s.emit("fuse", { x: cx(e), y: e.y }); } else if (e.st > 30 && e.ground && dist(s, e) < 260) { e.hops = (e.hops || 0) + 1; leap(s, e, e.face * d.v, 3.9); set(e, "move"); } }
+    if (e.ground !== false) { set(e, "idle"); gravity(s, e); e.face = toward(s, e); if ((dist(s, e) < 48 && !(e.fuse > 0)) || (e.hops || 0) > 5) { go(e, "b"); s.emit("fuse", { x: cx(e), y: e.y }); } else if (e.st > 30 && e.ground && dist(s, e) < 260) { e.hops = (e.hops || 0) + 1; leap(s, e, e.face * d.v, 3.9); set(e, "move"); } }
     else if (airborne(s, e)) go(e, "a");
   },
   attachment(s, e, d) {
@@ -451,6 +468,6 @@ export function enemyDied(s, e, shot) {
   if (e.kind === "zombieprocess" && !e.risen && e.s !== "down" && !["charge", "admin", "crusher", "pool"].includes(shot.kind)) { e.hp = 1; go(e, "down"); e.at = 0; e.anim = "defeat"; s.emit("puff", { x: cx(e), y: cy(e) }); return true; }
   if (e.kind === "popup" && !e.again && shot.kind !== "admin") { e.again = true; e.hp = e.max * 0.5; s.emit("ding", { x: cx(e), y: cy(e) }); s.emit("puff", { x: cx(e), y: cy(e) }); const nx = s.px + (s.px < cx(e) ? -80 : 80) - e.w / 2; if (clear(s, nx, e.y, e.w, e.h)) e.x = nx; e.vx = e.vy = 0; return true; }
   if (e.kind === "splitvirus" && !e.mini) for (const k of [-1, 1]) { const m = spawnEnemy(s, "virus", cx(e) + k * 12, e.y + e.h, { mini: true, free: e.free, owner: e.owner }); m.hp = 1; m.vx = k * 1.5; m.vy = -1.5; m.awake = true; }
-  if (e.kind === "bombug" || e.kind === "mailbomb") { s.emit("boom", { x: cx(e), y: cy(e), r: 30 }); for (const o of s.enemies) if (o !== e && !o.dead && hyp(cx(o) - cx(e), cy(o) - cy(e)) < 44) s.hitEnemy(o, 3, { kind: "blast", face: 0, pierce: true }); }
+  if (e.kind === "bombug" || e.kind === "mailbomb") { s.emit("boom", { x: cx(e), y: cy(e), r: 30 }); for (const o of s.enemies) if (o !== e && !o.dead && !o.hidden && hyp(cx(o) - cx(e), cy(o) - cy(e)) < 44) s.hitEnemy(o, 3, { kind: "blast", face: 0, pierce: true }); }
   return false;
 }

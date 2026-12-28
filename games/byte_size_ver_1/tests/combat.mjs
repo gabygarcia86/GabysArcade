@@ -19,6 +19,21 @@ const fail = (t) => { bad++; console.log("FAIL", t); };
 
 if (!what || what === "enemies") {
   const rows = Array.from({ length: 17 }, (_, y) => (y >= 14 ? "#".repeat(60) : "#" + ".".repeat(58) + "#"));
+  // Things that explode set each other off once each, never back and forth, and rebuild themselves
+  for (const a of ["bombug", "mailbomb"]) for (const b of ["bombug", "mailbomb"]) for (const how of ["shot", "fuse"]) for (const hp of [1, 9]) {
+    const s = new Stage({ id: "x", world: 1, w: 60, h: 17, rows, start: [6, 14], objects: [] }, structuredClone(DEFAULT_LOADOUT), { rand: rng(3) });
+    const list = [0, 16, 32].map((x, k) => spawnEnemy(s, k % 2 ? b : a, 40 * 16 + x, 14 * 16)), e = list[0];
+    for (const q of list) { q.awake = true; q.hp = Math.min(q.hp, hp); }
+    let booms = 0;
+    try { if (how === "shot") s.hitEnemy(e, 99, { kind: "av", face: 1 }); else { e.s = "b"; e.st = 0; } for (let t = 0; t < 100; t++) { s.step(none); booms += s.drain().filter((q) => q.type === "boom").length; } } catch (x) { fail(`${a} beside ${b}, ${how}: ${x.message}`); continue; }
+    if (booms < 1 || booms > 3) fail(`${a} beside ${b}, ${how}: ${booms} explosions`);
+    if (how === "shot") { if (!e.dead) fail(`${a} survived being shot`); continue; }
+    if (e.dead || e.s !== "ash") fail(`${a} isn't a heap after its explosion (${e.s})`);
+    for (let t = 0; t < 130; t++) s.step(none);
+    if (e.dead || e.hidden || e.s === "ash" || !s.enemies.includes(e)) fail(`${a} didn't come back`);
+    s.hitEnemy(e, 99, { kind: "av", face: 1 });
+    if (!e.dead) fail(`${a} can't be defeated after coming back`);
+  }
   const line = [], used = new Set(), sheet = read("assets/sprites/effects/effects_shots.json").sprites;
   for (const kind in ENEMIES) {
     const s = new Stage({ id: "x", world: 1, w: 60, h: 17, rows, start: [30, 14], objects: [] }, structuredClone(DEFAULT_LOADOUT), { rand: rng(7) });

@@ -331,7 +331,7 @@ export class Stage {
   }
 
   hitEnemy(e, dmg, shot) {
-    if (e.dead || e.appear > 0) return false;
+    if (e.dead || e.dying || e.appear > 0) return false;
     if (enemyBlocks(this, e, shot)) { this.emit("clink", { x: e.x + e.w / 2 - (shot.face || 1) * e.w / 2, y: e.y + e.h / 2 }); return false; }
     e.hp -= dmg;
     e.flash = 7;
@@ -343,8 +343,12 @@ export class Stage {
     return true;
   }
   killEnemy(e, shot = {}) {
-    if (e.dead) return;
-    if (enemyDied(this, e, shot)) return; // it had other plans
+    if (e.dead || e.dying) return;
+    // Going out with a bang can hit others, whose own bang must not come back to this one
+    e.dying = true;
+    const stays = enemyDied(this, e, shot);
+    e.dying = false;
+    if (stays) return; // it had other plans
     const d = ENEMIES[e.kind], x = e.x + e.w / 2, y = e.y + e.h / 2;
     e.dead = true; e.deadT = 0; e.anim = "defeat"; e.at = 0;
     this.kills++;

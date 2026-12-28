@@ -89,6 +89,8 @@ Every enemy can hurt from a distance or with a move of its own. Most shooters st
 | Encrypted virus | Three keys | Splitting virus | Two aimed drops |
 | Flying virus | Three feathers, and a dive | Data virus | Three data blocks |
 
+The exploding bug and the mail bomb light their fuse close to the player. After the explosion a smoking heap is left, and about two and a half seconds later they have rebuilt themselves. The heap is harmless and can't be shot. Shooting them, or catching them in another explosion, removes them for good, with one last bang. In boss fights they don't come back.
+
 The flying envelope, spam bot, notification, mail bomb, corrupted file, drone, rogue application and error message keep the attacks they had.
 
 ## Armor

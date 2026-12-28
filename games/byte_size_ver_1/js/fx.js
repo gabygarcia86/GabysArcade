@@ -55,6 +55,7 @@ export class Fx {
       case "glitch": case "lag": this.burst(e.x, e.y, 16, ["#ff3ad0", "#2affea", "#ffffff"], { speed: 2.4, g: 0, up: 0, life: 20, size: 3 }); break;
       case "split": this.burst(e.x, e.y, 34, ["#7dff8a", "#ff86cc", "#ffffff"], { speed: 4, g: 0 }); break;
       case "puff": case "summon": this.play("effect_puff", e.x, e.y); this.burst(e.x, e.y, 10, bad, { speed: 1.8, g: 0, up: 0 }); break;
+      case "reform": this.ring(e.x, e.y, 24, "#ffa84a", 22); this.burst(e.x, e.y, 10, ["#5c5c88", "#ffa84a", "#ffffff"], { speed: 1.6, g: 0, up: 0, life: 24 }); break;
       case "revived": this.text(e.x, e.y - 24, "NOT DONE", "#9affb0"); break;
       case "alert": this.text(e.x, e.y - 4, "!", "#ff5a5e"); break;
       case "ambushWon": this.text(s.px, s.p.y - 26, "ALL CLEAR", "#7dff8a"); break;
