@@ -57,7 +57,7 @@ export class Input {
         if (this.gameActive || act === 'pause') e.preventDefault();
         if (!this.down.has(act)) this.pressed.add(act);
         this.down.add(act);
-        if (act === 'pause' && this.onPause) this.onPause();
+        if (act === 'pause' && !e.repeat && this.onPause) this.onPause();
       }
     });
     window.addEventListener('keyup', (e) => {

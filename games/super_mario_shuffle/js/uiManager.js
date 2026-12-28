@@ -36,7 +36,7 @@ export class UIManager {
       if (!nav) return;
       this.audio.sfx("button");
       const to = nav.dataset.nav;
-      if (to === "back") this.show(this.returnTo || "menu");
+      if (to === "back") this.goBack();
       else this.show(to);
     });
     for (const b of document.querySelectorAll(".btn, .icon-btn, .diff-card, .tab")) b.addEventListener("pointerdown", () => this.audio.unlock(), { passive: true });
@@ -55,7 +55,7 @@ export class UIManager {
 
     this.initDifficulty();
     this.initMultiplayer();
-    $("#howto").addEventListener("howto-done", () => this.show(this.returnTo || "menu"));
+    $("#howto").addEventListener("howto-done", () => this.goBack());
     this.initCollection();
     this.renderSettings();
     document.addEventListener("keydown", (e) => {
@@ -122,6 +122,13 @@ export class UIManager {
     }
     if (name === "public") this.startPublicList();
     if (name === "difficulty") this.selectDifficulty(this.difficulty);
+  }
+
+  /** Leaves How to Play / Settings. Opened from the pause menu, they lead back to it, still paused. */
+  goBack() {
+    const from = this.current;
+    this.show(this.returnTo || "menu");
+    if (this.current === "game" && this.match && this.match.kind === "local" && !this.board.modal) this.board.openPause(from);
   }
 
   /** How to Play / Settings opened from the pause menu return to the match. */

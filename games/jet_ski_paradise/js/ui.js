@@ -493,7 +493,7 @@ export class UI {
         back: () => { app.input.capture = null; back(); },
         onAction: async (a, v) => {
           if (a === 'quality') { s.quality = v; save.save(); app.setQuality(app.resolveQuality(v)); render(); }
-          if (a === 'fs') { await app.toggleFullscreen(); setTimeout(render, 300); }
+          if (a === 'fs') { await app.toggleFullscreen(); setTimeout(() => { if (this.current === 'settings') render(); }, 300); }
           if (a === 'camera') { s.camera = v; save.save(); if (app.session) app.session.cam.mode = { near: 0, far: 1, low: 2 }[v]; render(); }
           if (a === 'bind') {
             const [id, slot] = v.split(':');
@@ -560,7 +560,8 @@ export class UI {
   }
 
   // ---------------------------------------------------------------- Pause and results
-  showPause() {
+  // from: the page the player came back from. Its button is selected, so a second press can't resume.
+  showPause(from = null) {
     const app = this.app;
     const s = app.session;
     const endable = s.mode === 'freeride' || (s.mode === 'freestyle' && s.cfg.freestyle === 'endless');
@@ -577,12 +578,13 @@ export class UI {
         if (a === 'resume') app.resume();
         if (a === 'end') { app.resume(true); s.quitEndless(); }
         if (a === 'restart') app.restart();
-        if (a === 'settings') this.showSettings(() => this.showPause(), true);
-        if (a === 'help') this.showHelp(() => this.showPause());
-        if (a === 'fs') { await app.toggleFullscreen(); setTimeout(() => this.showPause(), 300); }
+        if (a === 'settings') this.showSettings(() => this.showPause('settings'), true);
+        if (a === 'help') this.showHelp(() => this.showPause('help'));
+        if (a === 'fs') { await app.toggleFullscreen(); setTimeout(() => { if (this.current === 'pause') this.showPause('fs'); }, 300); }
         if (a === 'quit') app.quitToMenu();
       },
     });
+    if (from) this.root.querySelector(`[data-action="${from}"]`).focus();
   }
 
   showResults(r) {

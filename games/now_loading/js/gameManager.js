@@ -50,6 +50,7 @@ export class GameManager {
       } else if (this.state !== "paused") this.audio.resume();
     });
     window.addEventListener("keydown", (e) => {
+      if (!document.getElementById("confirm").hidden) return; // "Quit this run?" is open over the pause screen
       if (e.code === "Escape" || e.code === "KeyP") {
         if (this.state === "playing" || this.state === "countdown") {
           e.preventDefault();

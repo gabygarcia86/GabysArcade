@@ -359,7 +359,7 @@ export class UI {
     });
     this.bind(root, {
       back: () => { g.save.save(); onBack(); },
-      fs: async () => { await g.toggleFullscreen(); setTimeout(() => this.settings(onBack), 250); },
+      fs: async () => { await g.toggleFullscreen(); setTimeout(() => { if (this.current === 'settings') this.settings(onBack); }, 250); },
       reset: () => this.confirm('Erase all progress, upgrades and unlocked levels on this device?', () => { g.save.reset(); this.mainMenu(); }, () => this.settings(onBack)),
       touchEdit: () => {
         this.hide();
@@ -417,7 +417,8 @@ export class UI {
   }
 
   // ---------------------------------------------------------------- in-game screens
-  pauseMenu() {
+  // from: the page the player came back from. Its button is selected, so a second press can't resume.
+  pauseMenu(from = null) {
     const g = this.game;
     const root = this.show('pause', `
       <div class="panel narrow pause-panel">
@@ -434,12 +435,13 @@ export class UI {
       </div>`, 'dim');
     this.bind(root, {
       resume: () => g.resume(),
-      fs: async () => { await g.toggleFullscreen(); setTimeout(() => this.pauseMenu(), 250); },
-      restart: () => this.confirm('Restart this level from the beginning?', () => g.restartLevel(), () => this.pauseMenu()),
-      settings: () => this.settings(() => this.pauseMenu()),
-      howto: () => this.howTo(() => this.pauseMenu()),
-      menu: () => this.confirm('Return to the main menu? Your campaign is saved at the start of this level.', () => g.toMenu(), () => this.pauseMenu()),
+      fs: async () => { await g.toggleFullscreen(); setTimeout(() => { if (this.current === 'pause') this.pauseMenu('fs'); }, 250); },
+      restart: () => this.confirm('Restart this level from the beginning?', () => g.restartLevel(), () => this.pauseMenu('restart')),
+      settings: () => this.settings(() => this.pauseMenu('settings')),
+      howto: () => this.howTo(() => this.pauseMenu('howto')),
+      menu: () => this.confirm('Return to the main menu? Your campaign is saved at the start of this level.', () => g.toMenu(), () => this.pauseMenu('menu')),
     });
+    if (from && !g.controls.usingTouch) root.querySelector(`[data-a="${from}"]`).focus({ preventScroll: true });
   }
 
   results(r, onContinue) {

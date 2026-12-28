@@ -102,6 +102,12 @@ New games must meet all of these. When working on an existing game that's missin
 - During gameplay, the **top-right corner** always shows three buttons: **pause**, **sound mute** and **full screen**.
 - They must not overlap other HUD elements or touch controls, and their state must be visible (muted icon, exit-fullscreen icon).
 - Pausing stops the game loop, timers and physics. Mute stops all music and sound effects and is remembered in `localStorage`.
+- **The game can't be unpaused by accident.** The corner buttons stay above the menus, so this breaks easily. Check it in every new game, and whenever you work on an existing game's pause menu, settings or touch controls. If it's missing there, fix it as part of that work, without waiting to be asked:
+  - Only the main pause screen can resume the game. While a page opened from it (settings, upgrades, touch layout editor) is showing, the pause button is dimmed and disabled, but keeps its size and place. Mute and full screen keep working.
+  - In those pages, Esc, Back and a gamepad's Start go back one page at a time, never straight into the game. Coming back to the pause screen selects the button of the page the player left, not Resume, so a second press can't resume.
+  - The resume function itself refuses to run while the touch layout editor is open. Leaving full screen, switching tabs or turning the phone never resumes.
+  - Touch controls stay hidden until the game resumes, and afterwards pausing works again.
+  - `games/byte_size_ver_1/` is a working example: `pauseButton()` and `pause()` in `js/menus.js`, `resume()` and `app.editTouch` in `js/main.js`.
 
 ### 5.4 Leaderboard
 
@@ -160,7 +166,7 @@ Every game with on-screen touch controls lets the player move each control and c
 
 - **Settings → Touch** has: a **button size** slider for all controls, a **button transparency** slider, an **Edit touch layout** button and a **Restore default layout** button.
 - **Layout editor:** shows every control (joystick and each button, including ones normally hidden) over the game screen. The player drags any control anywhere, and tapping one selects it. A small bar shows the selected control with **−** and **+** to resize just that one (about 60–180%), plus **Defaults**, **Cancel** and **Save**.
-- While editing, the controls don't send input to the game, and the game stays paused.
+- While editing, the controls don't send input to the game, and the game stays paused: nothing can resume it until the editor is closed (see 5.3). Save, Cancel and Esc lead back to the settings, still paused.
 - Store positions as a share of the screen (`x` and `y` from 0 to 1), not pixels, so the layout survives rotation and different phones. Reapply it on `resize`.
 - Keep controls on screen and clear of the top-right pause, mute and full screen buttons (5.3): clamp where a control can be dropped. Even at the smallest size, every button stays at least 44 × 44 CSS pixels (5.1).
 - **Cancel** discards the changes, **Save** writes positions and sizes to `localStorage` with the game's other settings, and **Restore default layout** puts everything back. When loading, fall back to the default for any missing or invalid position and clamp sizes to the allowed range.
@@ -458,6 +464,7 @@ A convincing material is usually several techniques together. Work in this order
 - For 3D games, test every graphics preset and switch (5.8): it applies during play, survives a reload and shows no console or shader errors. Headless Chrome renders in software, so its frame rate says nothing about a real phone. Ask the user to check the speed on one.
 - For every text field, test at 320 and 360 px wide and in phone landscape: focus the field and check that it's in the top part of the screen and that nothing overflows its box. Headless Chrome has no on-screen keyboard, so check the position both with no keyboard reported and with a simulated smaller `visualViewport`, and ask the user to confirm on a real phone.
 - For the touch layout editor (5.7), drag and resize a control, save, reload the page and rotate the screen: the layout must come back the same, and Cancel and Restore default layout must work.
+- For pausing (5.3), tap the pause button and press Esc in the settings and in the touch layout editor: the game clock must not move. Then resume, and check that the game runs and can be paused again.
 - For sound (5.5), headless Chrome can't show that Safari works. Check the code against the Safari list, simulate an `"interrupted"` context and a `navigator.audioSession`, and ask the user to confirm on a real iPhone: with the silent switch on, and after locking and unlocking the phone.
 - Report test results honestly. If something couldn't be tested (real touch devices, audio, fullscreen, the live Supabase database), say so.
 

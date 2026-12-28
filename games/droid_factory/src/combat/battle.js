@@ -637,7 +637,8 @@ export class Battle {
       el("div.acts", { style: { justifyContent: "center" } },
         el("button.btn.danger", { text: solo ? "QUIT (COUNTS AS A LOSS)" : "FORFEIT", onclick: () => closeModal("quit") }),
         el("button.btn.primary", { text: "RESUME", onclick: () => closeModal("resume") })),
-    ], { dismissable: true, onClose: (v) => {
+      // Only RESUME continues the match: a stray tap beside the box must not.
+    ], { dismissable: false, onClose: (v) => {
       this.paused = false;
       if (v === "quit") this.quit();
       else if (!this.touch && this.phase === "fight") setTimeout(() => this.input.requestLock(), 50);
