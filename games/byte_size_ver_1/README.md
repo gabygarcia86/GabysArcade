@@ -47,7 +47,41 @@ Progress saves by itself in your browser. **Options > Game** can erase it. It as
 
 ## Run it on your computer
 
-Browsers block parts of the game when you open `index.html` directly, so use a small web server from the arcade's main folder, for example VS Code's **Live Server** extension. Open the Coming Soon card on the Home page and enter the PIN. Direct links to a Coming Soon game go back to the Home page until you've done that.
+Double-clicking `index.html` doesn't work, because browsers block parts of the game when it's opened straight from a folder. Start a small web server first. You need [Node.js](https://nodejs.org).
+
+**1. Open a terminal.** In VS Code, choose **Terminal > New Terminal**.
+
+**2. Start the server.** Paste these two lines and press Enter:
+
+```powershell
+cd E:\GIT\GabysArcade
+npx.cmd http-server -p 8080 -c-1
+```
+
+The first time, it may ask `Ok to proceed? (y)`. Type `y` and press Enter. It's ready when it says `Hit CTRL-C to stop the server`.
+
+**3. Open the arcade.** In your browser, go to <http://localhost:8080/>.
+
+**4. Start the game.** Scroll down to **Coming Soon**, choose **Byte Size Ver. 1.0** and enter your PIN.
+
+**5. Stop the server when you're done.** Click in the terminal and press **Ctrl+C**.
+
+Keep the terminal open while you play. After changing a file, refresh the page to see the change.
+
+For the next 12 hours, that browser doesn't need the PIN and you can go straight to <http://localhost:8080/games/byte_size_ver_1/>.
+
+### If it doesn't work
+
+| Problem | Fix |
+| --- | --- |
+| The browser says it can't connect | The server isn't running. Do step 2 again and leave the terminal open |
+| "Address already in use" | Another server is using 8080. Use `-p 8081` in step 2 and `localhost:8081` in the address |
+| "npx.cmd is not recognized" | Install Node.js, then close and reopen VS Code |
+| "npx.cmd: command not found" on a Mac or in Git Bash | Type `npx` instead of `npx.cmd`, and use your own folder in the `cd` line |
+| The game's address sends you to the Home page | Enter the PIN there first (step 4) |
+| The page is a list of files, or a 404 | The server started in the wrong folder. Press Ctrl+C and paste both lines from step 2 |
+
+Don't use `python -m http.server` for this game. In testing it sometimes dropped files, and then the game didn't load properly.
 
 ## Set up the leaderboard
 
@@ -101,3 +135,5 @@ The browser tests use a pretend leaderboard, so they never send anything to Supa
 ## Publish it
 
 Run the SQL and play it on a real phone first. Then follow "Move a game from Coming Soon to the public library" in the arcade's main README.
+
+## TODO
