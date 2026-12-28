@@ -1,0 +1,328 @@
+{
+	"frames": {
+		"mb_pcb_top_n": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "mb_pcb_top_n"
+		},
+		"mb_pcb_side_n": {
+			"frame": {
+				"x": 83,
+				"y": 1,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "mb_pcb_side_n"
+		},
+		"mb_slot_top_n": {
+			"frame": {
+				"x": 165,
+				"y": 1,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "mb_slot_top_n"
+		},
+		"mb_slot_side_n": {
+			"frame": {
+				"x": 1,
+				"y": 83,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "mb_slot_side_n"
+		},
+		"mb_usb_top_n": {
+			"frame": {
+				"x": 83,
+				"y": 83,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "mb_usb_top_n"
+		},
+		"mb_usb_side_n": {
+			"frame": {
+				"x": 165,
+				"y": 83,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "mb_usb_side_n"
+		},
+		"mb_cap_top_n": {
+			"frame": {
+				"x": 1,
+				"y": 165,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "mb_cap_top_n"
+		},
+		"mb_cap_side_n": {
+			"frame": {
+				"x": 83,
+				"y": 165,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "mb_cap_side_n"
+		},
+		"mb_bios_top_n": {
+			"frame": {
+				"x": 165,
+				"y": 165,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "mb_bios_top_n"
+		},
+		"mb_bios_side_n": {
+			"frame": {
+				"x": 1,
+				"y": 247,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "mb_bios_side_n"
+		},
+		"mb_cable_top_n": {
+			"frame": {
+				"x": 83,
+				"y": 247,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.5
+			},
+			"duration": 100,
+			"group": "mb_cable_top_n"
+		},
+		"mb_cable_side_n": {
+			"frame": {
+				"x": 165,
+				"y": 247,
+				"w": 80,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 80,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8
+			},
+			"duration": 100,
+			"group": "mb_cable_side_n"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "tileset_motherboard_normal.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 246,
+			"h": 328
+		},
+		"scale": "1",
+		"animations": []
+	}
+}

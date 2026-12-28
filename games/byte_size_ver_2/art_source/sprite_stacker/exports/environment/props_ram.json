@@ -1,0 +1,198 @@
+{
+	"frames": {
+		"tower_a": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 112,
+				"h": 212
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 2,
+				"w": 112,
+				"h": 212
+			},
+			"sourceSize": {
+				"w": 114,
+				"h": 216
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8651
+			},
+			"duration": 100,
+			"group": "tower_a"
+		},
+		"tower_b": {
+			"frame": {
+				"x": 116,
+				"y": 2,
+				"w": 118,
+				"h": 157
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 3,
+				"w": 118,
+				"h": 157
+			},
+			"sourceSize": {
+				"w": 126,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8095
+			},
+			"duration": 100,
+			"group": "tower_b"
+		},
+		"ram_stick": {
+			"frame": {
+				"x": 2,
+				"y": 216,
+				"w": 101,
+				"h": 105
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 3,
+				"w": 101,
+				"h": 105
+			},
+			"sourceSize": {
+				"w": 108,
+				"h": 112
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.746
+			},
+			"duration": 100,
+			"group": "ram_stick"
+		},
+		"street_lamp": {
+			"frame": {
+				"x": 187,
+				"y": 161,
+				"w": 30,
+				"h": 57
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 4,
+				"w": 30,
+				"h": 57
+			},
+			"sourceSize": {
+				"w": 34,
+				"h": 64
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9796
+			},
+			"duration": 100,
+			"group": "street_lamp"
+		},
+		"data_bus": {
+			"frame": {
+				"x": 105,
+				"y": 271,
+				"w": 122,
+				"h": 97
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 122,
+				"h": 97
+			},
+			"sourceSize": {
+				"w": 128,
+				"h": 102
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7448
+			},
+			"duration": 100,
+			"group": "data_bus"
+		},
+		"billboard": {
+			"frame": {
+				"x": 116,
+				"y": 161,
+				"w": 69,
+				"h": 108
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 5,
+				"y": 2,
+				"w": 69,
+				"h": 108
+			},
+			"sourceSize": {
+				"w": 78,
+				"h": 112
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8876
+			},
+			"duration": 100,
+			"group": "billboard"
+		},
+		"mailbox": {
+			"frame": {
+				"x": 187,
+				"y": 220,
+				"w": 31,
+				"h": 38
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 6,
+				"y": 2,
+				"w": 31,
+				"h": 38
+			},
+			"sourceSize": {
+				"w": 44,
+				"h": 42
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9035
+			},
+			"duration": 100,
+			"group": "mailbox"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "props_ram.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 236,
+			"h": 370
+		},
+		"scale": "1",
+		"animations": []
+	}
+}

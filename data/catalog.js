@@ -91,6 +91,33 @@ window.ARCADE_CATALOG = {
       added: "2026-12-28",
     },
     {
+      folder: "byte_size_ver_2",
+      title: "Coming Soon - Byte Size Ver. 2.0",
+      description:
+        "Join Byte on an epic adventure through the inner workings of a computer! Battle viruses, bugs, spam monsters, and corrupted files as you explore five massive computer-themed worlds. Collect bytes, discover hidden floppy disks, upgrade your AV Gun and Firewall armor, and evolve from a tiny Byte into a powerful Terabyte!",
+      categories: ["Platformer", "Action", "Adventure"],
+      tags: [
+        "isometric",
+        "2.5d",
+        "pixel art",
+        "retro",
+        "computer",
+        "virus",
+        "robots",
+        "shooter",
+        "bosses",
+        "upgrades",
+        "evolution",
+        "collectibles",
+        "secrets",
+        "warps",
+        "world map",
+        "leaderboard",
+        "touch",
+      ],
+      added: "2026-12-28",
+    },
+    {
       folder: "droid_factory",
       title: "Coming Soon - Droid Factory",
       description:

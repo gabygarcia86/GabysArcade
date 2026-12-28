@@ -1,0 +1,261 @@
+{
+	"frames": {
+		"gear_idle_00": {
+			"frame": {
+				"x": 120,
+				"y": 192,
+				"w": 50,
+				"h": 66
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 50,
+				"h": 66
+			},
+			"sourceSize": {
+				"w": 54,
+				"h": 70
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9031
+			},
+			"duration": 111.11,
+			"group": "gear_idle"
+		},
+		"gear_idle_01": {
+			"frame": {
+				"x": 2,
+				"y": 154,
+				"w": 50,
+				"h": 66
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 50,
+				"h": 66
+			},
+			"sourceSize": {
+				"w": 54,
+				"h": 70
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9031
+			},
+			"duration": 111.11,
+			"group": "gear_idle"
+		},
+		"gear_idle_02": {
+			"frame": {
+				"x": 2,
+				"y": 222,
+				"w": 50,
+				"h": 65
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 3,
+				"w": 50,
+				"h": 65
+			},
+			"sourceSize": {
+				"w": 54,
+				"h": 70
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9031
+			},
+			"duration": 111.11,
+			"group": "gear_idle"
+		},
+		"smokestack": {
+			"frame": {
+				"x": 80,
+				"y": 110,
+				"w": 38,
+				"h": 113
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 5,
+				"w": 38,
+				"h": 113
+			},
+			"sourceSize": {
+				"w": 58,
+				"h": 124
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8771
+			},
+			"duration": 100,
+			"group": "smokestack"
+		},
+		"coolant_tank": {
+			"frame": {
+				"x": 120,
+				"y": 110,
+				"w": 50,
+				"h": 80
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 8,
+				"w": 50,
+				"h": 80
+			},
+			"sourceSize": {
+				"w": 72,
+				"h": 96
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7986
+			},
+			"duration": 100,
+			"group": "coolant_tank"
+		},
+		"transistor": {
+			"frame": {
+				"x": 54,
+				"y": 225,
+				"w": 36,
+				"h": 70
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 2,
+				"w": 36,
+				"h": 70
+			},
+			"sourceSize": {
+				"w": 44,
+				"h": 74
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9009
+			},
+			"duration": 100,
+			"group": "transistor"
+		},
+		"resistor": {
+			"frame": {
+				"x": 92,
+				"y": 260,
+				"w": 51,
+				"h": 44
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 9,
+				"y": 2,
+				"w": 51,
+				"h": 44
+			},
+			"sourceSize": {
+				"w": 68,
+				"h": 48
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.714
+			},
+			"duration": 100,
+			"group": "resistor"
+		},
+		"furnace": {
+			"frame": {
+				"x": 80,
+				"y": 2,
+				"w": 96,
+				"h": 106
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 5,
+				"y": 2,
+				"w": 96,
+				"h": 106
+			},
+			"sourceSize": {
+				"w": 106,
+				"h": 110
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7729
+			},
+			"duration": 100,
+			"group": "furnace"
+		},
+		"clock_tower": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 76,
+				"h": 150
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 3,
+				"w": 76,
+				"h": 150
+			},
+			"sourceSize": {
+				"w": 84,
+				"h": 156
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8869
+			},
+			"duration": 100,
+			"group": "clock_tower"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "props_cpu.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 178,
+			"h": 306
+		},
+		"scale": "1",
+		"animations": [
+			{
+				"name": "gear_idle",
+				"fps": 9,
+				"loop": "loop",
+				"frames": [
+					"gear_idle_00",
+					"gear_idle_01",
+					"gear_idle_02"
+				]
+			}
+		]
+	}
+}

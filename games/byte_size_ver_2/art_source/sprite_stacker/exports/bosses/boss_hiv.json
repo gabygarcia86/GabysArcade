@@ -1,0 +1,4833 @@
+{
+	"frames": {
+		"hiv_idle_S_00": {
+			"frame": {
+				"x": 914,
+				"y": 432,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 7,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_S_01": {
+			"frame": {
+				"x": 1041,
+				"y": 146,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 6,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_S_02": {
+			"frame": {
+				"x": 1034,
+				"y": 432,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 7,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_S_03": {
+			"frame": {
+				"x": 781,
+				"y": 575,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_S_04": {
+			"frame": {
+				"x": 674,
+				"y": 994,
+				"w": 118,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 11,
+				"w": 118,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_S_05": {
+			"frame": {
+				"x": 324,
+				"y": 577,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SE_00": {
+			"frame": {
+				"x": 1128,
+				"y": 855,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 5,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SE_01": {
+			"frame": {
+				"x": 350,
+				"y": 435,
+				"w": 105,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 5,
+				"y": 3,
+				"w": 105,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SE_02": {
+			"frame": {
+				"x": 217,
+				"y": 436,
+				"w": 105,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 5,
+				"y": 5,
+				"w": 105,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SE_03": {
+			"frame": {
+				"x": 1374,
+				"y": 574,
+				"w": 106,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 7,
+				"w": 106,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SE_04": {
+			"frame": {
+				"x": 109,
+				"y": 858,
+				"w": 105,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 8,
+				"w": 105,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SE_05": {
+			"frame": {
+				"x": 2,
+				"y": 859,
+				"w": 105,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 7,
+				"w": 105,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_E_00": {
+			"frame": {
+				"x": 1161,
+				"y": 146,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 6,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_E_01": {
+			"frame": {
+				"x": 1041,
+				"y": 2,
+				"w": 118,
+				"h": 142
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 5,
+				"w": 118,
+				"h": 142
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_E_02": {
+			"frame": {
+				"x": 1281,
+				"y": 146,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 6,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_E_03": {
+			"frame": {
+				"x": 122,
+				"y": 578,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_E_04": {
+			"frame": {
+				"x": 768,
+				"y": 855,
+				"w": 118,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 10,
+				"w": 118,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_E_05": {
+			"frame": {
+				"x": 2,
+				"y": 579,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NE_00": {
+			"frame": {
+				"x": 1482,
+				"y": 574,
+				"w": 106,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 5,
+				"w": 106,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NE_01": {
+			"frame": {
+				"x": 1538,
+				"y": 289,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 6,
+				"y": 4,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NE_02": {
+			"frame": {
+				"x": 580,
+				"y": 433,
+				"w": 106,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 5,
+				"w": 106,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NE_03": {
+			"frame": {
+				"x": 1236,
+				"y": 855,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 7,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NE_04": {
+			"frame": {
+				"x": 1506,
+				"y": 1132,
+				"w": 106,
+				"h": 133
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 9,
+				"w": 106,
+				"h": 133
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NE_05": {
+			"frame": {
+				"x": 778,
+				"y": 1132,
+				"w": 106,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 6,
+				"y": 7,
+				"w": 106,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_N_00": {
+			"frame": {
+				"x": 1154,
+				"y": 432,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 7,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_N_01": {
+			"frame": {
+				"x": 1401,
+				"y": 146,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 6,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_N_02": {
+			"frame": {
+				"x": 1274,
+				"y": 432,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 7,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_N_03": {
+			"frame": {
+				"x": 781,
+				"y": 715,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_N_04": {
+			"frame": {
+				"x": 794,
+				"y": 994,
+				"w": 118,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 11,
+				"w": 118,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_N_05": {
+			"frame": {
+				"x": 901,
+				"y": 715,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NW_00": {
+			"frame": {
+				"x": 482,
+				"y": 290,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 5,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NW_01": {
+			"frame": {
+				"x": 110,
+				"y": 295,
+				"w": 105,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 4,
+				"w": 105,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NW_02": {
+			"frame": {
+				"x": 122,
+				"y": 718,
+				"w": 105,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 5,
+				"w": 105,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NW_03": {
+			"frame": {
+				"x": 1098,
+				"y": 1132,
+				"w": 106,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 7,
+				"w": 106,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NW_04": {
+			"frame": {
+				"x": 1206,
+				"y": 1132,
+				"w": 105,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 5,
+				"y": 9,
+				"w": 105,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_NW_05": {
+			"frame": {
+				"x": 2,
+				"y": 719,
+				"w": 105,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 5,
+				"y": 7,
+				"w": 105,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_W_00": {
+			"frame": {
+				"x": 1521,
+				"y": 146,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 6,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_W_01": {
+			"frame": {
+				"x": 1161,
+				"y": 2,
+				"w": 118,
+				"h": 142
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 5,
+				"w": 118,
+				"h": 142
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_W_02": {
+			"frame": {
+				"x": 578,
+				"y": 147,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 6,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_W_03": {
+			"frame": {
+				"x": 1021,
+				"y": 715,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_W_04": {
+			"frame": {
+				"x": 888,
+				"y": 855,
+				"w": 118,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 10,
+				"w": 118,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_W_05": {
+			"frame": {
+				"x": 1141,
+				"y": 715,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 9,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SW_00": {
+			"frame": {
+				"x": 1590,
+				"y": 574,
+				"w": 106,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 5,
+				"w": 106,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SW_01": {
+			"frame": {
+				"x": 457,
+				"y": 575,
+				"w": 106,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 3,
+				"w": 106,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SW_02": {
+			"frame": {
+				"x": 1344,
+				"y": 855,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 6,
+				"y": 5,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SW_03": {
+			"frame": {
+				"x": 1452,
+				"y": 855,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 7,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SW_04": {
+			"frame": {
+				"x": 1560,
+				"y": 855,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 6,
+				"y": 8,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_idle_SW_05": {
+			"frame": {
+				"x": 1609,
+				"y": 715,
+				"w": 106,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 7,
+				"w": 106,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 122,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7828
+			},
+			"duration": 142.86,
+			"group": "hiv_idle"
+		},
+		"hiv_cast_S_00": {
+			"frame": {
+				"x": 1281,
+				"y": 2,
+				"w": 118,
+				"h": 142
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 17,
+				"w": 118,
+				"h": 142
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_S_01": {
+			"frame": {
+				"x": 242,
+				"y": 2,
+				"w": 118,
+				"h": 146
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 13,
+				"w": 118,
+				"h": 146
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_S_02": {
+			"frame": {
+				"x": 1008,
+				"y": 855,
+				"w": 118,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 22,
+				"w": 118,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_S_03": {
+			"frame": {
+				"x": 1261,
+				"y": 715,
+				"w": 118,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 21,
+				"w": 118,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SE_00": {
+			"frame": {
+				"x": 590,
+				"y": 290,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 15,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SE_01": {
+			"frame": {
+				"x": 362,
+				"y": 2,
+				"w": 106,
+				"h": 145
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 11,
+				"w": 106,
+				"h": 145
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SE_02": {
+			"frame": {
+				"x": 350,
+				"y": 856,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 19,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SE_03": {
+			"frame": {
+				"x": 444,
+				"y": 716,
+				"w": 106,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 18,
+				"w": 106,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_E_00": {
+			"frame": {
+				"x": 698,
+				"y": 147,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 18,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_E_01": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 118,
+				"h": 148
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 11,
+				"w": 118,
+				"h": 148
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_E_02": {
+			"frame": {
+				"x": 818,
+				"y": 147,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 18,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_E_03": {
+			"frame": {
+				"x": 2,
+				"y": 438,
+				"w": 118,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 20,
+				"w": 118,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NE_00": {
+			"frame": {
+				"x": 458,
+				"y": 856,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 19,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NE_01": {
+			"frame": {
+				"x": 698,
+				"y": 290,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 15,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NE_02": {
+			"frame": {
+				"x": 688,
+				"y": 433,
+				"w": 106,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 16,
+				"w": 106,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NE_03": {
+			"frame": {
+				"x": 552,
+				"y": 716,
+				"w": 106,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 18,
+				"w": 106,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_N_00": {
+			"frame": {
+				"x": 914,
+				"y": 994,
+				"w": 118,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 23,
+				"w": 118,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_N_01": {
+			"frame": {
+				"x": 1034,
+				"y": 994,
+				"w": 118,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 23,
+				"w": 118,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_N_02": {
+			"frame": {
+				"x": 1401,
+				"y": 2,
+				"w": 118,
+				"h": 142
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 17,
+				"w": 118,
+				"h": 142
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_N_03": {
+			"frame": {
+				"x": 904,
+				"y": 574,
+				"w": 118,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 20,
+				"w": 118,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NW_00": {
+			"frame": {
+				"x": 566,
+				"y": 856,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 19,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NW_01": {
+			"frame": {
+				"x": 806,
+				"y": 290,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 15,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NW_02": {
+			"frame": {
+				"x": 796,
+				"y": 433,
+				"w": 106,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 16,
+				"w": 106,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_NW_03": {
+			"frame": {
+				"x": 660,
+				"y": 716,
+				"w": 106,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 18,
+				"w": 106,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_W_00": {
+			"frame": {
+				"x": 362,
+				"y": 149,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 18,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_W_01": {
+			"frame": {
+				"x": 122,
+				"y": 2,
+				"w": 118,
+				"h": 148
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 11,
+				"w": 118,
+				"h": 148
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_W_02": {
+			"frame": {
+				"x": 242,
+				"y": 150,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 18,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_W_03": {
+			"frame": {
+				"x": 1024,
+				"y": 574,
+				"w": 118,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 20,
+				"w": 118,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SW_00": {
+			"frame": {
+				"x": 362,
+				"y": 292,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 15,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SW_01": {
+			"frame": {
+				"x": 470,
+				"y": 2,
+				"w": 106,
+				"h": 145
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 11,
+				"w": 106,
+				"h": 145
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SW_02": {
+			"frame": {
+				"x": 229,
+				"y": 857,
+				"w": 106,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 19,
+				"w": 106,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_cast_SW_03": {
+			"frame": {
+				"x": 242,
+				"y": 717,
+				"w": 106,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 18,
+				"w": 106,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 174
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7456
+			},
+			"duration": 111.11,
+			"group": "hiv_cast"
+		},
+		"hiv_beam_S_00": {
+			"frame": {
+				"x": 578,
+				"y": 2,
+				"w": 118,
+				"h": 143
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 3,
+				"w": 118,
+				"h": 143
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_S_01": {
+			"frame": {
+				"x": 698,
+				"y": 2,
+				"w": 118,
+				"h": 143
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 3,
+				"w": 118,
+				"h": 143
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_S_02": {
+			"frame": {
+				"x": 818,
+				"y": 2,
+				"w": 118,
+				"h": 143
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 3,
+				"w": 118,
+				"h": 143
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_SE_00": {
+			"frame": {
+				"x": 242,
+				"y": 293,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 2,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_SE_01": {
+			"frame": {
+				"x": 1521,
+				"y": 2,
+				"w": 103,
+				"h": 142
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 2,
+				"w": 103,
+				"h": 142
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_SE_02": {
+			"frame": {
+				"x": 938,
+				"y": 2,
+				"w": 101,
+				"h": 143
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 2,
+				"w": 101,
+				"h": 143
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_E_00": {
+			"frame": {
+				"x": 2,
+				"y": 152,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 5,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_E_01": {
+			"frame": {
+				"x": 122,
+				"y": 152,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 5,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_E_02": {
+			"frame": {
+				"x": 938,
+				"y": 289,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 5,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_NE_00": {
+			"frame": {
+				"x": 1497,
+				"y": 994,
+				"w": 106,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 7,
+				"w": 106,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_NE_01": {
+			"frame": {
+				"x": 1387,
+				"y": 994,
+				"w": 108,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 7,
+				"w": 108,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_NE_02": {
+			"frame": {
+				"x": 1274,
+				"y": 994,
+				"w": 111,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 7,
+				"w": 111,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_N_00": {
+			"frame": {
+				"x": 216,
+				"y": 996,
+				"w": 118,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 11,
+				"w": 118,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_N_01": {
+			"frame": {
+				"x": 2,
+				"y": 997,
+				"w": 118,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 11,
+				"w": 118,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_N_02": {
+			"frame": {
+				"x": 658,
+				"y": 1132,
+				"w": 118,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 11,
+				"w": 118,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_NW_00": {
+			"frame": {
+				"x": 1605,
+				"y": 994,
+				"w": 106,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 7,
+				"w": 106,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_NW_01": {
+			"frame": {
+				"x": 553,
+				"y": 995,
+				"w": 103,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 34,
+				"y": 7,
+				"w": 103,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_NW_02": {
+			"frame": {
+				"x": 938,
+				"y": 147,
+				"w": 101,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 7,
+				"w": 101,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_W_00": {
+			"frame": {
+				"x": 1058,
+				"y": 289,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 5,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_W_01": {
+			"frame": {
+				"x": 1178,
+				"y": 289,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 5,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_W_02": {
+			"frame": {
+				"x": 1298,
+				"y": 289,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 5,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_SW_00": {
+			"frame": {
+				"x": 2,
+				"y": 295,
+				"w": 106,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 2,
+				"w": 106,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_SW_01": {
+			"frame": {
+				"x": 470,
+				"y": 433,
+				"w": 108,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 29,
+				"y": 2,
+				"w": 108,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_beam_SW_02": {
+			"frame": {
+				"x": 1496,
+				"y": 715,
+				"w": 111,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 26,
+				"y": 2,
+				"w": 111,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 160
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7298
+			},
+			"duration": 83.33,
+			"group": "hiv_beam"
+		},
+		"hiv_spin_S_00": {
+			"frame": {
+				"x": 1154,
+				"y": 994,
+				"w": 118,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 11,
+				"w": 118,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_S_01": {
+			"frame": {
+				"x": 983,
+				"y": 1132,
+				"w": 113,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 11,
+				"w": 113,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_S_02": {
+			"frame": {
+				"x": 2,
+				"y": 1134,
+				"w": 95,
+				"h": 130
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 11,
+				"w": 95,
+				"h": 130
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_S_03": {
+			"frame": {
+				"x": 808,
+				"y": 1269,
+				"w": 83,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 19,
+				"y": 11,
+				"w": 83,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SE_00": {
+			"frame": {
+				"x": 337,
+				"y": 995,
+				"w": 106,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 8,
+				"w": 106,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SE_01": {
+			"frame": {
+				"x": 217,
+				"y": 1133,
+				"w": 91,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 17,
+				"y": 8,
+				"w": 91,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SE_02": {
+			"frame": {
+				"x": 122,
+				"y": 1133,
+				"w": 93,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 15,
+				"y": 8,
+				"w": 93,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SE_03": {
+			"frame": {
+				"x": 310,
+				"y": 1133,
+				"w": 91,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 17,
+				"y": 8,
+				"w": 91,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_E_00": {
+			"frame": {
+				"x": 1394,
+				"y": 432,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 7,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_E_01": {
+			"frame": {
+				"x": 1144,
+				"y": 574,
+				"w": 113,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 7,
+				"w": 113,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_E_02": {
+			"frame": {
+				"x": 1626,
+				"y": 2,
+				"w": 95,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 13,
+				"y": 7,
+				"w": 95,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_E_03": {
+			"frame": {
+				"x": 1626,
+				"y": 1266,
+				"w": 86,
+				"h": 128
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 17,
+				"y": 7,
+				"w": 86,
+				"h": 128
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NE_00": {
+			"frame": {
+				"x": 565,
+				"y": 575,
+				"w": 106,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 5,
+				"w": 106,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NE_01": {
+			"frame": {
+				"x": 122,
+				"y": 438,
+				"w": 92,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 17,
+				"y": 5,
+				"w": 92,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NE_02": {
+			"frame": {
+				"x": 482,
+				"y": 149,
+				"w": 93,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 5,
+				"w": 93,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NE_03": {
+			"frame": {
+				"x": 350,
+				"y": 717,
+				"w": 91,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 18,
+				"y": 5,
+				"w": 91,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_N_00": {
+			"frame": {
+				"x": 1418,
+				"y": 289,
+				"w": 118,
+				"h": 141
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 6,
+				"w": 118,
+				"h": 141
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_N_01": {
+			"frame": {
+				"x": 1259,
+				"y": 574,
+				"w": 113,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 6,
+				"w": 113,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_N_02": {
+			"frame": {
+				"x": 886,
+				"y": 1132,
+				"w": 95,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 13,
+				"y": 6,
+				"w": 95,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_N_03": {
+			"frame": {
+				"x": 1634,
+				"y": 432,
+				"w": 83,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 18,
+				"y": 6,
+				"w": 83,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NW_00": {
+			"frame": {
+				"x": 673,
+				"y": 575,
+				"w": 106,
+				"h": 139
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 5,
+				"w": 106,
+				"h": 139
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NW_01": {
+			"frame": {
+				"x": 674,
+				"y": 856,
+				"w": 92,
+				"h": 133
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 5,
+				"w": 92,
+				"h": 133
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NW_02": {
+			"frame": {
+				"x": 1410,
+				"y": 1132,
+				"w": 94,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 5,
+				"w": 94,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_NW_03": {
+			"frame": {
+				"x": 122,
+				"y": 997,
+				"w": 92,
+				"h": 133
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 5,
+				"w": 92,
+				"h": 133
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_W_00": {
+			"frame": {
+				"x": 1514,
+				"y": 432,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 7,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_W_01": {
+			"frame": {
+				"x": 1381,
+				"y": 715,
+				"w": 113,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 7,
+				"w": 113,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_W_02": {
+			"frame": {
+				"x": 1313,
+				"y": 1132,
+				"w": 95,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 7,
+				"w": 95,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_W_03": {
+			"frame": {
+				"x": 122,
+				"y": 1267,
+				"w": 86,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 17,
+				"y": 7,
+				"w": 86,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SW_00": {
+			"frame": {
+				"x": 445,
+				"y": 995,
+				"w": 106,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 8,
+				"w": 106,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SW_01": {
+			"frame": {
+				"x": 403,
+				"y": 1265,
+				"w": 93,
+				"h": 130
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 8,
+				"w": 93,
+				"h": 130
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SW_02": {
+			"frame": {
+				"x": 1614,
+				"y": 1132,
+				"w": 94,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 8,
+				"w": 94,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_spin_SW_03": {
+			"frame": {
+				"x": 498,
+				"y": 1265,
+				"w": 92,
+				"h": 130
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 10,
+				"y": 8,
+				"w": 92,
+				"h": 130
+			},
+			"sourceSize": {
+				"w": 120,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7833
+			},
+			"duration": 76.92,
+			"group": "hiv_spin"
+		},
+		"hiv_stun_S_00": {
+			"frame": {
+				"x": 686,
+				"y": 1397,
+				"w": 118,
+				"h": 117
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 18,
+				"w": 118,
+				"h": 117
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_S_01": {
+			"frame": {
+				"x": 446,
+				"y": 1397,
+				"w": 118,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 17,
+				"w": 118,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_S_02": {
+			"frame": {
+				"x": 686,
+				"y": 1397,
+				"w": 118,
+				"h": 117
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 18,
+				"w": 118,
+				"h": 117
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_S_03": {
+			"frame": {
+				"x": 566,
+				"y": 1397,
+				"w": 118,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 17,
+				"w": 118,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SE_00": {
+			"frame": {
+				"x": 928,
+				"y": 1397,
+				"w": 106,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 12,
+				"w": 106,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SE_01": {
+			"frame": {
+				"x": 230,
+				"y": 1397,
+				"w": 106,
+				"h": 119
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 11,
+				"w": 106,
+				"h": 119
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SE_02": {
+			"frame": {
+				"x": 928,
+				"y": 1397,
+				"w": 106,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 12,
+				"w": 106,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SE_03": {
+			"frame": {
+				"x": 1036,
+				"y": 1397,
+				"w": 106,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 14,
+				"w": 106,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_E_00": {
+			"frame": {
+				"x": 1199,
+				"y": 1268,
+				"w": 118,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 7,
+				"w": 118,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_E_01": {
+			"frame": {
+				"x": 2,
+				"y": 1266,
+				"w": 118,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 4,
+				"w": 118,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_E_02": {
+			"frame": {
+				"x": 1199,
+				"y": 1268,
+				"w": 118,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 7,
+				"w": 118,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_E_03": {
+			"frame": {
+				"x": 808,
+				"y": 1395,
+				"w": 118,
+				"h": 123
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 10,
+				"w": 118,
+				"h": 123
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NE_00": {
+			"frame": {
+				"x": 592,
+				"y": 1269,
+				"w": 106,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 4,
+				"w": 106,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NE_01": {
+			"frame": {
+				"x": 983,
+				"y": 1268,
+				"w": 106,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 3,
+				"w": 106,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NE_02": {
+			"frame": {
+				"x": 592,
+				"y": 1269,
+				"w": 106,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 4,
+				"w": 106,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NE_03": {
+			"frame": {
+				"x": 1199,
+				"y": 1396,
+				"w": 106,
+				"h": 123
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 7,
+				"w": 106,
+				"h": 123
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_N_00": {
+			"frame": {
+				"x": 217,
+				"y": 1266,
+				"w": 118,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 4,
+				"w": 118,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_N_01": {
+			"frame": {
+				"x": 403,
+				"y": 1133,
+				"w": 118,
+				"h": 130
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 3,
+				"w": 118,
+				"h": 130
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_N_02": {
+			"frame": {
+				"x": 217,
+				"y": 1266,
+				"w": 118,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 4,
+				"w": 118,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_N_03": {
+			"frame": {
+				"x": 523,
+				"y": 1133,
+				"w": 118,
+				"h": 130
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 3,
+				"w": 118,
+				"h": 130
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NW_00": {
+			"frame": {
+				"x": 700,
+				"y": 1269,
+				"w": 106,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 4,
+				"w": 106,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NW_01": {
+			"frame": {
+				"x": 1307,
+				"y": 1396,
+				"w": 106,
+				"h": 123
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 7,
+				"w": 106,
+				"h": 123
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NW_02": {
+			"frame": {
+				"x": 700,
+				"y": 1269,
+				"w": 106,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 4,
+				"w": 106,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_NW_03": {
+			"frame": {
+				"x": 1091,
+				"y": 1268,
+				"w": 106,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 3,
+				"w": 106,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_W_00": {
+			"frame": {
+				"x": 1319,
+				"y": 1268,
+				"w": 118,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 7,
+				"w": 118,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_W_01": {
+			"frame": {
+				"x": 2,
+				"y": 1397,
+				"w": 118,
+				"h": 122
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 11,
+				"w": 118,
+				"h": 122
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_W_02": {
+			"frame": {
+				"x": 1319,
+				"y": 1268,
+				"w": 118,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 7,
+				"w": 118,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_W_03": {
+			"frame": {
+				"x": 1506,
+				"y": 1267,
+				"w": 118,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 25,
+				"y": 4,
+				"w": 118,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SW_00": {
+			"frame": {
+				"x": 338,
+				"y": 1397,
+				"w": 106,
+				"h": 119
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 12,
+				"w": 106,
+				"h": 119
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SW_01": {
+			"frame": {
+				"x": 1415,
+				"y": 1398,
+				"w": 106,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 15,
+				"w": 106,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SW_02": {
+			"frame": {
+				"x": 338,
+				"y": 1397,
+				"w": 106,
+				"h": 119
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 12,
+				"w": 106,
+				"h": 119
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		},
+		"hiv_stun_SW_03": {
+			"frame": {
+				"x": 122,
+				"y": 1397,
+				"w": 106,
+				"h": 120
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 31,
+				"y": 11,
+				"w": 106,
+				"h": 120
+			},
+			"sourceSize": {
+				"w": 168,
+				"h": 148
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7029
+			},
+			"duration": 166.67,
+			"group": "hiv_stun"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "boss_hiv.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 1723,
+			"h": 1521
+		},
+		"scale": "1",
+		"animations": [
+			{
+				"name": "hiv_idle_S",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_S_00",
+					"hiv_idle_S_01",
+					"hiv_idle_S_02",
+					"hiv_idle_S_03",
+					"hiv_idle_S_04",
+					"hiv_idle_S_05"
+				]
+			},
+			{
+				"name": "hiv_idle_SE",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_SE_00",
+					"hiv_idle_SE_01",
+					"hiv_idle_SE_02",
+					"hiv_idle_SE_03",
+					"hiv_idle_SE_04",
+					"hiv_idle_SE_05"
+				]
+			},
+			{
+				"name": "hiv_idle_E",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_E_00",
+					"hiv_idle_E_01",
+					"hiv_idle_E_02",
+					"hiv_idle_E_03",
+					"hiv_idle_E_04",
+					"hiv_idle_E_05"
+				]
+			},
+			{
+				"name": "hiv_idle_NE",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_NE_00",
+					"hiv_idle_NE_01",
+					"hiv_idle_NE_02",
+					"hiv_idle_NE_03",
+					"hiv_idle_NE_04",
+					"hiv_idle_NE_05"
+				]
+			},
+			{
+				"name": "hiv_idle_N",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_N_00",
+					"hiv_idle_N_01",
+					"hiv_idle_N_02",
+					"hiv_idle_N_03",
+					"hiv_idle_N_04",
+					"hiv_idle_N_05"
+				]
+			},
+			{
+				"name": "hiv_idle_NW",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_NW_00",
+					"hiv_idle_NW_01",
+					"hiv_idle_NW_02",
+					"hiv_idle_NW_03",
+					"hiv_idle_NW_04",
+					"hiv_idle_NW_05"
+				]
+			},
+			{
+				"name": "hiv_idle_W",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_W_00",
+					"hiv_idle_W_01",
+					"hiv_idle_W_02",
+					"hiv_idle_W_03",
+					"hiv_idle_W_04",
+					"hiv_idle_W_05"
+				]
+			},
+			{
+				"name": "hiv_idle_SW",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"hiv_idle_SW_00",
+					"hiv_idle_SW_01",
+					"hiv_idle_SW_02",
+					"hiv_idle_SW_03",
+					"hiv_idle_SW_04",
+					"hiv_idle_SW_05"
+				]
+			},
+			{
+				"name": "hiv_cast_S",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_S_00",
+					"hiv_cast_S_01",
+					"hiv_cast_S_02",
+					"hiv_cast_S_03"
+				]
+			},
+			{
+				"name": "hiv_cast_SE",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_SE_00",
+					"hiv_cast_SE_01",
+					"hiv_cast_SE_02",
+					"hiv_cast_SE_03"
+				]
+			},
+			{
+				"name": "hiv_cast_E",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_E_00",
+					"hiv_cast_E_01",
+					"hiv_cast_E_02",
+					"hiv_cast_E_03"
+				]
+			},
+			{
+				"name": "hiv_cast_NE",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_NE_00",
+					"hiv_cast_NE_01",
+					"hiv_cast_NE_02",
+					"hiv_cast_NE_03"
+				]
+			},
+			{
+				"name": "hiv_cast_N",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_N_00",
+					"hiv_cast_N_01",
+					"hiv_cast_N_02",
+					"hiv_cast_N_03"
+				]
+			},
+			{
+				"name": "hiv_cast_NW",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_NW_00",
+					"hiv_cast_NW_01",
+					"hiv_cast_NW_02",
+					"hiv_cast_NW_03"
+				]
+			},
+			{
+				"name": "hiv_cast_W",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_W_00",
+					"hiv_cast_W_01",
+					"hiv_cast_W_02",
+					"hiv_cast_W_03"
+				]
+			},
+			{
+				"name": "hiv_cast_SW",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"hiv_cast_SW_00",
+					"hiv_cast_SW_01",
+					"hiv_cast_SW_02",
+					"hiv_cast_SW_03"
+				]
+			},
+			{
+				"name": "hiv_beam_S",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_S_00",
+					"hiv_beam_S_01",
+					"hiv_beam_S_02"
+				]
+			},
+			{
+				"name": "hiv_beam_SE",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_SE_00",
+					"hiv_beam_SE_01",
+					"hiv_beam_SE_02"
+				]
+			},
+			{
+				"name": "hiv_beam_E",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_E_00",
+					"hiv_beam_E_01",
+					"hiv_beam_E_02"
+				]
+			},
+			{
+				"name": "hiv_beam_NE",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_NE_00",
+					"hiv_beam_NE_01",
+					"hiv_beam_NE_02"
+				]
+			},
+			{
+				"name": "hiv_beam_N",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_N_00",
+					"hiv_beam_N_01",
+					"hiv_beam_N_02"
+				]
+			},
+			{
+				"name": "hiv_beam_NW",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_NW_00",
+					"hiv_beam_NW_01",
+					"hiv_beam_NW_02"
+				]
+			},
+			{
+				"name": "hiv_beam_W",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_W_00",
+					"hiv_beam_W_01",
+					"hiv_beam_W_02"
+				]
+			},
+			{
+				"name": "hiv_beam_SW",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"hiv_beam_SW_00",
+					"hiv_beam_SW_01",
+					"hiv_beam_SW_02"
+				]
+			},
+			{
+				"name": "hiv_spin_S",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_S_00",
+					"hiv_spin_S_01",
+					"hiv_spin_S_02",
+					"hiv_spin_S_03"
+				]
+			},
+			{
+				"name": "hiv_spin_SE",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_SE_00",
+					"hiv_spin_SE_01",
+					"hiv_spin_SE_02",
+					"hiv_spin_SE_03"
+				]
+			},
+			{
+				"name": "hiv_spin_E",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_E_00",
+					"hiv_spin_E_01",
+					"hiv_spin_E_02",
+					"hiv_spin_E_03"
+				]
+			},
+			{
+				"name": "hiv_spin_NE",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_NE_00",
+					"hiv_spin_NE_01",
+					"hiv_spin_NE_02",
+					"hiv_spin_NE_03"
+				]
+			},
+			{
+				"name": "hiv_spin_N",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_N_00",
+					"hiv_spin_N_01",
+					"hiv_spin_N_02",
+					"hiv_spin_N_03"
+				]
+			},
+			{
+				"name": "hiv_spin_NW",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_NW_00",
+					"hiv_spin_NW_01",
+					"hiv_spin_NW_02",
+					"hiv_spin_NW_03"
+				]
+			},
+			{
+				"name": "hiv_spin_W",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_W_00",
+					"hiv_spin_W_01",
+					"hiv_spin_W_02",
+					"hiv_spin_W_03"
+				]
+			},
+			{
+				"name": "hiv_spin_SW",
+				"fps": 13,
+				"loop": "loop",
+				"frames": [
+					"hiv_spin_SW_00",
+					"hiv_spin_SW_01",
+					"hiv_spin_SW_02",
+					"hiv_spin_SW_03"
+				]
+			},
+			{
+				"name": "hiv_stun_S",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_S_00",
+					"hiv_stun_S_01",
+					"hiv_stun_S_02",
+					"hiv_stun_S_03"
+				]
+			},
+			{
+				"name": "hiv_stun_SE",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_SE_00",
+					"hiv_stun_SE_01",
+					"hiv_stun_SE_02",
+					"hiv_stun_SE_03"
+				]
+			},
+			{
+				"name": "hiv_stun_E",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_E_00",
+					"hiv_stun_E_01",
+					"hiv_stun_E_02",
+					"hiv_stun_E_03"
+				]
+			},
+			{
+				"name": "hiv_stun_NE",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_NE_00",
+					"hiv_stun_NE_01",
+					"hiv_stun_NE_02",
+					"hiv_stun_NE_03"
+				]
+			},
+			{
+				"name": "hiv_stun_N",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_N_00",
+					"hiv_stun_N_01",
+					"hiv_stun_N_02",
+					"hiv_stun_N_03"
+				]
+			},
+			{
+				"name": "hiv_stun_NW",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_NW_00",
+					"hiv_stun_NW_01",
+					"hiv_stun_NW_02",
+					"hiv_stun_NW_03"
+				]
+			},
+			{
+				"name": "hiv_stun_W",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_W_00",
+					"hiv_stun_W_01",
+					"hiv_stun_W_02",
+					"hiv_stun_W_03"
+				]
+			},
+			{
+				"name": "hiv_stun_SW",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"hiv_stun_SW_00",
+					"hiv_stun_SW_01",
+					"hiv_stun_SW_02",
+					"hiv_stun_SW_03"
+				]
+			}
+		]
+	}
+}

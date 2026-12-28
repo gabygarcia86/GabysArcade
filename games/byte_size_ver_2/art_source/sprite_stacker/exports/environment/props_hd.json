@@ -1,0 +1,224 @@
+{
+	"frames": {
+		"tombstone": {
+			"frame": {
+				"x": 73,
+				"y": 165,
+				"w": 42,
+				"h": 62
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 3,
+				"w": 42,
+				"h": 62
+			},
+			"sourceSize": {
+				"w": 46,
+				"h": 68
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8108
+			},
+			"duration": 100,
+			"group": "tombstone"
+		},
+		"folder_stack": {
+			"frame": {
+				"x": 2,
+				"y": 134,
+				"w": 69,
+				"h": 70
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 6,
+				"y": 2,
+				"w": 69,
+				"h": 70
+			},
+			"sourceSize": {
+				"w": 78,
+				"h": 74
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7964
+			},
+			"duration": 100,
+			"group": "folder_stack"
+		},
+		"recycle_bin": {
+			"frame": {
+				"x": 134,
+				"y": 150,
+				"w": 50,
+				"h": 68
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 8,
+				"w": 50,
+				"h": 68
+			},
+			"sourceSize": {
+				"w": 72,
+				"h": 82
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8204
+			},
+			"duration": 100,
+			"group": "recycle_bin"
+		},
+		"corrupt_spike": {
+			"frame": {
+				"x": 76,
+				"y": 75,
+				"w": 56,
+				"h": 88
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 6,
+				"y": 2,
+				"w": 56,
+				"h": 88
+			},
+			"sourceSize": {
+				"w": 66,
+				"h": 92
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8571
+			},
+			"duration": 100,
+			"group": "corrupt_spike"
+		},
+		"server_rack": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 72,
+				"h": 130
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 3,
+				"w": 72,
+				"h": 130
+			},
+			"sourceSize": {
+				"w": 80,
+				"h": 136
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8512
+			},
+			"duration": 100,
+			"group": "server_rack"
+		},
+		"read_arm": {
+			"frame": {
+				"x": 76,
+				"y": 2,
+				"w": 102,
+				"h": 71
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 5,
+				"w": 102,
+				"h": 71
+			},
+			"sourceSize": {
+				"w": 128,
+				"h": 86
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.736
+			},
+			"duration": 100,
+			"group": "read_arm"
+		},
+		"dead_tree": {
+			"frame": {
+				"x": 134,
+				"y": 75,
+				"w": 32,
+				"h": 73
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 4,
+				"w": 32,
+				"h": 73
+			},
+			"sourceSize": {
+				"w": 50,
+				"h": 80
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9494
+			},
+			"duration": 100,
+			"group": "dead_tree"
+		},
+		"lantern": {
+			"frame": {
+				"x": 168,
+				"y": 75,
+				"w": 22,
+				"h": 52
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 2,
+				"w": 22,
+				"h": 52
+			},
+			"sourceSize": {
+				"w": 26,
+				"h": 56
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9115
+			},
+			"duration": 100,
+			"group": "lantern"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "props_hd.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 192,
+			"h": 229
+		},
+		"scale": "1",
+		"animations": []
+	}
+}

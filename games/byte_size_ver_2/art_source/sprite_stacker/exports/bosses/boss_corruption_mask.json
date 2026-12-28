@@ -1,0 +1,4833 @@
+{
+	"frames": {
+		"corruption_mask_idle_S_00": {
+			"frame": {
+				"x": 731,
+				"y": 1321,
+				"w": 132,
+				"h": 111
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 17,
+				"w": 132,
+				"h": 111
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_S_01": {
+			"frame": {
+				"x": 589,
+				"y": 1322,
+				"w": 132,
+				"h": 110
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 15,
+				"w": 132,
+				"h": 110
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_S_02": {
+			"frame": {
+				"x": 412,
+				"y": 1324,
+				"w": 132,
+				"h": 110
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 15,
+				"w": 132,
+				"h": 110
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_S_03": {
+			"frame": {
+				"x": 865,
+				"y": 1321,
+				"w": 132,
+				"h": 111
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 17,
+				"w": 132,
+				"h": 111
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_S_04": {
+			"frame": {
+				"x": 546,
+				"y": 1434,
+				"w": 132,
+				"h": 110
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 20,
+				"w": 132,
+				"h": 110
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_S_05": {
+			"frame": {
+				"x": 680,
+				"y": 1434,
+				"w": 132,
+				"h": 110
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 20,
+				"w": 132,
+				"h": 110
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SE_00": {
+			"frame": {
+				"x": 244,
+				"y": 709,
+				"w": 115,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 7,
+				"w": 115,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SE_01": {
+			"frame": {
+				"x": 1249,
+				"y": 835,
+				"w": 115,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 5,
+				"w": 115,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SE_02": {
+			"frame": {
+				"x": 377,
+				"y": 442,
+				"w": 115,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 5,
+				"w": 115,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SE_03": {
+			"frame": {
+				"x": 242,
+				"y": 576,
+				"w": 115,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 7,
+				"w": 115,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SE_04": {
+			"frame": {
+				"x": 591,
+				"y": 577,
+				"w": 115,
+				"h": 128
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 9,
+				"w": 115,
+				"h": 128
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SE_05": {
+			"frame": {
+				"x": 832,
+				"y": 836,
+				"w": 115,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 10,
+				"w": 115,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_E_00": {
+			"frame": {
+				"x": 960,
+				"y": 707,
+				"w": 50,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 46,
+				"y": 5,
+				"w": 50,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_E_01": {
+			"frame": {
+				"x": 1179,
+				"y": 576,
+				"w": 50,
+				"h": 128
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 46,
+				"y": 3,
+				"w": 50,
+				"h": 128
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_E_02": {
+			"frame": {
+				"x": 1138,
+				"y": 302,
+				"w": 50,
+				"h": 133
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 46,
+				"y": 3,
+				"w": 50,
+				"h": 133
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_E_03": {
+			"frame": {
+				"x": 494,
+				"y": 442,
+				"w": 50,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 46,
+				"y": 5,
+				"w": 50,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_E_04": {
+			"frame": {
+				"x": 844,
+				"y": 575,
+				"w": 50,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 46,
+				"y": 6,
+				"w": 50,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_E_05": {
+			"frame": {
+				"x": 361,
+				"y": 709,
+				"w": 50,
+				"h": 125
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 46,
+				"y": 8,
+				"w": 50,
+				"h": 125
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NE_00": {
+			"frame": {
+				"x": 2,
+				"y": 1085,
+				"w": 114,
+				"h": 117
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 13,
+				"w": 114,
+				"h": 117
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NE_01": {
+			"frame": {
+				"x": 824,
+				"y": 1087,
+				"w": 114,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 11,
+				"w": 114,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NE_02": {
+			"frame": {
+				"x": 351,
+				"y": 1203,
+				"w": 114,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 11,
+				"w": 114,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NE_03": {
+			"frame": {
+				"x": 118,
+				"y": 1085,
+				"w": 114,
+				"h": 117
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 13,
+				"w": 114,
+				"h": 117
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NE_04": {
+			"frame": {
+				"x": 247,
+				"y": 965,
+				"w": 114,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 15,
+				"w": 114,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NE_05": {
+			"frame": {
+				"x": 1060,
+				"y": 1203,
+				"w": 114,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 16,
+				"w": 114,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_N_00": {
+			"frame": {
+				"x": 1216,
+				"y": 1543,
+				"w": 132,
+				"h": 103
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 20,
+				"w": 132,
+				"h": 103
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_N_01": {
+			"frame": {
+				"x": 670,
+				"y": 1546,
+				"w": 132,
+				"h": 102
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 18,
+				"w": 132,
+				"h": 102
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_N_02": {
+			"frame": {
+				"x": 804,
+				"y": 1546,
+				"w": 132,
+				"h": 102
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 18,
+				"w": 132,
+				"h": 102
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_N_03": {
+			"frame": {
+				"x": 1082,
+				"y": 1544,
+				"w": 132,
+				"h": 103
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 20,
+				"w": 132,
+				"h": 103
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_N_04": {
+			"frame": {
+				"x": 938,
+				"y": 1546,
+				"w": 132,
+				"h": 102
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 23,
+				"w": 132,
+				"h": 102
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_N_05": {
+			"frame": {
+				"x": 2,
+				"y": 1547,
+				"w": 132,
+				"h": 102
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 23,
+				"w": 132,
+				"h": 102
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NW_00": {
+			"frame": {
+				"x": 363,
+				"y": 965,
+				"w": 115,
+				"h": 117
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 13,
+				"w": 115,
+				"h": 117
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NW_01": {
+			"frame": {
+				"x": 707,
+				"y": 1087,
+				"w": 115,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 11,
+				"w": 115,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NW_02": {
+			"frame": {
+				"x": 480,
+				"y": 1090,
+				"w": 115,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 11,
+				"w": 115,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NW_03": {
+			"frame": {
+				"x": 363,
+				"y": 1084,
+				"w": 115,
+				"h": 117
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 13,
+				"w": 115,
+				"h": 117
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NW_04": {
+			"frame": {
+				"x": 2,
+				"y": 1321,
+				"w": 115,
+				"h": 114
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 17,
+				"w": 115,
+				"h": 114
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_NW_05": {
+			"frame": {
+				"x": 234,
+				"y": 1203,
+				"w": 115,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 16,
+				"w": 115,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_W_00": {
+			"frame": {
+				"x": 844,
+				"y": 443,
+				"w": 50,
+				"h": 130
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 38,
+				"y": 5,
+				"w": 50,
+				"h": 130
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_W_01": {
+			"frame": {
+				"x": 1270,
+				"y": 300,
+				"w": 50,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 38,
+				"y": 3,
+				"w": 50,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_W_02": {
+			"frame": {
+				"x": 546,
+				"y": 442,
+				"w": 50,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 38,
+				"y": 3,
+				"w": 50,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_W_03": {
+			"frame": {
+				"x": 61,
+				"y": 838,
+				"w": 50,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 38,
+				"y": 5,
+				"w": 50,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_W_04": {
+			"frame": {
+				"x": 252,
+				"y": 838,
+				"w": 50,
+				"h": 123
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 38,
+				"y": 9,
+				"w": 50,
+				"h": 123
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_W_05": {
+			"frame": {
+				"x": 413,
+				"y": 709,
+				"w": 50,
+				"h": 125
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 38,
+				"y": 8,
+				"w": 50,
+				"h": 125
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SW_00": {
+			"frame": {
+				"x": 475,
+				"y": 576,
+				"w": 114,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 7,
+				"w": 114,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SW_01": {
+			"frame": {
+				"x": 942,
+				"y": 441,
+				"w": 114,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 5,
+				"w": 114,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SW_02": {
+			"frame": {
+				"x": 359,
+				"y": 576,
+				"w": 114,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 5,
+				"w": 114,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SW_03": {
+			"frame": {
+				"x": 361,
+				"y": 836,
+				"w": 114,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 7,
+				"w": 114,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SW_04": {
+			"frame": {
+				"x": 591,
+				"y": 964,
+				"w": 114,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 11,
+				"w": 114,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_idle_SW_05": {
+			"frame": {
+				"x": 949,
+				"y": 836,
+				"w": 114,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 10,
+				"w": 114,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 142
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9141
+			},
+			"duration": 142.86,
+			"group": "corruption_mask_idle"
+		},
+		"corruption_mask_roar_S_00": {
+			"frame": {
+				"x": 1074,
+				"y": 1085,
+				"w": 137,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 15,
+				"w": 137,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_S_01": {
+			"frame": {
+				"x": 1249,
+				"y": 706,
+				"w": 137,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 9,
+				"w": 137,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_S_02": {
+			"frame": {
+				"x": 113,
+				"y": 838,
+				"w": 137,
+				"h": 125
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 11,
+				"w": 137,
+				"h": 125
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_S_03": {
+			"frame": {
+				"x": 890,
+				"y": 1205,
+				"w": 137,
+				"h": 114
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 18,
+				"w": 137,
+				"h": 114
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SE_00": {
+			"frame": {
+				"x": 1255,
+				"y": 573,
+				"w": 118,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 6,
+				"w": 118,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SE_01": {
+			"frame": {
+				"x": 600,
+				"y": 161,
+				"w": 119,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 3,
+				"w": 119,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SE_02": {
+			"frame": {
+				"x": 367,
+				"y": 163,
+				"w": 119,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 4,
+				"w": 119,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SE_03": {
+			"frame": {
+				"x": 120,
+				"y": 443,
+				"w": 119,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 8,
+				"w": 119,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_E_00": {
+			"frame": {
+				"x": 477,
+				"y": 836,
+				"w": 55,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 45,
+				"y": 7,
+				"w": 55,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_E_01": {
+			"frame": {
+				"x": 1027,
+				"y": 159,
+				"w": 61,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 39,
+				"y": 5,
+				"w": 61,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_E_02": {
+			"frame": {
+				"x": 1322,
+				"y": 2,
+				"w": 58,
+				"h": 142
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 42,
+				"y": 5,
+				"w": 58,
+				"h": 142
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_E_03": {
+			"frame": {
+				"x": 942,
+				"y": 306,
+				"w": 52,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 48,
+				"y": 7,
+				"w": 52,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NE_00": {
+			"frame": {
+				"x": 940,
+				"y": 1086,
+				"w": 118,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 17,
+				"w": 118,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NE_01": {
+			"frame": {
+				"x": 712,
+				"y": 836,
+				"w": 118,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 15,
+				"w": 118,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NE_02": {
+			"frame": {
+				"x": 896,
+				"y": 577,
+				"w": 118,
+				"h": 128
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 15,
+				"w": 118,
+				"h": 128
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NE_03": {
+			"frame": {
+				"x": 1195,
+				"y": 964,
+				"w": 118,
+				"h": 119
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 16,
+				"w": 118,
+				"h": 119
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_N_00": {
+			"frame": {
+				"x": 531,
+				"y": 1546,
+				"w": 137,
+				"h": 102
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 24,
+				"w": 137,
+				"h": 102
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_N_01": {
+			"frame": {
+				"x": 119,
+				"y": 1436,
+				"w": 137,
+				"h": 109
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 25,
+				"w": 137,
+				"h": 109
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_N_02": {
+			"frame": {
+				"x": 258,
+				"y": 1436,
+				"w": 137,
+				"h": 109
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 25,
+				"w": 137,
+				"h": 109
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_N_03": {
+			"frame": {
+				"x": 1216,
+				"y": 1436,
+				"w": 137,
+				"h": 105
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 24,
+				"w": 137,
+				"h": 105
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NW_00": {
+			"frame": {
+				"x": 234,
+				"y": 1085,
+				"w": 119,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 17,
+				"w": 119,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NW_01": {
+			"frame": {
+				"x": 591,
+				"y": 836,
+				"w": 119,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 15,
+				"w": 119,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NW_02": {
+			"frame": {
+				"x": 1058,
+				"y": 576,
+				"w": 119,
+				"h": 128
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 15,
+				"w": 119,
+				"h": 128
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_NW_03": {
+			"frame": {
+				"x": 1074,
+				"y": 964,
+				"w": 119,
+				"h": 119
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 16,
+				"w": 119,
+				"h": 119
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_W_00": {
+			"frame": {
+				"x": 534,
+				"y": 836,
+				"w": 55,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 42,
+				"y": 7,
+				"w": 55,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_W_01": {
+			"frame": {
+				"x": 846,
+				"y": 160,
+				"w": 61,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 42,
+				"y": 5,
+				"w": 61,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_W_02": {
+			"frame": {
+				"x": 1322,
+				"y": 146,
+				"w": 58,
+				"h": 142
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 42,
+				"y": 5,
+				"w": 58,
+				"h": 142
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_W_03": {
+			"frame": {
+				"x": 1058,
+				"y": 441,
+				"w": 52,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 42,
+				"y": 7,
+				"w": 52,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SW_00": {
+			"frame": {
+				"x": 2,
+				"y": 576,
+				"w": 118,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 6,
+				"w": 118,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SW_01": {
+			"frame": {
+				"x": 134,
+				"y": 165,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 3,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SW_02": {
+			"frame": {
+				"x": 2,
+				"y": 166,
+				"w": 118,
+				"h": 140
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 4,
+				"w": 118,
+				"h": 140
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_roar_SW_03": {
+			"frame": {
+				"x": 122,
+				"y": 576,
+				"w": 118,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 8,
+				"w": 118,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 142,
+				"h": 150
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8843
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_roar"
+		},
+		"corruption_mask_slam_S_00": {
+			"frame": {
+				"x": 278,
+				"y": 1321,
+				"w": 132,
+				"h": 113
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 14,
+				"w": 132,
+				"h": 113
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_S_01": {
+			"frame": {
+				"x": 597,
+				"y": 1205,
+				"w": 132,
+				"h": 115
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 10,
+				"w": 132,
+				"h": 115
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_S_02": {
+			"frame": {
+				"x": 243,
+				"y": 442,
+				"w": 132,
+				"h": 132
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 32,
+				"w": 132,
+				"h": 132
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_S_03": {
+			"frame": {
+				"x": 710,
+				"y": 443,
+				"w": 132,
+				"h": 131
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 27,
+				"w": 132,
+				"h": 131
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SE_00": {
+			"frame": {
+				"x": 475,
+				"y": 707,
+				"w": 120,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 23,
+				"y": 6,
+				"w": 120,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SE_01": {
+			"frame": {
+				"x": 1016,
+				"y": 706,
+				"w": 115,
+				"h": 128
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 3,
+				"w": 115,
+				"h": 128
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SE_02": {
+			"frame": {
+				"x": 250,
+				"y": 2,
+				"w": 115,
+				"h": 160
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 18,
+				"w": 115,
+				"h": 160
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SE_03": {
+			"frame": {
+				"x": 367,
+				"y": 2,
+				"w": 115,
+				"h": 159
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 14,
+				"w": 115,
+				"h": 159
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_E_00": {
+			"frame": {
+				"x": 1065,
+				"y": 836,
+				"w": 60,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 50,
+				"y": 6,
+				"w": 60,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_E_01": {
+			"frame": {
+				"x": 1189,
+				"y": 836,
+				"w": 57,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 47,
+				"y": 4,
+				"w": 57,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_E_02": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 64,
+				"h": 162
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 56,
+				"y": 11,
+				"w": 64,
+				"h": 162
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_E_03": {
+			"frame": {
+				"x": 600,
+				"y": 2,
+				"w": 65,
+				"h": 157
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 56,
+				"y": 10,
+				"w": 65,
+				"h": 157
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NE_00": {
+			"frame": {
+				"x": 1176,
+				"y": 1320,
+				"w": 119,
+				"h": 114
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 23,
+				"y": 16,
+				"w": 119,
+				"h": 114
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NE_01": {
+			"frame": {
+				"x": 824,
+				"y": 964,
+				"w": 114,
+				"h": 121
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 21,
+				"y": 6,
+				"w": 114,
+				"h": 121
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NE_02": {
+			"frame": {
+				"x": 1138,
+				"y": 440,
+				"w": 115,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 35,
+				"y": 16,
+				"w": 115,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NE_03": {
+			"frame": {
+				"x": 710,
+				"y": 576,
+				"w": 114,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 17,
+				"w": 114,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_N_00": {
+			"frame": {
+				"x": 136,
+				"y": 1547,
+				"w": 132,
+				"h": 98
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 25,
+				"w": 132,
+				"h": 98
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_N_01": {
+			"frame": {
+				"x": 270,
+				"y": 1547,
+				"w": 132,
+				"h": 96
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 24,
+				"w": 132,
+				"h": 96
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_N_02": {
+			"frame": {
+				"x": 397,
+				"y": 1436,
+				"w": 132,
+				"h": 109
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 22,
+				"w": 132,
+				"h": 109
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_N_03": {
+			"frame": {
+				"x": 1082,
+				"y": 1436,
+				"w": 132,
+				"h": 106
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 23,
+				"w": 132,
+				"h": 106
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NW_00": {
+			"frame": {
+				"x": 467,
+				"y": 1208,
+				"w": 120,
+				"h": 114
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 11,
+				"y": 16,
+				"w": 120,
+				"h": 114
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NW_01": {
+			"frame": {
+				"x": 707,
+				"y": 964,
+				"w": 115,
+				"h": 121
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 18,
+				"y": 6,
+				"w": 115,
+				"h": 121
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NW_02": {
+			"frame": {
+				"x": 2,
+				"y": 308,
+				"w": 116,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 16,
+				"w": 116,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_NW_03": {
+			"frame": {
+				"x": 2,
+				"y": 444,
+				"w": 115,
+				"h": 129
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 17,
+				"w": 115,
+				"h": 129
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_W_00": {
+			"frame": {
+				"x": 1127,
+				"y": 836,
+				"w": 60,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 44,
+				"y": 6,
+				"w": 60,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_W_01": {
+			"frame": {
+				"x": 2,
+				"y": 838,
+				"w": 57,
+				"h": 126
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 50,
+				"y": 4,
+				"w": 57,
+				"h": 126
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_W_02": {
+			"frame": {
+				"x": 68,
+				"y": 2,
+				"w": 64,
+				"h": 162
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 34,
+				"y": 11,
+				"w": 64,
+				"h": 162
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_W_03": {
+			"frame": {
+				"x": 667,
+				"y": 2,
+				"w": 65,
+				"h": 157
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 33,
+				"y": 10,
+				"w": 65,
+				"h": 157
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SW_00": {
+			"frame": {
+				"x": 597,
+				"y": 707,
+				"w": 119,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 12,
+				"y": 6,
+				"w": 119,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SW_01": {
+			"frame": {
+				"x": 1133,
+				"y": 706,
+				"w": 114,
+				"h": 128
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 19,
+				"y": 3,
+				"w": 114,
+				"h": 128
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SW_02": {
+			"frame": {
+				"x": 134,
+				"y": 2,
+				"w": 114,
+				"h": 161
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 18,
+				"w": 114,
+				"h": 161
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_slam_SW_03": {
+			"frame": {
+				"x": 484,
+				"y": 2,
+				"w": 114,
+				"h": 159
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 4,
+				"y": 14,
+				"w": 114,
+				"h": 159
+			},
+			"sourceSize": {
+				"w": 154,
+				"h": 182
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7316
+			},
+			"duration": 111.11,
+			"group": "corruption_mask_slam"
+		},
+		"corruption_mask_beam_S_00": {
+			"frame": {
+				"x": 1176,
+				"y": 1203,
+				"w": 157,
+				"h": 115
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 17,
+				"w": 157,
+				"h": 115
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_S_01": {
+			"frame": {
+				"x": 2,
+				"y": 1204,
+				"w": 157,
+				"h": 115
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 16,
+				"w": 157,
+				"h": 115
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_S_02": {
+			"frame": {
+				"x": 1176,
+				"y": 1203,
+				"w": 157,
+				"h": 115
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 17,
+				"w": 157,
+				"h": 115
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_SE_00": {
+			"frame": {
+				"x": 365,
+				"y": 305,
+				"w": 119,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 5,
+				"w": 119,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_SE_01": {
+			"frame": {
+				"x": 122,
+				"y": 307,
+				"w": 119,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 5,
+				"w": 119,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_SE_02": {
+			"frame": {
+				"x": 365,
+				"y": 305,
+				"w": 119,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 5,
+				"w": 119,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_E_00": {
+			"frame": {
+				"x": 1322,
+				"y": 290,
+				"w": 58,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 59,
+				"y": 3,
+				"w": 58,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_E_01": {
+			"frame": {
+				"x": 488,
+				"y": 163,
+				"w": 60,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 57,
+				"y": 3,
+				"w": 60,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_E_02": {
+			"frame": {
+				"x": 1322,
+				"y": 290,
+				"w": 58,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 59,
+				"y": 3,
+				"w": 58,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_NE_00": {
+			"frame": {
+				"x": 718,
+				"y": 707,
+				"w": 119,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 9,
+				"w": 119,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_NE_01": {
+			"frame": {
+				"x": 839,
+				"y": 707,
+				"w": 119,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 10,
+				"w": 119,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_NE_02": {
+			"frame": {
+				"x": 718,
+				"y": 707,
+				"w": 119,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 36,
+				"y": 9,
+				"w": 119,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_N_00": {
+			"frame": {
+				"x": 731,
+				"y": 1205,
+				"w": 157,
+				"h": 114
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 16,
+				"w": 157,
+				"h": 114
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_N_01": {
+			"frame": {
+				"x": 119,
+				"y": 1321,
+				"w": 157,
+				"h": 113
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 17,
+				"w": 157,
+				"h": 113
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_N_02": {
+			"frame": {
+				"x": 731,
+				"y": 1205,
+				"w": 157,
+				"h": 114
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 16,
+				"w": 157,
+				"h": 114
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_NW_00": {
+			"frame": {
+				"x": 2,
+				"y": 709,
+				"w": 119,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 9,
+				"w": 119,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_NW_01": {
+			"frame": {
+				"x": 123,
+				"y": 709,
+				"w": 119,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 10,
+				"w": 119,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_NW_02": {
+			"frame": {
+				"x": 2,
+				"y": 709,
+				"w": 119,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 9,
+				"w": 119,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_W_00": {
+			"frame": {
+				"x": 1210,
+				"y": 300,
+				"w": 58,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 45,
+				"y": 3,
+				"w": 58,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_W_01": {
+			"frame": {
+				"x": 254,
+				"y": 164,
+				"w": 60,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 45,
+				"y": 3,
+				"w": 60,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_W_02": {
+			"frame": {
+				"x": 1210,
+				"y": 300,
+				"w": 58,
+				"h": 138
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 45,
+				"y": 3,
+				"w": 58,
+				"h": 138
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_SW_00": {
+			"frame": {
+				"x": 710,
+				"y": 305,
+				"w": 119,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 5,
+				"w": 119,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_SW_01": {
+			"frame": {
+				"x": 1270,
+				"y": 437,
+				"w": 119,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 5,
+				"w": 119,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_beam_SW_02": {
+			"frame": {
+				"x": 710,
+				"y": 305,
+				"w": 119,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 5,
+				"w": 119,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 144
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.9016
+			},
+			"duration": 83.33,
+			"group": "corruption_mask_beam"
+		},
+		"corruption_mask_stun_S_00": {
+			"frame": {
+				"x": 113,
+				"y": 965,
+				"w": 132,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 19,
+				"w": 132,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_S_01": {
+			"frame": {
+				"x": 940,
+				"y": 964,
+				"w": 132,
+				"h": 120
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 17,
+				"w": 132,
+				"h": 120
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_S_02": {
+			"frame": {
+				"x": 113,
+				"y": 965,
+				"w": 132,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 19,
+				"w": 132,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_S_03": {
+			"frame": {
+				"x": 1213,
+				"y": 1085,
+				"w": 132,
+				"h": 116
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 21,
+				"w": 132,
+				"h": 116
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SE_00": {
+			"frame": {
+				"x": 915,
+				"y": 159,
+				"w": 110,
+				"h": 145
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 10,
+				"w": 110,
+				"h": 145
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SE_01": {
+			"frame": {
+				"x": 734,
+				"y": 160,
+				"w": 110,
+				"h": 143
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 12,
+				"w": 110,
+				"h": 143
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SE_02": {
+			"frame": {
+				"x": 915,
+				"y": 159,
+				"w": 110,
+				"h": 145
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 10,
+				"w": 110,
+				"h": 145
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SE_03": {
+			"frame": {
+				"x": 1210,
+				"y": 152,
+				"w": 110,
+				"h": 146
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 9,
+				"w": 110,
+				"h": 146
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_E_00": {
+			"frame": {
+				"x": 915,
+				"y": 2,
+				"w": 59,
+				"h": 155
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 43,
+				"y": 4,
+				"w": 59,
+				"h": 155
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_E_01": {
+			"frame": {
+				"x": 1037,
+				"y": 2,
+				"w": 59,
+				"h": 153
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 43,
+				"y": 6,
+				"w": 59,
+				"h": 153
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_E_02": {
+			"frame": {
+				"x": 915,
+				"y": 2,
+				"w": 59,
+				"h": 155
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 43,
+				"y": 4,
+				"w": 59,
+				"h": 155
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_E_03": {
+			"frame": {
+				"x": 795,
+				"y": 2,
+				"w": 58,
+				"h": 156
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 43,
+				"y": 3,
+				"w": 58,
+				"h": 156
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NE_00": {
+			"frame": {
+				"x": 831,
+				"y": 306,
+				"w": 109,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 9,
+				"w": 109,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NE_01": {
+			"frame": {
+				"x": 599,
+				"y": 441,
+				"w": 109,
+				"h": 134
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 10,
+				"w": 109,
+				"h": 134
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NE_02": {
+			"frame": {
+				"x": 831,
+				"y": 306,
+				"w": 109,
+				"h": 135
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 9,
+				"w": 109,
+				"h": 135
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NE_03": {
+			"frame": {
+				"x": 599,
+				"y": 303,
+				"w": 109,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 16,
+				"y": 8,
+				"w": 109,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_N_00": {
+			"frame": {
+				"x": 814,
+				"y": 1434,
+				"w": 132,
+				"h": 110
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 13,
+				"w": 132,
+				"h": 110
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_N_01": {
+			"frame": {
+				"x": 999,
+				"y": 1321,
+				"w": 132,
+				"h": 111
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 12,
+				"w": 132,
+				"h": 111
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_N_02": {
+			"frame": {
+				"x": 814,
+				"y": 1434,
+				"w": 132,
+				"h": 110
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 13,
+				"w": 132,
+				"h": 110
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_N_03": {
+			"frame": {
+				"x": 948,
+				"y": 1434,
+				"w": 132,
+				"h": 110
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 1,
+				"y": 13,
+				"w": 132,
+				"h": 110
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NW_00": {
+			"frame": {
+				"x": 1027,
+				"y": 302,
+				"w": 109,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 9,
+				"y": 7,
+				"w": 109,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NW_01": {
+			"frame": {
+				"x": 488,
+				"y": 303,
+				"w": 109,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 9,
+				"y": 7,
+				"w": 109,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NW_02": {
+			"frame": {
+				"x": 1027,
+				"y": 302,
+				"w": 109,
+				"h": 137
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 9,
+				"y": 7,
+				"w": 109,
+				"h": 137
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_NW_03": {
+			"frame": {
+				"x": 254,
+				"y": 304,
+				"w": 109,
+				"h": 136
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 9,
+				"y": 8,
+				"w": 109,
+				"h": 136
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_W_00": {
+			"frame": {
+				"x": 734,
+				"y": 2,
+				"w": 59,
+				"h": 156
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 32,
+				"y": 3,
+				"w": 59,
+				"h": 156
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_W_01": {
+			"frame": {
+				"x": 976,
+				"y": 2,
+				"w": 59,
+				"h": 155
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 32,
+				"y": 4,
+				"w": 59,
+				"h": 155
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_W_02": {
+			"frame": {
+				"x": 734,
+				"y": 2,
+				"w": 59,
+				"h": 156
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 32,
+				"y": 3,
+				"w": 59,
+				"h": 156
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_W_03": {
+			"frame": {
+				"x": 855,
+				"y": 2,
+				"w": 58,
+				"h": 156
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 33,
+				"y": 3,
+				"w": 58,
+				"h": 156
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SW_00": {
+			"frame": {
+				"x": 1098,
+				"y": 2,
+				"w": 110,
+				"h": 148
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 8,
+				"w": 110,
+				"h": 148
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SW_01": {
+			"frame": {
+				"x": 1210,
+				"y": 2,
+				"w": 110,
+				"h": 148
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 8,
+				"w": 110,
+				"h": 148
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SW_02": {
+			"frame": {
+				"x": 1098,
+				"y": 2,
+				"w": 110,
+				"h": 148
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 8,
+				"w": 110,
+				"h": 148
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		},
+		"corruption_mask_stun_SW_03": {
+			"frame": {
+				"x": 1098,
+				"y": 152,
+				"w": 110,
+				"h": 148
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 8,
+				"y": 8,
+				"w": 110,
+				"h": 148
+			},
+			"sourceSize": {
+				"w": 134,
+				"h": 162
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7155
+			},
+			"duration": 166.67,
+			"group": "corruption_mask_stun"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "boss_corruption_mask.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 1391,
+			"h": 1651
+		},
+		"scale": "1",
+		"animations": [
+			{
+				"name": "corruption_mask_idle_S",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_S_00",
+					"corruption_mask_idle_S_01",
+					"corruption_mask_idle_S_02",
+					"corruption_mask_idle_S_03",
+					"corruption_mask_idle_S_04",
+					"corruption_mask_idle_S_05"
+				]
+			},
+			{
+				"name": "corruption_mask_idle_SE",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_SE_00",
+					"corruption_mask_idle_SE_01",
+					"corruption_mask_idle_SE_02",
+					"corruption_mask_idle_SE_03",
+					"corruption_mask_idle_SE_04",
+					"corruption_mask_idle_SE_05"
+				]
+			},
+			{
+				"name": "corruption_mask_idle_E",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_E_00",
+					"corruption_mask_idle_E_01",
+					"corruption_mask_idle_E_02",
+					"corruption_mask_idle_E_03",
+					"corruption_mask_idle_E_04",
+					"corruption_mask_idle_E_05"
+				]
+			},
+			{
+				"name": "corruption_mask_idle_NE",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_NE_00",
+					"corruption_mask_idle_NE_01",
+					"corruption_mask_idle_NE_02",
+					"corruption_mask_idle_NE_03",
+					"corruption_mask_idle_NE_04",
+					"corruption_mask_idle_NE_05"
+				]
+			},
+			{
+				"name": "corruption_mask_idle_N",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_N_00",
+					"corruption_mask_idle_N_01",
+					"corruption_mask_idle_N_02",
+					"corruption_mask_idle_N_03",
+					"corruption_mask_idle_N_04",
+					"corruption_mask_idle_N_05"
+				]
+			},
+			{
+				"name": "corruption_mask_idle_NW",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_NW_00",
+					"corruption_mask_idle_NW_01",
+					"corruption_mask_idle_NW_02",
+					"corruption_mask_idle_NW_03",
+					"corruption_mask_idle_NW_04",
+					"corruption_mask_idle_NW_05"
+				]
+			},
+			{
+				"name": "corruption_mask_idle_W",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_W_00",
+					"corruption_mask_idle_W_01",
+					"corruption_mask_idle_W_02",
+					"corruption_mask_idle_W_03",
+					"corruption_mask_idle_W_04",
+					"corruption_mask_idle_W_05"
+				]
+			},
+			{
+				"name": "corruption_mask_idle_SW",
+				"fps": 7,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_idle_SW_00",
+					"corruption_mask_idle_SW_01",
+					"corruption_mask_idle_SW_02",
+					"corruption_mask_idle_SW_03",
+					"corruption_mask_idle_SW_04",
+					"corruption_mask_idle_SW_05"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_S",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_S_00",
+					"corruption_mask_roar_S_01",
+					"corruption_mask_roar_S_02",
+					"corruption_mask_roar_S_03"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_SE",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_SE_00",
+					"corruption_mask_roar_SE_01",
+					"corruption_mask_roar_SE_02",
+					"corruption_mask_roar_SE_03"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_E",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_E_00",
+					"corruption_mask_roar_E_01",
+					"corruption_mask_roar_E_02",
+					"corruption_mask_roar_E_03"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_NE",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_NE_00",
+					"corruption_mask_roar_NE_01",
+					"corruption_mask_roar_NE_02",
+					"corruption_mask_roar_NE_03"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_N",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_N_00",
+					"corruption_mask_roar_N_01",
+					"corruption_mask_roar_N_02",
+					"corruption_mask_roar_N_03"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_NW",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_NW_00",
+					"corruption_mask_roar_NW_01",
+					"corruption_mask_roar_NW_02",
+					"corruption_mask_roar_NW_03"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_W",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_W_00",
+					"corruption_mask_roar_W_01",
+					"corruption_mask_roar_W_02",
+					"corruption_mask_roar_W_03"
+				]
+			},
+			{
+				"name": "corruption_mask_roar_SW",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_roar_SW_00",
+					"corruption_mask_roar_SW_01",
+					"corruption_mask_roar_SW_02",
+					"corruption_mask_roar_SW_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_S",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_S_00",
+					"corruption_mask_slam_S_01",
+					"corruption_mask_slam_S_02",
+					"corruption_mask_slam_S_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_SE",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_SE_00",
+					"corruption_mask_slam_SE_01",
+					"corruption_mask_slam_SE_02",
+					"corruption_mask_slam_SE_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_E",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_E_00",
+					"corruption_mask_slam_E_01",
+					"corruption_mask_slam_E_02",
+					"corruption_mask_slam_E_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_NE",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_NE_00",
+					"corruption_mask_slam_NE_01",
+					"corruption_mask_slam_NE_02",
+					"corruption_mask_slam_NE_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_N",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_N_00",
+					"corruption_mask_slam_N_01",
+					"corruption_mask_slam_N_02",
+					"corruption_mask_slam_N_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_NW",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_NW_00",
+					"corruption_mask_slam_NW_01",
+					"corruption_mask_slam_NW_02",
+					"corruption_mask_slam_NW_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_W",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_W_00",
+					"corruption_mask_slam_W_01",
+					"corruption_mask_slam_W_02",
+					"corruption_mask_slam_W_03"
+				]
+			},
+			{
+				"name": "corruption_mask_slam_SW",
+				"fps": 9,
+				"loop": "once",
+				"frames": [
+					"corruption_mask_slam_SW_00",
+					"corruption_mask_slam_SW_01",
+					"corruption_mask_slam_SW_02",
+					"corruption_mask_slam_SW_03"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_S",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_S_00",
+					"corruption_mask_beam_S_01",
+					"corruption_mask_beam_S_02"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_SE",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_SE_00",
+					"corruption_mask_beam_SE_01",
+					"corruption_mask_beam_SE_02"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_E",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_E_00",
+					"corruption_mask_beam_E_01",
+					"corruption_mask_beam_E_02"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_NE",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_NE_00",
+					"corruption_mask_beam_NE_01",
+					"corruption_mask_beam_NE_02"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_N",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_N_00",
+					"corruption_mask_beam_N_01",
+					"corruption_mask_beam_N_02"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_NW",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_NW_00",
+					"corruption_mask_beam_NW_01",
+					"corruption_mask_beam_NW_02"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_W",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_W_00",
+					"corruption_mask_beam_W_01",
+					"corruption_mask_beam_W_02"
+				]
+			},
+			{
+				"name": "corruption_mask_beam_SW",
+				"fps": 12,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_beam_SW_00",
+					"corruption_mask_beam_SW_01",
+					"corruption_mask_beam_SW_02"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_S",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_S_00",
+					"corruption_mask_stun_S_01",
+					"corruption_mask_stun_S_02",
+					"corruption_mask_stun_S_03"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_SE",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_SE_00",
+					"corruption_mask_stun_SE_01",
+					"corruption_mask_stun_SE_02",
+					"corruption_mask_stun_SE_03"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_E",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_E_00",
+					"corruption_mask_stun_E_01",
+					"corruption_mask_stun_E_02",
+					"corruption_mask_stun_E_03"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_NE",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_NE_00",
+					"corruption_mask_stun_NE_01",
+					"corruption_mask_stun_NE_02",
+					"corruption_mask_stun_NE_03"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_N",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_N_00",
+					"corruption_mask_stun_N_01",
+					"corruption_mask_stun_N_02",
+					"corruption_mask_stun_N_03"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_NW",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_NW_00",
+					"corruption_mask_stun_NW_01",
+					"corruption_mask_stun_NW_02",
+					"corruption_mask_stun_NW_03"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_W",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_W_00",
+					"corruption_mask_stun_W_01",
+					"corruption_mask_stun_W_02",
+					"corruption_mask_stun_W_03"
+				]
+			},
+			{
+				"name": "corruption_mask_stun_SW",
+				"fps": 6,
+				"loop": "loop",
+				"frames": [
+					"corruption_mask_stun_SW_00",
+					"corruption_mask_stun_SW_01",
+					"corruption_mask_stun_SW_02",
+					"corruption_mask_stun_SW_03"
+				]
+			}
+		]
+	}
+}

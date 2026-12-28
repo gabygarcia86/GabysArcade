@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8"><title>Level preview</title>
+<!-- A plain window on one level, for building levels: preview.html?level=01&q=high&x=30&y=20 (x, y: look there; zoom=0.4 shows more) -->
+<style>body{margin:0;background:#000;overflow:hidden}canvas{display:block;image-rendering:pixelated}</style>
+<canvas id="c"></canvas>
+<script type="module">
+  import { createRenderer } from "../js/gl.js"; import { initView, view, onResize, sizeCanvas } from "../js/view.js"; import { sheet, useRenderer, models } from "../js/assets.js"; import { makeLevel, readyLevel } from "../js/levels.js";
+  import { Stage } from "../js/stage.js"; import { meshAll, occupancy } from "../js/world.js"; import { drawStage, useR, cam, follow, lightsFor } from "../js/draw.js"; import { QUALITY } from "../js/config.js"; import { fontSheet } from "../js/font.js"; import { stepFx, onFx } from "../js/fx.js"; import { testLoad } from "../js/save.js"; import { initInput, sample } from "../js/input.js";
+  const q = new URLSearchParams(location.search), c = document.getElementById("c"), R = createRenderer(c); useRenderer(R); useR(R); R.sheet("font", fontSheet()); initView(c); window.R = R; window.models = models;
+  const quality = { ...QUALITY[q.get("q") || "high"] }; view.sharp = quality.sharp; sizeCanvas();
+  const form = +(q.get("form") || 0), load = testLoad(form); await Promise.all(["characters/npcs", "objects/objects", "items/items", "effects/effects", `characters/character_${load.name}`].map(sheet));
+  const lv = await makeLevel(q.get("level") || "01"); await readyLevel(lv); R.setQuality(quality); R.resize(view.W, view.H); onResize(() => R.resize(view.W, view.H)); const T0 = performance.now(), meshes = meshAll(lv); R.setTerrain(meshes, occupancy(lv), lv.w, lv.d, lv.h);
+  const s = new Stage(lv, load, onFx); window.s = s; window.cam = cam; initInput({ isPlaying: () => true, press() {} }); if (q.has("x")) { s.p.x = +q.get("x") + 0.5; s.p.y = +q.get("y") + 0.5; s.p.z = s.world.floor(s.p.x, s.p.y, q.has("z") ? +q.get("z") : 99, 0.2); cam.z = s.p.z; } follow(s.p, 0, view, { snap: true });
+  const zoom = +(q.get("zoom") || 1), big = { ...view, W: view.W / zoom, H: view.H / zoom }; if (zoom < 1) { cam.zoom = zoom; } let last = performance.now(), left = 0; window.frames = 0; window.paused = q.has("still");
+  const frame = (now) => { let dt = Math.min(0.1, (now - last) / 1000); last = now; left += dt; if (window.paused) left = Math.min(left, 0.017); while (left >= 1 / 60) { left -= 1 / 60; s.step(sample(), 1 / 60); stepFx(1 / 60); if (s.over && s.over !== "dead" && s.overT > 2) location.reload(); if (s.over === "dead" && s.overT > 1.5) s.respawn(); } follow(s.p, dt, view, { cut: zoom === 1 }); const e = lv.env; R.begin(cam, { ...e, lights: lightsFor(s), fogZ: e.fogZ ?? 1.9 }, s.t); drawStage(s, big); R.end(zoom < 1 ? { vignette: 0 } : {}); window.frames++; requestAnimationFrame(frame); }; requestAnimationFrame(frame);
+</script>

@@ -1,0 +1,224 @@
+{
+	"frames": {
+		"capacitor": {
+			"frame": {
+				"x": 217,
+				"y": 2,
+				"w": 42,
+				"h": 84
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 9,
+				"y": 7,
+				"w": 42,
+				"h": 84
+			},
+			"sourceSize": {
+				"w": 60,
+				"h": 98
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8312
+			},
+			"duration": 100,
+			"group": "capacitor"
+		},
+		"coil": {
+			"frame": {
+				"x": 180,
+				"y": 159,
+				"w": 60,
+				"h": 42
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 14,
+				"y": 8,
+				"w": 60,
+				"h": 42
+			},
+			"sourceSize": {
+				"w": 88,
+				"h": 58
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7515
+			},
+			"duration": 100,
+			"group": "coil"
+		},
+		"cmos_battery": {
+			"frame": {
+				"x": 180,
+				"y": 110,
+				"w": 78,
+				"h": 47
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 8,
+				"w": 78,
+				"h": 47
+			},
+			"sourceSize": {
+				"w": 84,
+				"h": 58
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.6267
+			},
+			"duration": 100,
+			"group": "cmos_battery"
+		},
+		"heatsink": {
+			"frame": {
+				"x": 105,
+				"y": 2,
+				"w": 110,
+				"h": 106
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 3,
+				"w": 110,
+				"h": 106
+			},
+			"sourceSize": {
+				"w": 114,
+				"h": 112
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7339
+			},
+			"duration": 100,
+			"group": "heatsink"
+		},
+		"usb_plug": {
+			"frame": {
+				"x": 2,
+				"y": 131,
+				"w": 95,
+				"h": 70
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 3,
+				"y": 2,
+				"w": 95,
+				"h": 70
+			},
+			"sourceSize": {
+				"w": 106,
+				"h": 76
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7289
+			},
+			"duration": 100,
+			"group": "usb_plug"
+		},
+		"pci_card": {
+			"frame": {
+				"x": 2,
+				"y": 2,
+				"w": 101,
+				"h": 127
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 7,
+				"y": 4,
+				"w": 101,
+				"h": 127
+			},
+			"sourceSize": {
+				"w": 112,
+				"h": 134
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7871
+			},
+			"duration": 100,
+			"group": "pci_card"
+		},
+		"crt": {
+			"frame": {
+				"x": 105,
+				"y": 110,
+				"w": 73,
+				"h": 82
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 9,
+				"y": 3,
+				"w": 73,
+				"h": 82
+			},
+			"sourceSize": {
+				"w": 92,
+				"h": 88
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.7882
+			},
+			"duration": 100,
+			"group": "crt"
+		},
+		"jumper": {
+			"frame": {
+				"x": 242,
+				"y": 159,
+				"w": 22,
+				"h": 38
+			},
+			"rotated": false,
+			"trimmed": true,
+			"spriteSourceSize": {
+				"x": 2,
+				"y": 3,
+				"w": 22,
+				"h": 38
+			},
+			"sourceSize": {
+				"w": 26,
+				"h": 44
+			},
+			"pivot": {
+				"x": 0.5,
+				"y": 0.8897
+			},
+			"duration": 100,
+			"group": "jumper"
+		}
+	},
+	"meta": {
+		"app": "Sprite Stacker Studio",
+		"version": "1.0",
+		"image": "props_mb.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 266,
+			"h": 203
+		},
+		"scale": "1",
+		"animations": []
+	}
+}
