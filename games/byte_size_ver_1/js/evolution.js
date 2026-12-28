@@ -281,7 +281,7 @@ const SKILLS = [
   function* (c, v) { // HEAT SINK
     const { b, now } = v, target = c.actor("enemy_giantbug", 200, 0, { anim: "move", flip: true });
     yield* c.go(target, 104, 34); c.act(target, "idle"); target.flip = true; b.name = now;
-    for (let k = 0; k < 13; k++) { b.anim = "shoot"; b.t = 0; sfx("shoot_av"); c.fx.play("effect_muzzle", 24, -14); const y = -13 - (k % 3) * 2; const s = c.actor("shot_av_m", 28, y, { anim: "play", vx: 8, tick: (q) => { if (q.x > 88 && q.alpha) { q.alpha = 0; q.vx = 0; c.fx.play("effect_hit", 92, q.y); sfx("hit"); } } }); s.y = y; if (k % 2) { c.fx.play("effect_puff", -4, -38, {}); } yield* c.wait(6); }
+    for (let k = 0; k < 13; k++) { b.anim = "shoot"; b.t = 0; sfx("shoot_av"); c.fx.play("effect_muzzle", 28, -15); const y = -14 - (k % 3); const s = c.actor("shot_av_m", 38, y, { anim: "play", vx: 8, tick: (q) => { if (q.x > 88 && q.alpha) { q.alpha = 0; q.vx = 0; c.fx.play("effect_hit", 92, q.y); sfx("hit"); } } }); s.y = y; if (k % 2) { c.fx.play("effect_puff", -4, -38, {}); } yield* c.wait(6); }
     yield* c.wait(8); c.fx.play("effect_big_boom", 104, -16); sfx("boom"); c.shake = 12; target.alpha = 0; b.name = v.nowE; c.act(b, "pose"); for (let k = 0; k < 6; k++) c.fx.play("effect_puff", -10 + k * 4, -40 - (k % 2) * 5, { t: -k * 3 }); yield* c.wait(34);
   },
   function* (c, v) { // SELF-REPAIR

@@ -133,7 +133,7 @@ From the game folder, with Node 22 or newer:
 node tools/build-maps.mjs --traps   every level, disk and secret can be reached, and nothing traps you
 node tests/routes.mjs               the real game follows those routes to every goal
 node tests/combat.mjs               every enemy and boss, all levels with enemies, armor
-node tests/browser.mjs              saving, touch, typing, leaderboard, sound and layout, in Chrome
+node tests/browser.mjs              saving, touch, typing, leaderboard, sound, menu scrolling and layout, in Chrome
 ```
 
 The browser tests use a pretend leaderboard, so they never send anything to Supabase.

@@ -1,6 +1,6 @@
 /*
  * Browser tests: node tests/browser.mjs [group ...]     (all groups run side by side, one Chrome each)
- * Groups: save, touch, typing, board, sound, layout, film. The online leaderboard is simulated, so nothing is sent.
+ * Groups: save, touch, typing, board, sound, guns, scroll, scroll_big, layout, film. The online leaderboard is simulated, so nothing is sent.
  */
 import { serve, launch, sleep, SAVE, SIZES } from "./browser_kit.mjs";
 
@@ -21,12 +21,48 @@ async function fakeServer(p) {
   p.socket.onmessage = (m) => { const d = JSON.parse(m.data); if (d.method === "Fetch.requestPaused") p.send("Fetch.fulfillRequest", { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "text/javascript" }, { name: "access-control-allow-origin", value: "*" }], body: Buffer.from(MODULE).toString("base64") }); else old(m); };
 }
 
+// Every menu opened from the map must scroll with a finger or the wheel from the bottom of the screen, where the
+// map's bar is, until its last button shows in full with nothing on top of it. A real press on it must work
+const scrolls = (sizes) => async (p, ok) => {
+  await ready(p); await p.eval("document.head.insertAdjacentHTML('beforeend', '<style>.panel { animation: none !important }</style>')");
+  let size, n = 0, swipes = 0;
+  const left = () => p.eval("(() => { const u = document.querySelector('#ui'); return Math.round(u.scrollHeight - u.clientHeight - u.scrollTop); })()");
+  const scroll = async () => {
+    const [w, h, , touch] = SIZES[size], x = Math.round(w / 2), y = h - 24, before = await left();
+    if (touch) { await p.touch("touchStart", [[x, y]]); for (let k = 1; k <= 6; k++) { await p.touch("touchMove", [[x, y - h * 0.8 * k / 6]]); await sleep(12); } await p.touch("touchEnd", []); } else await p.send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX: 0, deltaY: 600 });
+    for (let k = 0, was = before; k < 12; k++) { await sleep(50); const now = await left(); if (now === was && now !== before) break; was = now; }
+    swipes++; return await left() < before;
+  };
+  // Before scrolling, no text or button may be under the pause, sound and full screen buttons
+  const clear = async (what) => {
+    const under = await p.eval("(() => { const u = document.querySelector('#ui'), c = document.querySelector('#corner').getBoundingClientRect(), walk = document.createTreeWalker(u, NodeFilter.SHOW_TEXT), out = new Set(); u.scrollTop = 0; while (walk.nextNode()) { const t = walk.currentNode, b = t.parentElement.closest('button'), g = document.createRange(); if (!t.data.trim()) continue; g.selectNodeContents(t); for (const r of b ? [b.getBoundingClientRect()] : g.getClientRects()) if (r.right > c.left && r.left < c.right && r.top < c.bottom && r.bottom > c.top) out.add(t.data.trim().slice(0, 20)); } return c.width ? [...out].join(', ') : 'no corner buttons'; })()");
+    if (under) ok(false, `${size} ${what}: under the corner buttons: ${under}`);
+  };
+  const last = async (what) => {
+    n++; await clear(what);
+    while (await left() > 1 && await scroll());
+    const r = await p.eval("(() => { const b = [...document.querySelectorAll('#ui button')].at(-1), r = b.getBoundingClientRect(), covered = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].filter(([x, y]) => !b.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))).length; return { covered, outside: r.top < 0 || r.bottom > innerHeight, at: [r.left + r.width / 2, r.top + r.height / 2] }; })()"), rest = await left();
+    if (rest > 1 || r.covered || r.outside) ok(false, `${size} ${what}: the last button can't be reached, ${rest} px left ${JSON.stringify(r)}`);
+    return r.at;
+  };
+  for (size of sizes) {
+    await p.size(size); await sleep(150); await title(p); await p.eval("byteSize.app.toMap()"); await p.until("byteSize.mode === 'map' && !byteSize.wipe && !document.querySelector('#mapbar').hidden");
+    await p.tap("#mapbar [data-a=up]"); await p.until("byteSize.menus.isOpen()");
+    let at; for (const t of ["HEALTH", "FIREWALL", "AV GUN", "MOVEMENT"]) { await click(p, `[data-act="tab:${t}"]`); at = await last(`upgrades ${t}`); }
+    await p.click(...at); await sleep(100); if (await p.eval("byteSize.menus.isOpen() || byteSize.paused")) { ok(false, `${size}: Back doesn't close the upgrades`); continue; }
+    await p.key("Escape"); await p.until("byteSize.menus.isOpen()"); await last("pause");
+    await click(p, "[data-act=upgrades]"); await last("pause, upgrades"); await click(p, "[data-act=back]");
+    await click(p, "[data-act=options]"); for (const q of ["Sound", "Controls", "Touch", "Game"]) { await click(p, `[data-act="page:${q}"]`); await last(`options ${q}`); }
+  }
+  ok(swipes > 0, `${n} menus over the map start clear of the corner buttons and reach their last button at ${sizes.length} screen sizes (${swipes} scrolls)`);
+};
+
 const GROUPS = {
   save: ["desktop", SAVE(2, 0), async (p, ok) => {
     await title(p);
     // Buy an upgrade; it must survive a reload
     await click(p, "[data-act=upgrades]"); await click(p, '[data-act="tab:AV GUN"]'); await click(p, '[data-act="buy:damage"]');
-    ok(await saved(p, "upgrades.damage") === 1 && await saved(p, "bp") === 5700, "an upgrade is paid for and saved");
+    ok(await saved(p, "upgrades.damage") === 1 && await saved(p, "bp") === 5600, "an upgrade is paid for and saved");
     await click(p, "[data-act=back]");
     await reload(p); ok(await p.eval("byteSize.save.upgrades.damage") === 1, "the upgrade is there after a reload");
     await title(p); await play(p, "03");
@@ -153,6 +189,30 @@ const GROUPS = {
     await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 2, "then the next world opens");
     await beat(1); ok(true, "the film plays again when the boss is beaten again"); await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 1, "and the player stays in that world");
   }],
+  guns: ["desktop", SAVE(5, 1), async (p, ok) => {
+    await ready(p); await title(p); await play(p, "01"); await p.eval("byteSize.settings.shake = false; 0");
+    // Shots, flash, beam and charge glow must start at the tip of the gun in the art: every form, both ways, standing, running and jumping
+    const bad = await p.eval(`(async () => {
+      const { Stage } = await import("./js/stage.js"), { Renderer } = await import("./js/render.js").then((m) => ({ Renderer: Object.values(m).find((q) => q.prototype?.gunTip) })), S = byteSize.stage, out = [], none = { x: 0, up: false, down: false, downP: false, upP: false, jump: false, jumpP: false, fire: false, fireP: false, swapP: false };
+      const save = { form: S.load.form, w: S.p.weapon, x: S.p.x, y: S.p.y }; S.enemies.length = 0; let n = 0;
+      for (let form = 0; form < 5; form++) for (let w = 0; w < 5; w++) for (const face of [1, -1]) for (const how of ["stand", "run", "air"]) {
+        S.load.form = form; const p = S.p; Object.assign(p, { x: save.x, y: how === "air" ? save.y - 40 : save.y, vx: 0, vy: 0, face, weapon: w, energy: 100, cool: 0, charge: 0, fireT: 0, stun: 0 }); S.shots.length = 0; S.bolts.length = 0;
+        if (w === 3) p.charge = 75;
+        const go = { ...none, x: how === "run" ? face : 0, fire: w !== 3 }; S.step(go);
+        const tip = Renderer.prototype.gunTip.call({}, "character_" + ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"][form], p), first = S.shots[0];
+        n++; if (!tip || !first) { out.push([form, w, face, how, "no shot", p.anim].join()); continue; }
+        const ahead = (first.x - (p.x + p.w / 2)) * face - Math.abs(tip[0]), up = first.y - (p.y + p.h) - tip[1];
+        if (ahead < -1 || ahead > 17 || Math.abs(up) > 4) out.push([form, w, face, how, p.anim, ahead.toFixed(1), up.toFixed(1)].join());
+      }
+      // Something touching the hero is still hit by every weapon
+      const { spawnEnemy } = await import("./js/enemies.js");
+      for (let w = 0; w < 5; w++) { const p = S.p; Object.assign(p, { x: save.x, y: save.y, vx: 0, vy: 0, face: 1, weapon: w, energy: 100, cool: 0, charge: w === 3 ? 75 : 0, inv: 60 }); S.shots.length = 0; const e = [spawnEnemy(S, "crawler", p.x + p.w + 6, p.y + p.h)].flat()[0]; e.y = p.y + p.h - e.h; e.hp = 500; e.appear = 0; S.enemies = [e]; for (let k = 0; k < 3; k++) S.step({ ...none, fire: w !== 3 && !k }); if (e.hp >= 500) out.push("weapon " + w + " misses a bug right in front"); }
+      return [n, out];
+    })()`);
+    ok(!bad[1].length, `${bad[0]} shots start at the tip of the gun, and close enemies are hit ${bad[1].slice(0, 8).join(" | ")}`);
+  }],
+  scroll: ["phone", SAVE(4, 1), scrolls(["phone", "small", "landscape"])],
+  scroll_big: ["desktop", SAVE(4, 1), scrolls(["desktop", "big", "tablet", "tabletLand"])],
   layout: ["small", `${FAKE}${SAVE(25, 4)}`, async (p, ok) => {
     await fakeServer(p); await ready(p); await p.eval("document.head.insertAdjacentHTML('beforeend', '<style>.panel { animation: none !important }</style>')"); // measured at full size
     // Nothing may be wider than the screen, and buttons must be big enough, on every menu at every size

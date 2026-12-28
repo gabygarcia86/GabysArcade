@@ -31,7 +31,6 @@ export class Fx {
       case "spring": this.burst(e.x, e.y, 8, ["#ffe052", "#ffffff"], { up: 2 }); break;
       case "slamLand": this.burst(e.x, e.y, 18, ["#ffffff", "#8ff3ff", "#c9d6e8"], { speed: 3, up: 1.4 }); break;
       case "dust": this.burst(e.x, e.y, 3, ["#c9d6e8", "#8b9ab4"], { speed: 1.4, up: 0.8, life: 22 }); break;
-      case "shoot": this.play("effect_muzzle", e.x - e.face * 4, e.y, { flip: e.face < 0 }); break;
       case "spark": e.kind === "bolt" ? (e.pop ? (this.play("effect_puff", e.x, e.y), this.burst(e.x, e.y, 9, TINT[e.bolt] || bad, { speed: 2.2, life: 20 })) : this.burst(e.x, e.y, 5, TINT[e.bolt] || bad, { speed: 1.3, life: 15, size: 1 })) : this.play("effect_hit", e.x, e.y); break;
       case "clink": this.burst(e.x, e.y, 5, ["#ffffff", "#ffe052"], { speed: 2, life: 14, size: 1 }); break;
       case "hit": case "bossHit": this.play("effect_hit", e.x, e.y); if (e.weak) this.burst(e.x, e.y, 5, ["#ffe052", "#ffffff"], { life: 18 }); break;
