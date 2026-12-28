@@ -11,6 +11,9 @@ import { spawnEnemy, stepEnemy, enemyBlocks, enemyDied } from "./enemies.js";
 import { spawnBoss, stepBoss, bossBlocks } from "./bosses.js";
 
 const ARMOR = new Set(["shield", "armor"]);
+// The step cycles have 8 frames that start on the same foot. speed: how fast the ground passes, in pixels per game frame, when the
+// animation plays at its own fps. animate() plays it faster or slower to match, so that feet don't slide
+const GAIT = { walk: { fps: 15, speed: 0.75 }, run: { fps: 20, speed: 2.15 }, runshoot: { fps: 20, speed: 2.15 } };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const DEFAULT_LOADOUT = {
   form: 0, hearts: 3, maxHearts: 3, armorMax: 2, weapons: [0], weapon: 0, disks: [false, false, false], found: [], weaponLevel: 1,
@@ -181,7 +184,9 @@ export class Stage {
     if (p.swapT > 0) p.swapT--;
     p.idleT = i.x || i.fire || i.jump || i.up || i.down || !p.ground ? 0 : p.idleT + 1;
     // Climbing only moves its legs while it moves
-    if (a !== was) { if (!(was === "run" && a === "runshoot") && !(was === "runshoot" && a === "run")) p.animT = 0; p.anim = a; }
+    const step = GAIT[a];
+    if (a !== was) { p.animT = step && GAIT[was] ? p.animT * GAIT[was].fps / step.fps : 0; p.anim = a; } // walk to run: the same foot stays in front
+    else if (step) p.animT += clamp(p.vx * p.face / step.speed, 0, 1.6); // stands still while skidding around
     else if (a !== "climb" || i.up || i.down) p.animT++;
   }
 

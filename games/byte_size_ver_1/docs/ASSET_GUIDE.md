@@ -38,7 +38,7 @@ All images together are about 0.5 MB. The largest is the Master Virus at 71 KB.
 
 ## Change a sprite
 
-**By script.** This is the safest way for bigger changes, because it rebuilds the project and the sheet together:
+**By script.** This is the safest way for bigger changes, because it updates the project and the sheet together:
 
 1. Edit the drawing in `pipeline/`: `hero.mjs`, `enemies.mjs`, `bosses.mjs`, `objects.mjs`, `evolution.mjs`, `scenery.mjs` or `tiles.mjs`.
 2. Open Pixel Craft Studio and allow its MCP connection.
@@ -49,9 +49,16 @@ All images together are about 0.5 MB. The largest is the Master Virus at 71 KB.
    ```
 
    Use a group (`heroes`, `enemies`, `bosses`, `objects`, `items`, `effects`, `evolution`, `ui`, `backgrounds`, `maps`, `tiles`) or a single sheet name. Without `--replace`, existing files are left alone.
-4. Delete the working folder `byte_size_build` in the app's folder when you're done.
 
-**By hand.** Open the `.pcs` project and edit it. Keep the canvas size, the animation names and the number of frames. Export the sheet as lossless WebP to a separate folder. The game's JSON is a shortened version made by `compact()` in `build.mjs`, so the app's own JSON can't be used directly. The next `--replace` build of that sheet overwrites changes made by hand, so save hand-edited work under a new name.
+The script opens the existing project and redraws only the drawings that changed. A canvas is made again only when its size, layers, animations or number of frames changed. `--fresh` makes the whole project again. The working copy in the app's folder is deleted at the end.
+
+**By hand.** Open the `.pcs` project and edit it. Keep the canvas size, the animation names and the number of frames. Export the sheet as lossless WebP to a separate folder. The game's JSON is a shortened version made by `compact()` in `build.mjs`, so the app's own JSON can't be used directly. The next `--replace` build of that sheet puts back the drawings that were changed by hand, so save hand-edited work under a new name.
+
+### Walking
+
+`walk`, `run` and `runshoot` have 8 frames each and start with the near foot landing in front. The foot positions are in `WALK` and `RUN` in `pipeline/hero.mjs` and are shared by all five forms. While a foot is on the ground it must move **back** under the body by the same distance every frame, and it only moves forward while it's lifted. The other way round, Byte looks like he's walking backwards. Enemies follow the same rule, through `lifted()` in `pipeline/enemies.mjs`.
+
+`GAIT` in `js/stage.js` holds each animation's frame rate and the ground speed it was drawn for, and plays it faster or slower so that the feet don't slide. If you change the step length or the frame rate, change `GAIT` too.
 
 ## Font
 

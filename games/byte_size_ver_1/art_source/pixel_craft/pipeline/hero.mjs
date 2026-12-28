@@ -13,10 +13,11 @@ export const FORMS = [
 
 const SHOE = ["..ddd....", ".dmmmwl..", ".mmmmwlw.", "mmmmmwwww", "wwwwwwwww"];
 
-function shoe(im, x, y, a, ramp) {
+// far: the shoe on the other side of the body, one shade darker
+function shoe(im, x, y, a, ramp, far) {
   const s = new Img(24, 24);
-  s.rows(8, 10, SHOE, { d: ramp[1], m: ramp[2], l: ramp[4], w: "#f4f6ff" });
-  s.rect(8, 14, 9, 1, R.white[1]);
+  s.rows(8, 10, SHOE, far ? { d: ramp[0], m: ramp[1], l: ramp[3], w: R.white[2] } : { d: ramp[1], m: ramp[2], l: ramp[4], w: "#f4f6ff" });
+  s.rect(8, 14, 9, 1, R.white[far ? 0 : 1]);
   im.blit(s.rot(a, 11, 12), Math.round(x) - 11, Math.round(y) - 14);
 }
 
@@ -100,10 +101,15 @@ export function hero(F, P0) {
   b.limb(midX - 6, hipY - 4, midX + P.back[0], hipY - 5 + P.back[1], 3, R.navy);
   glove(b, midX + P.back[0] - 1, hipY - 4 + P.back[1]);
   L.push(["arm_back", b.outline()]);
+  // A foot is [x, y, turn]. While walking also a gait { hip, knee, far }: the hip stays put and the knee bends forward
   const leg = (p, name) => {
-    const im = new Img(W, H), fx = midX + p[0], fy = FOOT + p[1];
-    im.limb(midX + (p[0] > 0 ? 2 : -2), hipY - 1, fx - 1, fy - 4, 3, R.navy);
-    shoe(im, fx, fy, p[2], F.shoe);
+    const im = new Img(W, H), fx = midX + p[0], fy = FOOT + p[1], g = p[3];
+    if (g) {
+      const hx = midX + g.hip, ramp = g.far ? [R.navy[0], R.navy[0], R.navy[1], R.navy[2], R.navy[3]] : R.navy;
+      const ax = fx - 2 - S(p[2]) * 2, ay = fy - 4, kx = (hx + ax) / 2 + g.knee, ky = (hipY - 1 + ay) / 2;
+      im.limb(hx, hipY - 1, kx, ky, 3, ramp).limb(kx, ky, ax, ay, 3, ramp);
+    } else im.limb(midX + (p[0] > 0 ? 2 : -2), hipY - 1, fx - 1, fy - 4, 3, R.navy);
+    shoe(im, fx, fy, p[2], F.shoe, g?.far);
     L.push([name, im.outline()]);
   };
   leg(P.l1, "leg_back");
@@ -131,20 +137,31 @@ export function hero(F, P0) {
 }
 
 const S = Math.sin, PI2 = Math.PI * 2;
+// The near foot in each of the 8 frames: x, y (up is negative), turn (toes up is negative), knee bend.
+// The far foot is half a cycle later. On the ground, a foot moves back by the same distance every frame.
+const WALK = [
+  [6, -1, -0.3, 0], [3, 0, 0, 1], [0, 0, 0, 0], [-3, 0, 0, 0], // heel down, weight on it, passing, pushing
+  [-6, -2, 0.4, 0], [-5, -4, 0.7, 2], [1, -4, 0.15, 3], [6, -3, -0.35, 2], // toe off, lift, swing past, reach
+];
+const RUN = [
+  [9, -1, -0.25, 1], [3, 0, 0, 1], [-3, 0, 0, 0], [-9, -2, 0.5, 0],
+  [-10, -4, 0.9, 1], [-4, -5, 0.7, 3], [4, -5, 0.1, 4], [9, -3, -0.35, 3],
+];
+const RUN_BOB = [-1, 0, -1, -2]; // lowest while the foot carries the weight, highest between two steps
 function pose(F, { anim, i, n, t }) {
   const a = t * PI2;
-  const stride = (len, lift) => {
-    const foot = (p) => {
-      const c = Math.cos(p), s = S(p);
-      return [c * len, s > 0 ? -s * lift : 0, s > 0 ? s * 0.7 - (c < 0 ? 0 : 0.5) : c > 0.7 ? -0.3 : c < -0.7 ? 0.45 : 0];
-    };
-    return { l1: foot(a + Math.PI), l2: foot(a) };
+  // One step cycle. A foot lands in front on its heel, slides BACK under the body while it carries the weight
+  // and then swings forward through the air. Never the other way round, or Byte walks backwards.
+  const stride = (G) => {
+    const foot = (k, far) => { const [x, y, r, knee] = G[(i + k) % n]; return [x, y, r, { hip: far ? 1 : -1, knee, far }]; };
+    return { l1: foot(n / 2, true), l2: foot(0, false) };
   };
+  const swing = Math.cos(a); // 1 when the near foot is in front. The far arm swings with it
   switch (anim) {
     case "idle": return { hy: [0, 0, 1, 1, 0, 0][i], eye: i === 4 ? "blink" : "open", arm: [12, 3 + [0, 0, 1, 1, 0, 0][i], 0], cape: [0, 1, 1, 0, 0, 0][i] };
-    case "walk": return { ...stride(6, 4), hy: i % 3 === 1 ? -1 : 0, arm: [12, 3 + (i % 3 === 1 ? 1 : 0), 0.05], back: [-8 + S(a) * 3, 3], cape: 2 };
-    case "run": return { ...stride(9, 7), hx: 1, hy: [-1, -2, 0, -1, -2, 0][i], tilt: 0.12, eye: "angry", mouth: "open", arm: [12 + S(a), 2 + (i % 3), 0.15], back: [-10 + S(a) * 3, -1], cape: 5 + (i % 2) };
-    case "runshoot": return { ...stride(9, 7), hx: 1, hy: [-1, -2, 0, -1, -2, 0][i], tilt: 0.06, eye: "angry", mouth: "open", flash: i % 3 === 0, arm: [i % 3 === 0 ? 11 : 13, 0, 0], back: [-10, 0], cape: 5 + (i % 2) };
+    case "walk": return { ...stride(WALK), hy: [-1, 0, -1, -2][i % 4], tilt: 0.03, arm: [12, 3 + [0, 1, 0, 0][i % 4], 0.05], back: [-8 + swing * 3, 3 - Math.abs(swing)], cape: 2 + [0, 0, 1, 1][i % 4] };
+    case "run": return { ...stride(RUN), hx: 1, hy: RUN_BOB[i % 4], tilt: 0.12, eye: "angry", mouth: "open", arm: [12 - swing, 2 + [0, 1, 1, 0][i % 4], 0.15], back: [-10 + swing * 4, -swing * 2], cape: 5 + [0, 0, 1, 1][i % 4] };
+    case "runshoot": return { ...stride(RUN), hx: 1, hy: RUN_BOB[i % 4], tilt: 0.06, eye: "angry", mouth: "open", flash: i % 4 === 0, arm: [i % 4 === 0 ? 11 : 13, 0, 0], back: [-10 + swing * 2, 0], cape: 5 + [0, 0, 1, 1][i % 4] };
     case "jump": return { hy: -1, l1: [-6, -2, 0.7], l2: [5, -5, -0.2], tilt: -0.08, eye: "wide", mouth: "open", arm: [12, 0, -0.25], back: [-10, -4 + i], cape: 2 + i };
     case "fall": return { hy: 0, l1: [-5, -5, 0.3], l2: [6, -2, -0.35], tilt: 0.08, eye: "wide", mouth: "o", arm: [12, 1 - i, -0.1], back: [-10, -7 + i], cape: 6 - i };
     case "land": return { hy: [4, 2][i], l1: [-6, 0, 0], l2: [7, 0, 0], eye: "blink", mouth: "grit", arm: [13, 3, 0.2], back: [-11, 2], cape: 1 };
@@ -171,8 +188,8 @@ function pose(F, { anim, i, n, t }) {
 export const HEROES = FORMS.map((F) => ({
   name: `character_${F.name}`, w: W, h: H, pivot: [CX, FOOT], breakAnims: false,
   anims: {
-    idle: { n: 6, fps: 6, loop: true }, walk: { n: 6, fps: 11, loop: true }, run: { n: 6, fps: 15, loop: true },
-    runshoot: { n: 6, fps: 15, loop: true }, jump: { n: 2, fps: 10 }, fall: { n: 2, fps: 10, loop: true }, land: { n: 2, fps: 18 },
+    idle: { n: 6, fps: 6, loop: true }, walk: { n: 8, fps: 15, loop: true }, run: { n: 8, fps: 20, loop: true },
+    runshoot: { n: 8, fps: 20, loop: true }, jump: { n: 2, fps: 10 }, fall: { n: 2, fps: 10, loop: true }, land: { n: 2, fps: 18 },
     shoot: { n: 3, fps: 16 }, airshoot: { n: 2, fps: 14 }, switch: { n: 3, fps: 14 }, hurt: { n: 2, fps: 8 }, death: { n: 6, fps: 6 },
     victory: { n: 4, fps: 8, loop: true }, slam: { n: 2, fps: 14, loop: true }, climb: { n: 4, fps: 9, loop: true },
     sleep: { n: 2, fps: 2, loop: true }, talk: { n: 2, fps: 7, loop: true },

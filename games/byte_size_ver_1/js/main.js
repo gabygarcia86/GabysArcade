@@ -318,7 +318,7 @@ function backdrop(g, W, H) {
   const bx = W * 0.62 + Math.sin(t * 0.011) * 26, hop = (n, p = 260) => { const q = (((t + n) % p) + p) % p; return q < 36 ? Math.sin((q / 36) * Math.PI) * 38 : 0; }, up = hop(0);
   const chase = [["crawler", "armorbug", "hopper"], ["envelope", "notifier", "attachment"], ["deadpixel", "popup", "glitchbug"], ["sparkbug", "firebot", "drone"], ["corruptfile", "zombieprocess", "errormsg"]][k];
   chase.forEach((n, j) => drawSprite(g, `enemy_${n}`, "move", t, bx - 80 - j * 46 + Math.sin(t * 0.02 + j) * 8, floor - (["envelope", "notifier", "popup", "drone"].includes(n) ? 26 + Math.sin(t * 0.06 + j) * 5 : hop(-30 - j * 24) * 0.7)));
-  drawSprite(g, `character_${FORMS[formOf()].id}`, up ? "jump" : "run", t, bx, floor - up);
+  drawSprite(g, `character_${FORMS[formOf()].id}`, up ? "jump" : "run", t * 0.7, bx, floor - up);
   for (let j = 0; j < 3; j++) drawSprite(g, "item_byte", "idle", t + j * 9, bx + 70 + j * 18, floor - 14 - Math.abs(j - 1) * -4);
   const edge = Math.min(t % span, span - (t % span));
   if (edge < 20) { g.globalAlpha = 1 - edge / 20; g.fillStyle = "#07070f"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }

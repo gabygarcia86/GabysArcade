@@ -2,11 +2,13 @@
  * Draws every sprite into editable Pixel Craft Studio projects and exports the game's sheets:
  *   node build.mjs            everything
  *   node build.mjs heroes ui  only these groups, or single sheets such as boss_trojan_horse
- * Pixel Craft Studio may only write to its own folders, so projects and exports are made there
- * and then copied into the repository. Files that already exist in the repository are only
- * replaced when --replace is given.
+ * A project that already exists is opened and updated: only the drawings that changed are redrawn, and
+ * everything else in it stays. --fresh makes it again from nothing.
+ * Pixel Craft Studio may only write to its own folders, so a working copy is made there, copied back
+ * into the repository and deleted. Files that already exist in the repository are only replaced when
+ * --replace is given.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, rmdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -24,7 +26,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "../../..");
 const WORK = process.env.PCS_FOLDER || path.join(homedir(), "OneDrive/Documents/Pixel Craft Studio", "byte_size_build");
 const args = process.argv.slice(2);
-const replace = args.includes("--replace");
+const replace = args.includes("--replace"), fresh = args.includes("--fresh");
 const only = args.filter((a) => !a.startsWith("--"));
 
 // project file, sheet name, where the game loads it from, sprites
@@ -67,6 +69,24 @@ function toRows(img) {
   return { x: x0, y: y0, rows, legend: Object.fromEntries([...key].map(([v, c]) => [c, hex(v)])) };
 }
 
+// The same text for the same picture, whether it was drawn here or read back from the app
+function picture(r) {
+  if (!r?.rows) return "";
+  const long = (c) => (c.length === 7 ? `${c}ff` : c).toLowerCase(), dots = [];
+  r.rows.forEach((row, y) => [...row].forEach((c, x) => { const v = r.legend[c]; if (v && v !== "transparent" && !long(v).endsWith("00", 9)) dots.push(`${r.x + x},${r.y + y}${long(v)}`); }));
+  return dots.join(" ");
+}
+// Is a canvas built the same way as the sprite: size, layers, frames and animations?
+function sameShape(cv, s, names, count) {
+  return cv.width === s.w && cv.height === s.h && cv.frames.length === count && names.every((n) => cv.layers.some((l) => l.name === n)) &&
+    JSON.stringify(cv.animations.map((a) => [a.name, a.start_frame, a.end_frame, a.fps, a.loop])) === JSON.stringify(animRanges(s));
+}
+function animRanges(s) {
+  let at = 0;
+  return Object.entries(s.anims).map(([name, a]) => { const r = [name, at, at + a.n - 1, a.fps, !!a.loop]; at += a.n; return r; });
+}
+
+const temp = []; // working files, deleted at the end
 function copy(from, to) {
   if (existsSync(to) && !replace) { console.log(`  kept existing ${path.relative(GAME, to)} (use --replace)`); return; }
   mkdirSync(path.dirname(to), { recursive: true });
@@ -74,7 +94,23 @@ function copy(from, to) {
 }
 
 const pcs = await connect();
-for (const p of (await pcs.call("pcs_list_projects")).projects) if (p.path?.startsWith(WORK)) await pcs.call("pcs_close_project", { project_id: p.project_id ?? p.id, discard_changes: true }).catch(() => {});
+for (const p of (await pcs.call("pcs_list_projects")).projects) if (p.path?.startsWith(WORK)) await pcs.call("pcs_close_project", { project_id: p.project_id ?? p.id }).catch(() => { console.error(`${p.path} is open with unsaved changes. Save or close it in Pixel Craft Studio first.`); process.exit(1); });
+// Redraws only the cels that differ. Returns how many
+async function update(on, s, all, names) {
+  const wanted = [];
+  all.forEach((f, i) => names.forEach((n) => { const l = f.layers.find(([m]) => m === n); wanted.push({ n, i, r: l ? toRows(l[1]) : null }); }));
+  const draw = [];
+  let changed = 0;
+  for (const { n, i, r } of wanted) {
+    const at = { ...on, layer_id: n, frame: i }, now = await pcs.call("pcs_get_pixels", { ...at, x: 0, y: 0, width: s.w, height: s.h });
+    if (picture({ x: 0, y: 0, ...now }) === picture(r)) continue;
+    changed++;
+    draw.push({ tool: "pcs_clear_layer", params: at });
+    if (r) draw.push({ tool: "pcs_draw_pixels", params: { ...at, ...r } });
+  }
+  await batch(draw, `${s.name}: redrawn`);
+  return changed;
+}
 async function batch(steps, label) {
   for (let i = 0; i < steps.length; i += 120) await pcs.call("pcs_batch", { steps: steps.slice(i, i + 120), label, results: "none" });
 }
@@ -84,11 +120,23 @@ for (const g of GROUPS) {
   const started = Date.now(), file = path.join(WORK, `${g.project}.pcs`), folder = path.join(WORK, "exports", path.dirname(g.project)), base = path.basename(g.project);
   mkdirSync(path.dirname(file), { recursive: true });
   mkdirSync(folder, { recursive: true });
-  const made = await pcs.call("pcs_create_project", { name: base, canvas: false, width: 16, height: 16, path: file, overwrite: true });
+  const source = path.join(GAME, "art_source/pixel_craft", `${g.project}.pcs`), reuse = !fresh && existsSync(source);
+  temp.push(file, ...[".webp", ".json", ".min.json"].map((x) => path.join(folder, base + x)));
+  if (reuse) copyFileSync(source, file);
+  const made = reuse ? await pcs.call("pcs_open_project", { path: file }) : await pcs.call("pcs_create_project", { name: base, canvas: false, width: 16, height: 16, path: file, overwrite: true });
   const project_id = made.project_id ?? made.id ?? made.project?.id;
+  const has = reuse ? (await pcs.call("pcs_get_project_info", { project_id })).contents : { canvases: [], sprite_sheets: [], tilesets: [] };
+  let redrawn = 0, rebuilt = 0;
   for (const s of g.sprites) {
     const all = frames(s), names = [];
     for (const f of all) for (const [n] of f.layers) if (!names.includes(n)) names.push(n);
+    const old = has.canvases.find((c) => c.name === s.name);
+    if (old) {
+      const on = { project_id, canvas_id: old.canvas_id };
+      if (sameShape(await pcs.call("pcs_get_canvas_info", on), g.plain ? { ...s, anims: {} } : s, names, all.length)) { redrawn += await update(on, s, all, names); continue; }
+      await pcs.call("pcs_delete_canvas", on); // other frames or layers than before: only this canvas is made again
+    }
+    rebuilt++;
     const cv = await pcs.call("pcs_create_canvas", { project_id, name: s.name, width: s.w, height: s.h, pivot: [s.pivot[0] / s.w, s.pivot[1] / s.h] });
     const canvas_id = cv.canvas_id ?? cv.id ?? cv.canvas?.id, on = { project_id, canvas_id };
     const info = await pcs.call("pcs_get_layers", on);
@@ -116,9 +164,10 @@ for (const g of GROUPS) {
   }
   if (g.plain) {
     await pcs.call("pcs_export_webp", { project_id, folder, name: base, overwrite: true, webp_lossless: true, effort: 6 });
-    if (g.world) await pcs.call("pcs_create_tileset", { project_id, name: base, tile_width: 16, tile_height: 16, canvas_id: g.sprites[0].name, unique: false, skip_empty: false });
+    if (g.world && !has.tilesets.length) await pcs.call("pcs_create_tileset", { project_id, name: base, tile_width: 16, tile_height: 16, canvas_id: g.sprites[0].name, unique: false, skip_empty: false });
     copy(path.join(folder, `${base}.webp`), path.join(GAME, `${g.out}.webp`));
   } else {
+    for (const sheet of has.sprite_sheets) await pcs.call("pcs_edit_sheet", { project_id, sheet_id: sheet.id, action: "delete" }); // it lists its canvases, so it's made again
     await pcs.call("pcs_create_sprite_sheet", { project_id, name: base, all_canvases: true, exporter: "json_hash", format: "webp", webp_lossless: true, effort: 6, trim: true, padding: 1, border: 1, merge_duplicates: true, multipack: false, max_width: 4096, max_height: 4096, algorithm: "auto" });
     const res = await pcs.call("pcs_export_sprite_sheet", { project_id, folder, name: base, overwrite: true, exporter: "json_hash", format: "webp", webp_lossless: true });
     if (res.warnings?.length) console.log("  warnings:", JSON.stringify(res.warnings).slice(0, 400));
@@ -130,11 +179,14 @@ for (const g of GROUPS) {
     copy(path.join(folder, `${base}.min.json`), path.join(GAME, `${g.out}.json`));
   }
   await pcs.call("pcs_save_project", { project_id });
-  copy(file, path.join(GAME, "art_source/pixel_craft", `${g.project}.pcs`));
+  copy(file, source);
   await pcs.call("pcs_close_project", { project_id }).catch(() => {});
-  console.log(`${g.project}: ${g.sprites.length} canvases, ${(statSync(path.join(folder, `${base}.webp`)).size / 1024).toFixed(1)} KB, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  console.log(`${g.project}: ${reuse ? `updated, ${redrawn} drawings changed${rebuilt ? `, ${rebuilt} canvases made again` : ""}` : `new, ${g.sprites.length} canvases`}, ${(statSync(path.join(folder, `${base}.webp`)).size / 1024).toFixed(1)} KB, ${((Date.now() - started) / 1000).toFixed(1)} s`);
 }
 pcs.close();
+// Deletes the working copies, and the working folders when nothing else is in them
+for (const f of temp) rmSync(f, { force: true });
+for (const d of [...new Set(temp.flatMap((f) => [path.dirname(f), path.dirname(path.dirname(f))]))].concat(path.join(WORK, "exports"), WORK).sort((a, b) => b.length - a.length)) if (d.startsWith(WORK)) try { rmdirSync(d); } catch {}
 
 function compact(meta, g) {
   const list = Array.isArray(meta.frames) ? meta.frames.map((f) => [f.filename, f]) : Object.entries(meta.frames);

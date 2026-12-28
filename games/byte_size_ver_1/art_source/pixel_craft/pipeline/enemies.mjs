@@ -24,9 +24,12 @@ function mouth(im, x, y, w, P, o = {}) {
   if (open > 1 && !o.noteeth) for (let i = 0; i < w; i += 2) im.set(x + i, y, "#ffffff");
   if (open > 2) im.rect(x + 1, y + open, w - 2, 1, "#ff4a5e");
 }
+// How far a foot is lifted, 0 to 1. Its x follows C(ph), so while walking it must be in the air when S(ph) is below 0: that's when
+// x moves forward. A foot that is lifted on its way back makes the enemy walk backwards.
+const lifted = (ph, P) => Math.max(0, P.stride ? -S(ph) : S(ph));
 function bugLegs(im, cx, y, spread, P, c = R.dark[2], o = {}) {
   for (let i = 0; i < 3; i++) for (const s of [-1, 1]) {
-    const ph = P.walk * PI2 + i * 2.1 + (s > 0 ? Math.PI : 0), x0 = cx + (i - 1) * spread, lift = Math.max(0, S(ph)) * 2;
+    const ph = P.walk * PI2 + i * 2.1 + (s > 0 ? Math.PI : 0), x0 = cx + (i - 1) * spread, lift = lifted(ph, P) * 2;
     const fx = x0 + (i - 1) * 2 + C(ph) * 2 + s, fy = y + (o.len ?? 5) - lift;
     im.line(x0, y, (x0 + fx) / 2 + (i - 1), y + 1 - lift, c, 2).line((x0 + fx) / 2 + (i - 1), y + 1 - lift, fx, fy, c, 1.6);
   }
@@ -44,7 +47,7 @@ function wing(im, x, y, len, P, c1, c2, back) {
 }
 const feet = (im, cx, y, gap, P, ramp, w = 5) => {
   for (const s of [-1, 1]) {
-    const ph = P.walk * PI2 + (s > 0 ? Math.PI : 0), dx = C(ph) * 3 * P.stride, up = Math.max(0, S(ph)) * 3 * P.stride;
+    const ph = P.walk * PI2 + (s > 0 ? Math.PI : 0), dx = C(ph) * 3 * P.stride, up = lifted(ph, P) * 3 * P.stride;
     im.line(cx + s * gap, y - 5, cx + s * gap + dx, y - 2 - up, INK, 2);
     im.box(cx + s * gap + dx - 2, y - 2 - up, w, 3, ramp);
   }
@@ -237,7 +240,7 @@ export const ENEMIES = [
   make("giantbug", 60, 50, (l, P) => {
     const g = l("legs"), y = 27 + (P.stride ? P.i % 2 : 0) - ro(P.atk * 2);
     for (let i = 0; i < 3; i++) for (const s of [-1, 1]) {
-      const ph = P.walk * PI2 + i * 2.1 + (s > 0 ? Math.PI : 0), x0 = 16 + i * 10, fx = x0 + (i - 1) * 6 + C(ph) * 3 * P.stride + s * 2, fy = 46 - Math.max(0, S(ph)) * 4 * P.stride;
+      const ph = P.walk * PI2 + i * 2.1 + (s > 0 ? Math.PI : 0), x0 = 16 + i * 10, fx = x0 + (i - 1) * 6 + C(ph) * 3 * P.stride + s * 2, fy = 46 - lifted(ph, P) * 4 * P.stride;
       g.limb(x0, y + 8, x0 + (i - 1) * 6, y + 10, 4, R.teal, 1).limb(x0 + (i - 1) * 6, y + 10, fx, fy, 3, R.teal, 1);
     }
     const b = l("shell");
