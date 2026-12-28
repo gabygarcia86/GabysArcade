@@ -59,6 +59,22 @@ for (const f of files) {
       if (!d.air && !/[#%=BDCab<>T]/.test(at(o.x, o.y))) problems.push(`${o.kind} has no floor at ${o.x},${o.y}`);
       for (let j = 0; j < tall; j++) for (const i of [-wide + 1, 0, wide - 1]) if (/[#%BDCvw~^]/.test(at(o.x + i, foot - j))) { problems.push(`${o.kind} is inside something at ${o.x},${o.y}`); j = 99; break; }
     }
+    // Walls that a switch swaps: no switch may be close enough for a wall to close on the player, and wherever
+    // the walls can lock the player in, there must be a switch to open them again
+    if (data.phaseMode === "switch") {
+      const sws = data.objects.filter((o) => o.t === "switch"), wall = (x, y, shut) => /[#%BDC]/.test(at(x, y)) || at(x, y) === shut;
+      for (const o of sws) for (const x of [o.x - 1, o.x + 1]) if (/[ab]/.test(at(x, o.y - 1) + at(x, o.y - 2))) problems.push(`switch at ${o.x},${o.y} touches a wall it swaps`);
+      for (const shut of ["a", "b"]) {
+        const seen = new Set(), key = (x, y) => y * l.w + x;
+        for (let y0 = 0; y0 < l.h; y0++) for (let x0 = 0; x0 < l.w; x0++) {
+          if (seen.has(key(x0, y0)) || wall(x0, y0, shut)) continue;
+          const area = [[x0, y0]]; seen.add(key(x0, y0));
+          for (const [x, y] of area) for (const [q, w] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (q >= 0 && w >= 0 && q < l.w && w < l.h && !seen.has(key(q, w)) && !wall(q, w, shut)) { seen.add(key(q, w)); area.push([q, w]); }
+          const locked = area.some(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => at(x + i, y + j) === shut)), sky = area.some(([, y]) => y === 0), pool = area.some(([x, y]) => at(x, y) === "~"); // a pool puts the player back on land
+          if (locked && !sky && !pool && !sws.some((o) => area.some(([x, y]) => x === o.x && y === o.y - 1))) problems.push(`no switch in the area around ${x0},${y0} when the ${shut} blocks are solid`);
+        }
+      }
+    }
     // Every level offers armor, on something you can stand on
     if ((/^\d/.test(l.id) || l.id.startsWith("boss")) && !data.objects.some((o) => o.kind === "armor")) problems.push("no armor to find");
     for (const o of data.objects) if (o.kind === "armor" && !/[#%=BT]/.test(at(o.x, o.y + 1) + at(o.x, o.y + 2))) problems.push(`armor hangs in the air at ${o.x},${o.y}`);

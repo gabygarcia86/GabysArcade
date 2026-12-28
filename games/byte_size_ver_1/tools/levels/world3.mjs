@@ -29,12 +29,14 @@ export default [
     // The bridge of two minds
     l.pool(72, 36, 34, 4).t("b", 72, 28, 5).a(77, 28, 3, 12).t("a", 80, 28, 5).a(85, 27, 3, 13).t("b", 88, 27, 5).a(93, 26, 13, 14).p(77, 25, 3).sw(78, 25, "s3").sw(86, 27, "s4").ens("flybug", [[82, 21], [91, 20]]).c(73, 26, 3).c(81, 26, 3).c(89, 25, 3);
     l.cp(96, 26).ens("hopper", [[102, 26]]).en("popup", 100, 21);
-    // The dark room under the bridge end: a colour lock with a disk in the middle
-    l.e(94, 30, 11, 5).ladder(106, 26, 9).e(105, 30, 2, 5).t("L", 106, 27, 1, 8).g(107, 26, 14).a(94, 35, 14, 5).t("a", 100, 30, 1, 5).t("b", 98, 30, 1, 5).sw(103, 35, "s5").sw(99, 35, "s6").disk(95, 33).secret(94, 30, 4, 5).item("silicon", 96, 34);
+    // The dark room under the bridge end: a colour lock with a disk at the far end. Each of its three parts has
+    // a switch, two tiles away from the walls, so nobody can be locked in (the third, s13, is at the end of the level)
+    l.e(94, 30, 11, 5).ladder(106, 26, 9).e(105, 30, 2, 5).t("L", 106, 27, 1, 8).g(107, 26, 14).a(94, 35, 16, 5).e(107, 30, 3, 5).t("a", 105, 30, 1, 5).t("b", 99, 30, 1, 5).sw(108, 35, "s5").sw(102, 35, "s6").disk(94, 33).secret(94, 30, 5, 5).item("silicon", 98, 34);
     // Up the prism
     l.a(121, 26, 8, 14).t("a", 116, 23, 3).a(111, 20, 4, 1).sw(112, 20, "s12").t("b", 116, 17, 3).a(107, 15, 6, 1).sw(110, 15, "s7").t("a", 104, 13, 2).a(100, 11, 4, 1).disk(101, 9).c(117, 22).c(114, 19).c(117, 16).c(105, 12).en("envelope", 114, 11).sw(118, 26, "s8");
     l.ens("crawler", [[124, 26]]).e(129, 28, 6, 12).pool(129, 36, 6, 4).t("a", 129, 26, 6).a(135, 26, 16, 14).sw(127, 26, "s9").en("shieldvirus", 143, 22).en("rogueapp", 148, 26).cp(137, 26).t("b", 151, 24, 3).t("a", 155, 22, 3).t("b", 151, 20, 3).a(158, 20, 4, 20).sw(149, 26, "s10").sw(156, 22, "s11").pool(151, 36, 7, 4).c(152, 23).c(156, 21).c(152, 19).item("heart", 159, 18);
     l.a(162, 24, 16, 16).ens("errormsg", [[167, 24]]).goal(173, 24);
+    l.sw(96, 35, "s13"); // the disk side of the dark room. Last, because saved games remember things by their place in the list
   }),
 
   make("13", 3, "Rendering Rapids", 210, 34, { tint: "#80c8ff", hint: "Rafts drift. Rivers don't wait." }, (l) => {
