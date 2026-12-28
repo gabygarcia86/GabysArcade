@@ -1,6 +1,6 @@
 /*
  * Browser tests: node tests/browser.mjs [group ...]     (all groups run side by side, one Chrome each)
- * Groups: save, touch, typing, board, sound, layout, film. The online leaderboard is simulated, so nothing is sent.
+ * Groups: save, touch, typing, board, sound, scroll, scroll_big, layout, film. The online leaderboard is simulated, so nothing is sent.
  */
 import { serve, launch, sleep, SAVE, SIZES } from "./browser_kit.mjs";
 
@@ -20,6 +20,42 @@ async function fakeServer(p) {
   const old = p.socket.onmessage;
   p.socket.onmessage = (m) => { const d = JSON.parse(m.data); if (d.method === "Fetch.requestPaused") p.send("Fetch.fulfillRequest", { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "text/javascript" }, { name: "access-control-allow-origin", value: "*" }], body: Buffer.from(MODULE).toString("base64") }); else old(m); };
 }
+
+// Every menu opened from the map must scroll with a finger or the wheel from the bottom of the screen, where the
+// map's bar is, until its last button shows in full with nothing on top of it. A real press on it must work
+const scrolls = (sizes) => async (p, ok) => {
+  await ready(p); await p.eval("document.head.insertAdjacentHTML('beforeend', '<style>.panel { animation: none !important }</style>')");
+  let size, n = 0, swipes = 0;
+  const left = () => p.eval("(() => { const u = document.querySelector('#ui'); return Math.round(u.scrollHeight - u.clientHeight - u.scrollTop); })()");
+  const scroll = async () => {
+    const [w, h, , touch] = SIZES[size], x = Math.round(w / 2), y = h - 24, before = await left();
+    if (touch) { await p.touch("touchStart", [[x, y]]); for (let k = 1; k <= 6; k++) { await p.touch("touchMove", [[x, y - h * 0.8 * k / 6]]); await sleep(12); } await p.touch("touchEnd", []); } else await p.send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX: 0, deltaY: 600 });
+    for (let k = 0, was = before; k < 12; k++) { await sleep(50); const now = await left(); if (now === was && now !== before) break; was = now; }
+    swipes++; return await left() < before;
+  };
+  // Before scrolling, no text or button may be under the pause, sound and full screen buttons
+  const clear = async (what) => {
+    const under = await p.eval("(() => { const u = document.querySelector('#ui'), c = document.querySelector('#corner').getBoundingClientRect(), walk = document.createTreeWalker(u, NodeFilter.SHOW_TEXT), out = new Set(); u.scrollTop = 0; while (walk.nextNode()) { const t = walk.currentNode, b = t.parentElement.closest('button'), g = document.createRange(); if (!t.data.trim()) continue; g.selectNodeContents(t); for (const r of b ? [b.getBoundingClientRect()] : g.getClientRects()) if (r.right > c.left && r.left < c.right && r.top < c.bottom && r.bottom > c.top) out.add(t.data.trim().slice(0, 20)); } return c.width ? [...out].join(', ') : 'no corner buttons'; })()");
+    if (under) ok(false, `${size} ${what}: under the corner buttons: ${under}`);
+  };
+  const last = async (what) => {
+    n++; await clear(what);
+    while (await left() > 1 && await scroll());
+    const r = await p.eval("(() => { const b = [...document.querySelectorAll('#ui button')].at(-1), r = b.getBoundingClientRect(), covered = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].filter(([x, y]) => !b.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))).length; return { covered, outside: r.top < 0 || r.bottom > innerHeight, at: [r.left + r.width / 2, r.top + r.height / 2] }; })()"), rest = await left();
+    if (rest > 1 || r.covered || r.outside) ok(false, `${size} ${what}: the last button can't be reached, ${rest} px left ${JSON.stringify(r)}`);
+    return r.at;
+  };
+  for (size of sizes) {
+    await p.size(size); await sleep(150); await title(p); await p.eval("byteSize.app.toMap()"); await p.until("byteSize.mode === 'map' && !byteSize.wipe && !document.querySelector('#mapbar').hidden");
+    await p.tap("#mapbar [data-a=up]"); await p.until("byteSize.menus.isOpen()");
+    let at; for (const t of ["HEALTH", "FIREWALL", "AV GUN", "MOVEMENT"]) { await click(p, `[data-act="tab:${t}"]`); at = await last(`upgrades ${t}`); }
+    await p.click(...at); await sleep(100); if (await p.eval("byteSize.menus.isOpen() || byteSize.paused")) { ok(false, `${size}: Back doesn't close the upgrades`); continue; }
+    await p.key("Escape"); await p.until("byteSize.menus.isOpen()"); await last("pause");
+    await click(p, "[data-act=upgrades]"); await last("pause, upgrades"); await click(p, "[data-act=back]");
+    await click(p, "[data-act=options]"); for (const q of ["Sound", "Controls", "Touch", "Game"]) { await click(p, `[data-act="page:${q}"]`); await last(`options ${q}`); }
+  }
+  ok(swipes > 0, `${n} menus over the map start clear of the corner buttons and reach their last button at ${sizes.length} screen sizes (${swipes} scrolls)`);
+};
 
 const GROUPS = {
   save: ["desktop", SAVE(2, 0), async (p, ok) => {
@@ -153,6 +189,8 @@ const GROUPS = {
     await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 2, "then the next world opens");
     await beat(1); ok(true, "the film plays again when the boss is beaten again"); await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 1, "and the player stays in that world");
   }],
+  scroll: ["phone", SAVE(4, 1), scrolls(["phone", "small", "landscape"])],
+  scroll_big: ["desktop", SAVE(4, 1), scrolls(["desktop", "big", "tablet", "tabletLand"])],
   layout: ["small", `${FAKE}${SAVE(25, 4)}`, async (p, ok) => {
     await fakeServer(p); await ready(p); await p.eval("document.head.insertAdjacentHTML('beforeend', '<style>.panel { animation: none !important }</style>')"); // measured at full size
     // Nothing may be wider than the screen, and buttons must be big enough, on every menu at every size

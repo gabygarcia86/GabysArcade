@@ -31,9 +31,12 @@ img { image-rendering: pixelated; vertical-align: middle; }
 .row { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 4); justify-content: center; margin-top: calc(var(--u) * 6); }
 .col { display: grid; gap: calc(var(--u) * 3); }
 
-#ui { position: absolute; inset: 0; display: none; overflow: hidden auto; padding: calc(var(--u) * 6 + var(--st)) calc(var(--u) * 5 + var(--sr)) calc(var(--u) * 6 + var(--sb)) calc(var(--u) * 5 + var(--sl)); touch-action: pan-y; }
+/* Above the map bar (3), which would cover the end of a menu and take its swipes, and below the corner buttons (5) */
+#ui { position: absolute; inset: 0; z-index: 4; display: none; overflow: hidden auto; padding: calc(var(--u) * 6 + var(--st)) calc(var(--u) * 5 + var(--sr)) calc(var(--u) * 6 + var(--sb)) calc(var(--u) * 5 + var(--sl)); touch-action: pan-y; }
 #ui.open { display: flex; flex-direction: column; }
 #ui.shade { background: rgba(7, 7, 15, 0.72); }
+/* On an upright phone a tall menu starts below the corner buttons, so they don't cover its title */
+body.portrait #ui.cornered { padding-top: calc(52px + var(--u) * 3 + var(--st)); }
 
 /* ---------- Title screen */
 .title { margin: auto auto 0; width: min(100%, calc(var(--u) * 200)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); padding-bottom: calc(var(--u) * 2); }

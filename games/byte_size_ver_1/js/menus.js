@@ -45,7 +45,7 @@ function open(html, { cls = "", act, back = null, hold = 0, focus = null, keep =
   const top = keep ? root.scrollTop : 0;
   cancelRebind();
   turn++;
-  root.className = `scroller open ${cls}`;
+  root.className = `scroller open ${cls}${document.getElementById("corner").hidden ? "" : " cornered"}`;
   root.innerHTML = html;
   if (keep) root.classList.add("still");
   root.scrollTop = top;
