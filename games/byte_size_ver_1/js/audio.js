@@ -161,17 +161,27 @@ const SFX = {
   levelComplete: (t) => { run(t, ["G4", "C5", "E5", "G5", "E5", "G5", "C6"], 0.11, { vol: 0.15 }); run(t, ["C3", "G3", "C4"], 0.24, { vol: 0.2, type: "triangle" }); },
   bossDefeat: (t) => { run(t, ["C5", "C5", "C5", "F5", "A5", "C6", "A5", "C6", "F6"], 0.13, { vol: 0.15 }); run(t, ["F3", "C4", "F3", "C4", "F4"], 0.24, { vol: 0.2, type: "triangle" }); },
   evolve: (t) => { for (let k = 0; k < 20; k++) tone(hz(60 + [0, 4, 7, 12][k % 4] + Math.floor(k / 4) * 3), t + k * 0.075, 0.14, { vol: 0.1 }); noise(t + 1.4, 0.8, { f: 800, to: 5000, vol: 0.2 }); },
+  // The evolution film. k is the step of a series, so ticks and letters climb
+  evoFind: (t) => { run(t, ["E5", "G#5", "B5", "E6", "G#6", "B6"], 0.07, { vol: 0.09, type: "triangle", len: 0.3 }); noise(t, 0.6, { f: 3000, to: 7000, vol: 0.06 }); },
+  evoCharge: (t) => { tone(55, t, 1.9, { to: 440, vol: 0.13, type: "sawtooth", cut: 1500, curve: 0.98 }); tone(82, t, 1.9, { to: 665, vol: 0.08, type: "square", cut: 1300, curve: 0.98 }); noise(t, 1.9, { f: 240, to: 5200, vol: 0.1 }); },
+  evoTick: (t, k = 0) => { const n = 62 + [0, 2, 4, 7, 9][Math.floor(k) % 5] + Math.floor(k / 5) * 12; tone(hz(n), t, 0.12, { vol: 0.1 }); tone(hz(n + 12), t + 0.03, 0.16, { vol: 0.05, type: "triangle" }); },
+  evoGather: (t) => { for (let k = 0; k < 14; k++) tone(1900 - k * 60, t + k * 0.045, 0.08, { to: 400 + k * 70, vol: 0.05, type: "triangle" }); noise(t, 0.75, { f: 6000, to: 500, vol: 0.13 }); },
+  evoCrack: (t, k = 0) => { noise(t, 0.09, { f: 4200, vol: 0.24, q: 1.5 }); noise(t + 0.05, 0.16, { f: 1700 + k * 200, vol: 0.16 }); tone(130 + k * 24, t, 0.22, { to: 60, vol: 0.2, type: "triangle" }); },
+  evoEyes: (t) => { noise(t, 0.22, { f: 900, to: 6500, vol: 0.18 }); tone(1760, t + 0.18, 0.7, { vol: 0.07, type: "triangle", vib: 14 }); tone(2637, t + 0.2, 0.7, { vol: 0.05, type: "triangle", vib: 18 }); },
+  evoCrown: (t) => { for (const [k, n] of ["C5", "E5", "G5", "B5", "D6"].entries()) tone(hz(noteNumber(n)), t + k * 0.06, 1 - k * 0.06, { vol: 0.055, type: "triangle", vib: 4 }); },
+  evoBurst: (t) => { noise(t, 1.5, { f: 3200, to: 50, vol: 0.6, type: "lowpass" }); tone(110, t, 1.2, { to: 26, vol: 0.42, type: "triangle" }); for (const n of ["C4", "G4", "C5", "E5", "G5"]) tone(hz(noteNumber(n)), t + 0.05, 1.3, { vol: 0.055, type: "sawtooth", cut: 3200 }); noise(t + 0.1, 1.4, { f: 7000, to: 2500, vol: 0.07 }); },
+  evoLetter: (t, k = 0) => { noise(t, 0.09, { f: 700, to: 140, vol: 0.26, type: "lowpass" }); tone(hz(48 + [0, 4, 7, 12, 16, 19, 24, 28][Math.floor(k) % 8]), t, 0.13, { vol: 0.13 }); },
   gameOver: (t) => { tone(98, t, 1.2, { vol: 0.2 }); tone(104, t, 1.2, { vol: 0.14 }); },
 };
 export const SFX_NAMES = Object.keys(SFX), SONG_NAMES = Object.keys(SONGS);
-export function sfx(name, vol = 1) {
+export function sfx(name, vol = 1, step) {
   if (!ctx || ctx.state !== "running" || settings.muted || !settings.sfx || !(name in SFX)) return;
   const t = ctx.currentTime, gap = name === "byte" || name === "hit" || name === "bossHit" ? 0.045 : 0.025;
   if (t - (last[name] ?? -1) < gap) return;
   last[name] = t;
   const buf = files.get(`sfx/${name}`);
   if (buf) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); return; }
-  SFX[name](t + 0.002);
+  SFX[name](t + 0.002, step);
 }
 
 // ---------------------------------------------------------------- Music

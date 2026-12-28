@@ -161,6 +161,8 @@ body.editing #ui, body.editing #mapbar { visibility: hidden; }
 #boot > p:first-child { font-size: calc(var(--u) * 16); color: #6cf0ff; }
 .load { width: min(80vw, calc(var(--u) * 140)); height: calc(var(--u) * 8); margin: auto; box-shadow: 0 0 0 var(--u) #4a63c8; padding: var(--u); } .load i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--green) 0 calc(var(--u) * 6), transparent calc(var(--u) * 6) calc(var(--u) * 8)); }
 .skip { position: absolute; right: calc(6px + var(--sr)); top: calc(54px + var(--st)); }
+/* Tall phones have room for it under the picture */
+@media (max-aspect-ratio: 2/3) { .skip { top: calc(var(--stage-h) + 14px); } }
 .noscript { position: absolute; inset: auto 0 20px; text-align: center; z-index: 10; }
 @media (prefers-reduced-motion: reduce) { .panel, .res div { animation: none; } }
 .set button.on { background: #1577d8; }

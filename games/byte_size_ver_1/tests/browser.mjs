@@ -1,6 +1,6 @@
 /*
  * Browser tests: node tests/browser.mjs [group ...]     (all groups run side by side, one Chrome each)
- * Groups: save, touch, typing, board, sound, layout. The online leaderboard is simulated, so nothing is sent.
+ * Groups: save, touch, typing, board, sound, layout, film. The online leaderboard is simulated, so nothing is sent.
  */
 import { serve, launch, sleep, SAVE, SIZES } from "./browser_kit.mjs";
 
@@ -122,6 +122,23 @@ const GROUPS = {
     await click(p, "#corner [data-a=mute]"); ok(await p.eval("byteSize.settings.muted && document.querySelector('#corner [data-a=mute]').getAttribute('aria-pressed') === 'true' && JSON.parse(localStorage.getItem('byteSize.settings.v1')).muted"), "mute shows its state and is remembered");
     for (const s of await p.eval("import('./js/audio.js').then((a) => { a.setMuted(false); window.audio = a; return a.SFX_NAMES; })")) await p.eval(`audio.sfx('${s}')`);
     for (const s of await p.eval("audio.SONG_NAMES")) { await p.eval(`audio.playMusic('${s}')`); await sleep(220); } ok(true, "every effect and song plays without an error");
+  }],
+  film: ["desktop", SAVE(5, 0), async (p, ok) => {
+    await p.until("window.byteSize && byteSize.mode !== 'boot'");
+    // Every evolution and the ending from start to finish, faster than life, in a wide and a tall picture
+    for (const [W, H] of [[444, 250], [286, 372]]) for (const f of [1, 2, 3, 4, 5]) {
+      const r = await p.eval(`(async () => { const { Cinema, ending } = await import("./js/cinema.js"), { evolve } = await import("./js/evolution.js"), c = Object.assign(document.createElement("canvas"), { width: ${W}, height: ${H} }), g = c.getContext("2d", { alpha: false }), film = ${f} > 4 ? new Cinema(ending) : new Cinema(evolve, { form: ${f}, world: ${f} }); let n = 0; while (!film.done && n < 9000) { film.step(); if (film.text?.n >= film.text?.text.length) film.tap(); if (n++ % 4 === 0) film.draw(g, ${W}, ${H}); if (n % 60 === 0) await new Promise((r) => setTimeout(r)); } return [film.done, n]; })()`);
+      if (!r[0] || r[1] < 1000) ok(false, `film ${f} at ${W} x ${H}: ${r}`);
+    }
+    ok(true, "all four evolutions and the ending play to the end");
+    const beat = async (w) => { await p.eval(`byteSize.app.play("boss_${w}")`); await p.until("byteSize.mode === 'play' && byteSize.stage?.level.boss && !byteSize.stage.over && !byteSize.wipe"); await p.eval(`byteSize.stage.over = "boss"; byteSize.stage.overT = 0; 0`); await p.until("document.querySelector('[data-act=next]')"); await sleep(700); await click(p, "[data-act=next]"); await p.until("byteSize.mode === 'film' && !byteSize.wipe"); };
+    await beat(1); ok(await p.eval("byteSize.formOf") === 1, "beating the first boss starts the film"); await sleep(500);
+    // The graphics card lets go of everything. Text must come back: compare a word before and after
+    const word = "(async () => { const { drawText } = await import('./js/font.js'), c = document.createElement('canvas'), g = c.getContext('2d'); drawText(g, 'BYTE', 2, 2); return g.getImageData(0, 0, 40, 14).data.reduce((a, b) => a + b, 0); })()", ink = await p.eval(word);
+    await p.eval("window.back = 0; document.querySelector('#game').addEventListener('contextrestored', () => { back = 1; }); 0"); p.send("Browser.crashGpuProcess").catch(() => {}); await p.until("window.back"); await sleep(300);
+    ok(ink > 0 && await p.eval(word) === ink, "text comes back after the graphics are reset");
+    await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 2, "then the next world opens");
+    await beat(1); ok(true, "the film plays again when the boss is beaten again"); await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 1, "and the player stays in that world");
   }],
   layout: ["small", `${FAKE}${SAVE(25, 4)}`, async (p, ok) => {
     await fakeServer(p); await ready(p); await p.eval("document.head.insertAdjacentHTML('beforeend', '<style>.panel { animation: none !important }</style>')"); // measured at full size

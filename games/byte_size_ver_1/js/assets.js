@@ -3,6 +3,7 @@ const BASE = new URL("../assets/", import.meta.url);
 const SHEETS = [
   ...["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"].map((n) => `sprites/characters/character_${n}`),
   "sprites/enemies/enemy_bugs", "sprites/enemies/enemy_viruses", "sprites/enemies/enemy_mail_glitches", "sprites/enemies/enemy_software",
+  "sprites/characters/character_evolution", "sprites/effects/effects_evolution",
   "sprites/props/props_level_objects", "sprites/items/items_pickups", "sprites/effects/effects_shots", "ui/ui_icons",
 ];
 export const BOSS_SHEETS = ["trojan_horse", "email_scam", "binary_code", "hacker_virus", "master_virus"].map((n) => `sprites/bosses/boss_${n}`);
@@ -39,6 +40,10 @@ function tinted(img, color) {
   return tints.get(key);
 }
 export const makeCanvas = canvas;
+// Phones and graphics drivers can wipe every canvas. Kept pictures would stay empty, so they are made again
+const kept = [tints];
+export const keep = (map) => { kept.push(map); return map; };
+export const forget = () => kept.forEach((m) => m.clear());
 
 // Which frame of an animation shows after `ticks` sixtieths of a second
 export function frameAt(name, anim, ticks) {

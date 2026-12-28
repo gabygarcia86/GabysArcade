@@ -15,6 +15,7 @@ All art was made for this game as Pixel Craft Studio projects. The drawing itsel
 | Level objects and scenery | `props/` | `assets/sprites/props/` |
 | Pickups | `items/` | `assets/sprites/items/` |
 | Shots and explosions | `effects/` | `assets/sprites/effects/` |
+| Evolution films: poses, hardware, eyes, effects | `characters/character_evolution.pcs`, `effects/effects_evolution.pcs` | `assets/sprites/characters/`, `assets/sprites/effects/` |
 | Icons and logo | `ui/` | `assets/ui/` |
 
 The arcade icons in `icon/` are supplied separately. Nothing here writes to that folder.
@@ -39,7 +40,7 @@ All images together are about 0.5 MB. The largest is the Master Virus at 71 KB.
 
 **By script.** This is the safest way for bigger changes, because it rebuilds the project and the sheet together:
 
-1. Edit the drawing in `pipeline/`: `hero.mjs`, `enemies.mjs`, `bosses.mjs`, `objects.mjs`, `scenery.mjs` or `tiles.mjs`.
+1. Edit the drawing in `pipeline/`: `hero.mjs`, `enemies.mjs`, `bosses.mjs`, `objects.mjs`, `evolution.mjs`, `scenery.mjs` or `tiles.mjs`.
 2. Open Pixel Craft Studio and allow its MCP connection.
 3. Run from the game folder:
 
@@ -47,7 +48,7 @@ All images together are about 0.5 MB. The largest is the Master Virus at 71 KB.
    node art_source/pixel_craft/pipeline/build.mjs boss_trojan_horse --replace
    ```
 
-   Use a group (`heroes`, `enemies`, `bosses`, `objects`, `items`, `effects`, `ui`, `backgrounds`, `maps`, `tiles`) or a single sheet name. Without `--replace`, existing files are left alone.
+   Use a group (`heroes`, `enemies`, `bosses`, `objects`, `items`, `effects`, `evolution`, `ui`, `backgrounds`, `maps`, `tiles`) or a single sheet name. Without `--replace`, existing files are left alone.
 4. Delete the working folder `byte_size_build` in the app's folder when you're done.
 
 **By hand.** Open the `.pcs` project and edit it. Keep the canvas size, the animation names and the number of frames. Export the sheet as lossless WebP to a separate folder. The game's JSON is a shortened version made by `compact()` in `build.mjs`, so the app's own JSON can't be used directly. The next `--replace` build of that sheet overwrites changes made by hand, so save hand-edited work under a new name.

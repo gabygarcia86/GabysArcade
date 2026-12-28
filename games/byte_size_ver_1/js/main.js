@@ -2,7 +2,7 @@
 import { GAME, FORMS, WORLDS, SCORE } from "../config.js";
 import { MAPS, WEAPONS, WEAPON_ITEM, UPGRADES } from "./data.js";
 import { save, settings, loadAll, store, resetSave, loadout, bank, complete, runPoints, totalScore, formOf, diskCount, disksOf, nodeState, canBuy } from "./save.js";
-import { loadAssets, images, drawSprite, sprites } from "./assets.js";
+import { loadAssets, images, drawSprite, sprites, forget } from "./assets.js";
 import { drawText } from "./font.js";
 import { Stage } from "./stage.js";
 import { LevelArt, Camera } from "./render.js";
@@ -16,7 +16,8 @@ import { setupKeyboardView } from "./keyboardView.js";
 import { enterFullscreen, isFullscreen, toggleFullscreen, canFullscreen } from "./fullscreen.js";
 import { showLogo, hideLogo } from "./logo.js";
 import { Overworld, BONUS_NAMES, levelName } from "./overworld.js";
-import { Cinema, intro, evolve, ending } from "./cinema.js";
+import { Cinema, intro, ending } from "./cinema.js";
+import { evolve } from "./evolution.js";
 import * as menus from "./menus.js";
 
 const $ = (s) => document.querySelector(s);
@@ -137,8 +138,9 @@ function finished() {
   if (r.opened) news.push(r.opened === "bonus" ? "+" : "w");
   if (id === "25" && formOf() < 4) r.tip = "The Master Virus is sealed in. Beat the bosses of Worlds 1 to 4 to break the lock.";
   const next = () => {
-    if (level.boss && world === 5 && r.worldDone) return showEnding();
-    if (r.worldDone) return play_film(evolve, { form: formOf(), world }, () => showMap(world + 1, "s", ["1"]));
+    if (level.boss && world === 5) return showEnding();
+    // The film also plays when a boss is beaten again. Then the player stays in this world
+    if (level.boss) return play_film(evolve, { form: r.worldDone ? formOf() : Math.min(world, formOf()), world }, () => (r.worldDone ? showMap(world + 1, "s", ["1"]) : showMap(world, n, news)));
     cut(() => showMap(world, n, news));
   };
   const head = level.boss ? "World Restored!" : level.bonus ? (how === "time" ? "Time's up!" : "Bonus cleared!") : how === "goal" ? "Level Complete!" : "Secret Exit!";
@@ -333,6 +335,7 @@ function begin() { if (mode !== "ready") return; goFull(); sfx("ui_ok"); showTit
 function measure() { const c = getComputedStyle($("#corner")); safe = { t: 0, l: 0, r: 0 }; const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0; if (c) safe = { t: px("--st"), l: px("--sl"), r: px("--sr") }; }
 async function boot() {
   loadAll();
+  $("#game").addEventListener("contextrestored", () => { forget(); if (stage) art = new LevelArt(stage); });
   initView($("#game")); initAudio(); menus.initMenus(); setupKeyboardView(".scroller");
   initInput({ isPlaying: () => mode === "play" && !paused && !menus.isOpen() && !isEditing(), press });
   initTouch(); corner(); measure();

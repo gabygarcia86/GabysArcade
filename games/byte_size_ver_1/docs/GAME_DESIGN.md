@@ -6,7 +6,7 @@ Something has got into the computer, and the only file small enough to be overlo
 
 ## Progress
 
-Play a level, take bytes and chips back to the upgrade shop, beat the boss, evolve, move to the next world. Disks, secrets, bonus rooms and warps are for players who look around.
+Play a level, take bytes and chips back to the upgrade shop, beat the boss, watch Byte evolve, move to the next world. Disks, secrets, bonus rooms and warps are for players who look around.
 
 | After boss | Form | New ability |
 | --- | --- | --- |

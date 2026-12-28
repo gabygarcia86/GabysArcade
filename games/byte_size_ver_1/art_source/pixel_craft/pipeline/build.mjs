@@ -18,6 +18,7 @@ import { BOSSES } from "./bosses.mjs";
 import { OBJECTS, ITEMS, EFFECTS, UI, LOGO } from "./objects.mjs";
 import { BACKGROUNDS, DECOR, MAPS } from "./scenery.mjs";
 import { WORLDS, tileset } from "./tiles.mjs";
+import { EVOLVERS, EVO_FX } from "./evolution.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "../../..");
@@ -38,6 +39,8 @@ const GROUPS = [
   { id: "objects", project: "props/props_level_objects", out: "assets/sprites/props/props_level_objects", sprites: [...OBJECTS, ...DECOR] },
   { id: "items", project: "items/items_pickups", out: "assets/sprites/items/items_pickups", sprites: ITEMS },
   { id: "effects", project: "effects/effects_shots", out: "assets/sprites/effects/effects_shots", sprites: EFFECTS },
+  { id: "evolution", project: "characters/character_evolution", out: "assets/sprites/characters/character_evolution", sprites: EVOLVERS },
+  { id: "evolution", project: "effects/effects_evolution", out: "assets/sprites/effects/effects_evolution", sprites: EVO_FX },
   { id: "ui", project: "ui/ui_icons", out: "assets/ui/ui_icons", sprites: [...UI, ...LOGO] },
   ...BACKGROUNDS.map((b) => ({ id: "backgrounds", project: `backgrounds/${b.name}`, out: `assets/sprites/backgrounds/${b.name}`, sprites: [b], plain: true })),
   ...MAPS.map((m) => ({ id: "maps", project: `maps/${m.name}`, out: `assets/sprites/backgrounds/${m.name}`, sprites: [m], plain: true })),

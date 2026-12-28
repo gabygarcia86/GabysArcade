@@ -1,10 +1,10 @@
 /* Bitmap text on the game canvas. Coloured glyph strips are made once per colour. */
 import { GLYPHS } from "./fontdata.js";
-import { makeCanvas } from "./assets.js";
+import { makeCanvas, keep } from "./assets.js";
 
 const index = {}, order = Object.keys(GLYPHS);
 order.forEach((c, k) => (index[c] = k));
-const strips = new Map();
+const strips = keep(new Map());
 function strip(color) {
   if (!strips.has(color)) {
     const c = makeCanvas(order.length * 6, 9), g = c.getContext("2d");

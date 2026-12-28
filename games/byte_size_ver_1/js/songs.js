@@ -91,6 +91,19 @@ export const SONGS = {
     chords: "Am Em F E",
     notes: `E5:4 D5:4 C5:4 B4:4 | B4:8 G4:4 .:4 | A4:4 C5:4 B4:4 A4:4 | G#4:12 .:4`,
   },
+  // While Byte changes: it keeps climbing
+  evolve: {
+    bpm: 156, lead: "sawtooth", bass: "pump", arp: "fast", drums: "rock", vol: 0.8,
+    chords: "Dm Dm Bb C Dm F Gm A",
+    notes: `D5 A4 D5 F5 E5 D5 A4:4 | D5 A4 D5 F5 A5:4 G5:4 | F5 D5 F5 Bb5 A5 F5 D5:4 | G5 E5 G5 C6 Bb5 G5 E5:4
+      A5 F5 A5 D6 C6 A5 F5:4 | C6 A5 C6 F6 E6 C6 A5:4 | D6 Bb5 G5 Bb5 D6:4 G6:4 | E6 C#6 A5 C#6 E6 G6 A6:4`,
+  },
+  evolved: {
+    bpm: 144, lead: "square", bass: "gallop", arp: "up", drums: "rock", vol: 0.92,
+    chords: "C G Am F C G F G",
+    notes: `C5:3 E5:1 G5:4 C6:6 B5 | D6:4 B5:4 G5:8 | C6:3 B5:1 A5:4 E5:4 A5:4 | A5:3 G5:1 F5 A5 C6:8
+      E6:4 D6 C6 G5:4 C6:4 | D6:3 C6:1 B5 D6 G6:8 | F6:4 E6 D6 C6:4 A5:4 | B5 C6 D6 E6 G6:4 . .`,
+  },
   ending: {
     bpm: 118, lead: "square", bass: "walk", arp: "sparkle", drums: "groove", vol: 1,
     chords: "C G Am Em F C F G C G Am F C G C C",

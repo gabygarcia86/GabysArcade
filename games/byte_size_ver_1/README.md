@@ -111,6 +111,7 @@ The game makes all its music and sounds in code, so it needs no audio files. To 
 | Boss health, phases, attacks and jokes | `js/bosses.js` |
 | Levels | `tools/levels/world1.mjs` to `world5.mjs`, then run `build-maps.mjs` |
 | Cutscenes | `js/cinema.js` |
+| Evolution films after each boss: lines, colors, shows | `js/evolution.js` |
 | Music and sound effects | `js/songs.js` and `js/audio.js` |
 | Art | `art_source/pixel_craft/`, see the [art guide](docs/ASSET_GUIDE.md) |
 

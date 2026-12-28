@@ -35,7 +35,9 @@ Music repeats, so use files that loop cleanly. Around 1 to 2 minutes and under 2
 | --- | --- |
 | `menu` | Main menu |
 | `intro` | Opening story |
-| `map` | World maps, and while Byte evolves |
+| `map` | World maps |
+| `evolve` | Evolution film: while Byte changes, about 15 seconds |
+| `evolved` | Evolution film: from the big flash to the end |
 | `world1` to `world5` | The levels of each world |
 | `bonus` | Bonus rooms and the warp room |
 | `boss` | Bosses 1 to 4 |
@@ -58,7 +60,8 @@ Your own files always play at normal speed. The built-in music speeds up when a 
 | Enemies | `aim` (charging a shot) `enemyShoot` `mail` `alert` `ding` |
 | Bosses | `bossWarn` `bossLaugh` `bossIntro` `bossHit` `phase` `bossDefeat` |
 | Menus and map | `ui_move` `ui_ok` `ui_back` `ui_no` `buy` `points` `type` `type_low` `step` `unlock` `warp` |
-| Big moments | `levelComplete` `evolve` `gameOver` |
+| Big moments | `levelComplete` `evolve` (ending) `gameOver` |
+| Evolution film | `evoFind` `evoCharge` `evoTick` `evoGather` `evoCrack` `evoEyes` `evoCrown` `evoBurst` `evoLetter` |
 
 Keep effects under a second or so, apart from the big moments, and start the sound right at the beginning of the file.
 

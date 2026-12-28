@@ -71,6 +71,7 @@ function headParts(F, P) {
     else if (P.eye === "happy") im.set(bx, ey + 3, w).set(bx + 1, ey + 2, w).set(bx + 2, ey + 2, w).set(bx + 3, ey + 3, w).set(bx, ey + 2, w).set(bx + 3, ey + 2, w).set(bx + 1, ey + 1, w).set(bx + 2, ey + 1, w);
     else if (P.eye === "x") im.line(bx, ey, bx + 3, ey + 3, w).line(bx + 3, ey, bx, ey + 3, w);
     else if (P.eye === "sleep") im.rect(bx, ey + eh - 2, 4, 1, w);
+    else if (P.eye === "glow") im.rect(bx - 1, ey - 1, 6, eh + 1, F.glow).rect(bx, ey, 4, eh - 1, w); // only while evolving
     else {
       const wide = P.eye === "wide";
       im.rect(bx, ey - (wide ? 1 : 0), 4, eh + (wide ? 1 : 0), w).rect(bx + (n ? 1 : 2), ey + 1, 2, eh - (wide ? 3 : 1), INK).set(bx + (n ? 1 : 2), ey + 1, wide ? INK : "#b5f2ff");

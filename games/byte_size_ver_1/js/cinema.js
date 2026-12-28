@@ -3,11 +3,12 @@
  * so a scene reads from top to bottom like a script. Any press finishes the current line or goes to
  * the next one; the Skip button ends the whole thing.
  */
-import { images, drawSprite, sprites } from "./assets.js";
+import { images, drawSprite, sprites, makeCanvas } from "./assets.js";
 import { drawText, textWidth, wrap } from "./font.js";
 import { Fx } from "./fx.js";
 import { sfx, playMusic, stopMusic } from "./audio.js";
-import { FORMS, WORLDS } from "../config.js";
+import { halo } from "./evolution.js";
+import { WORLDS } from "../config.js";
 
 const COLORS = { BYTE: "#6cf0ff", KILOBYTE: "#6cf0ff", MEGABYTE: "#6cf0ff", GIGABYTE: "#6cf0ff", TERABYTE: "#ffe052", SYSTEM: "#7dff8a", "MASTER VIRUS": "#ff5a8a", UPDATE: "#ffffff" };
 
@@ -15,7 +16,7 @@ export class Cinema {
   constructor(script, args = {}) {
     this.fx = new Fx();
     this.actors = []; this.bgs = []; this.text = null; this.card = null; this.lines = [];
-    this.dark = 0; this.white = 0; this.shake = 0; this.bars = 0; this.t = 0; this.done = false; this.x = 0; this.press = false; this.tint = null;
+    this.dark = 0; this.white = 0; this.shake = 0; this.bars = 0; this.t = 0; this.done = false; this.x = 0; this.press = false; this.tint = null; this.zoom = 1; this.painter = this.front = null;
     this.play = script(this, args);
   }
   // --- Words the scripts use
@@ -25,7 +26,7 @@ export class Cinema {
   actor(name, x, y, more = {}) { const a = { name, x, y, anim: "idle", t: 0, flip: false, alpha: 1, ...more }; this.actors.push(a); return a; }
   act(a, anim) { if (a.anim !== anim) { a.anim = anim; a.t = 0; } }
   *go(a, x, n, y = a.y) { const x0 = a.x, y0 = a.y; if (x !== x0) a.flip = x < x0; yield* this.wait(n, (k) => { const q = (k + 1) / n; a.x = x0 + (x - x0) * q; a.y = y0 + (y - y0) * q; }); }
-  clear() { this.actors = []; this.fx.clear(); this.lines = []; this.card = null; }
+  clear() { this.painter = this.front = null; this.zoom = 1; this.actors = []; this.fx.clear(); this.lines = []; this.card = null; }
   // A line of dialogue, typed letter by letter. Waits for a press, or goes on by itself after a while
   *say(who, text, { talker, hold = 210 } = {}) {
     const old = talker?.anim;
@@ -61,11 +62,18 @@ export class Cinema {
       if (this.tint) { g.fillStyle = this.tint; g.fillRect(0, 0, W, H); }
     }
     this.painter?.(g, W, H, mid, floor);
-    for (const a of this.actors) if (a.t >= 0) drawSprite(g, a.name, a.bare ? (a.anim === "sleep" ? "sleep" : "talk") : a.anim, a.bare && a.anim !== "sleep" && a.anim !== "talk" ? 0 : a.t, mid + a.x + sx, floor + a.y, { flip: a.flip, alpha: a.alpha, sx: a.s || 1, sy: a.s || 1, color: a.color });
+    for (const a of this.actors) if (a.t >= 0) drawSprite(g, a.name, a.bare ? (a.anim === "sleep" ? "sleep" : "talk") : a.anim, a.bare && a.anim !== "sleep" && a.anim !== "talk" ? 0 : a.t, mid + a.x + sx, floor + a.y + (a.oy || 0), { flip: a.flip, alpha: a.alpha, sx: a.s || 1, sy: a.s || 1, color: a.color });
     g.save(); g.translate(mid + sx, floor); this.fx.draw(g); g.restore();
+    this.front?.(g, W, H, mid, floor);
+    if (this.zoom > 1) { // twice as close, around the middle of the light
+      const w = Math.ceil(W / this.zoom), h = Math.ceil(H / this.zoom), c = this.near?.width === w && this.near.height === h ? this.near : (this.near = makeCanvas(w, h));
+      c.getContext("2d").drawImage(g.canvas, Math.round(mid - w / 2), Math.max(0, Math.round(floor - 60 - h / 2)), w, h, 0, 0, w, h);
+      g.drawImage(c, 0, 0, w, h, 0, 0, w * this.zoom, h * this.zoom);
+    }
     this.lines.forEach((l, k) => drawText(g, l.t, l.c ? W / 2 : 14, 18 + k * 13, { color: l.color || "#7dff8a", align: l.c ? 0.5 : 0, shadow: false }));
     if (this.white > 0) { g.globalAlpha = Math.min(1, this.white); g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     if (this.dark > 0) { g.globalAlpha = Math.min(1, this.dark); g.fillStyle = "#05050c"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    if (this.bars > 0) { const h = Math.round(this.bars * 16); g.fillStyle = "#05050c"; g.fillRect(0, 0, W, h); g.fillRect(0, H - h, W, h); }
     this.card?.(g, W, H);
     if (this.text) this.box(g, W, H);
   }
@@ -148,35 +156,6 @@ export function* intro(c) {
   yield* c.fade(1, 20);
 }
 
-// ---------------------------------------------------------------- After a world boss: Byte grows
-const GROW = [
-  null,
-  { lines: [["BYTE", "Whoa. I feel... rounder. In a powerful way."], ["SYSTEM", "Upgrade complete. You are now 1,024 bytes. Please stop poking your own muscles."], ["KILOBYTE", "All 1,024 of me say hello!"]] },
-  { lines: [["KILOBYTE", "It's happening again! Everyone stand back! Stand further back!"], ["SYSTEM", "You're a Megabyte. In 1981 you would have filled a room and cost a house."], ["MEGABYTE", "Finally. I can hold an entire low-quality song."]] },
-  { lines: [["MEGABYTE", "Is it warm in here or am I rendering?"], ["SYSTEM", "Gigabyte reached. Browsers will now try to eat you. Do not open more than three tabs."], ["GIGABYTE", "I am the snack AND the lunchbox."]] },
-  { lines: [["GIGABYTE", "One more level? One more level. ONE MORE LEVEL!"], ["SYSTEM", "TERABYTE clearance granted. The Master Virus just stopped laughing."], ["TERABYTE", "Hard Drive Hell? I AM a hard drive."]] },
-];
-export function* evolve(c, { form, world }) {
-  const old = `character_${FORMS[form - 1].id}`, now = `character_${FORMS[form].id}`, G = GROW[form];
-  playMusic("map");
-  c.dark = 1; c.bg(WORLDS[world - 1].key);
-  const b = c.actor(old, 0, 0, { anim: "victory" });
-  yield* c.fade(0, 30);
-  yield* c.say(...G.lines[0], { talker: b });
-  stopMusic(0.2); sfx("evolve"); c.act(b, "victory");
-  const glow = c.actor("effect_evolve", 0, -20, { anim: "play" });
-  for (let k = 0; k < 10; k++) { b.color = k % 2 ? undefined : "#ffffff"; b.name = k % 3 === 2 ? now : old; c.fx.ring(0, -16, 60 - k * 3, k % 2 ? "#ffe052" : "#8ff3ff", 22); if (k === 5) glow.t = 0; yield* c.wait(Math.max(4, 12 - k)); }
-  b.name = now; b.color = undefined; c.white = 1; c.shake = 20; sfx("bigBlast"); glow.t = 0;
-  c.fx.burst(0, -18, 50, ["#ffe052", "#ffffff", "#8ff3ff", "#ff86cc"], { speed: 5, life: 70 });
-  yield* c.wait(24); c.actors = c.actors.filter((a) => a !== glow);
-  playMusic("menu");
-  c.card = (g, W) => { drawText(g, "EVOLUTION!", W / 2, 14, { align: 0.5, color: "#ffe052", outline: "#0b0b1a" }); drawText(g, FORMS[form].name, W / 2, 26, { align: 0.5, scale: 3, outline: "#0b0b1a" }); drawText(g, FORMS[form].size, W / 2, 56, { align: 0.5, color: "#8ff3ff", outline: "#0b0b1a" }); wrap(FORMS[form].perk, Math.min(W - 20, 260)).forEach((l, k) => drawText(g, l, W / 2, 70 + k * 11, { align: 0.5, color: "#7dff8a", outline: "#0b0b1a" })); };
-  yield* c.wait(40);
-  yield* c.say(...G.lines[1]);
-  yield* c.say(...G.lines[2], { talker: b });
-  yield* c.fade(1);
-}
-
 // ---------------------------------------------------------------- The end
 export function* ending(c) {
   stopMusic(0.4);
@@ -218,10 +197,11 @@ export function* ending(c) {
   // The very last evolution
   stopMusic(0.2); sfx("evolve"); const glow = c.actor("effect_evolve", 0, -24, { anim: "play", s: 1.4 });
   yield* c.wait(100, (k) => { if (k % 12 === 0) { c.fx.ring(0, -20, 90 - k * 0.5, k % 24 ? "#ffe052" : "#ffffff", 26); glow.t = 0; } });
-  c.white = 1.2; c.shake = 20; sfx("bigBlast"); t.s = 1.6; c.act(t, "victory"); c.actors = c.actors.filter((a) => a !== glow);
-  c.actor("armor_5", 0, -30, { anim: "play", s: 1.5 }); c.fx.burst(0, -30, 60, ["#ffe052", "#ffffff", "#ff86cc", "#6cf0ff"], { speed: 6, life: 80 });
-  playMusic("ending");
-  yield* c.wait(70);
+  halo(c, 4, -30); c.white = 1.2; c.shake = 30; sfx("evoBurst"); t.s = 2; t.name = "evolve_terabyte"; c.act(t, "pose"); c.fx.play("evo_flare", 0, -30, { s: 2 }); c.fx.play("evo_shock", 0, 0); c.actors = c.actors.filter((a) => a !== glow);
+  c.actor("armor_5", 0, -30, { anim: "play", s: 2 }); c.fx.burst(0, -30, 60, ["#ffe052", "#ffffff", "#ff86cc", "#6cf0ff"], { speed: 6, life: 80 });
+  playMusic("evolved");
+  yield* c.wait(110);
+  t.name = "character_terabyte"; playMusic("ending");
   yield* c.say("SYSTEM", "Terabyte, fully restored. You've come a long way from eight bits.");
   yield* c.say("TERABYTE", "So... we did it? Everything's finally perfect?", { talker: t });
   sfx("ding"); yield* c.wait(30);

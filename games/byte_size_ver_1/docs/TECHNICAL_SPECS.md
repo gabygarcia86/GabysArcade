@@ -15,7 +15,8 @@ Plain JavaScript modules, one canvas for the game and HTML for the menus. No fra
 | `js/data.js` | Tables: enemies, weapons, upgrades, world maps |
 | `js/save.js` | Save file, settings, points, results of a level |
 | `js/render.js`, `js/fx.js`, `js/hud.js`, `js/font.js`, `js/fontdata.js` | Drawing |
-| `js/overworld.js`, `js/cinema.js` | World maps and cutscenes |
+| `js/overworld.js`, `js/cinema.js` | World maps, the cutscene player, intro and ending |
+| `js/evolution.js` | The film after bosses 1 to 4. `LOOK` has the colors and lines, `SHOWS` the part that differs, `SKILLS` the new ability |
 | `js/menus.js`, `css/style.css` | Menus |
 | `js/input.js`, `js/touch.js`, `js/keyboardView.js`, `js/fullscreen.js` | Keys, mouse, gamepad, touch controls and their editor, on-screen keyboard |
 | `js/audio.js`, `js/songs.js` | Sound effects and music |
