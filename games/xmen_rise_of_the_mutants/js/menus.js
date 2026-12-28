@@ -110,10 +110,13 @@
     }
 
     back() {
-      if (this.current === "pause" || this.current === "info") return this.app.resume();
+      if (this.current === "pause") return this.app.resume();
       const prev = this.stack.pop();
       if (prev) this.show(prev.name, prev.data, false);
       else this.show("main", {}, false);
+      // Back on the pause screen, the page's own button is selected, so a second press can't resume.
+      const b = this.current === "pause" && this.root.querySelector(`[data-act="${this.pauseAct}"]`);
+      if (b && !XM.Input.usingTouch) b.focus({ preventScroll: true });
     }
 
     resetTo(name, data) {
@@ -182,6 +185,7 @@
       const app = this.app;
       const S = XM.Save.data;
       if (act !== "noop") XM.Audio.sfx(act === "back" ? "uiBack" : "ui");
+      if (this.current === "pause") this.pauseAct = act;
       switch (act) {
         case "back":
           return this.back();
@@ -677,7 +681,7 @@
             ${c.move === "levitate" ? '<p class="trait">Hold Jump to levitate. Hold Down + Jump to drop through ledges.</p>' : c.move === "glide" ? '<p class="trait">Double jump, then hold Jump to glide.</p>' : c.dj ? '<p class="trait">Press Jump in mid-air to double jump.</p>' : ""}
           </div>
         </div>
-        <div class="actions"><button class="btn primary" data-act="resume">Resume</button></div></div></div>`;
+        <div class="actions"><button class="btn primary" data-act="back">Back</button></div></div></div>`;
     }
 
     render_results(d) {

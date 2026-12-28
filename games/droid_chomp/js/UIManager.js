@@ -55,7 +55,10 @@
       // The HUD has one EMP button, and the touch pad has another beside it.
       this.empButtons = [document.getElementById("hud-emp"), document.getElementById("pad-emp")];
 
-      document.getElementById("hud-pause").addEventListener("click", () => this.game.togglePause());
+      // While Options or Instructions is open over a paused game, this button must not start the game.
+      document.getElementById("hud-pause").addEventListener("click", () => {
+        if (!this.game.paused || this.current === "pause") this.game.togglePause();
+      });
       this.empButtons[0].addEventListener("click", (event) => {
         this.game.useEmp();
         event.currentTarget.blur();
@@ -107,7 +110,7 @@
 
     get open() { return this.current !== null; }
 
-    show(name) {
+    show(name, focus = null) {
       this.current = name;
       this.stopGags();
       this.previews.length = 0;
@@ -115,7 +118,8 @@
       this.screens.scrollTop = 0;
       this.collectPreviews(this.screens);
       this.onShown[name] && this.onShown[name].call(this);
-      const first = this.screens.querySelector("[data-autofocus]")
+      const first = (focus && this.screens.querySelector(`[data-action="${focus}"]`))
+        || this.screens.querySelector("[data-autofocus]")
         || this.screens.querySelector("[data-primary]")
         || this.screens.querySelector("button:not([disabled])");
       if (first) first.focus({ preventScroll: true });
@@ -265,7 +269,8 @@
         this.game.resume();
         return;
       }
-      this.show(this.returnTo);
+      // Back on the pause screen, the page's own button is selected, so a second press can't resume.
+      this.show(this.returnTo, `open:${this.current}`);
     }
 
     setInfo(id) {

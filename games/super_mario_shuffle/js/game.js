@@ -21,6 +21,7 @@ export class LocalMatch {
 
   start() {
     clearTimeout(this.timer);
+    this.paused = false;
     this.ai = createAI(this.rules, this.difficulty);
     const label = { easy: "Easy", medium: "Medium", hard: "Hard" }[this.difficulty] || "";
     this.state = this.rules.newMatch({ names: [this.playerName, `Computer (${label})`] });

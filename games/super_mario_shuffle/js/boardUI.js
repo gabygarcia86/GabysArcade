@@ -1060,7 +1060,8 @@ export class BoardUI {
     });
   }
 
-  openPause() {
+  // from: the page the player came back from. Its button is selected, so a second press can't resume.
+  openPause(from = "resume") {
     if (this.ctrl.pause) this.ctrl.pause(true);
     const online = this.ctrl.kind === "online";
     const html = `<h2 class="center">PAUSED</h2>
@@ -1072,12 +1073,18 @@ export class BoardUI {
         <button class="btn yellow" type="button" data-p="full">FULL SCREEN</button>
         <button class="btn red" type="button" data-p="leave">${online ? "LEAVE MATCH (FORFEIT)" : "QUIT TO MENU"}</button>
       </div>`;
-    const m = this.openModal("pause", html, { onClose: () => this.ctrl && this.ctrl.pause && this.ctrl.pause(false) });
+    const m = this.openModal("pause", html, { dismissable: false, onClose: () => this.ctrl && this.ctrl.pause && this.ctrl.pause(false) });
+    // The match stays paused while a page or question opened from here is showing.
+    const leaveMenu = () => {
+      this.modalOnClose = null;
+      this.closeModal();
+    };
+    m.querySelector(`[data-p="${from}"]`).focus({ preventScroll: true });
     m.querySelector('[data-p="resume"]').onclick = () => this.closeModal();
-    m.querySelector('[data-p="howto"]').onclick = () => (this.closeModal(), this.ui.showOverlayScreen("howto"));
-    m.querySelector('[data-p="settings"]').onclick = () => (this.closeModal(), this.ui.showOverlayScreen("settings"));
+    m.querySelector('[data-p="howto"]').onclick = () => (leaveMenu(), this.ui.showOverlayScreen("howto"));
+    m.querySelector('[data-p="settings"]').onclick = () => (leaveMenu(), this.ui.showOverlayScreen("settings"));
     m.querySelector('[data-p="full"]').onclick = () => this.ui.toggleFullscreen();
-    m.querySelector('[data-p="leave"]').onclick = () => this.confirmLeave();
+    m.querySelector('[data-p="leave"]').onclick = () => (leaveMenu(), this.confirmLeave());
   }
 
   confirmLeave() {
@@ -1086,8 +1093,8 @@ export class BoardUI {
     const html = `<h2 class="center">${online && live ? "Leave and forfeit?" : "Quit this match?"}</h2>
       <p class="center" style="font-weight:800">${online && live ? `${esc(this.oppName())} will win the match.` : "Your progress in this match will be lost."}</p>
       <div class="actions"><button class="btn gray" type="button" data-no>STAY</button><button class="btn red" type="button" data-yes>LEAVE</button></div>`;
-    const m = this.openModal("confirm", html);
-    m.querySelector("[data-no]").onclick = () => this.closeModal();
+    const m = this.openModal("confirm", html, { dismissable: false });
+    m.querySelector("[data-no]").onclick = () => this.openPause("leave");
     m.querySelector("[data-yes]").onclick = async () => {
       this.modalOnClose = null;
       this.closeModal();

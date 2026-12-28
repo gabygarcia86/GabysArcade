@@ -395,7 +395,7 @@
         },
         fullscreen: () => {
           app.toggleFullscreen();
-          setTimeout(refresh, 250);
+          setTimeout(() => { if (this.screen === "settings") refresh(); }, 250); // the player may have left by then
         },
         touchEdit: () => this.touchEditor(refresh),
         reset: () => {
@@ -558,7 +558,8 @@
     /* ================================================================
      * PAUSE, STAGE CLEAR, GAME OVER, VICTORY
      * ============================================================== */
-    pause(app) {
+    // from: the page the player came back from. Its button is selected, so a second press can't resume.
+    pause(app, from = "resume") {
       const G = M.Game;
       const html = `<div class="panel pause">
         <h2>Paused</h2>
@@ -583,15 +584,16 @@
           app.restartLevel();
         },
         stats: () => {
-          this.show("stats", `<div class="panel wide">${this.statsHtml(G)}<button class="btn" data-act="back" data-focus>Back</button></div>`, { back: () => this.pause(app) }, () => this.pause(app));
+          this.show("stats", `<div class="panel wide">${this.statsHtml(G)}<button class="btn" data-act="back" data-focus>Back</button></div>`, { back: () => this.pause(app, "stats") }, () => this.pause(app, "stats"));
         },
-        settings: () => this.settings(app, () => this.pause(app)),
-        controls: () => this.controls(() => this.pause(app)),
+        settings: () => this.settings(app, () => this.pause(app, "settings")),
+        controls: () => this.controls(() => this.pause(app, "controls")),
         menu: () => {
           if (G.mode === "endless" && !confirm("Quit this endless run? It will end here.")) return;
           app.quitToMenu();
         },
       }, back);
+      if (!M.Input.state.usingTouch) this.root.querySelector(`[data-act="${from}"]`).focus({ preventScroll: true });
     },
 
     showStageClear(G) {

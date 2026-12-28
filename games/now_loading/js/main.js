@@ -190,7 +190,9 @@ window.addEventListener("keydown", (e) => {
   }
 });
 $("confirm").addEventListener("keydown", (e) => {
-  if (e.key === "Escape") $("confirm-no").click();
+  if (e.key !== "Escape") return;
+  e.stopPropagation(); // or the same key press would also resume a paused game
+  $("confirm-no").click();
 });
 
 function onSettingChange(key) {

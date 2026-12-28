@@ -21,7 +21,11 @@ class App {
     this.audio = new AudioEngine(this.save);
     this.input = new Input(this.save);
     this.input.onPause = () => {
-      if (this.session && !this.session.over) { if (this.session.paused) this.resume(); else this.pause(); }
+      if (!this.session || this.session.over) return;
+      if (!this.session.paused) return this.pause();
+      // Only the pause screen resumes the race. Settings and How to play go back to it first.
+      const back = this.ui.handlers && this.ui.handlers.back;
+      if (this.ui.current !== 'pause' && back) back(); else this.resume();
     };
 
     const host = document.getElementById('canvas-host');
