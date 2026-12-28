@@ -136,8 +136,8 @@ export function* intro(c) {
   const bug = c.actor("enemy_crawler", 190, 0, { anim: "move", flip: true });
   c.act(b, "idle"); b.flip = false; yield* c.go(bug, 118, 44); bug.anim = "idle";
   yield* c.say("BYTE", "Hello, little bug! Do you come in pe--", { talker: b, hold: 60 });
-  c.act(b, "shoot"); sfx("shoot_av"); c.fx.play("effect_muzzle", 70, -13);
-  const shot = c.actor("shot_av_s", 74, -13, { anim: "play" }); yield* c.go(shot, 112, 8); shot.alpha = 0;
+  c.act(b, "shoot"); sfx("shoot_av"); c.fx.play("effect_muzzle", 77, -15);
+  const shot = c.actor("shot_av_s", 86, -15, { anim: "play" }); yield* c.go(shot, 112, 8); shot.alpha = 0;
   c.act(bug, "defeat"); sfx("boom"); c.fx.play("effect_explosion", 118, -8); c.shake = 8; yield* c.wait(30); bug.alpha = 0;
   yield* c.say("BYTE", "...ace. Okay. I like this thing.", { talker: b });
   yield* c.fade(1); c.clear();

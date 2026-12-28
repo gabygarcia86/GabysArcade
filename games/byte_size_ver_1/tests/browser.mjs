@@ -1,6 +1,6 @@
 /*
  * Browser tests: node tests/browser.mjs [group ...]     (all groups run side by side, one Chrome each)
- * Groups: save, touch, typing, board, sound, scroll, scroll_big, layout, film. The online leaderboard is simulated, so nothing is sent.
+ * Groups: save, touch, typing, board, sound, guns, scroll, scroll_big, layout, film. The online leaderboard is simulated, so nothing is sent.
  */
 import { serve, launch, sleep, SAVE, SIZES } from "./browser_kit.mjs";
 
@@ -188,6 +188,28 @@ const GROUPS = {
     ok(ink > 0 && await p.eval(word) === ink, "text comes back after the graphics are reset");
     await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 2, "then the next world opens");
     await beat(1); ok(true, "the film plays again when the boss is beaten again"); await click(p, "#skip"); await p.until("byteSize.mode === 'map' && !byteSize.wipe"); ok(await p.eval("byteSize.map.world") === 1, "and the player stays in that world");
+  }],
+  guns: ["desktop", SAVE(5, 1), async (p, ok) => {
+    await ready(p); await title(p); await play(p, "01"); await p.eval("byteSize.settings.shake = false; 0");
+    // Shots, flash, beam and charge glow must start at the tip of the gun in the art: every form, both ways, standing, running and jumping
+    const bad = await p.eval(`(async () => {
+      const { Stage } = await import("./js/stage.js"), { Renderer } = await import("./js/render.js").then((m) => ({ Renderer: Object.values(m).find((q) => q.prototype?.gunTip) })), S = byteSize.stage, out = [], none = { x: 0, up: false, down: false, downP: false, upP: false, jump: false, jumpP: false, fire: false, fireP: false, swapP: false };
+      const save = { form: S.load.form, w: S.p.weapon, x: S.p.x, y: S.p.y }; S.enemies.length = 0; let n = 0;
+      for (let form = 0; form < 5; form++) for (let w = 0; w < 5; w++) for (const face of [1, -1]) for (const how of ["stand", "run", "air"]) {
+        S.load.form = form; const p = S.p; Object.assign(p, { x: save.x, y: how === "air" ? save.y - 40 : save.y, vx: 0, vy: 0, face, weapon: w, energy: 100, cool: 0, charge: 0, fireT: 0, stun: 0 }); S.shots.length = 0; S.bolts.length = 0;
+        if (w === 3) p.charge = 75;
+        const go = { ...none, x: how === "run" ? face : 0, fire: w !== 3 }; S.step(go);
+        const tip = Renderer.prototype.gunTip.call({}, "character_" + ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"][form], p), first = S.shots[0];
+        n++; if (!tip || !first) { out.push([form, w, face, how, "no shot", p.anim].join()); continue; }
+        const ahead = (first.x - (p.x + p.w / 2)) * face - Math.abs(tip[0]), up = first.y - (p.y + p.h) - tip[1];
+        if (ahead < -1 || ahead > 17 || Math.abs(up) > 4) out.push([form, w, face, how, p.anim, ahead.toFixed(1), up.toFixed(1)].join());
+      }
+      // Something touching the hero is still hit by every weapon
+      const { spawnEnemy } = await import("./js/enemies.js");
+      for (let w = 0; w < 5; w++) { const p = S.p; Object.assign(p, { x: save.x, y: save.y, vx: 0, vy: 0, face: 1, weapon: w, energy: 100, cool: 0, charge: w === 3 ? 75 : 0, inv: 60 }); S.shots.length = 0; const e = [spawnEnemy(S, "crawler", p.x + p.w + 6, p.y + p.h)].flat()[0]; e.y = p.y + p.h - e.h; e.hp = 500; e.appear = 0; S.enemies = [e]; for (let k = 0; k < 3; k++) S.step({ ...none, fire: w !== 3 && !k }); if (e.hp >= 500) out.push("weapon " + w + " misses a bug right in front"); }
+      return [n, out];
+    })()`);
+    ok(!bad[1].length, `${bad[0]} shots start at the tip of the gun, and close enemies are hit ${bad[1].slice(0, 8).join(" | ")}`);
   }],
   scroll: ["phone", SAVE(4, 1), scrolls(["phone", "small", "landscape"])],
   scroll_big: ["desktop", SAVE(4, 1), scrolls(["desktop", "big", "tablet", "tabletLand"])],

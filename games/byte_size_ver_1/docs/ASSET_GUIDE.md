@@ -34,6 +34,8 @@ The arcade icons in `icon/` are supplied separately. Nothing here writes to that
 
 Sheets are lossless WebP, trimmed and packed with 1 pixel between frames. Beside each is a JSON file with, for every sprite, its `size`, `pivot`, `frames` (`x, y, width, height, offset x, offset y`) and `anims` (`from`, `n`, `fps`, `loop`). Backgrounds, maps and tilesets are plain images without JSON.
 
+If the hero's gun moves in the art, update where shots start: `GUN` and `GUN_UP` in `js/stage.js` (the tip for each form), and `GUN_UP` in `js/render.js` (its height in each shooting frame).
+
 All images together are about 0.5 MB. The largest is the Master Virus at 71 KB.
 
 ## Change a sprite

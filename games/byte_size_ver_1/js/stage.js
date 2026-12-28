@@ -11,6 +11,10 @@ import { spawnEnemy, stepEnemy, enemyBlocks, enemyDied } from "./enemies.js";
 import { spawnBoss, stepBoss, bossBlocks } from "./bosses.js";
 
 const ARMOR = new Set(["shield", "armor"]);
+// The tip of the gun in the art, from the middle of the feet: forward for each form, and up. Shots leave from there.
+// REACH is where they start inside the body, so something right in front of the hero is still hit
+const GUN = [27, 28, 28, 29, 29], GUN_UP = 15, REACH = 13;
+export const CHARGE_LEAD = [3, 6, 10]; // the glowing ball sits in front of the tip, by size
 // The step cycles have 8 frames that start on the same foot. speed: how fast the ground passes, in pixels per game frame, when the
 // animation plays at its own fps. animate() plays it faster or slower to match, so that feet don't slide
 const GAIT = { walk: { fps: 15, speed: 0.75 }, run: { fps: 20, speed: 2.15 }, runshoot: { fps: 20, speed: 2.15 } };
@@ -174,7 +178,7 @@ export class Stage {
     else if (p.climbing) a = "climb";
     else if (p.slamming) a = "slam";
     else if (p.swapT > 0 && p.ground && Math.abs(p.vx) < 0.4) a = "switch";
-    else if (!p.ground) a = p.fireT > 0 ? "airshoot" : p.vy < 0 ? "jump" : "fall";
+    else if (!p.ground) a = p.fireT > 0 || p.charge > 8 ? "airshoot" : p.vy < 0 ? "jump" : "fall";
     else if (Math.abs(p.vx) > 0.35) a = p.fireT > 0 || p.charge > 8 ? "runshoot" : Math.abs(p.vx) > 1.5 ? "run" : "walk";
     else if (p.fireT > 0 || p.charge > 8) a = "shoot";
     else if (p.landT > 0) a = "land";
@@ -278,27 +282,28 @@ export class Stage {
     p.energy -= cost;
     p.cool = Math.round(w.cool / st.rate);
     p.fireT = 16;
-    const f = p.face, x = this.px + f * 13, y = p.y + 11, big = st.size, spd = 0.7 + big * 0.3;
-    const add = (o) => this.shots.push({ x, y, vx: 0, vy: 0, t: 0, life: 60, r: 4, hits: new Set(), dmg: 1, face: f, ...o });
-    if (w.id === "av") for (let k = 0; k <= st.multi; k++) add({ kind: "av", vx: f * 5.6 * spd, vy: (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.55, dmg: st.damage, r: 4 * big, size: Math.min(2, Math.round((big - 1) * 3.4)), life: 62 });
+    const f = p.face, x = this.px + f * REACH, y = p.y + p.h - GUN_UP, big = st.size, spd = 0.7 + big * 0.3;
+    const add = ({ lead = 0, ...o }) => { const s = { x, y, vx: 0, vy: 0, t: 0, life: 60, r: 4, hits: new Set(), dmg: 1, face: f, ...o }; this.shots.push(s); this.fly(s, f * (this.gunX - REACH + lead), 0); };
+    if (w.id === "av") for (let k = 0; k <= st.multi; k++) add({ kind: "av", lead: 5, vx: f * 5.6 * spd, vy: (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.55, dmg: st.damage, r: 4 * big, size: Math.min(2, Math.round((big - 1) * 3.4)), life: 62 });
     if (w.id === "spread") { const n = 5 + st.multi * 2; for (let k = 0; k < n; k++) { const a = ((k / (n - 1)) - 0.5) * 1.05; add({ kind: "fire", vx: f * Math.cos(a) * 5.2 * spd, vy: Math.sin(a) * 5.2, dmg: 1.05 * st.damage, r: 6 * big, life: 17 + big * 3, drag: 0.93 }); } p.vx -= f * 0.8; }
     if (w.id === "beam") this.beam(x, y, f, big);
-    if (w.id === "charge") add({ kind: "charge", lvl, vx: f * [5, 4.8, 4.4][lvl] * spd, dmg: [1.4, 5, 12][lvl] * st.damage, r: [5, 9, 14][lvl] * (0.8 + big * 0.2), life: 90, pierce: lvl === 2, boom: lvl ? [0, 26, 46][lvl] : 0 });
+    if (w.id === "charge") add({ kind: "charge", lvl, lead: CHARGE_LEAD[lvl], vx: f * [5, 4.8, 4.4][lvl] * spd, dmg: [1.4, 5, 12][lvl] * st.damage, r: [5, 9, 14][lvl] * (0.8 + big * 0.2), life: 90, pierce: lvl === 2, boom: lvl ? [0, 26, 46][lvl] : 0 });
     if (w.id === "charge" && st.multi && lvl) for (let k = 0; k < st.multi * 2; k++) add({ kind: "charge", lvl: 0, vx: f * 4.6 * spd, vy: (k % 2 ? -1 : 1) * (1 + (k >> 1) * 0.6), dmg: 1.4 * st.damage, r: 5, life: 60 });
-    if (w.id === "binary") for (let k = 0; k <= st.multi; k++) { this.bit = (this.bit || 0) + 1; add({ kind: "bit", bit: this.bit % 2, vx: f * 4.4 * spd, vy: ((this.bit % 3) - 1) * 0.7 + (k ? (k % 2 ? -0.9 : 0.9) : 0), dmg: 0.62 * st.damage, r: 5 * big, life: 75, home: true }); }
-    this.emit("shoot", { weapon: w.id, lvl, x: x + f * 3, y, face: f });
+    if (w.id === "binary") for (let k = 0; k <= st.multi; k++) { this.bit = (this.bit || 0) + 1; add({ kind: "bit", lead: 4, bit: this.bit % 2, vx: f * 4.4 * spd, vy: ((this.bit % 3) - 1) * 0.7 + (k ? (k % 2 ? -0.9 : 0.9) : 0), dmg: 0.62 * st.damage, r: 5 * big, life: 75, home: true }); }
+    this.emit("shoot", { weapon: w.id, lvl }); // the picture draws the flash at the gun
     if (w.id === "charge" && lvl === 2) { p.vx -= f * 1.6; this.shake = 6; }
   }
+  get gunX() { return GUN[this.load.form] ?? GUN[0]; }
   beam(x, y, f, big) {
     const max = 150 + big * 60, r = 5 * big;
     let len = 0;
     while (len < max && !this.blocked(x + f * len, y)) len += 4;
     const tx = Math.floor((x + f * (len + 2)) / T), ty = Math.floor(y / T);
     if (BREAKABLE.has(this.map.at(tx, ty))) this.breakTile(tx, ty);
-    const n = this.stats.multi;
+    const n = this.stats.multi, tip = Math.min(len, this.gunX - REACH); // it hits from the body on, but shows from the gun
     for (let k = 0; k <= n; k++) {
       const oy = k ? (k % 2 ? -1 : 1) * 12 : 0, area = { x: f > 0 ? x : x - len, y: y + oy - r, w: len, h: r * 2 };
-      this.shots.push({ kind: "beam", x, y: y + oy, len, face: f, t: 0, life: 9, r, vx: 0, vy: 0, still: true, hits: new Set() });
+      this.shots.push({ kind: "beam", x: x + f * tip, y: y + oy, len: len - tip, face: f, t: 0, life: 9, r, vx: 0, vy: 0, still: true, hits: new Set() });
       for (const e of this.enemies) if (!e.dead && overlap(e, area)) this.hitEnemy(e, 2.1 * this.stats.damage * (k ? 0.5 : 1), { kind: "beam", x: x, face: f, pierce: true });
       for (const q of this.bolts) if (q.soft && !q.gone && overlap({ x: q.x - q.r, y: q.y - q.r, w: q.r * 2, h: q.r * 2 }, area)) this.pop(q);
       const b = this.boss;
@@ -385,7 +390,11 @@ export class Stage {
     for (const s of this.shots) {
       s.t++;
       if (--s.life <= 0) { s.gone = true; continue; }
-      if (s.still) continue;
+      if (s.still) { // the beam stays on the gun while the hero runs
+        const x = this.px + s.face * this.gunX, len = (s.x + s.face * s.len - x) * s.face;
+        if (this.p.face === s.face && len > 0) { s.x = x; s.len = len; }
+        continue;
+      }
       if (s.home && s.t > 5) {
         let best = null, d = 130;
         for (const e of this.enemies) if (!e.dead && !e.hidden && (e.x + e.w / 2 - s.x) * s.face > -10) { const q = Math.hypot(e.x + e.w / 2 - s.x, e.y + e.h / 2 - s.y); if (q < d) { d = q; best = e; } }
@@ -394,30 +403,34 @@ export class Stage {
         if (best) { const a = Math.atan2(best.y + best.h / 2 - s.y, best.x + best.w / 2 - s.x), v = Math.hypot(s.vx, s.vy); s.vx += Math.cos(a) * 0.55; s.vy += Math.sin(a) * 0.55; const n = Math.hypot(s.vx, s.vy); s.vx *= v / n; s.vy *= v / n; }
       }
       if (s.drag) { s.vx *= s.drag; s.vy *= s.drag; }
-      const steps = Math.ceil(Math.hypot(s.vx, s.vy) / 6);
-      for (let k = 0; k < steps && !s.gone; k++) {
-        s.x += s.vx / steps; s.y += s.vy / steps;
-        if (this.blocked(s.x, s.y)) {
-          const tx = Math.floor(s.x / T), ty = Math.floor(s.y / T);
-          if (BREAKABLE.has(this.map.at(tx, ty))) this.breakTile(tx, ty);
-          this.endShot(s, true);
-          break;
-        }
-        const area = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 };
-        for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && !e.hidden && overlap(e, area)) {
-          s.hits.add(e);
-          this.hitEnemy(e, s.dmg, { kind: s.kind, x: s.x, face: s.face, pierce: s.pierce || s.boom });
-          if (!s.pierce) { this.endShot(s); break; }
-        }
-        const b = this.boss;
-        if (!s.gone && b && !b.dead && !s.hits.has(b) && bossHit(b, area)) { s.hits.add(b); this.hitBoss(s.dmg, { kind: s.kind, x: s.x, y: s.y, face: s.face }); this.endShot(s); }
-        // The big one also wipes out enemy fire
-        // Any shot pops the soft ones: bombs, mines and spores
-        for (const q of this.bolts) if (!s.gone && !q.gone && !q.tough && (s.pierce || q.soft) && !(q.wait > 0) && Math.hypot(q.x - s.x, q.y - s.y) < s.r + (q.soft ? q.r + 3 : 6)) { this.pop(q); if (!s.pierce) this.endShot(s); }
-      }
+      this.fly(s, s.vx, s.vy);
       if (s.x < -20 || s.x > this.w + 20) s.gone = true;
     }
     this.shots = this.shots.filter((s) => !s.gone);
+  }
+  // Moves a shot in small steps, and stops it at the first thing it hits
+  fly(s, dx, dy) {
+    const steps = Math.ceil(Math.hypot(dx, dy) / 6);
+    for (let k = 0; k < steps && !s.gone; k++) {
+      s.x += dx / steps; s.y += dy / steps;
+      if (this.blocked(s.x, s.y)) {
+        const tx = Math.floor(s.x / T), ty = Math.floor(s.y / T);
+        if (BREAKABLE.has(this.map.at(tx, ty))) this.breakTile(tx, ty);
+        this.endShot(s, true);
+        break;
+      }
+      const area = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 };
+      for (const e of this.enemies) if (!e.dead && !s.hits.has(e) && !e.hidden && overlap(e, area)) {
+        s.hits.add(e);
+        this.hitEnemy(e, s.dmg, { kind: s.kind, x: s.x, face: s.face, pierce: s.pierce || s.boom });
+        if (!s.pierce) { this.endShot(s); break; }
+      }
+      const b = this.boss;
+      if (!s.gone && b && !b.dead && !s.hits.has(b) && bossHit(b, area)) { s.hits.add(b); this.hitBoss(s.dmg, { kind: s.kind, x: s.x, y: s.y, face: s.face }); this.endShot(s); }
+      // The big one also wipes out enemy fire
+      // Any shot pops the soft ones: bombs, mines and spores
+      for (const q of this.bolts) if (!s.gone && !q.gone && !q.tough && (s.pierce || q.soft) && !(q.wait > 0) && Math.hypot(q.x - s.x, q.y - s.y) < s.r + (q.soft ? q.r + 3 : 6)) { this.pop(q); if (!s.pierce) this.endShot(s); }
+    }
   }
   endShot(s, wall) {
     if (s.gone) return;

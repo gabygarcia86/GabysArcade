@@ -1,11 +1,15 @@
 /* Draws a Stage: background layers, tiles, objects, characters and effects, all on a small canvas. */
 import { T, phaseOn, PHASE_CYCLE } from "./physics.js";
 import { platformAt, pulse, crusherDrop } from "./motion.js";
-import { images, sprites, drawSprite, makeCanvas, frameAt } from "./assets.js";
+import { images, sprites, drawSprite, makeCanvas, frameAt, animLength } from "./assets.js";
 import { drawText, textWidth, wrap } from "./font.js";
 import { pixelRing } from "./fx.js";
 import { FORMS, WORLDS } from "../config.js";
 import { ENEMIES } from "./data.js";
+import { CHARGE_LEAD } from "./stage.js";
+
+// How high above the feet the gun is in each frame of the shooting animations
+const GUN_UP = { shoot: [14, 15, 14], airshoot: [15, 15], runshoot: [15, 14, 15, 16, 15, 14, 15, 16] };
 
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const CH = 16, CP = CH * T; // a chunk is 16 x 16 tiles
@@ -267,6 +271,12 @@ export class LevelArt {
     drawSprite(g, name, b.anim, b.at, x + jx, y, b.flash > 3 ? { ...o, color: "#ffffff" } : o);
     if (b.weak > 0 && !b.dead) for (let k = 0; k < 4; k++) { const a = t * 0.09 + (k * Math.PI) / 2; drawSprite(g, "effect_sparkle", "play", (t + k * 7) % 24, x + Math.cos(a) * 28, b.y - 6 + Math.sin(a) * 6); }
   }
+  // The tip of the gun in the frame that shows now, from the middle of the feet. Only for the shooting animations
+  gunTip(name, p) {
+    const s = sprites[name], up = GUN_UP[p.anim]; if (!s || !up) return null;
+    const k = frameAt(name, p.anim, p.animT), f = s.frames[k];
+    return [(f[4] + f[2] - s.pivot[0]) * p.face, -up[k - s.anims[p.anim].from]];
+  }
   player(g, t) {
     const s = this.s, p = s.p, x = p.x + p.w / 2, y = p.y + p.h, name = `character_${FORMS[s.load.form].id}`;
     if (p.dead && p.deadT > 78) return;
@@ -275,7 +285,12 @@ export class LevelArt {
     if (p.admin > 0) for (const q of [2, 1]) drawSprite(g, name, p.anim, p.animT, x - p.vx * q * 3, y - p.vy * q * 2, { ...o, color: ["#ffe052", "#ff86cc", "#6cf0ff"][(Math.floor(t / 4) + q) % 3], alpha: 0.4 });
     if (p.slamming) for (const q of [3, 2, 1]) drawSprite(g, name, p.anim, p.animT, x, y - q * 12, { ...o, color: "#8ff3ff", alpha: 0.3 });
     drawSprite(g, name, p.anim, p.animT, x, y, p.inv > 84 && p.inv < 900 ? { ...o, color: "#ffffff" } : p.admin > 0 && t % 6 < 2 ? { ...o, color: "#fff3b0" } : o);
-    if (p.charge > 10) { const q = p.charge >= 70 ? 2 : p.charge >= 32 ? 1 : 0; drawSprite(g, `shot_charge_${"sml"[q]}`, "play", t, x + p.face * 17, p.y + 11, { alpha: 0.9 }); if (t % 4 === 0) pixelRing(g, x + p.face * 17, p.y + 11, 16 - (t % 12), q === 2 ? "#ffe052" : "#ff86cc"); }
+    const tip = this.gunTip(name, p);
+    if (tip) {
+      const age = 16 - p.fireT, q = p.charge >= 70 ? 2 : p.charge >= 32 ? 1 : 0, cx = x + tip[0] + p.face * CHARGE_LEAD[q], cy = y + tip[1];
+      if (p.fireT > 0 && age < animLength("effect_muzzle", "play")) drawSprite(g, "effect_muzzle", "play", age, x + tip[0], y + tip[1], { flip: p.face < 0 });
+      if (p.charge > 10) { drawSprite(g, `shot_charge_${"sml"[q]}`, "play", t, cx, cy, { alpha: 0.9 }); if (t % 4 === 0) pixelRing(g, cx, cy, 16 - (t % 12), q === 2 ? "#ffe052" : "#ff86cc"); }
+    }
     // The firewall: a shell with a look for every tier
     if (p.armor > 0 && !p.dead) drawSprite(g, `armor_${Math.max(1, Math.min(5, Math.ceil(p.armorMax / 2)))}`, "play", t, x, p.y + p.h / 2, { alpha: p.inv > 60 && p.inv < 900 ? 1 : 0.55 + 0.35 * (p.armor / p.armorMax) });
     if (p.gliding) { g.fillStyle = "#ffffff"; g.fillRect(x - 13, p.y - 17, 26, 3); g.fillStyle = "#37b6ff"; g.fillRect(x - 11, p.y - 20, 22, 3); g.fillStyle = "#c9d6e8"; for (const q of [-12, -6, 6, 12]) g.fillRect(x + q, p.y - 14, 1, 9); }
