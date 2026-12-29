@@ -46,7 +46,7 @@ export const LEVELS = {
       // Second step: an island with a welcoming committee, and the dam
       k.floor(43, 21, 8, 7, 3.5, "gpu_core", 3).foes("virus", [[48, 25]]).foe("dead_pixel", 46, 22).item("armor", 49, 22).light(47, 24, 5.5, [0.4, 1, 1.3], 5).floor(39, 25, 2, 2, 3.5, "gpu_led", 2).floor(53, 21, 2, 2, 3.5, "gpu_led", 2);
       k.block(59, 14, 2, 17, 1, 6, "gpu_fins").cut(59, 24, 2, 2, 3.5, 6).gate("dam", 59, 24, 2, 2, 3.5, 2.5).floor(57, 24, 2, 2, 3.5, "gpu_core", 2);
-      k.block(40, 11, 19, 9, 1, 4, "gpu_board").wall(40, 10, 20, 1, 4, 2).button("dam", 56, 14, "blue").foe("ray_tracer", 50, 13).foe("byte_bug", 54, 17).dress("broken_column", [[42, 12], [47, 12]]).crates([[44, 16], [45, 16]]).bits(43, 18, 55, 18, 5).sign(57, 18, "A blue button! Those open blue... well, any gate really.");
+      k.block(40, 11, 19, 9, 1, 4, "gpu_board").wall(40, 10, 20, 1, 4, 2).button("dam", 53, 14, "blue").foe("ray_tracer", 50, 13).foe("byte_bug", 54, 17).dress("broken_column", [[42, 12], [47, 12]]).crates([[44, 16], [45, 16]]).bits(43, 18, 55, 18, 5).sign(53, 17, "A blue button! Those open blue... well, any gate really.");
       // Below the dam on the south side
       k.floor(44, 29, 6, 6, 3, "gpu_board", 2.5).floor(52, 31, 3, 3, 3.5, "gpu_led", 1).floor(57, 33, 5, 5, 4, "gpu_board", 2).disk(2, 59, 36).bits(52, 32, 58, 34, 4, 4.4, 0.6).foe("fan_bat", 58, 34);
       // Last step: rafts in a circle, then out before the falls
@@ -125,7 +125,8 @@ export const LEVELS = {
       k.glitch(13, 12, [[8, 8, 0], [16, 0, 0], [8, -8, 0]], { speed: 4 });
       for (const [i, [x, y, z]] of [[12, 19, 4.5], [15, 17, 5], [18, 19, 5.5], [21, 21, 5.5], [24, 19, 6]].entries()) k.floor(x, y, 2, 2, z, i % 2 ? "gpu_core" : "gpu_led", 0.5).bits(x, y, x + 1, y + 1, 2);
       k.floor(28, 14, 12, 12, 6, "gpu_led", 1).glitch(29, 15, [[10, 10], [0, 0]], { speed: 5 }).glitch(38, 15, [[-9, 9], [0, 0]], { speed: 5 }).ring(34, 20, 4, 16, 6.3).check(29, 20).item("heart", 34, 20).foe("dead_pixel", 36, 17, {}).foe("dead_pixel", 31, 23);
-      k.spring(38, 24, 12.5).plat(42, 23, 8, 2, 2, [[0, -8, 0]], { speed: 3.2 }).floor(46, 18, 2, 2, 8.5, "gpu_core", 0.5).plat(50, 14, 8.5, 2, 2, [[0, 10, 0]], { speed: 3.6 }).bits(46, 18, 47, 19, 2);
+      // The first platform waits level with the floor and lifts Byte to the next island; the spring is a shortcut. The second one goes down to disk 2 and back up to the exit
+      k.spring(38, 22, 12.5).plat(41, 18, 6, 3, 3, [[1.5, 0, 2.5]], { speed: 1.8, wait: 1.2, ride: true }).floor(46, 18, 2, 2, 8.5, "gpu_core", 0.5).plat(49, 18, 8.5, 3, 3, [[1, 5, -1.5]], { speed: 2.2, wait: 1.2 }).bits(46, 18, 47, 19, 2);
       k.disc(58, 20, 4.5, 9, "gpu_led", 1).exit(60, 20).chest(57, 17, ["bits", "bits", "life"]).item("fragment", 58, 23).disk(1, 34, 10, 6.5).disk(2, 47, 26, 7).disk(3, 55, 20).floor(33, 9, 3, 3, 6, "gpu_core", 0.5).floor(46, 25, 3, 3, 6.5, "gpu_core", 0.5);
     },
   },

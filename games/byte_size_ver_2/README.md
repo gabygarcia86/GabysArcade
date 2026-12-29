@@ -142,6 +142,7 @@ From this folder, with Node 22 or newer:
 ```text
 node tools/check-levels.mjs        every level, disk and secret can be reached
 node tests/checkpoints.mjs         nothing hurts a player who has just come back
+node tests/guns.mjs                every shot leaves the tip of the gun and hits what it should
 node tests/enemies.mjs             every enemy attacks and can be beaten
 node tests/bosses.mjs              a simple robot beats all five bosses
 node tests/films.mjs               every boss leads to its evolution film, in Chrome
