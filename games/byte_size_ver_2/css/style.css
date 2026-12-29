@@ -41,15 +41,15 @@ h3 { color: var(--line); margin: calc(var(--u) * 5) 0 calc(var(--u) * 3); displa
 #ui.titled { padding: 0; }
 .desk { flex: 1 0 auto; display: grid; grid-template: "logo ." auto "nav tip" 1fr / minmax(0, calc(var(--u) * 176)) 1fr; gap: calc(var(--u) * 5) calc(var(--u) * 10); padding: calc(var(--u) * 8 + var(--st)) calc(var(--u) * 10 + var(--sr)) calc(var(--u) * 6) calc(var(--u) * 10 + var(--sl)); }
 .desk h1 { grid-area: logo; line-height: 0; } .desk h1 img { width: min(100%, calc(var(--u) * 205)); animation: float 5s ease-in-out infinite; filter: drop-shadow(0 calc(var(--u) * 3) 0 rgba(0, 0, 0, 0.35)); } @keyframes float { 50% { transform: translateY(calc(var(--u) * 2)); } }
-.start { grid-area: nav; align-self: start; animation: slide 0.35s steps(8); } @keyframes slide { from { transform: translateX(-30%); opacity: 0; } } .start .in { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); } .start .big { grid-column: 1 / -1; font-size: inherit; min-height: 52px; } .start button, .start .btn { padding: calc(var(--u) * 3) 4px; display: grid; place-items: center; }
+.start { grid-area: nav; align-self: start; animation: slide 0.35s steps(8); } @keyframes slide { from { transform: translateX(-30%); opacity: 0; } } .start .in { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); } .start .big { grid-column: 1 / -1; font-size: inherit; min-height: 52px; } .start button, .start .btn { padding: calc(var(--u) * 3) 4px; display: grid; place-items: center; } @media (max-width: 340px) { .start .in { padding-inline: calc(var(--u) * 2.5); gap: calc(var(--u) * 2); } }
 .tip { grid-area: tip; align-self: end; justify-self: end; width: min(100%, calc(var(--u) * 150)); } .tip .in { display: flex; gap: calc(var(--u) * 5); align-items: center; padding: calc(var(--u) * 4); }
 .task { display: flex; gap: calc(var(--u) * 10); align-items: center; padding: calc(var(--u) * 2) calc(var(--u) * 8 + var(--sr)) calc(var(--u) * 2 + var(--sb)) calc(var(--u) * 8 + var(--sl)); background: linear-gradient(#23235e, #11112f); border-top: var(--u) solid var(--line2); white-space: nowrap; } .task .time { margin-left: auto; color: var(--dim); }
 body.portrait .desk { grid-template: "logo" auto "." 1fr "tip" auto "nav" auto / minmax(0, 1fr); gap: calc(var(--u) * 4); padding: calc(var(--u) * 6 + var(--st)) calc(var(--u) * 6); justify-items: center; } body.portrait .desk h1 img { width: min(72vw, 40vh); } body.portrait .start, body.portrait .tip { width: min(100%, calc(var(--u) * 200)); justify-self: center; }
 @media (max-height: 480px) and (orientation: landscape) { .desk { gap: calc(var(--u) * 2) calc(var(--u) * 6); padding-block: calc(var(--u) * 3 + var(--st)) calc(var(--u) * 3); } .desk h1 img { width: auto; height: 74px; } .start .in { padding: calc(var(--u) * 3); gap: calc(var(--u) * 2); } .start .bar { display: none; } .start .big { min-height: 44px; } }
 
 /* ---------- Tabs and settings */
-.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 2); margin-bottom: calc(var(--u) * 5); } .tabs button { padding: calc(var(--u) * 2) 2px; } .wn { display: none; }
-@media (max-width: 520px) { .tabs.sets { grid-template-columns: repeat(3, 1fr); } .tabs.q { grid-template-columns: repeat(3, 1fr); } .wd { display: none; } .wn { display: inline; } }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 2); margin-bottom: calc(var(--u) * 5); } .tabs button { padding: calc(var(--u) * 2) 2px; } .tabs.sets, .tabs.q { grid-template-columns: repeat(5, auto); } .tabs.sets button, .tabs.q button { padding-inline: calc(var(--u) * 2); } .wn { display: none; }
+@media (max-width: 520px) { .wd { display: none; } .wn { display: inline; } }
 .set { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 5); min-height: 50px; flex-wrap: wrap; border-bottom: 1px solid rgba(109, 92, 255, 0.3); padding: 3px 0; } .set > span { flex: 1 1 calc(var(--u) * 60); min-width: 0; } .set small { display: block; color: var(--dim); font-size: inherit; } .sw { min-width: calc(var(--u) * 30); }
 input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1 1 calc(var(--u) * 70); min-width: 0; height: 44px; background: none; touch-action: none; }
 input[type="range"]::-webkit-slider-runnable-track { height: calc(var(--u) * 4); background: linear-gradient(90deg, var(--line), var(--pink)); box-shadow: 0 0 0 var(--u) var(--ink); } input[type="range"]::-moz-range-track { height: calc(var(--u) * 4); background: linear-gradient(90deg, var(--line), var(--pink)); box-shadow: 0 0 0 var(--u) var(--ink); }
@@ -127,7 +127,12 @@ body.editing .ctl { outline: 2px dashed rgba(255, 255, 255, 0.7); opacity: 0.95;
 /* Screens opened while playing stay clear of the corner buttons */
 body.portrait[data-mode="play"] #ui, body.portrait[data-mode="map"] #ui { padding-top: calc(56px + var(--st)); }
 body:not(.portrait):is([data-mode="play"], [data-mode="map"]) .panel { max-width: calc(100vw - 316px - var(--sl) - var(--sr)); }
-@media (max-width: 370px) { .tabs.sets { grid-template-columns: repeat(2, 1fr); } }
+/* Windows are narrower than the screen while playing, so these follow the width of the window. 1em is 8 --u */
+.panel > .in { container-type: inline-size; }
+@container (max-width: 25.2em) { .tabs.sets, .tabs.q { grid-template-columns: repeat(3, 1fr); } }
+@container (max-width: 19em) { .tabs.sets { grid-template-columns: repeat(2, 1fr); } .up { grid-template-columns: calc(var(--u) * 18) minmax(0, 1fr); } }
+@container (max-width: 15em) { .tabs.q { grid-template-columns: repeat(2, 1fr); } }
 @media (max-height: 480px) and (orientation: landscape) { .panel.small { width: min(100%, calc(var(--u) * 230)); } .col { grid-template-columns: 1fr 1fr; } .col .hot { grid-column: 1 / -1; } }
+@container (max-width: 16.5em) { .col button { padding-inline: calc(var(--u) * 2); } } @container (max-width: 13.5em) { .col { grid-template-columns: 1fr; } }
 /* Results on a phone held sideways: two columns, so that Continue is always in view */
 @media (max-height: 480px) and (orientation: landscape) { #ui .panel:has(.res) { width: min(96%, 700px); max-width: none; } .half, .half > div > span:first-child { min-width: 0; } .half > div > span:last-child { white-space: nowrap; } .res { grid-template-columns: 1fr 1fr; margin-top: 2px; } .half > div { padding: 0; line-height: 1.2; } .rate .stamp { font-size: 30px; padding: 0 8px; } .panel:has(.res) .foot { padding-block: 4px; } }

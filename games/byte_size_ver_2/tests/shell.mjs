@@ -2,7 +2,7 @@
  * Checks everything around the levels in headless Chrome: node tests/shell.mjs [flow pause touch hud text graphics sound]
  * flow: new game, dying, game over, results, saving and Continue. pause: no accidental resuming.
  * touch: joystick, buttons and the layout editor. text: the name field on small screens.
- * hud: weapon names fit their panel, level titles fit the screen. graphics: presets, switches, shader errors. sound: mute and interrupted sound, as Safari does it.
+ * hud: weapon names fit their panel, level titles fit the screen, menu buttons hold their text. graphics: presets, switches, shader errors. sound: mute and interrupted sound, as Safari does it.
  */
 import { serve, launch, sleep } from "./browser_kit.mjs";
 import { WEAPONS, LEVELS, SECRETS } from "../js/data.js";
@@ -59,6 +59,11 @@ const parts = {
       for (let g = 0; g < 5; g++) { await get(`${G}.stage.p.weapon=${g}, 0`); await page.until(`${$(".gn")}.textContent===${JSON.stringify(WEAPONS[g].name)}`); if (!(await get(`(()=>{const r=document.createRange(); r.selectNodeContents(${$(".gn")}); const i=${$(".vitals .in")}.getBoundingClientRect().right-4; return r.getBoundingClientRect().right<=i && ${$(".en")}.getBoundingClientRect().right<=i})()`))) wide.push(WEAPONS[g].name); }
       ok(!wide.length, `${size}: every weapon name fits ${wide}`); ok(await get(`${$(".vitals")}.getBoundingClientRect().right<${$("#corner")}.getBoundingClientRect().left`), `${size}: the panel is clear of the corner buttons`); ok(await get(`(()=>{const r=document.createRange(); r.selectNodeContents(${$(".lives")}); return r.getBoundingClientRect().right<=${$(".vitals")}.getBoundingClientRect().right-4})()`), `${size}: the number of lives is inside the panel`);
       const cut = await get(`${JSON.stringify([...LEVELS, ...SECRETS, ...WORLDS].map((l) => l.name))}.filter((n)=>{${G}.card("Level", n); const c=${$("#card")}, r=document.createRange(); c.classList.remove("go"); r.selectNodeContents(c.querySelector("h2")); const b=r.getBoundingClientRect(); return b.left<4||b.right>innerWidth-4||b.bottom>innerHeight})`); ok(!cut.length, `${size}: every level title fits the screen ${cut}`);
+    }
+    for (const size of ["landscape", [805, 362, 2, true], [740, 360, 2, true], [568, 320, 2, true], "phone", "small", "tablet", [1000, 640, 1, false]]) { // windows are narrower while playing, their buttons must still hold their text
+      await page.size(size); await sleep(200); const cut = [];
+      for (const v of ["pause({ level: 'x', resume() {}, restart() {}, leave() {} })", "upgrades(() => {})", ...["Sound", "Controls", "Touch", "Graphics", "Game"].map((t) => `options(() => {}); ${$(act(`page:${t}`))}.click()`)]) { await get(`(()=>{${G}.menus.${v}})(), 0`); await sleep(210); cut.push(...(await get(`[...document.querySelectorAll("#ui button")].filter((b)=>{const r=document.createRange(); r.selectNodeContents(b); const t=r.getBoundingClientRect(), o=b.getBoundingClientRect(); return t.left<o.left+1.5||t.right>o.right-1.5||t.top<o.top||t.bottom>o.bottom}).map((b)=>b.textContent.slice(0, 20))`))); }
+      ok(!cut.length, `${size}: the text of every button in the menus fits ${[...new Set(cut)]}`); await get(`${G}.menus.close(), 0`);
     }
   },
   async text() {
