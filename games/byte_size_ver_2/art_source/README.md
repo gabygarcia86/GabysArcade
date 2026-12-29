@@ -51,6 +51,7 @@ If you change a project by hand in the app instead, export its sheet as PNG with
 - One cell of the level is 32 model pixels wide and 64 screen pixels. Don't resize a finished model. Build it at the right size.
 - The front of a model is on the pixels with the largest y.
 - Pure magenta marks the parts of a character that take on the color of the current weapon.
+- If the hero's gun moves, update `AHEAD`, `SIDE` and `HIGH` in `js/shots.js`, or shots no longer start at its tip. `node tests/guns.mjs` compares them with the models.
 - Every moving part is a layer with its pivot at the joint. The feet move backward while they're on the ground.
 - Floors have a color, a glow and a normal map. The normal maps are computed from the models, not painted.
 - `assets/fonts/bytesize.ttf` is the game's own pixel font.
