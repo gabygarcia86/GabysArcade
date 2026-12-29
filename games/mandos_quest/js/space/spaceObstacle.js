@@ -8,6 +8,8 @@
   const { sin, cos, abs, hypot, max, min } = Math;
 
   const MAX = 150;
+  const MAX_SHARDS = 30;
+  const SHARD_TIME = 0.75;
   const STRIKE_TIME = 0.65;
   const DAMAGE = { rock: 16, block: 16, arm: 18, barrier: 18, gate: 14, strike: 20 };
   const { top: TOP, bottom: BOTTOM } = S.FIELD;
@@ -32,7 +34,7 @@
       this.kind = "";
       this.style = "";
       this.x = this.y = this.w = this.h = this.vy = this.rx = this.ry = 0;
-      this.hp = this.flash = this.age = this.angle = this.spin = this.seed = 0;
+      this.hp = this.maxHp = this.flash = this.age = this.angle = this.spin = this.seed = 0;
       this.baseY = this.amp = this.freq = this.gap = this.warn = this.drift = 0;
       this.fromTop = false;
       this.surface = false;
@@ -61,7 +63,8 @@
       this.hp = 0;
       world.particles.explosion(this.x, this.y, this.kind === "gate" ? 0.9 : clamp(this.rx / 50, 0.4, 1));
       if (this.kind === "rock") {
-        world.particles.chunks(this.x, this.y, "#7a6a62", 8, 240);
+        world.particles.chunks(this.x, this.y, MQ.SpaceRocks.chunk(this.style), 8, 240);
+        world.obstacles.shatter(this);
         this.active = false;
         world.sfx("crumble");
         world.addPoints(40);
@@ -136,7 +139,7 @@
     draw(ctx, time) {
       switch (this.kind) {
         case "rock":
-          MQ.SpaceArt.rock(ctx, this.x, this.y, this.rx, this.angle, this.seed, this.style, this.hp <= 0, this.flash > 0);
+          MQ.SpaceRocks.rock(ctx, this.x, this.y, this.rx, this.angle, this.seed, this.style, !this.maxHp, this.flash > 0, this.maxHp ? this.hp / this.maxHp : 1, time);
           break;
         case "block":
           MQ.SpaceArt.block(ctx, this, time);
@@ -207,6 +210,9 @@
     constructor(world) {
       this.world = world;
       this.items = Array.from({ length: MAX }, () => new SpaceObstacle());
+      // Pieces of a rock that was shot apart. They're only for show, and can't hurt anyone.
+      this.shards = Array.from({ length: MAX_SHARDS }, () => ({ life: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, angle: 0, spin: 0, seed: 0, style: "" }));
+      this.nextShard = 0;
     }
 
     take(kind, x, y) {
@@ -218,7 +224,7 @@
         o.kind = kind;
         o.x = x;
         o.y = o.baseY = y;
-        o.w = o.h = o.rx = o.ry = o.vy = o.hp = o.age = o.flash = o.angle = o.spin = o.drift = o.amp = o.freq = 0;
+        o.w = o.h = o.rx = o.ry = o.vy = o.hp = o.maxHp = o.age = o.flash = o.angle = o.spin = o.drift = o.amp = o.freq = 0;
         o.fromTop = false;
         o.surface = false;
         o.style = "";
@@ -233,11 +239,30 @@
       const o = this.take("rock", x, y);
       if (!o) return;
       o.rx = o.ry = radius;
-      o.hp = radius > 46 ? 0 : radius * 1.1;
+      o.hp = o.maxHp = radius > MQ.SpaceRocks.SOLID_SIZE ? 0 : radius * 1.1;
       o.vy = options.vy || 0;
       o.drift = options.drift || 0;
       o.spin = options.spin || 0.4;
       o.style = options.style || "stone";
+    }
+
+    shatter({ x, y, rx, angle, style }) {
+      const count = this.world.particles.count(5);
+      for (let i = 0; i < count; i++) {
+        const s = this.shards[this.nextShard++ % MAX_SHARDS];
+        const a = angle + ((i + Math.random() * 0.6) / count) * MQ.TAU;
+        const speed = 90 + Math.random() * 110;
+        s.life = SHARD_TIME;
+        s.x = x + cos(a) * rx * 0.45;
+        s.y = y + sin(a) * rx * 0.45;
+        s.vx = cos(a) * speed - this.world.speed * 0.6;
+        s.vy = sin(a) * speed;
+        s.r = rx * (0.26 + Math.random() * 0.2);
+        s.angle = a;
+        s.spin = (Math.random() - 0.5) * 9;
+        s.seed = i;
+        s.style = style;
+      }
     }
 
     block(x, y, w, h, style) {
@@ -286,6 +311,7 @@
 
     clear() {
       for (let i = 0; i < MAX; i++) this.items[i].active = false;
+      for (const shard of this.shards) shard.life = 0;
     }
 
     any() {
@@ -295,10 +321,27 @@
 
     update(dt) {
       for (let i = 0; i < MAX; i++) if (this.items[i].active) this.items[i].update(dt);
+      for (let i = 0; i < MAX_SHARDS; i++) {
+        const s = this.shards[i];
+        if (s.life <= 0) continue;
+        s.life -= dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.angle += s.spin * dt;
+      }
     }
 
     draw(ctx, time) {
       for (let i = 0; i < MAX; i++) if (this.items[i].active) this.items[i].draw(ctx, time);
+      ctx.save();
+      for (let i = 0; i < MAX_SHARDS; i++) {
+        const s = this.shards[i];
+        if (s.life <= 0) continue;
+        const k = s.life / SHARD_TIME;
+        ctx.globalAlpha = min(1, k * 1.6);
+        MQ.SpaceRocks.rock(ctx, s.x, s.y, s.r * (0.4 + k * 0.6), s.angle, s.seed, s.style, false, false, 1, time);
+      }
+      ctx.restore();
     }
   }
 

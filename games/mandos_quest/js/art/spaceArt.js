@@ -1,10 +1,10 @@
 /*
  * Everything drawn in the space stages. All original designs. Enemies face -x, and are
  * painted once into sprites, as dozens can be on screen. Mando's ship is in playerShipArt.js,
- * and the bosses are in bossShipArt.js and miniBossArt.js.
+ * the rocks are in spaceRockArt.js, and the bosses are in bossShipArt.js and miniBossArt.js.
  */
 (function (MQ) {
-  const { box, poly, oval, line, glow, metal, shade, alpha, rng, makeCanvas, clamp } = MQ.U;
+  const { box, poly, oval, line, glow, metal, shade, alpha, makeCanvas, clamp } = MQ.U;
   const { sin, cos, abs, max, min, floor, PI } = Math;
   const TAU = MQ.TAU;
   const INK = MQ.INK;
@@ -164,62 +164,10 @@
     ctx.restore();
   }
 
-  /* ---------- Rocks and structures ---------- */
-
-  const ROCKS = {
-    stone: ["#6b5e5a", "#3f3634"],
-    ember: ["#5a3a34", "#ff7a32"],
-    jade: ["#52665f", "#58d6c2"],
-    debris: ["#59606c", "#2b3039"],
-  };
-  const rockSprites = new Map();
-
-  function rockSprite(style) {
-    let list = rockSprites.get(style);
-    if (list) return list;
-    const [color, detail] = ROCKS[style];
-    list = [0, 1, 2, 3].map((variant) => {
-      const random = rng(70 + variant * 13 + style.length);
-      const canvas = makeCanvas(144, 144);
-      const c = canvas.getContext("2d");
-      c.translate(72, 72);
-      const jagged = style === "debris";
-      const points = [];
-      const steps = jagged ? 7 : 12;
-      for (let i = 0; i < steps; i++) {
-        const a = (i / steps) * TAU;
-        const r = random.range(jagged ? 38 : 54, 68);
-        points.push(cos(a) * r, sin(a) * r);
-      }
-      poly(c, points, metal(c, color, -66, 66), INK, 3);
-      for (let i = 0; i < 6; i++) {
-        const x = random.range(-34, 34);
-        const y = random.range(-34, 34);
-        if (style === "stone") oval(c, x, y, random.range(5, 13), random.range(4, 10), detail);
-        else line(c, x, y, x + random.range(-20, 20), y + random.range(-20, 20), detail, 3);
-      }
-      return { plain: canvas, lit: whiten(canvas) };
-    });
-    rockSprites.set(style, list);
-    return list;
-  }
-
-  function rock(ctx, x, y, r, angle, seed, style, solid, flash) {
-    const image = rockSprite(style)[seed % 4];
-    const size = r * 2.25;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.drawImage(flash ? image.lit : image.plain, -size / 2, -size / 2, size, size);
-    // A second dark shell marks the ones that can't be broken.
-    if (solid) oval(ctx, 0, 0, r * 0.72, r * 0.62, "rgba(10,10,14,0.3)", "rgba(10,10,14,0.5)", 3);
-    ctx.restore();
-  }
+  /* ---------- Structures ---------- */
 
   const BLOCKS = {
-    crust: ["#33201f", "#ff6a2c"],
     station: ["#35434a", "#58d6c2"],
-    rock: ["#45564f", "#6d8278"],
     hull: ["#3f4657", "#b98cff"],
   };
 
@@ -227,6 +175,10 @@
     const { x, y, w, h, style } = o;
     if (style === "wreck") {
       wreck(ctx, o, time);
+      return;
+    }
+    if (MQ.SpaceRocks.isWall(style)) {
+      MQ.SpaceRocks.wall(ctx, o, time);
       return;
     }
     const [color, light] = BLOCKS[style];
@@ -243,16 +195,11 @@
       const px = x + i * step;
       const width = min(step, x + w - px);
       const n = (i * 37 + o.seed) % 7;
-      if (style === "crust" || style === "rock") {
-        poly(ctx, [px, edge, px + width * 0.4, edge - inward * (4 + n), px + width, edge, px + width * 0.6, edge + inward * 14], shade(color, 0.15));
-        if (n < 4) line(ctx, px + 8, edge + inward * 20, px + width * 0.7, edge + inward * (24 + n * 4), alpha(light, 0.75), style === "crust" ? 3 : 2);
-      } else {
-        ctx.fillStyle = shade(color, n % 2 ? 0.12 : -0.15);
-        ctx.fillRect(px + 2, o.fromTop ? edge - 18 : edge + 3, max(0, width - 4), 15);
-        if (n < 3) {
-          ctx.fillStyle = alpha(light, 0.85);
-          ctx.fillRect(px + 10, edge + inward * 32, min(18, width), 4);
-        }
+      ctx.fillStyle = shade(color, n % 2 ? 0.12 : -0.15);
+      ctx.fillRect(px + 2, o.fromTop ? edge - 18 : edge + 3, max(0, width - 4), 15);
+      if (n < 3) {
+        ctx.fillStyle = alpha(light, 0.85);
+        ctx.fillRect(px + 10, edge + inward * 32, min(18, width), 4);
       }
     }
     line(ctx, left, edge, right, edge, alpha(light, 0.85), 3, "butt");
@@ -398,5 +345,5 @@
   register("imperialFighter", "fighter");
   register("eliteInterceptor");
 
-  MQ.SpaceArt = { enemy, rock, block, arm, strike, icon, relic, mission };
+  MQ.SpaceArt = { enemy, block, arm, strike, icon, relic, mission };
 })(window.MQ);
