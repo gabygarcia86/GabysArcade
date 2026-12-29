@@ -30,7 +30,7 @@ MQ.defineLevel({
     },
     {
       scene: "nest", ground: "#241114",
-      cast: [{ a: "boss", kind: "reptavian", x: 400, y: 230, scale: 1.4 }, { a: "boss", kind: "reptavian", x: 900, y: 300, scale: 1.8, flip: true }],
+      cast: [{ a: "boss", kind: "reptavian", x: 400, y: 230, scale: 1.4 }, { a: "boss", kind: "reptavian", x: 900, y: 300, scale: 1.8, flip: true, variant: 2 }],
       who: "Narrator", text: "Now the Reptavians rule the cliffs, and they hunt as a pack.",
     },
   ],

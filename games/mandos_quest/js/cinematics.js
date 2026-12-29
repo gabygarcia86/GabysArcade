@@ -78,10 +78,10 @@
 
   const BOSSES = {
     mudhorn: (t, o) => ({ time: t, gait: 0, head: sin(t) * 0.1, snort: !o.down, fall: o.down ? 1 : 0, hurt: o.down ? 2 : 0 }),
-    reptavian: (t) => ({ time: t, flying: true, flap: t * 7, active: true, mouth: sin(t * 2) > 0.2, gait: 0 }),
+    reptavian: (t, o) => ({ variant: o.variant || 0, time: t, flying: true, flap: t * 7, active: true, mouth: sin(t * 2) > 0.2, gait: 0 }),
     krayt: (t) => ({ time: t, headX: 130, headY: -210 + sin(t) * 18, head: -0.1, mouth: 0.5 + sin(t * 2) * 0.4, weak: true }),
     mythosaur: (t, o) => ({ time: t, gait: 0, headX: o.bow ? 220 : 190, headY: o.bow ? -60 : -185 + sin(t) * 10, head: o.bow ? 0.45 : 0, bow: o.bow ? 1 : 0, hurt: o.bow ? 2 : 0 }),
-    guardian: (t, o) => ({ time: t, gait: 0, open: o.down ? 1 : 0, aim: sin(t) * 0.2, slam: 0, dazed: o.down }),
+    guardian: (t, o) => ({ time: t, gait: 0, open: o.down ? 1 : 0, aim: sin(t) * 0.2, slam: 0, fall: o.down ? 1 : 0, power: o.down ? 0 : 1, hurt: o.down ? 2 : 0 }),
   };
 
   const ACTORS = {
@@ -182,7 +182,6 @@
       ctx.save();
       ctx.translate(x, (o.y ?? GROUND_Y + 10) + (o.kind === "reptavian" ? sin(t * 3 + x) * 14 : 0));
       ctx.scale(o.flip ? -scale : scale, scale);
-      if (o.down && o.kind !== "mudhorn") ctx.rotate(0.1);
       if (o.kind === "krayt") {
         MQ.BossArt.slabs(ctx, t, false);
         ctx.save();

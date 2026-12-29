@@ -1,483 +1,10 @@
-/*
- * The three great beasts: Mudhorn, Krayt Dragon and Mythosaur. Fur, scales and bone are
- * painted once per part, then the finished parts are posed every frame.
- */
+/* The creatures: Mudhorn, Krayt Dragon, Mythosaur and the Nevarro Reptavians. */
 (function (MQ) {
-  const { poly, oval, line, glow, shade, mix, alpha, rng, lerp, clamp, smooth, makeCanvas } = MQ.U;
-  const { sin, cos, min, max, hypot, atan2, PI } = Math;
+  const { poly, oval, line, glow, shade, mix, alpha, rng, lerp, clamp, smooth } = MQ.U;
+  const { part, stamp, smoothShape, trace, fillShape, fur, hide, horn, plate, crack, scar, groundShadow, leg, eye, stars, tube, aboveGround, poses } = MQ.BossKit;
+  const { sin, cos, min, max, PI } = Math;
   const INK = MQ.INK;
   const TAU = MQ.TAU;
-  const DENSITY = 2;
-
-  /* ---------- Painted parts ---------- */
-
-  const parts = new Map();
-
-  /*
-   * Paints a part once. The ink outline, the shading from above and the bright upper edge
-   * are added here, so every part matches. Options: outline (width), rim (color), dark
-   * (0-1, for the legs on the far side) and fade ([from, to] height that melts into the body).
-   */
-  function part(key, [x, y, w, h], paint, { outline = 2.4, rim = "#ffe2b8", dark = 0, fade = null, shadow = 0.5, plain = false } = {}) {
-    const cached = parts.get(key);
-    if (cached) return cached;
-    const layer = () => makeCanvas(w * DENSITY, h * DENSITY);
-    const tint = (c, color) => {
-      c.globalCompositeOperation = "source-in";
-      c.fillStyle = color;
-      c.fillRect(0, 0, w * DENSITY, h * DENSITY);
-      c.globalCompositeOperation = "source-over";
-    };
-
-    const body = layer();
-    const c = body.getContext("2d");
-    c.setTransform(DENSITY, 0, 0, DENSITY, -x * DENSITY, -y * DENSITY);
-    c.lineJoin = c.lineCap = "round";
-    paint(c);
-    if (plain) {
-      const made = { canvas: body, x, y, w, h };
-      parts.set(key, made);
-      return made;
-    }
-
-    const edge = layer();
-    const e = edge.getContext("2d");
-    e.drawImage(body, 0, 0);
-    e.globalCompositeOperation = "destination-out";
-    e.drawImage(body, 0, 2.6 * DENSITY);
-    tint(e, rim);
-
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = "source-atop";
-    const light = c.createLinearGradient(0, 0, 0, h * DENSITY);
-    light.addColorStop(0, "rgba(255,238,210,0.14)");
-    light.addColorStop(0.4, "rgba(20,14,30,0)");
-    light.addColorStop(1, `rgba(20,14,30,${shadow})`);
-    c.fillStyle = light;
-    c.fillRect(0, 0, body.width, body.height);
-    c.globalAlpha = 0.42;
-    c.drawImage(edge, 0, 0);
-    c.globalAlpha = 1;
-    if (dark) {
-      c.fillStyle = `rgba(16,12,24,${dark})`;
-      c.fillRect(0, 0, body.width, body.height);
-    }
-
-    const canvas = layer();
-    const f = canvas.getContext("2d");
-    if (outline) {
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * TAU;
-        f.drawImage(body, cos(a) * outline * DENSITY, sin(a) * outline * DENSITY);
-      }
-      tint(f, INK);
-    }
-    f.drawImage(body, 0, 0);
-    if (fade) {
-      const melt = f.createLinearGradient(0, (fade[0] - y) * DENSITY, 0, (fade[1] - y) * DENSITY);
-      melt.addColorStop(0, "#000");
-      melt.addColorStop(1, "rgba(0,0,0,0)");
-      f.globalCompositeOperation = "destination-out";
-      f.fillStyle = melt;
-      f.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    const made = { canvas, x, y, w, h };
-    parts.set(key, made);
-    return made;
-  }
-
-  function stamp(ctx, p, x = 0, y = 0, angle = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    if (angle) ctx.rotate(angle);
-    ctx.drawImage(p.canvas, p.x, p.y, p.w, p.h);
-    ctx.restore();
-  }
-
-  /* ---------- Shapes and surfaces ---------- */
-
-  // A smooth closed outline through the given points, as a list of [x, y].
-  function smoothShape(flat, steps = 7) {
-    const n = flat.length / 2;
-    const at = (i) => [flat[((i + n) % n) * 2], flat[((i + n) % n) * 2 + 1]];
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-      for (let s = 0; s < steps; s++) {
-        const t = s / steps;
-        out.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)));
-      }
-    }
-    return out;
-  }
-
-  function trace(ctx, shape) {
-    ctx.beginPath();
-    for (const [x, y] of shape) ctx.lineTo(x, y);
-    ctx.closePath();
-  }
-
-  function fillShape(ctx, flat, fill, stroke, width = 1.6) {
-    const shape = smoothShape(flat);
-    trace(ctx, shape);
-    if (fill) {
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-    return shape;
-  }
-
-  function inside(shape, x, y) {
-    let hit = false;
-    for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
-      const [ax, ay] = shape[i];
-      const [bx, by] = shape[j];
-      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
-    }
-    return hit;
-  }
-
-  const bounds = (shape) => {
-    const xs = shape.map((p) => p[0]);
-    const ys = shape.map((p) => p[1]);
-    return [min(...xs), min(...ys), max(...xs), max(...ys)];
-  };
-
-  // Shaggy coat: rows of pointed locks, painted from the bottom up so they overlap.
-  function fur(ctx, shape, colors, { seed = 1, length = 24, width = 11, lean = 0.3, gap = 9 } = {}) {
-    const random = rng(seed);
-    const [x0, y0, x1, y1] = bounds(shape);
-    for (let y = y1; y > y0 - gap; y -= gap) {
-      for (let x = x0 - width; x < x1 + width; x += width * 0.72) {
-        const px = x + random.range(-3, 3);
-        const py = y + random.range(-4, 4);
-        if (!inside(shape, px, py)) continue;
-        const k = clamp((py - y0) / (y1 - y0), 0, 1);
-        const color = shade(k < 0.45 ? mix(colors.light, colors.base, k / 0.45) : mix(colors.base, colors.dark, (k - 0.45) / 0.55), random.range(-0.16, 0.12));
-        const l = length * random.range(0.75, 1.2);
-        const w = width * random.range(0.8, 1.25);
-        const slant = -l * (lean + random.range(-0.12, 0.12));
-        ctx.beginPath();
-        ctx.moveTo(px + w / 2, py - 2);
-        ctx.quadraticCurveTo(px, py - w * 0.75, px - w / 2, py - 2);
-        ctx.quadraticCurveTo(px - w * 0.7 + slant * 0.3, py + l * 0.6, px + slant, py + l);
-        ctx.quadraticCurveTo(px + w * 0.75 + slant * 0.2, py + l * 0.5, px + w / 2, py - 2);
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(px + w / 2, py);
-        ctx.quadraticCurveTo(px + w * 0.75 + slant * 0.2, py + l * 0.5, px + slant, py + l);
-        ctx.strokeStyle = alpha(shade(color, -0.55), 0.55);
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-      }
-    }
-  }
-
-  // Overlapping reptile scales, larger along the back.
-  function hide(ctx, shape, colors, { seed = 1, size = 11 } = {}) {
-    const random = rng(seed);
-    const [x0, y0, x1, y1] = bounds(shape);
-    ctx.save();
-    trace(ctx, shape);
-    ctx.fillStyle = colors.dark;
-    ctx.fill();
-    ctx.clip();
-    let row = 0;
-    for (let y = y1 + size; y > y0 - size; y -= size * 0.72, row++) {
-      const k = clamp((y - y0) / (y1 - y0), 0, 1);
-      const tone = k < 0.4 ? mix(colors.light, colors.base, k / 0.4) : mix(colors.base, colors.dark, (k - 0.4) * 0.9);
-      for (let x = x0 - size + (row % 2) * size * 0.55; x < x1 + size; x += size * 1.1) {
-        const r = size * random.range(0.56, 0.68);
-        oval(ctx, x, y, r, r * 0.86, shade(tone, random.range(-0.12, 0.1)), alpha(colors.dark, 0.75), 1.1);
-        ctx.beginPath();
-        ctx.arc(x, y, r * 0.6, PI * 1.1, PI * 1.7);
-        ctx.strokeStyle = "rgba(255,244,220,0.16)";
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
-  }
-
-  // A horn, tusk or claw between two edges that meet at the tip, with growth rings.
-  function horn(ctx, outer, inner, color, rings = 0) {
-    const [bx, by, c1x, c1y, tx, ty] = outer;
-    const [ix, iy, c2x, c2y] = inner;
-    ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.quadraticCurveTo(c1x, c1y, tx, ty);
-    ctx.quadraticCurveTo(c2x, c2y, ix, iy);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.strokeStyle = color; // Keeps the thin tip solid.
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-    ctx.save();
-    ctx.clip();
-    // The inner edge falls into shadow.
-    ctx.beginPath();
-    ctx.moveTo(ix, iy);
-    ctx.quadraticCurveTo(c2x, c2y, tx, ty);
-    ctx.strokeStyle = alpha(shade(color, -0.45), 0.55);
-    ctx.lineWidth = hypot(bx - ix, by - iy) * 0.55;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(lerp(bx, ix, 0.2), lerp(by, iy, 0.2));
-    ctx.quadraticCurveTo(lerp(c1x, c2x, 0.2), lerp(c1y, c2y, 0.2), tx, ty);
-    ctx.strokeStyle = "rgba(255,252,236,0.5)";
-    ctx.lineWidth = hypot(bx - ix, by - iy) * 0.1;
-    ctx.stroke();
-    const on = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
-    for (let i = 0; i < rings; i++) {
-      const t = 0.05 + (i / rings) * 0.55;
-      const ax = on(bx, c1x, tx, t);
-      const ay = on(by, c1y, ty, t);
-      const ex = on(ix, c2x, tx, t);
-      const ey = on(iy, c2y, ty, t);
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.quadraticCurveTo((ax + ex) / 2 + (bx - ix) * 0.02 + (tx - bx) * 0.05, (ay + ey) / 2 + (ty - by) * 0.05, ex, ey);
-      ctx.strokeStyle = alpha(shade(color, -0.6), 0.5 - t * 0.5);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // An armor plate with ridges, centered on its lower edge.
-  function plate(ctx, x, y, angle, w, h, color, spike = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    if (spike) {
-      horn(ctx, [-w * 0.26, -h * 0.7, -w * 0.3, -h - spike * 0.6, -w * 0.42, -h - spike], [w * 0.2, -h * 0.75, w * 0.02, -h - spike * 0.3], "#d8ceb4", 3);
-      poly(ctx, [-w * 0.26, -h * 0.7, -w * 0.33, -h - spike * 0.5, -w * 0.42, -h - spike, -w * 0.1, -h - spike * 0.35, w * 0.2, -h * 0.75], null, INK, 1.8);
-    }
-    const outline = [-w * 0.5, h * 0.2, -w * 0.52, -h * 0.4, -w * 0.4, -h, -w * 0.08, -h * 0.86, w * 0.34, -h * 0.5, w * 0.54, h * 0.14, w * 0.2, h * 0.32, -w * 0.2, h * 0.34];
-    poly(ctx, outline, color, INK, 2.4);
-    ctx.save();
-    MQ.U.path(ctx, outline);
-    ctx.clip();
-    // Two facets meet in a worn ridge; the rear one is in shade.
-    poly(ctx, [-w * 0.4, -h, -w * 0.12, h * 0.4, -w, h * 0.4, -w, -h], alpha(shade(color, -0.55), 0.55));
-    poly(ctx, [-w * 0.4, -h, w * 0.34, -h * 0.5, w * 0.16, -h * 0.3, -w * 0.28, -h * 0.66], alpha(shade(color, 0.4), 0.5));
-    line(ctx, -w * 0.38, -h * 0.94, -w * 0.12, h * 0.4, alpha(shade(color, 0.5), 0.55), 2);
-    for (let i = 0; i < 3; i++) {
-      const k = i * 0.2;
-      line(ctx, -w * 0.02 + w * k, -h * (0.42 - k * 0.8), w * (0.06 + k), h * 0.3, alpha(shade(color, -0.5), 0.6), 2);
-    }
-    ctx.fillStyle = alpha(shade(color, -0.65), 0.45);
-    ctx.fillRect(-w, h * 0.04, w * 2, h);
-    ctx.restore();
-    ctx.restore();
-  }
-
-  // A jagged crack with a lit lower lip.
-  function crack(ctx, points, width = 2.4, color = INK) {
-    const run = (dy, stroke, w) => {
-      ctx.beginPath();
-      for (let i = 0; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1] + dy);
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = w;
-      ctx.stroke();
-    };
-    run(1.8, "rgba(255,236,206,0.4)", width * 0.8);
-    run(0, color, width);
-  }
-
-  function scar(ctx, x, y, length, angle, color = "#a8604e") {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    for (let i = -1; i <= 1; i++) {
-      const l = length * (i ? 0.7 : 1);
-      ctx.beginPath();
-      ctx.moveTo(-l / 2, i * 11);
-      ctx.quadraticCurveTo(0, i * 11 - 5, l / 2, i * 11 + 2);
-      ctx.quadraticCurveTo(0, i * 11 + 4, -l / 2, i * 11);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.strokeStyle = "rgba(24,12,14,0.75)";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  /* ---------- Shared anatomy ---------- */
-
-  function groundShadow(ctx, x, w) {
-    oval(ctx, x, 2, w, 8, "rgba(10,8,18,0.32)");
-  }
-
-  // Hip, knee and ankle. Limb parts are painted upright, with the joint at 0,0.
-  function leg(ctx, kit, hx, hy, fx, fy, bend, toe = 0) {
-    const { x, y, ex, ey } = MQ.Anim.ik(hx, hy, fx, fy, kit.upper, kit.lower, bend);
-    stamp(ctx, kit.shin, x, y, atan2(ey - y, ex - x) - PI / 2);
-    stamp(ctx, kit.foot, ex, ey, toe);
-    stamp(ctx, kit.thigh, hx, hy, atan2(y - hy, x - hx) - PI / 2);
-  }
-
-  function eye(ctx, x, y, rx, ry, color, { closed = 0, slit = 0.28, lid = "#4a382c", brow = 0.25, shine = 16 } = {}) {
-    if (closed > 0.85) {
-      ctx.beginPath();
-      ctx.ellipse(x, y - ry * 0.2, rx * 1.1, ry * 0.8, 0, 0.15, PI - 0.15);
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      return;
-    }
-    oval(ctx, x, y, rx + 2.5, ry + 2.5, "#17100e");
-    glow(ctx, x, y, shine, color, 0.75 * (1 - closed * 0.6));
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-    ctx.clip();
-    oval(ctx, x, y, rx, ry, color);
-    oval(ctx, x, y + ry * 0.4, rx * 0.8, ry * 0.6, "rgba(255,255,255,0.35)");
-    oval(ctx, x + rx * 0.15, y, max(1, rx * slit), ry * 0.95, "#120c0c");
-    oval(ctx, x - rx * 0.3, y - ry * 0.4, rx * 0.2, ry * 0.22, "#ffffff");
-    // The heavy upper lid drops when the beast is dazed or yields.
-    const drop = lerp(-1.25, 1, max(closed, brow * 0.6)) * ry;
-    poly(ctx, [x - rx * 1.4, y - ry * 2, x + rx * 1.4, y - ry * 2, x + rx * 1.4, y + drop + ry * brow, x - rx * 1.4, y + drop - ry * brow], lid, INK, 1.6);
-    ctx.restore();
-  }
-
-  function stars(ctx, x, y, time) {
-    for (let i = 0; i < 4; i++) {
-      const a = time * 4 + (i * PI) / 2;
-      glow(ctx, x + cos(a) * 34, y + sin(a) * 9, 13, "#ffe27a", 0.9);
-      oval(ctx, x + cos(a) * 34, y + sin(a) * 9, 3, 3, "#fff6c9");
-    }
-  }
-
-  /*
-   * One ring of a neck or tail, 100 units across: scales from the back (left) to the flank,
-   * then a belly plate. The free ends of the scales point down, over the ring before.
-   */
-  const ring = (name, odd, { base, light, dark, belly }) => part(`${name} ring ${odd}`, [-52, -34, 104, 60], (c) => {
-    c.beginPath();
-    c.rect(-50, -34, 100, 60);
-    c.clip();
-    c.fillStyle = base;
-    c.fillRect(-50, -34, 72, 38);
-    const random = rng(odd ? 5 : 11);
-    for (let i = 0; i < 8; i++) {
-      const x = -50 + i * 11.4 + (odd ? 5.7 : 0);
-      if (x > 27) continue;
-      const k = (x + 50) / 76;
-      const tone = shade(k < 0.3 ? mix(light, base, k / 0.3) : mix(base, dark, (k - 0.3) * 0.95), random.range(-0.1, 0.1));
-      c.beginPath();
-      c.moveTo(x - 6.6, -12);
-      c.quadraticCurveTo(x - 7.6, 6, x, 11);
-      c.quadraticCurveTo(x + 7.6, 6, x + 6.6, -12);
-      c.fillStyle = tone;
-      c.fill();
-      c.strokeStyle = alpha(shade(dark, -0.2), 0.75);
-      c.lineWidth = 1.5;
-      c.stroke();
-      line(c, x - 3, -5, x - 3, 3, "rgba(255,246,222,0.2)", 1.8);
-    }
-    c.beginPath();
-    c.moveTo(23, -34);
-    c.lineTo(23, 5);
-    c.quadraticCurveTo(37, 12, 50, 7);
-    c.lineTo(50, -34);
-    c.closePath();
-    const plateLight = c.createLinearGradient(23, 0, 50, 0);
-    plateLight.addColorStop(0, shade(belly, -0.12));
-    plateLight.addColorStop(0.35, shade(belly, 0.12));
-    plateLight.addColorStop(1, mix(belly, dark, 0.65));
-    c.fillStyle = plateLight;
-    c.fill();
-    c.strokeStyle = alpha(shade(dark, -0.35), 0.85);
-    c.lineWidth = 2;
-    c.stroke();
-  }, { plain: true });
-
-  /*
-   * A neck or tail through a list of { x, y, r }, laid ring over ring. The belly side is +1
-   * when it lies to the right of the direction of travel, or -1 when it lies to the left.
-   */
-  function tube(ctx, points, look, { side = 1, spike = null } = {}) {
-    const n = points.length;
-    for (let i = 0; i < n; i++) {
-      const a = points[max(0, i - 1)];
-      const b = points[min(n - 1, i + 1)];
-      const d = hypot(b.x - a.x, b.y - a.y) || 1;
-      points[i].tx = (b.x - a.x) / d;
-      points[i].ty = (b.y - a.y) / d;
-    }
-    // A point beside the spine: -1 is the back, 1 the belly.
-    const px = (p, k, along = 0) => p.x - p.ty * side * p.r * k + p.tx * along;
-    const py = (p, k, along = 0) => p.y + p.tx * side * p.r * k + p.ty * along;
-
-    if (spike) {
-      for (let i = spike.from || 1; i < n - 1; i += spike.every || 2) {
-        const p = points[i];
-        const size = spike.size(i / (n - 1), i);
-        if (!size) continue;
-        const w = size * 0.36;
-        const ox = p.ty * side;
-        const oy = -p.tx * side;
-        const tipX = px(p, -1, -size * 0.75) + ox * size * 0.85;
-        const tipY = py(p, -1, -size * 0.75) + oy * size * 0.85;
-        ctx.beginPath();
-        ctx.moveTo(px(p, -0.8, w), py(p, -0.8, w));
-        ctx.quadraticCurveTo(px(p, -1, w * 0.4) + ox * size * 0.5, py(p, -1, w * 0.4) + oy * size * 0.5, tipX, tipY);
-        ctx.quadraticCurveTo(px(p, -1.05, -w), py(p, -1.05, -w), px(p, -0.8, -w * 1.5), py(p, -0.8, -w * 1.5));
-        ctx.closePath();
-        ctx.fillStyle = spike.color;
-        ctx.fill();
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        line(ctx, px(p, -0.9, -w * 0.9), py(p, -0.9, -w * 0.9), lerp(px(p, -1), tipX, 0.7), lerp(py(p, -1), tipY, 0.7), alpha("#6d5638", 0.45), 3);
-        line(ctx, px(p, -1, w * 0.3), py(p, -1, w * 0.3), lerp(px(p, -1), tipX, 0.75), lerp(py(p, -1), tipY, 0.75), alpha("#fffaf0", 0.6), 2);
-      }
-    }
-
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) ctx.lineTo(px(points[i], -1), py(points[i], -1));
-    for (let i = n - 1; i >= 0; i--) ctx.lineTo(px(points[i], 1), py(points[i], 1));
-    ctx.closePath();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 5.5;
-    ctx.lineJoin = "round";
-    ctx.stroke();
-    ctx.fillStyle = look.base;
-    ctx.fill();
-    ctx.save();
-    ctx.clip();
-    const rings = [ring(look.name, 0, look), ring(look.name, 1, look)];
-    for (let i = 0; i < n; i++) {
-      const p = points[i];
-      const k = p.r / 50;
-      const step = hypot(p.x - points[max(0, i - 1)].x, p.y - points[max(0, i - 1)].y) || 10;
-      // Rings stretch to cover the wide outside of a bend.
-      const tall = max(k, (step * 1.9) / 26);
-      const { canvas, x, y, w, h } = rings[i % 2];
-      ctx.save();
-      ctx.transform(-p.ty * side * k, p.tx * side * k, -p.tx * tall, -p.ty * tall, p.x, p.y);
-      ctx.drawImage(canvas, x, y, w, h);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  // Lifts a head just enough that its lowest point stays on the ground.
-  function aboveGround(y, angle, reach) {
-    let low = 0;
-    for (let i = 0; i < reach.length; i += 2) low = max(low, reach[i] * sin(angle) + reach[i + 1] * cos(angle));
-    return min(y, 3 - low);
-  }
 
   /* ---------- Mudhorn ---------- */
 
@@ -1213,18 +740,339 @@
     step(near, 92, -140 - rear * 50 + chest, 112 + bow * 48, 3, -1, rear * 110);
   }
 
-  /* Paints every part of a beast ahead of its fight, so the first frames don't stutter. */
-  const POSES = {
-    mudhorn: { time: 0 },
-    krayt: { time: 0, headX: 120, headY: -210, mouth: 1 },
-    mythosaur: { time: 0, headX: 190, headY: -185 },
+  /* ---------- Nevarro Reptavians, drawn from the center of the body ---------- */
+
+  // The red hunter, the violet stalker and the matriarch.
+  const FLOCK = [
+    { base: "#93463a", light: "#cf7a5e", dark: "#3f191b", belly: "#d9a273", wing: "#b84a36", vein: "#5c1c1e", beak: "#d9a062", crest: "#e08f3e" },
+    { base: "#6b4b72", light: "#a981b0", dark: "#291a31", belly: "#bfa3b4", wing: "#96538a", vein: "#3f1f42", beak: "#cbb09a", crest: "#63c3b4" },
+    { base: "#4d4340", light: "#8d7c70", dark: "#1a1516", belly: "#b08b56", wing: "#d1902f", vein: "#6b3a12", beak: "#e2c27c", crest: "#ef6a2e" },
+  ];
+
+  const REPTAVIAN = {
+    body: (n, hurt) => part(`reptavian body ${n} ${hurt}`, [-64, -52, 124, 100], (c) => {
+      const skin = FLOCK[n];
+      // Spines along the back
+      for (let i = 0; i < 7; i++) {
+        const x = -36 + i * 10;
+        const y = -12 - sin((i / 6) * PI) * 11;
+        const s = 9 + sin((i / 6) * PI) * 5;
+        poly(c, [x - 5, y + 6, x - 8, y - s, x + 6, y + 4], shade(skin.crest, i % 2 ? -0.1 : 0.1), INK, 1.3);
+      }
+      const shape = smoothShape([-44, 2, -32, -14, -8, -22, 20, -22, 40, -12, 42, 6, 28, 22, 4, 30, -20, 26, -38, 14]);
+      hide(c, shape, skin, { seed: 60 + n, size: 8 });
+      c.save();
+      trace(c, shape);
+      c.clip();
+      for (let i = 0; i < 7; i++) {
+        const x = 40 - i * 11;
+        const y = 8 + sin((i / 6) * PI) * 9;
+        fillShape(c, [x - 7, y, x + 5, y - 3, x + 6, y + 20, x - 7, y + 22], shade(skin.belly, i % 2 ? -0.14 : 0), alpha(skin.dark, 0.8), 1.5);
+      }
+      c.beginPath();
+      c.ellipse(16, -8, 20, 17, 0.2, 0.4, PI * 1.1);
+      c.strokeStyle = alpha(skin.dark, 0.55);
+      c.lineWidth = 4;
+      c.stroke();
+      c.restore();
+      if (n === 2) scar(c, -8, 0, 28, 0.9, "#c98a6a");
+      if (hurt) scar(c, 8, -2, 24, -0.5);
+      if (hurt > 1) scar(c, -24, 6, 22, 0.3);
+    }, { shadow: 0.4, outline: 2.2 }),
+
+    // Spread out, seen from the side. The shoulder is at 0,0.
+    wing: (n, hurt, far) => part(`reptavian wing ${n} ${hurt} ${far}`, [-140, -148, 172, 182], (c) => {
+      const skin = FLOCK[n];
+      const wing = far ? shade(skin.wing, -0.32) : skin.wing;
+      const wrist = [4, -86];
+      const tips = [[-88, -134], [-128, -78], [-112, -22], [-66, 12]];
+      const sail = () => {
+        c.beginPath();
+        c.moveTo(8, 4);
+        c.quadraticCurveTo(30, -40, wrist[0], wrist[1]);
+        c.quadraticCurveTo(-34, -122, tips[0][0], tips[0][1]);
+        c.quadraticCurveTo(-88, -100, tips[1][0], tips[1][1]);
+        c.quadraticCurveTo(-94, -56, tips[2][0], tips[2][1]);
+        c.quadraticCurveTo(-74, -16, tips[3][0], tips[3][1]);
+        c.quadraticCurveTo(-42, 2, -22, 18);
+        c.closePath();
+      };
+      sail();
+      const light = c.createRadialGradient(-6, -40, 10, -30, -50, 120);
+      light.addColorStop(0, shade(wing, -0.25));
+      light.addColorStop(0.45, wing);
+      light.addColorStop(0.85, shade(wing, 0.3));
+      light.addColorStop(1, shade(wing, -0.1));
+      c.fillStyle = light;
+      c.fill();
+      c.save();
+      c.clip();
+      // Folds between the fingers, then a web of veins
+      for (const [tx, ty] of tips) {
+        poly(c, [wrist[0], wrist[1], tx, ty, tx + 26, ty + 20], alpha(skin.vein, 0.3));
+      }
+      const random = rng(70 + n);
+      for (let i = 0; i < 26; i++) {
+        let x = random.range(-20, 4);
+        let y = random.range(-84, 0);
+        const a = random.range(2.5, 3.9);
+        c.beginPath();
+        c.moveTo(x, y);
+        for (let k = 0; k < 5; k++) {
+          x += cos(a + random.range(-0.5, 0.5)) * 18;
+          y += sin(a + random.range(-0.5, 0.5)) * 18;
+          c.lineTo(x, y);
+        }
+        c.strokeStyle = alpha(skin.vein, 0.35);
+        c.lineWidth = random.range(0.8, 1.8);
+        c.stroke();
+      }
+      if (n === 1) for (let i = 0; i < 9; i++) oval(c, random.range(-104, -30), random.range(-100, -10), random.range(3, 8), random.range(3, 6), alpha("#e2b8dc", 0.35));
+      if (n === 2) {
+        for (let i = 0; i < 3; i++) {
+          c.beginPath();
+          c.ellipse(4, -40, 74 + i * 20, 66 + i * 20, 0, PI * 0.8, PI * 1.45);
+          c.strokeStyle = alpha("#2a1610", 0.45);
+          c.lineWidth = 7;
+          c.stroke();
+        }
+      }
+      c.restore();
+      // Finger bones and the thick arm
+      for (const [tx, ty] of tips) {
+        c.beginPath();
+        c.moveTo(wrist[0], wrist[1]);
+        c.quadraticCurveTo((wrist[0] + tx) / 2 + 4, (wrist[1] + ty) / 2 - 9, tx, ty);
+        c.strokeStyle = shade(skin.base, -0.35);
+        c.lineWidth = 5;
+        c.stroke();
+        c.strokeStyle = shade(skin.light, far ? -0.35 : 0);
+        c.lineWidth = 1.8;
+        c.stroke();
+      }
+      hide(c, smoothShape([-10, 6, 8, -8, 24, -36, 14, -78, 4, -92, -6, -86, 2, -60, 6, -36, -6, -12]), skin, { seed: 80, size: 6 });
+      horn(c, [0, -88, 8, -98, 18, -106], [10, -80, 18, -90], BONE);
+      // Tears: old ones on the matriarch, fresh ones as they get hurt
+      c.globalCompositeOperation = "destination-out";
+      const tears = [[-122, -52, -70, -62, -106, -34], [-100, -14, -60, -30, -80, 2], [-118, -106, -70, -90, -108, -90]];
+      const count = (n === 2 ? 1 : 0) + hurt;
+      tears.slice(0, count).forEach((t) => poly(c, t, "#000", "#000", 2));
+      if (count > 1) oval(c, -58, -56, 7, 10, "#000", null, 0, 0.5);
+      if (count > 2) oval(c, -40, -26, 6, 8, "#000", null, 0, -0.4);
+      c.globalCompositeOperation = "source-over";
+    }, { shadow: far ? 0.45 : 0.28, outline: 2 }),
+
+    // Folded along the back, for standing and diving.
+    folded: (n, far) => part(`reptavian folded ${n} ${far}`, [-116, -50, 150, 92], (c) => {
+      const skin = FLOCK[n];
+      const wing = far ? shade(skin.wing, -0.32) : skin.wing;
+      const shape = smoothShape([14, 8, 20, -14, 12, -34, -14, -36, -58, -18, -106, 18, -76, 22, -56, 30, -34, 24, -14, 26]);
+      trace(c, shape);
+      const light = c.createLinearGradient(0, -36, 0, 30);
+      light.addColorStop(0, shade(wing, 0.15));
+      light.addColorStop(1, shade(wing, -0.35));
+      c.fillStyle = light;
+      c.fill();
+      c.save();
+      c.clip();
+      for (const [tx, ty] of [[-108, 18], [-80, 24], [-54, 30], [-30, 27]]) {
+        poly(c, [8, -26, tx, ty, tx + 14, ty + 4], alpha(skin.vein, 0.45));
+        line(c, 8, -26, tx, ty, shade(skin.base, -0.35), 4.5);
+        line(c, 8, -27, tx, ty - 1, shade(skin.light, far ? -0.35 : 0), 1.6);
+      }
+      c.restore();
+      hide(c, smoothShape([4, 12, 18, 6, 24, -12, 16, -36, 4, -34, 8, -14, 2, 0]), skin, { seed: 81, size: 6 });
+      horn(c, [8, -34, 16, -42, 28, -44], [18, -28, 24, -36], BONE);
+    }, { shadow: 0.4, outline: 2 }),
+
+    head: (n, hurt) => part(`reptavian head ${n} ${hurt}`, [-84, -84, 176, 122], (c) => {
+      const skin = FLOCK[n];
+      const blade = (points, color) => {
+        fillShape(c, points, color, INK, 1.8);
+      };
+      if (n === 0) {
+        blade([2, -14, -20, -30, -56, -44, -36, -22, -10, -4], skin.crest);
+        blade([-2, -6, -24, -14, -46, -16, -28, -4, -8, 4], shade(skin.crest, -0.25));
+        for (let i = 0; i < 4; i++) line(c, -4 - i * 9, -14 - i * 4, -14 - i * 9, -24 - i * 4, alpha("#6b3210", 0.55), 2);
+      } else if (n === 1) {
+        horn(c, [-6, -10, -36, -36, -30, -70], [8, -16, -12, -44], skin.crest, 4);
+        poly(c, [-6, -10, -28, -34, -30, -70, -14, -40, 8, -16], null, INK, 1.6);
+        horn(c, [-8, -2, -40, -14, -56, -40], [0, -10, -30, -24], shade(skin.crest, -0.2), 3);
+        poly(c, [-8, -2, -36, -16, -56, -40, -28, -24, 0, -10], null, INK, 1.6);
+      } else {
+        // The crown: long spines with a torn sail between them
+        const spines = [[16, -58], [-10, -70], [-38, -64], [-58, -44], [-66, -18]];
+        c.beginPath();
+        c.moveTo(16, -16);
+        spines.forEach(([x, y], i) => {
+          const prev = i ? spines[i - 1] : [22, -30];
+          c.quadraticCurveTo((x + prev[0]) / 2 + 6, (y + prev[1]) / 2 + 14, x, y);
+        });
+        c.quadraticCurveTo(-34, -6, -8, 8);
+        c.closePath();
+        const flame = c.createRadialGradient(0, -8, 6, -14, -20, 62);
+        flame.addColorStop(0, "#5a1f14");
+        flame.addColorStop(0.55, skin.crest);
+        flame.addColorStop(1, "#ffc257");
+        c.fillStyle = flame;
+        c.fill();
+        c.strokeStyle = INK;
+        c.lineWidth = 1.6;
+        c.stroke();
+        for (const [x, y] of spines) {
+          line(c, 0, -8, x, y, "#2b1a16", 4.5);
+          line(c, 0, -9, x, y, "#d9b57a", 1.6);
+        }
+      }
+      // Skull
+      hide(c, smoothShape([-14, 2, -12, -14, 4, -22, 22, -18, 34, -8, 30, 4, 6, 10]), skin, { seed: 90 + n, size: 6 });
+      // Upper beak with a hooked tip
+      const beak = smoothShape([18, -17, 40, -13, 62, -5, 72, 3, 72, 13, 64, 7, 42, 5, 20, 5, 12, -4]);
+      trace(c, beak);
+      const shell = c.createLinearGradient(0, -17, 0, 8);
+      shell.addColorStop(0, shade(skin.beak, 0.2));
+      shell.addColorStop(1, shade(skin.beak, -0.35));
+      c.fillStyle = shell;
+      c.fill();
+      c.strokeStyle = INK;
+      c.lineWidth = 1.6;
+      c.stroke();
+      line(c, 26, -11, 60, -2, "rgba(255,250,230,0.55)", 2);
+      oval(c, 40, -7, 4.5, 1.8, "#22120e", null, 0, 0.25);
+      if (n === 2) {
+        horn(c, [36, -12, 38, -24, 34, -34], [50, -8, 48, -20], BONE, 2);
+        poly(c, [36, -12, 34, -34, 50, -8], null, INK, 1.5);
+        crack(c, [56, -6, 52, 0, 58, 4], 1.8);
+      }
+      [[24, 9], [32, 7], [40, 10], [48, 7], [56, 8]].forEach(([x, l], i) => {
+        if (hurt > 1 && i === 2) return;
+        poly(c, [x - 3, 4, x + 3.4, 4, x + 1, 4 + l], "#f5ecd4", INK, 1.1);
+      });
+      if (hurt) scar(c, 10, -4, 18, 1.1);
+    }, { shadow: 0.35, outline: 2 }),
+
+    jaw: (n) => part(`reptavian jaw ${n}`, [-20, -16, 90, 36], (c) => {
+      const skin = FLOCK[n];
+      [[22, 7], [31, 9], [40, 6], [48, 8]].forEach(([x, l]) => poly(c, [x - 3, 2, x + 3, 2, x + 1, 2 - l], "#eadfc4", INK, 1.1));
+      fillShape(c, [-10, -4, 10, -2, 38, 1, 62, 2, 54, 7, 28, 11, 4, 11, -10, 5], shade(skin.beak, -0.18));
+      line(c, 4, 8, 40, 7, alpha(skin.dark, 0.5), 2);
+    }, { shadow: 0.5, outline: 2 }),
+
+    fan: (n) => part(`reptavian tail fan ${n}`, [-52, -24, 62, 48], (c) => {
+      const skin = FLOCK[n];
+      fillShape(c, [4, 0, -14, -14, -40, -18, -32, -4, -46, 4, -30, 8, -34, 18, -12, 10], skin.wing);
+      for (const [x, y] of [[-38, -16], [-42, 4], [-32, 16]]) line(c, 2, 0, x, y, shade(skin.base, -0.3), 2.4);
+    }, { shadow: 0.3, outline: 2 }),
+
+    kit(n, far) {
+      const skin = FLOCK[n];
+      const o = { dark: far ? 0.42 : 0, outline: 2 };
+      return {
+        upper: 28,
+        lower: 28,
+        thigh: part(`reptavian thigh ${n} ${far}`, [-26, -22, 52, 64], (c) => hide(c, smoothShape([-11, -8, 2, -14, 13, -6, 11, 12, 6, 29, -7, 29, -11, 12]), skin, { seed: 91, size: 6 }), { ...o, fade: [-15, 0] }),
+        shin: part(`reptavian shin ${n} ${far}`, [-22, -14, 44, 56], (c) => hide(c, smoothShape([-6, -5, 6, -5, 6, 12, 4, 29, -5, 29, -7, 12]), skin, { seed: 92, size: 5 }), o),
+        foot: part(`reptavian foot ${n} ${far}`, [-26, -14, 60, 34], (c) => {
+          for (const [x0, x1, y1] of [[-2, -15, 5], [0, 12, 6], [2, 20, 5]]) {
+            line(c, x0, 0, x1, y1 - 2, INK, 9);
+            line(c, x0, 0, x1, y1 - 2, skin.base, 6);
+            const d = Math.sign(x1);
+            poly(c, [x1 - d * 2, y1 - 6, x1 + d * 7, y1 - 3, x1 + d * 9, y1 + 3, x1 - d * 1, y1 + 1], "#e6d6b2", INK, 1.2);
+          }
+        }, o),
+      };
+    },
   };
 
-  function prepare(kind) {
-    if (!POSES[kind]) return;
-    const ctx = makeCanvas(1, 1).getContext("2d");
-    for (let hurt = 0; hurt < 3; hurt++) MQ.BossArt[kind](ctx, { ...POSES[kind], hurt });
+  const flockTail = points(12);
+  const flockNeck = points(9);
+  const FLOCK_SKIN = FLOCK.map((skin, i) => ({ name: `reptavian ${i}`, base: skin.base, light: skin.light, dark: skin.dark, belly: skin.belly }));
+
+  /*
+   * Poses: flying (with flap), diving, standing, and down, which lays it out on the ground.
+   * down is 1 for a stunned one and 2 for a defeated one.
+   */
+  function reptavian(ctx, b) {
+    const t = b.time;
+    const n = b.variant || 0;
+    const hurt = b.hurt || 0;
+    const down = b.down || 0;
+    const skin = FLOCK_SKIN[n];
+    const beat = b.flying ? sin(b.flap) : 0;
+    const near = REPTAVIAN.kit(n, false);
+    const far = REPTAVIAN.kit(n, true);
+    const breath = sin(t * 3) * 1.2;
+
+    const wing = (isFar) => {
+      ctx.save();
+      ctx.translate((isFar ? 12 : -1) - (b.dive ? 14 : 0), isFar ? -14 : -10);
+      if (down) {
+        // Sprawled: one wing up against the light, the other flat on the ground.
+        ctx.rotate(isFar ? 0.5 : -0.12);
+        ctx.scale(1, isFar ? (down > 1 ? 0.4 : 0.62) : -0.3);
+        stamp(ctx, REPTAVIAN.wing(n, hurt, isFar));
+      } else if (b.dive || !b.flying) {
+        ctx.rotate((b.dive ? 0.12 : -0.1) + (isFar ? 0.22 : 0) + sin(t * 3 + (isFar ? 1 : 0)) * 0.02);
+        stamp(ctx, REPTAVIAN.folded(n, isFar));
+      } else {
+        // The tips trail behind the shoulder on every beat.
+        const f = isFar ? sin(b.flap + 0.25) : beat;
+        const tall = (f < 0 ? -1 : 1) * max(0.26, Math.abs(f)) * (f < 0 ? 0.72 : 0.94);
+        const lag = cos(b.flap) * 0.22 + (isFar ? -0.42 * max(0, f) : -0.06);
+        ctx.transform(1, 0, lag * (tall < 0 ? -1 : 1), tall, 0, 0);
+        stamp(ctx, REPTAVIAN.wing(n, hurt, isFar));
+      }
+      ctx.restore();
+    };
+
+    wing(true);
+    const sway = sin(t * 5) * 8;
+    curve(flockTail, -26, 6, -52, 12, -78, down ? 34 : 6 + sway * 0.6, -108, down ? 38 : -6 + sway * 1.4, (s) => lerp(16, 3, Math.pow(s, 0.8)));
+    tube(ctx, flockTail, skin, { side: -1 });
+    const end = flockTail[flockTail.length - 1];
+    stamp(ctx, REPTAVIAN.fan(n), end.x + 2, end.y, Math.atan2(-end.ty, -end.tx));
+
+    const swing = sin(t * 4) * 3;
+    const step = (kit, x, phase) => {
+      if (down) leg(ctx, kit, x, 14, x - 34, 36, 1, 0.5);
+      else if (b.dive) leg(ctx, kit, x, 14, x - 40, 34, 1, 1.1);
+      else if (b.flying) leg(ctx, kit, x, 14, x - 20 + swing, 50, 1, 0.75);
+      else leg(ctx, kit, x, 14, x + 8 + sin((b.gait || 0) + phase) * 10, 62, 1);
+    };
+    step(far, 6, 0);
+
+    // The neck reaches out to strike and goes slack when it's down.
+    const reach = b.dive ? 20 : b.mouth ? 8 : 0;
+    const hx = down ? 66 : 48 + reach;
+    const hy = down ? (down > 1 ? 34 : 24 + breath) : -30 + reach * 0.9 + breath + beat * 3;
+    curve(flockNeck, 20, -4, 34, down ? -2 : -8, hx - 22, hy + (down ? -14 : 8), hx - 2, hy, (s) => lerp(21, 12, s));
+    tube(ctx, flockNeck, skin);
+    stamp(ctx, REPTAVIAN.body(n, hurt), 0, breath * 0.4);
+    step(near, -10, PI);
+
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(down ? 0.12 : b.head || 0);
+    const open = down > 1 ? 0.12 : b.mouth ? 0.5 + sin(t * 20) * 0.04 : 0.05;
+    if (open > 0.2) {
+      poly(ctx, [2, 2, 66, 6, 58 * cos(open), 8 + 58 * sin(open), 4, 10], "#4a1613", INK, 1.6);
+      line(ctx, 10, 9, 42, 10 + open * 22, "#c2564c", 5);
+    }
+    stamp(ctx, REPTAVIAN.jaw(n), 4, 8, open);
+    stamp(ctx, REPTAVIAN.head(n, hurt));
+    const bright = b.active || b.dazed;
+    eye(ctx, 16, -9, 5, 4, bright ? "#ffe23d" : "#c2a052", { closed: down > 1 ? 1 : b.dazed ? 0.5 : 0, slit: 0.22, lid: shade(FLOCK[n].base, -0.2), brow: 0.45, shine: bright ? 15 : 0.1 });
+    if (b.dazed) stars(ctx, 10, -58, t);
+    ctx.restore();
+
+    wing(false);
   }
 
-  Object.assign(MQ.BossArt, { mudhorn, krayt, slabs, soil, mythosaur, prepare });
+  const HURT = [0, 1, 2];
+  poses.mudhorn = ["mudhorn", HURT.map((hurt) => ({ time: 0, hurt }))];
+  poses.krayt = ["krayt", HURT.map((hurt) => ({ time: 0, headX: 120, headY: -210, mouth: 1, hurt }))];
+  poses.mythosaur = ["mythosaur", HURT.map((hurt) => ({ time: 0, headX: 190, headY: -185, hurt }))];
+  poses.reptavians = ["reptavian", [0, 1, 2].flatMap((variant) => [...HURT.map((hurt) => ({ time: 0, flap: 1, flying: true, variant, hurt })), { time: 0, variant }])];
+
+  Object.assign(MQ.BossArt, { mudhorn, krayt, slabs, soil, mythosaur, reptavian });
 })(window.MQ);
