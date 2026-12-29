@@ -246,14 +246,7 @@ a.btn {
   display: none;
 }
 
-/* ------------------------------------------------------------------ loading + menu */
-#loading {
-  background: radial-gradient(ellipse at 50% 30%, #d8f2ff 0%, #8fd0f5 55%, #3f97d4 100%);
-  z-index: 40;
-}
-#loading .bar {
-  width: min(320px, 70vw);
-}
+/* ------------------------------------------------------------------ menu */
 .bar {
   height: 12px;
   border-radius: 99px;
@@ -273,11 +266,6 @@ a.btn {
   height: 8px;
   margin-top: 6px;
 }
-.load-text {
-  font-weight: 600;
-  color: var(--deep);
-  margin: 14px 0;
-}
 .boot-error {
   max-width: 440px;
   text-align: center;
@@ -291,10 +279,6 @@ a.btn {
   font-size: 12.5px;
   color: rgba(12, 42, 74, 0.72);
   margin: 10px 0 0;
-}
-#loading .fine {
-  position: absolute;
-  bottom: calc(18px + var(--safe-b));
 }
 
 #menu {

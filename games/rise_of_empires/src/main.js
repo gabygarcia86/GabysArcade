@@ -1,14 +1,13 @@
 /*
  * Rise of Empires: start-up. Loads the shared 3D assets, restores the player's
- * profile (and online sign-in, if any), waits for the first tap (which enters full
- * screen and starts the audio, as browsers require a gesture for both), then shows
- * the main menu over an animated battlefield backdrop.
+ * profile (and online sign-in, if any), waits for the first tap on the splash screen
+ * (splash.js enters full screen in landscape and starts the audio, as browsers require a
+ * gesture for both), then shows the main menu over an animated battlefield backdrop.
  */
 import * as THREE from "three";
 import { $, el } from "./utilities/dom.js";
 import { Renderer } from "./core/renderer.js";
 import { Settings } from "./core/settings.js";
-import { enterFullscreen } from "./core/fullscreen.js";
 import { preload, unitPath, basePath, envPath, BOARD_PATH, DICE_PATH, PROJECTILES_PATH, STRUCTURES_PATH } from "./core/assets.js";
 import { BoardScene } from "./board/boardScene.js";
 import { Dice } from "./combat/dice.js";
@@ -33,13 +32,7 @@ import "./ui/profile.js";
 import "./ui/settings.js";
 import "./ui/online.js";
 
-const bootText = $("#boot-text");
-const bootBar = $("#boot-bar");
-
-function progress(k, text) {
-  bootBar.style.width = `${Math.round(k * 100)}%`;
-  if (text) bootText.textContent = text;
-}
+const progress = SplashScreen.progress;
 
 function webglOk() {
   try {
@@ -92,6 +85,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if (SplashScreen.turned && app.battle?.mode !== "online") return; // an online match keeps going
   const b = app.board;
   if (b && b.ready) {
     if (!app.battle) {
@@ -113,9 +107,7 @@ function frame(now) {
 async function boot() {
   applyUiScale();
   if (!webglOk()) {
-    progress(0, "");
-    $("#boot-progress").hidden = true;
-    $("#boot-note").textContent = "Rise of Empires needs WebGL (3D graphics). Please try an up-to-date browser such as Chrome, Edge, Firefox or Safari.";
+    SplashScreen.fail("Rise of Empires needs WebGL (3D graphics). Please try an up-to-date browser such as Chrome, Edge, Firefox or Safari.");
     return;
   }
   profile.init();
@@ -135,7 +127,7 @@ async function boot() {
     await preload([...core, ...units], (k) => progress(0.08 + k * 0.82, k < 0.5 ? "Forging the realms…" : "Mustering the armies…"));
   } catch (e) {
     console.warn(e);
-    $("#boot-note").textContent = "Some 3D models failed to load. Check your connection and reload.";
+    toast("Some 3D models failed to load. Check your connection and reload.", "err");
   }
   await Promise.all([app.dice.init(), app.effects.init()]);
   progress(0.95, "Raising the banners…");
@@ -154,25 +146,16 @@ async function boot() {
   if (/type=recovery/.test(location.hash)) askNewPassword();
 
   await showBackdrop();
-  progress(1, "Ready");
-  $("#boot-progress").hidden = true;
-  const tap = $("#tap-start");
-  tap.hidden = false;
-  $("#boot").classList.add("over-scene");
-  $("#boot-note").textContent = "Best with sound on · Gold is fictional in-game currency";
-  const start = async () => {
-    tap.removeEventListener("click", start);
-    window.removeEventListener("keydown", key);
-    if (Settings.get().autoFullscreen !== false) enterFullscreen();
-    audio.unlock();
-    audio.play("fanfare");
-    $("#boot").classList.add("fade");
-    setTimeout(() => { $("#boot").hidden = true; }, 650);
-    await go("menu", {}, { replace: true });
-  };
-  const key = (e) => { if (e.key === "Enter" || e.key === " ") start(); };
-  tap.addEventListener("click", start);
-  window.addEventListener("keydown", key);
+  SplashScreen.setup({
+    fullscreen: () => Settings.get().autoFullscreen !== false,
+    onTap: () => {
+      audio.unlock();
+      audio.play("fanfare");
+      audio.setMood("menu");
+    },
+    onOpen: () => go("menu", {}, { replace: true }),
+  });
+  SplashScreen.ready({ text: "Best with sound on · Gold is fictional in-game currency" });
   // any later tap also resumes audio (mobile browsers suspend it in the background)
   window.addEventListener("pointerdown", () => audio.unlock(), { passive: true });
 }

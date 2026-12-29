@@ -28,6 +28,7 @@
     <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2"
       as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/splash.css">
   </head>
   <body>
     <main id="app">
@@ -50,8 +51,32 @@
       </div>
 
       <div id="ui"></div>
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <h1 class="splash-logo logo">UFO<span>ABDUCTION</span></h1>
+          <div class="splash-go">
+            <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+            <p class="splash-text" aria-live="polite">Warming up the saucer…</p>
+            <button type="button" class="btn primary splash-start" hidden>Start Game</button>
+          </div>
+        </div>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
+      <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-device" aria-hidden="true"></div>
+        <h2 id="rotate-title">Turn your device</h2>
+        <p>UFO Abduction is played in landscape.</p>
+        <button type="button" class="btn primary rotate-button">Play in landscape</button>
+        <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+      <script src="js/splash.js"></script>
+
     </main>
-    <noscript>UFO Abduction needs JavaScript to run.</noscript>
+    <noscript><style>#splash { display: none; }</style>UFO Abduction needs JavaScript to run.</noscript>
 
     <!-- Plain scripts, not ES modules, so the game also runs from file://. Order matters. -->
     <script src="js/utils.js"></script>

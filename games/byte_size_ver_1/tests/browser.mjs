@@ -5,7 +5,7 @@
 import { serve, launch, sleep, SAVE, SIZES } from "./browser_kit.mjs";
 
 const ready = (p) => p.until("window.byteSize && byteSize.mode === 'ready'", 30000);
-const title = async (p) => { await p.until("window.byteSize && byteSize.mode !== 'boot'", 30000); await p.eval("byteSize.app.toTitle()"); await p.until("byteSize.mode === 'title' && !byteSize.wipe"); };
+const title = async (p) => { await p.until("window.byteSize && byteSize.mode !== 'boot'", 30000); if (await p.eval("byteSize.mode === 'ready'")) { await p.key("Enter"); await p.until("document.querySelector('#splash').hidden"); } await p.eval("byteSize.app.toTitle()"); await p.until("byteSize.mode === 'title' && !byteSize.wipe"); };
 const click = async (p, sel) => { const ok = await p.eval(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`); if (!ok) throw new Error(`Can't click ${sel}`); await sleep(150); };
 const play = async (p, id) => { await p.eval(`byteSize.app.play('${id}')`); await p.until(`byteSize.mode === 'play' && !byteSize.wipe && byteSize.id === '${id}'`); };
 const saved = (p, path) => p.eval(`JSON.parse(localStorage.getItem('byteSize.save.v1')).${path}`);

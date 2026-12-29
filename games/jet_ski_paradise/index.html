@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/menus.css">
     <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/splash.css">
     <!-- Three.js loads from a pinned CDN build, so the game needs internet access. -->
     <script type="importmap">
   {
@@ -43,8 +44,7 @@
     // If the module graph (including the CDN import) fails, explain instead of showing a blank screen.
     window.showBootError = function (message) {
       var box = document.getElementById('boot-error');
-      var load = document.getElementById('loading');
-      if (load) load.classList.add('hidden');
+      document.getElementById('splash').hidden = true;
       if (!box) return;
       if (message) box.querySelector('p').textContent = message;
       box.classList.remove('hidden');
@@ -144,19 +144,32 @@
       <div id="screens"></div>
       <div id="toasts" aria-live="polite"></div>
 
-      <div id="rotate-msg" class="hidden" role="alert">
-        <div class="rotate-card">
-          <div class="rotate-phone" aria-hidden="true"></div>
-          <h2>Turn your device sideways</h2>
-          <p>Jet Ski Paradise plays best in landscape.</p>
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <div class="splash-logo">
+            <h1 class="logo">JET SKI<span>PARADISE</span></h1>
+            <p class="tagline">RIDE THE WAVES. OWN THE OCEAN.</p>
+          </div>
+          <div class="splash-go">
+            <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+            <p class="splash-text" aria-live="polite">Filling the ocean...</p>
+            <button type="button" class="btn big splash-start" hidden>Start Game</button>
+          </div>
         </div>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
       </div>
 
-      <div id="loading">
-        <div class="load-logo">JET SKI<br><span>PARADISE</span></div>
-        <div class="load-bar"><i id="load-fill"></i></div>
-        <p id="load-text">Filling the ocean...</p>
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
+      <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-device" aria-hidden="true"></div>
+        <h2 id="rotate-title">Turn your device</h2>
+        <p>Jet Ski Paradise is played in landscape.</p>
+        <button type="button" class="btn big rotate-button">Play in landscape</button>
+        <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
       </div>
+      <script src="js/splash.js"></script>
 
       <div id="boot-error" class="hidden" role="alert">
         <h2>Jet Ski Paradise couldn't start</h2>
@@ -164,6 +177,6 @@
         <a href="../../index.html">Back to Gaby's Arcade</a>
       </div>
     </div>
-    <noscript>Jet Ski Paradise needs JavaScript to run.</noscript>
+    <noscript><style>#splash { display: none; }</style>Jet Ski Paradise needs JavaScript to run.</noscript>
   </body>
 </html>

@@ -1,6 +1,6 @@
 /*
- * Now Loading... start-up: the boot screen (a loading bar that, naturally, sticks at 99%
- * until you press it), full screen and audio on that first press, menu wiring and the
+ * Now Loading... start-up: the splash screen (a loading bar that, naturally, sticks at 99%
+ * until you press Start; js/splash.js), the audio on that first press, menu wiring and the
  * animated menu background.
  */
 import { SaveManager } from "./saveManager.js";
@@ -44,48 +44,35 @@ async function boot() {
   window.__nlBooted = true;
 
   const fontLoad = document.fonts ? Promise.race([Promise.all([document.fonts.load('700 20px "Oxanium"'), document.fonts.load('400 16px "Sora"')]), wait(2500)]) : Promise.resolve();
-  const fill = $("boot-fill");
-  const msg = $("boot-msg");
   for (let i = 0; i < BOOT_STEPS.length; i++) {
-    msg.textContent = BOOT_STEPS[i];
-    fill.style.width = `${Math.min(99, Math.round(((i + 1) / BOOT_STEPS.length) * 99))}%`;
+    SplashScreen.progress(((i + 1) / BOOT_STEPS.length) * 0.99, BOOT_STEPS[i]);
     if (i === 2) warmIcons();
     await wait(i === BOOT_STEPS.length - 1 ? 150 : 220 + Math.random() * 160);
   }
   await fontLoad;
-  msg.textContent = "99%... stuck, as tradition demands.";
-  $("boot-start").hidden = false;
-  $("boot-start").focus();
+  SplashScreen.setup({
+    onTap: onFirstPress,
+    onOpen: () => {
+      ui.show("menu");
+      gm.menuMusic();
+    },
+  });
+  SplashScreen.ready({ text: "99%... stuck, as tradition demands.", keepBar: true });
 }
 
 function wait(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-// The first press: full screen, sound on, then the menu.
+// The first press: sound on, while splash.js goes full screen. The menu opens after that.
 function onFirstPress() {
-  if (started) return;
   started = true;
-  enterFullscreen();
   audio.unlock();
   audio.setVolumes(save.settings);
   audio.sfx("startup");
-  $("boot-fill").style.width = "100%";
-  $("boot-msg").textContent = "100%! It actually loaded!";
-  setTimeout(() => {
-    transitions.run("wipe", () => {
-      ui.show("menu");
-      gm.menuMusic();
-    });
-  }, 350);
+  gm.menuMusic();
+  SplashScreen.progress(1, "100%! It actually loaded!");
 }
-$("boot-start").addEventListener("click", onFirstPress);
-window.addEventListener("keydown", (e) => {
-  if (!started && ui.current === "boot" && !$("boot-start").hidden && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    onFirstPress();
-  }
-});
 // a first tap outside the button also turns the sound on; audioManager.js keeps it going
 window.addEventListener("pointerdown", () => audio.unlock(), { passive: true });
 

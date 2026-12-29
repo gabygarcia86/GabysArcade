@@ -123,7 +123,7 @@
   let fullscreenOptOut = false;
 
   function autoFullscreen() {
-    if (fullscreenOptOut) return;
+    if (fullscreenOptOut || SplashScreen.open) return; // the splash screen asks by itself
     if (!window.matchMedia("(pointer: coarse)").matches) return;
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
     requestFullscreen();
@@ -140,8 +140,8 @@
     }
   }
 
-  // Phones and tablets go full screen on the first tap, and again on the next tap if the
-  // browser drops out of it (a back swipe, a notification). Browsers only allow it in
+  // Phones and tablets go full screen on the splash screen's tap, and again on the next tap if
+  // the browser drops out of it (a back swipe, a notification). Browsers only allow it in
   // response to a tap, so it can't happen before the player touches the screen.
   window.addEventListener("pointerup", autoFullscreen, true);
   window.addEventListener("touchend", autoFullscreen, true);
@@ -153,6 +153,8 @@
   function frame(now) {
     let dt = (now - last) / 1000;
     last = now;
+    requestAnimationFrame(frame);
+    if (SplashScreen.turned) return;
     // A long gap (a hidden tab, a debugger) shouldn't fling everything across the map.
     if (dt > 0.25) dt = 0.25;
     if (dt < 0) dt = 0;
@@ -162,12 +164,21 @@
       dt -= step;
     }
     game.render();
-    requestAnimationFrame(frame);
   }
 
   resize();
-  ui.showTitle();
   requestAnimationFrame(frame);
+
+  // The splash screen's first tap: sound, full screen and landscape, then the title.
+  SplashScreen.setup({
+    onTap() {
+      audio.unlock();
+      audio.playMusic("menu");
+    },
+    onOpen: () => ui.showTitle(),
+    onTurned: () => game.pause(),
+  });
+  SplashScreen.ready();
 
   U.game = game;
 })(window.UFO);

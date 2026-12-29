@@ -1,12 +1,11 @@
 /*
- * Boot and screen flow: the start splash (which turns on sound and fullscreen), the main
+ * Boot and screen flow: the start splash (js/splash.js turns on sound and fullscreen), the main
  * menu with its live attract-mode background, starting runs, pausing, and the frame loop.
  */
 (function (M) {
   "use strict";
 
   const App = {
-    started: false,
     last: 0,
 
     init() {
@@ -17,7 +16,6 @@
       M.UI.init();
       M.TouchLayout.init();
       M.Game.startAttract();
-      this.splash();
       document.getElementById("pause-btn").addEventListener("click", (e) => { e.currentTarget.blur(); this.pause(); });
       const fsBtn = document.getElementById("fs-btn");
       // Fullscreen is unavailable on some browsers (iPhone Safari): hide the button there.
@@ -34,27 +32,21 @@
         if (document.hidden && M.Game.state === "play" && M.Game.mode !== "attract") this.pause();
       });
       requestAnimationFrame((t) => this.loop(t));
+      this.splash();
     },
 
     // The first click/tap/key unlocks audio and enters fullscreen (browsers require a gesture).
     splash() {
-      const el = document.getElementById("splash");
-      el.hidden = false;
-      const go = (e) => {
-        if (this.started) return;
-        if (e && e.type === "keydown" && ["F5", "F12"].includes(e.key)) return;
-        this.started = true;
-        M.Audio.init();
-        if (M.Save.settings.autoFullscreen) this.requestFullscreen();
-        el.classList.add("out");
-        setTimeout(() => (el.hidden = true), 500);
-        window.removeEventListener("keydown", go);
-        this.toMenu();
-      };
-      el.addEventListener("click", go);
-      el.addEventListener("touchend", (e) => { e.preventDefault(); go(e); }, { passive: false });
-      window.addEventListener("keydown", go);
-      this.splashGo = go;
+      SplashScreen.setup({
+        fullscreen: () => M.Save.settings.autoFullscreen,
+        onTap: () => {
+          M.Audio.init();
+          M.Audio.playMusic("menu");
+        },
+        onOpen: () => this.toMenu(),
+        onTurned: () => this.pause(),
+      });
+      SplashScreen.ready();
     },
 
     requestFullscreen() {
@@ -158,6 +150,8 @@
     loop(t) {
       const dtRaw = Math.min(0.05, (t - (this.last || t)) / 1000);
       this.last = t;
+      requestAnimationFrame((tt) => this.loop(tt));
+      if (SplashScreen.turned) return;
       const G = M.Game;
       let dt = dtRaw;
       if (G.player && G.player.dead && G.player.deathT < 1.2) dt *= 0.45;
@@ -173,7 +167,6 @@
       if (G.state === "play" && G.mode !== "attract") {
         if (M.Input.state.usingTouch && M.Input.touchRoot.hidden) M.Input.showTouch(true);
       }
-      requestAnimationFrame((tt) => this.loop(tt));
     },
 
     globalKeys() {

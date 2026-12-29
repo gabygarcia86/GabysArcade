@@ -107,9 +107,9 @@ Tap Pebble on the main menu for one of 24 silly bits: toots (including a thunder
 | Break a block | Tap it | Click it |
 | Pause | Pause button | P or Esc |
 
-The control scheme is in **Settings**. **Automatic** uses tilt on phones that have a motion sensor and switches to dragging if the sensor doesn't answer. iPhones ask permission for motion sensors on the first tap. **Calibrate tilt** makes the way you're holding the phone count as level, and the ◎ button in the game does the same. Settings also cover tilt and touch sensitivity, maximum phone tilt, inverting either axis, tap-twice-to-break, music and effects volume, graphics quality, camera motion and vibration. Both portrait and landscape work.
+The control scheme is in **Settings**. **Automatic** uses tilt on phones that have a motion sensor and switches to dragging if the sensor doesn't answer. iPhones ask permission for motion sensors on the first tap. **Calibrate tilt** makes the way you're holding the phone count as level, and the ◎ button in the game does the same. Settings also cover tilt and touch sensitivity, maximum phone tilt, inverting either axis, tap-twice-to-break, music and effects volume, graphics quality, camera motion and vibration. The game is played in landscape.
 
-The game goes full screen on the first tap where the browser allows it (not on iPhone), and the ⛶ button switches it on and off.
+The game opens on a splash screen. Pressing **Start Game** (or tapping, clicking or pressing a key anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the menu opens. iPhones and iPads don't let a game turn the screen, and iPhones don't allow full screen either, so there a "Turn your device" screen covers the game while it's held upright. Turning the phone upright during a run pauses it. The ⛶ button switches full screen on and off.
 
 ## Music and sounds
 

@@ -1536,3 +1536,7 @@ window.addEventListener("pagehide", () => {
 // Initial placement is calculated only after the first viewport dimensions are known.
 setMode("demo");
 configureDemoScene();
+
+// The first tap goes full screen (splash.js). The game is played upright or sideways.
+SplashScreen.setup({ onTap: wakeAudio });
+SplashScreen.ready();

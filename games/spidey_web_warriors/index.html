@@ -27,6 +27,7 @@
     <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2"
       as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/splash.css">
   </head>
   <body>
     <main id="app">
@@ -53,20 +54,33 @@
 
       <div id="ui" hidden></div>
       <div id="toasts" aria-live="polite"></div>
-      <div id="rotate" role="alert" aria-live="assertive">
-        <div class="rotate-card">
-          <div class="rotate-phone" aria-hidden="true">
-            <div class="rotate-screen">
-              <svg viewBox="0 0 40 40"><g fill="#120d1c"><ellipse cx="20" cy="15" rx="4" ry="5"/><ellipse cx="20" cy="25" rx="5" ry="7"/></g><g stroke="#120d1c" stroke-width="2" fill="none" stroke-linecap="round"><path d="M17 13 L9 6 L6 13 M17 16 L7 13 L3 19 M17 22 L8 24 L5 32 M17 26 L11 31 L10 38 M23 13 L31 6 L34 13 M23 16 L33 13 L37 19 M23 22 L32 24 L35 32 M23 26 L29 31 L30 38"/></g></svg>
-            </div>
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <div class="splash-logo logo"><span class="spider-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#120d1c"><ellipse cx="20" cy="15" rx="4" ry="5"/><ellipse cx="20" cy="25" rx="5" ry="7"/></g><g stroke="#120d1c" stroke-width="2" fill="none" stroke-linecap="round"><path d="M17 13 L9 6 L6 13 M17 16 L7 13 L3 19 M17 22 L8 24 L5 32 M17 26 L11 31 L10 38 M23 13 L31 6 L34 13 M23 16 L33 13 L37 19 M23 22 L32 24 L35 32 M23 26 L29 31 L30 38"/></g></svg></span><div><h1>SPIDEY</h1><h3>WEB WARRIORS</h3></div></div>
+          <div class="splash-go">
+            <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+            <p class="splash-text" aria-live="polite">Spinning the web…</p>
+            <p id="boot-error" class="boot-error" hidden></p>
+            <button type="button" class="btn primary splash-start" hidden>Start Game</button>
           </div>
-          <h2>Rotate your device</h2>
-          <p>Spidey : Web Warriors plays best in landscape.<br>Turn your phone sideways to start swinging!</p>
         </div>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
       </div>
-      <p id="boot-error" hidden></p>
+
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
+      <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-device" aria-hidden="true"></div>
+        <h2 id="rotate-title">Turn your device</h2>
+        <p>Spidey : Web Warriors is played in landscape.</p>
+        <button type="button" class="btn primary rotate-button">Play in landscape</button>
+        <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+      <script src="js/splash.js"></script>
+
     </main>
-    <noscript>Spidey : Web Warriors needs JavaScript to run.</noscript>
+    <noscript><style>#splash { display: none; }</style>Spidey : Web Warriors needs JavaScript to run.</noscript>
 
     <!-- Plain scripts, not ES modules, so the game also runs from file://. Order matters. -->
     <script src="js/engine.js"></script>

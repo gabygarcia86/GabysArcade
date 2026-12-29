@@ -78,7 +78,7 @@ Every unit has an ability. Passive abilities are always on, such as Formation, S
 | End turn | **END TURN** or **E** | **END TURN** |
 | Other | **Tab** next unit · **R** reset camera · **Esc** menu | ☰ menu · ⌖ reset camera |
 
-Tapping **TAP TO BEGIN** enters full screen. On phones it also tries to lock landscape. Turn this off under **Settings → Full screen on start**.
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) enters full screen, turns a phone or tablet to landscape and starts the music, then the menu opens. Turn the full screen part off under **Settings → Full screen on start**. The game is only played in landscape: where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright. A battle against the computer waits behind it, an online match keeps going.
 
 ### Progression
 
@@ -289,7 +289,7 @@ games/rise_of_empires/
     environment/*.glb        the board and the 8 battlefields
     props/*.glb              die, projectiles, barricades
   src/
-    main.js                  start-up, tap to begin (full screen + audio), frame loop
+    main.js                  start-up, frame loop (splash.js: splash screen, full screen, landscape)
     app.js                   shared renderer / board / dice / effects
     data/                    units, factions, maps, progression numbers
     rules/                   the rules engine (shared with the server)

@@ -6,7 +6,7 @@ import { CREDITS } from "../data/credits.js";
 import { TEMPLATES } from "../data/templates.js";
 import { setupLogoGags } from "./logoGags.js";
 
-const svgRunner = $("#boot .logo").cloneNode(true);
+const svgRunner = $("#splash .logo").cloneNode(true);
 
 export class Menus {
   constructor(game) {

@@ -29,7 +29,7 @@ Then go to <http://localhost:8000/games/man_vs_machine/>. The game uses plain sc
 
 While the game is listed as Coming Soon, opening it directly sends you back to the arcade unless you've entered the Coming Soon PIN on the home page.
 
-The first click, tap or key press starts the audio and switches to fullscreen (browsers only allow both after a gesture). You can turn auto-fullscreen off in Settings.
+The game opens on a splash screen. **Start Game** (or a click, tap or key press anywhere on it) starts the music, switches to fullscreen and turns a phone or tablet to landscape, then the main menu opens. Browsers only allow these after a gesture. You can turn auto-fullscreen off in Settings. The game is only played in landscape: where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and a run pauses.
 
 ## Controls
 

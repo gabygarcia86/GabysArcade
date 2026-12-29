@@ -33,7 +33,7 @@
 
     // ---------- navigation ----------
     show(name, data = {}, push = true) {
-      if (push && this.current && this.current !== name && !["splash"].includes(this.current)) this.stack.push({ name: this.current, data: this.data });
+      if (push && this.current && this.current !== name) this.stack.push({ name: this.current, data: this.data });
       this.current = name;
       this.data = data;
       this.visible = true;
@@ -427,10 +427,6 @@
     }
 
     // ---------- screens ----------
-    render_splash() {
-      return `<div class="splash">${this.logo()}<p class="blink">${SW.Input.usingTouch ? "Tap to start" : "Press any key or click to start"}</p><p class="muted small">Plays in full screen. Headphones recommended.</p></div>`;
-    }
-
     render_main() {
       const d = SW.Save.data;
       const t = SW.Progression.totals();

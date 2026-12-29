@@ -52,12 +52,13 @@ async function boot() {
 }
 const NOT = /^(Escape|Tab|Shift|Control|Alt|Meta|F\d+)$/; function splashKey(e) { if (e.repeat || NOT.test(e.key) || (e.target.closest?.("a") && G.mode === "splash")) return; e.preventDefault(); e.stopPropagation(); begin(); }
 const turned = () => matchMedia("(orientation: portrait) and (pointer: coarse)").matches;
-let begun = false; async function begin() { // full screen, landscape and music, all from this one tap
-  if (begun) return; begun = true; ensure(); playMusic("menu"); sfx("powerOn"); $("splash").classList.add("starting"); let full = null; screenOn().then((r) => (full = r)); const until = performance.now() + 1500; while (performance.now() < until && (full === null || (full && canTurn() && turned()))) await wait(50); upright = turned(); $("splash").classList.add("gone"); $("corner").hidden = false; toMenu(); setTimeout(() => { $("splash").hidden = true; removeEventListener("keydown", splashKey, true); }, 520); syncRotate();
+let begun = false, settled = false; async function begin() { // full screen, landscape and music, all from this one tap
+  if (begun) return; begun = true; ensure(); playMusic("menu"); sfx("powerOn"); $("splash").classList.add("starting"); let full = null; screenOn().then((r) => (full = r)); const until = performance.now() + 1500; while (performance.now() < until && (full === null || (full && canTurn() && turned()))) await wait(50); upright = turned(); $("splash").classList.add("gone"); $("corner").hidden = false; toMenu(); setTimeout(() => { $("splash").hidden = true; removeEventListener("keydown", splashKey, true); }, 520); settled = true; syncRotate();
 }
 const canTurn = () => typeof screen.orientation?.lock === "function"; let declined = false;
 async function screenOn() { const ok = await enterFullscreen(); if (!ok) return false; navigator.keyboard?.lock?.(["Escape"]).catch(() => {}); if (canTurn() && matchMedia("(pointer: coarse)").matches) try { await screen.orientation.lock("landscape"); } catch { /* not allowed here */ } return true; }
-function syncRotate() { if (!begun) return; const up = turned(); if (up === !$("rotate").hidden) return; $("rotate").hidden = !up; if (up) { document.activeElement?.blur?.(); pause(); } }
+function syncRotate() { if (!begun || !settled) return; // not while the splash is still turning the screen
+  const up = turned(); if (up === !$("rotate").hidden) return; $("rotate").hidden = !up; if (up) { document.activeElement?.blur?.(); pause(); } }
 
 // ---------------------------------------------------------------- Main menu, with Byte and Pip in front of the Computer Core
 async function menuScene() {

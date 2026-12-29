@@ -44,7 +44,9 @@ Progress saves by itself in your browser. **Options > Game** can erase it. It as
 
 - Change any key under **Options > Controls**.
 - **Options > Touch** sets the size and transparency of the touch buttons. **Edit touch layout** lets you drag every control and resize it with − and +. **Restore default layout** puts everything back.
-- Pause, sound and full screen are always at the top right. While Options or the touch layout editor is open, the pause button is dimmed, so the game can't start by accident. Go back to the Paused screen to resume. The game goes full screen on your first tap, click or key press where the browser allows it. iPhones don't, so there it fills the page.
+- Pause, sound and full screen are always at the top right. While Options or the touch layout editor is open, the pause button is dimmed, so the game can't start by accident. Go back to the Paused screen to resume.
+- The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the menu opens. iPhones don't allow full screen, so there the game fills the page.
+- It's only played in landscape. Where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and a level pauses.
 - **Options > Game** can turn off screen shake and flashing.
 
 ## Run it on your computer

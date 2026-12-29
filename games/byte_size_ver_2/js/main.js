@@ -13,7 +13,7 @@ import { cam, useR, follow, lightsFor, drawStage } from "./draw.js";
 import { fx, onFx, stepFx, clearFx } from "./fx.js";
 import { initInput, sample, pollPads, releaseAll, keyName, isCapturing } from "./input.js";
 import { initTouch, showTouch, editTouch, isEditing, cancelEdit, placeTouch } from "./touch.js";
-import { initAudio, sfx, onSound, playMusic, stopMusic, setMuted, hush, audioState } from "./audio.js";
+import { initAudio, ensure, sfx, onSound, playMusic, stopMusic, setMuted, hush, audioState } from "./audio.js";
 import * as hud from "./hud.js";
 import * as menus from "./menus.js";
 import { Overworld, useMapRenderer, levelAt, nodeOf, VAULT } from "./overworld.js";
@@ -178,7 +178,7 @@ function mapPress(a) {
 // Every key, button and gamepad press lands here
 function press(a, e) {
   if (isCapturing()) return; if (isEditing()) { if (a === "pause" || a === "back") cancelEdit(); return; }
-  if (mode === "ready") { e?.preventDefault(); return begin(); } if (menus.isOpen()) return menus.key(a, e);
+  if (mode === "ready") return; if (menus.isOpen()) return menus.key(a, e);
   if (mode === "film") { if (a === "pause") endFilm(); else if (!e || (e.target.id !== "skip" && !e.repeat)) film?.tap(); return; }
   if (a === "pause") return pause();
   if (mode === "play" && stage?.cut && stage.boss) { stage.boss.skip = true; return; } if (mode === "play" && a === "act" && !paused) return hud.hush();
@@ -193,7 +193,7 @@ function press(a, e) {
 function aimAt(mx, my) { const p = stage.p, X = (mx / view.css - view.W / 2 + cam.x - screenX(p.x, p.y)) / 32, Y = (my / view.css - view.H / 2 + cam.y - screenY(p.x, p.y, p.z + 0.5)) / 16; return Math.abs(X) + Math.abs(Y) < 0.05 ? null : { x: (X + Y) / 2, y: (Y - X) / 2 }; }
 function step() {
   if (paused) return;
-  if (mode === "map") { map.step(DT); bar(); stepFx(DT); } if ((mode === "film" || mode === "title") && film && !(wipe && wipe.state === 1)) { film.step(DT); stepFx(DT); if (film.done && mode === "film") endFilm(); }
+  if (mode === "map") { map.step(DT); bar(); stepFx(DT); } if ((mode === "film" || mode === "title" || mode === "ready") && film && !(wipe && wipe.state === 1)) { film.step(DT); stepFx(DT); if (film.done && mode === "film") endFilm(); }
   if (mode === "play" && stage && (!wipe || wipe.state === 2)) {
     if (stage.gone) { stepFx(DT); sample(); return; } stage.step(sample(aimAt), DT); stepFx(DT); hud.stepHud(DT, () => sfx("type_pip", 0.7)); camera(DT); if (stage.over === "dead" && stage.overT > 1.5) died(); else if (stage.over && stage.over !== "dead" && stage.overT > (stage.over === "portal" ? 0.9 : 2.1)) finished();
   }
@@ -204,7 +204,7 @@ function camera(dt) {
 }
 let last = 0, acc = 0, redraw = 2, frames = 0;
 function frame(now) {
-  requestAnimationFrame(frame); if (document.hidden || mode === "boot" || lost) { last = now; return; } const ms = last ? now - last : 16.7; last = now; slow.tick(ms); acc += Math.min(100, ms); pollPads(); stepWipe(Math.min(0.05, ms / 1000)); if (mode === "boot") return;
+  requestAnimationFrame(frame); if (document.hidden || mode === "boot" || lost || SplashScreen.turned) { last = now; return; } const ms = last ? now - last : 16.7; last = now; slow.tick(ms); acc += Math.min(100, ms); pollPads(); stepWipe(Math.min(0.05, ms / 1000)); if (mode === "boot") return;
   let n = 0; while (acc >= 1000 / 60 - 0.5 && n++ < 6) { acc = Math.max(0, acc - 1000 / 60); step(); } if (paused && !wipe && --redraw < 0 && frames++ % 12) return; draw();
 }
 function draw() {
@@ -216,11 +216,16 @@ function draw() {
 }
 
 // ---------------------------------------------------------------- Start
-function begin() { if (mode !== "ready") return; goFull(); sfx("boot"); $("#press").remove(); mode = "title"; document.body.dataset.mode = "title"; menus.title(); playMusic("menu"); }
+// The splash screen (splash.js) takes the first press: sound, full screen and landscape, then the title
+SplashScreen.setup({
+  onTap: () => { ensure(); sfx("boot"); playMusic("menu"); },
+  onOpen: () => { mode = "title"; document.body.dataset.mode = "title"; menus.title(); },
+  onTurned: () => { redraw = 2; if (mode === "play" && !paused) pause(); },
+});
 function makeRenderer() { R = createRenderer($("#game")); if (!R) return false; useRenderer(R); useR(R); useMapRenderer(R); useFilmRenderer(R); R.sheet("font", fontSheet()); app.applyQuality(); return true; }
-function fail(text) { $("#bootmsg").textContent = text; const b = document.createElement("button"); b.textContent = "Try again"; b.onclick = () => location.reload(); $("#boot").append(b); }
+function fail(text) { SplashScreen.fail(text); const b = document.createElement("button"); b.textContent = "Try again"; b.onclick = () => location.reload(); $(".splash-go").append(b); }
 async function boot() {
-  loadAll(); auto = guess(); app.applyFx(); initView($("#game")); initAudio(); menus.initMenus(); hud.initHud(); hud.showHud(false); setupKeyboardView(".scroller");
+  $(".splash-logo img").src = logoURL(false); loadAll(); auto = guess(); app.applyFx(); initView($("#game")); initAudio(); menus.initMenus(); hud.initHud(); hud.showHud(false); setupKeyboardView(".scroller");
   try { if (!makeRenderer()) return fail("This game needs WebGL 2, which this browser doesn't offer. Updating the browser usually helps."); } catch (e) { console.error(e); return fail("The graphics couldn't start on this device."); }
   initInput({ isPlaying: () => mode === "play" && !paused && !menus.isOpen() && !isEditing(), press }); initTouch(); corner(); map = new Overworld();
   onResize(() => { R.resize(view.W, view.H); redraw = 2; if (mode === "title" && menus.isOpen() && $(".desk")) menus.title(); if (mode === "map") bar(true); });
@@ -232,13 +237,13 @@ async function boot() {
   $("#corner").addEventListener("click", (e) => { const b = e.target.closest("button"), a = b?.dataset.a; if (!b || b.disabled) return; if (a === "pause") paused && menus.isOpen() ? resume() : pause(); if (a === "mute") { setMuted(!settings.muted); corner(); sfx("ui_ok"); } if (a === "full") toggleFullscreen().then(corner); b.blur(); });
   if (!canFullscreen()) $("#corner [data-a=full]").title = "This browser has no full screen. The game already fills the page.";
   $("#mapbar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) mapPress(b.dataset.a); }); $("#skip").addEventListener("click", (e) => { e.stopPropagation(); sfx("ui_back"); endFilm(); });
-  // Taps on the picture: start, next line, or walk on the map
-  window.addEventListener("click", (e) => { if (e.target.closest?.("button, a, .panel, #mapbar, #touchbar")) return; if (mode === "ready") begin(); else if (mode === "film") film?.tap(); else if (mode === "play" && stage?.cut && stage.boss) stage.boss.skip = true; else if (mode === "map" && !paused && !wipe && !menus.isOpen()) { if (map.tap(e.clientX / view.css, e.clientY / view.css, view.W, view.H) === "enter") mapPress("go"); } });
+  // Taps on the picture: next line, or walk on the map
+  window.addEventListener("click", (e) => { if (e.target.closest?.("button, a, .panel, #mapbar, #touchbar")) return; if (mode === "film") film?.tap(); else if (mode === "play" && stage?.cut && stage.boss) stage.boss.skip = true; else if (mode === "map" && !paused && !wipe && !menus.isOpen()) { if (map.tap(e.clientX / view.css, e.clientY / view.css, view.W, view.H) === "enter") mapPress("go"); } });
   try {
-    const need = ["characters/npcs", "objects/objects", "items/items", "effects/effects", `characters/character_${FORMS[formOf()].id}`, "enemies/enemies_w1", "environment/props_mb", "environment/props_gpu"]; let n = 0; const tick = () => { $("#boot i").style.width = `${Math.round((++n / (need.length + 2)) * 100)}%`; };
+    const need = ["characters/npcs", "objects/objects", "items/items", "effects/effects", `characters/character_${FORMS[formOf()].id}`, "enemies/enemies_w1", "environment/props_mb", "environment/props_gpu"]; let n = 0; const tick = () => SplashScreen.progress(++n / (need.length + 2));
     await Promise.all(need.map((k) => sheet(k).then(tick))); await document.fonts?.load?.('16px "Byte Size"').catch(() => {}); tick(); film = new Film(titleScene); await film.start(); tick();
   } catch (e) { console.error(e); return fail("Some files didn't load. Check your connection."); }
-  $("#boot").remove(); $("#press").insertAdjacentHTML("afterbegin", `<img src="${logoURL(view.portrait)}" alt="Byte Size Ver. 2.0">`); $("#press").hidden = false; $("#press span").textContent = isTouch() ? "TAP TO START" : "PRESS ANY KEY"; mode = "ready"; document.body.dataset.mode = "ready"; requestAnimationFrame((t) => { last = t; frame(t); });
+  mode = "ready"; document.body.dataset.mode = "ready"; requestAnimationFrame((t) => { last = t; frame(t); }); SplashScreen.ready();
 }
 // For the browser tests in tests/
 Object.defineProperty(window, "byteSize2", { value: { card, get mode() { return mode; }, get stage() { return stage; }, get map() { return map; }, get film() { return film; }, get paused() { return paused; }, get wipe() { return wipe; }, get id() { return id; }, get R() { return R; }, get auto() { return auto; }, get resStep() { return resStep; }, slow, save, settings, view, app, cam, fx, hud, menus, models, audioState, store, step, draw, startLevel, endFilm, mapPress, showMap: (...a) => cut(() => showMap(...a)), roll, films: { intro, evolve, ending } } });

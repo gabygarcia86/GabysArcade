@@ -58,7 +58,9 @@ Progress saves by itself in your browser, at every checkpoint too. **Settings > 
 - **Settings > Touch** sets the size and transparency of the touch buttons. **Edit touch layout** lets you drag every control and resize it with − and +. **Restore default layout** puts everything back.
 - **Settings > Graphics** has Auto, Low, Medium, High and Ultra, plus switches for shadows, colored lights, surface detail, glow and particles. When frames stay slow, the game lowers its resolution by itself.
 - **Settings > Game** turns off screen shake, flashes and hints.
-- Pause, sound and full screen are always at the top right. While Settings or the touch layout editor is open, the pause button is dimmed, so the game can't start by accident. The game goes full screen on your first tap, click or key press where the browser allows it. iPhones don't, so there it fills the page.
+- Pause, sound and full screen are always at the top right. While Settings or the touch layout editor is open, the pause button is dimmed, so the game can't start by accident.
+- The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the menu opens. iPhones don't allow full screen, so there the game fills the page.
+- It's only played in landscape. Where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and a level pauses.
 
 ## Run it on your computer
 

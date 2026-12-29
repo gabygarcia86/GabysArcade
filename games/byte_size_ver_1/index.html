@@ -17,6 +17,7 @@
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
     <link rel="preload" href="assets/fonts/bytesize.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/splash.css">
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
@@ -45,7 +46,30 @@
       <div><button type="button" data-a="defaults">Defaults</button><button type="button" data-a="cancel">Cancel</button><button type="button" class="hot" data-a="save">Save</button></div>
     </div>
 
-    <div id="boot"><p>BYTE SIZE VER. 1.0</p><div class="load"><i></i></div><p id="bootmsg">Loading bits...</p></div>
-    <noscript><p class="noscript">Byte Size needs JavaScript. Even the viruses use it.</p></noscript>
+    <!-- The first thing a player sees. js/splash.js -->
+    <div id="splash">
+      <div class="splash-card">
+        <h1 class="splash-logo">BYTE SIZE<br>VER. 1.0</h1>
+        <div class="splash-go">
+          <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+          <p class="splash-text" aria-live="polite">Loading bits...</p>
+          <button type="button" class="hot splash-start" hidden>Start Game</button>
+        </div>
+      </div>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+
+    <!-- Phones and tablets held upright. The game is only played in landscape. -->
+    <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+      <div class="rotate-device" aria-hidden="true"></div>
+      <h2 id="rotate-title">Turn your device</h2>
+      <p>Byte Size is played in landscape.</p>
+      <button type="button" class="hot rotate-button">Play in landscape</button>
+      <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <script src="js/splash.js"></script>
+
+    <noscript><style>#splash { display: none; }</style><p class="noscript">Byte Size needs JavaScript. Even the viruses use it.</p></noscript>
   </body>
 </html>

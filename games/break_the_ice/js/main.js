@@ -2,8 +2,9 @@
  * Break The Ice: start-up and the glue between the game, the menus and the device.
  *
  * Boot: load the three Blender models, build the scene, render menu thumbnails, then
- * wait for a tap. That first tap unlocks audio, asks for motion-sensor permission on
- * iOS and goes full screen, which browsers only allow from inside a user gesture.
+ * wait for a tap on the splash screen (js/splash.js). That first tap goes full screen in
+ * landscape, unlocks audio and asks for motion-sensor permission on iOS, which browsers
+ * only allow from inside a user gesture.
  */
 import * as THREE from "three";
 import { Stage } from "./render/stage.js";
@@ -50,12 +51,12 @@ const audio = new Audio();
 // ================================================================ boot
 async function boot() {
   const canvas = document.getElementById("scene");
-  ui.setLoading(0.03, "Freezing the ocean…");
+  SplashScreen.progress(0.03, "Freezing the ocean…");
   const stage = new Stage(canvas, settings.quality);
   const water = createWater(stage, stage.quality.water);
   stage.scene.add(water);
 
-  const assets = await loadAssets((f) => ui.setLoading(0.05 + f * 0.8, f < 1 ? "Carving the ice…" : "Waking Pebble up…"));
+  const assets = await loadAssets((f) => SplashScreen.progress(0.05 + f * 0.8, f < 1 ? "Carving the ice…" : "Waking Pebble up…"));
   const physical = stage.quality.physical;
 
   const physics = new PhysicsWorld();
@@ -81,7 +82,7 @@ async function boot() {
   const input = new Input(canvas, document.getElementById("stick"));
   input.configure(settings);
 
-  ui.setLoading(0.9, "Painting the penguins…");
+  SplashScreen.progress(0.9, "Painting the penguins…");
   await new Promise((r) => setTimeout(r, 0));
   makeThumbnails(stage, platform, assets);
   penguin.setSkin(save.skin);
@@ -118,6 +119,7 @@ async function boot() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, Math.max(0, (now - clock.last) / 1000));
     clock.last = now;
+    if (SplashScreen.turned) return;
     clock.time += dt;
     game.update(dt, clock.time);
     if (ui.current === "settings") settingsPreview(dt, clock);
@@ -126,8 +128,14 @@ async function boot() {
   requestAnimationFrame(frame);
 
   window.__btiBooted = true;
-  ui.setLoading(1, "Ready!");
-  ui.showTapToStart(onFirstTap);
+  SplashScreen.setup({
+    onTap: onFirstTap,
+    onOpen: () => ui.resetStack("menu"),
+    onTurned: () => {
+      if (game.state === "run" && !game.paused && game.run?.phase !== "over" && !ui.modal) pauseGame();
+    },
+  });
+  SplashScreen.ready({ text: "Best with sound on · tilt your phone or use the keyboard" });
   window.__bti = { game, ui, audio, settings, get save() { return save; } }; // handy in the console
 }
 
@@ -167,12 +175,10 @@ function onFirstTap() {
   // iOS: the permission request must start inside the tap itself
   let permission = null;
   if (wantsGyro() && GyroTilt.needsPermission()) permission = game.input.gyro.requestPermission();
-  enterFullscreen();
   audio.unlock();
   audio.setVolumes(settings.music, settings.sfx);
   audio.playMusic("menu");
   audio.play("click");
-  ui.resetStack("menu");
   if (permission) {
     permission.then((ok) => {
       gyroPermitted = ok;

@@ -99,8 +99,8 @@
   .showroom-screen { justify-content: stretch; align-items: flex-end; }
   .side-panel { width: 100%; height: 58%; border-left: none; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; padding-left: var(--safe-l); }
   .main-nav { grid-template-columns: 1fr 1fr; }
-  .splash, .menu-wrap { padding-left: 0; }
-  .screen-menu, .screen-splash { justify-content: center; }
+  .menu-wrap { padding-left: 0; }
+  .screen-menu { justify-content: center; }
   .ski-list { grid-template-columns: repeat(2, 1fr); }
 }
 

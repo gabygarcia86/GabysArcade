@@ -261,6 +261,7 @@ export class GameManager {
     this.last = ts;
     const g = this.game;
     if (!g) return;
+    if (SplashScreen.turned) this.pause(); // held upright: "Turn your device" covers the game
     if (this.state === "countdown") {
       this.countT -= dt;
       const n = Math.ceil(this.countT / COUNT_STEP);

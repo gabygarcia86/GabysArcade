@@ -184,16 +184,6 @@ export class Battle {
     audio.play("servo", { vol: 0.5 });
     const A = this.cfg.fighters[this.me].name, B = this.cfg.fighters[this.foe].name;
     this.hud.message(`${A}  VS  ${B}`, this.cfg.title || this.arena.name, 2200);
-    this.checkRotate();
-    this.onResize = () => this.checkRotate();
-    window.addEventListener("resize", this.onResize);
-  }
-
-  checkRotate() {
-    const hint = $("#rotate-hint");
-    const portrait = window.innerHeight > window.innerWidth * 1.05;
-    hint.hidden = !(this.touch && portrait && !this.rotateDismissed && this.phase !== "done");
-    $("#rotate-dismiss").onclick = () => { this.rotateDismissed = true; hint.hidden = true; };
   }
 
   statusOf(i) {
@@ -620,7 +610,6 @@ export class Battle {
     };
     this.input.detach();
     audio.stopLoops();
-    $("#rotate-hint").hidden = true;
     if (this.cfg.onEnd) this.cfg.onEnd({ result, summary, driver: this.driver });
   }
 
@@ -658,13 +647,11 @@ export class Battle {
     this.phase = "done";
     this.input.detach();
     audio.stopLoops();
-    window.removeEventListener("resize", this.onResize);
     document.body.classList.remove("in-battle");
     if (this.driver.dispose) this.driver.dispose();
     this.effects.dispose();
     for (const r of this.rigs) r.dispose();
     this.stage.dispose();
-    $("#rotate-hint").hidden = true;
     $("#touch").hidden = true;
   }
 }

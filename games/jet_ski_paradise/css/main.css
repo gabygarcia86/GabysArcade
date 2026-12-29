@@ -1,4 +1,4 @@
-/* Jet Ski Paradise: base layout, loading screen and the in-game HUD. */
+/* Jet Ski Paradise: base layout and the in-game HUD. */
 @font-face {
   font-family: "Oxanium";
   src: url("../../../assets/fonts/oxanium-latin-wght-normal.woff2") format("woff2");
@@ -56,8 +56,8 @@ html, body {
 
 button { font: inherit; color: inherit; }
 
-/* ---------------------------------------------------------------- Loading */
-#loading, #boot-error {
+/* ---------------------------------------------------------------- Start-up error */
+#boot-error {
   position: absolute;
   inset: 0;
   z-index: 50;
@@ -68,17 +68,6 @@ button { font: inherit; color: inherit; }
   text-align: center;
   background: radial-gradient(ellipse at 50% 35%, #19a6c4 0%, #0b5f7a 45%, #04263c 100%);
 }
-.load-logo {
-  font-family: var(--head);
-  font-weight: 800;
-  font-size: clamp(36px, 8vw, 72px);
-  line-height: 0.9;
-  letter-spacing: 0.04em;
-  text-shadow: 0 4px 0 #0a3550, 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-.load-logo span { color: var(--sun); }
-.load-bar { width: min(320px, 70vw); height: 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
-.load-bar i { display: block; height: 100%; width: 5%; border-radius: 99px; background: linear-gradient(90deg, var(--aqua), var(--sun)); transition: width 0.25s; }
 #boot-error a { color: var(--sun); }
 
 /* ---------------------------------------------------------------- HUD */
@@ -273,29 +262,7 @@ button { font: inherit; color: inherit; }
 }
 .toast.out { opacity: 0; transform: translateY(10px); }
 
-/* ---------------------------------------------------------------- Rotate device */
-#rotate-msg {
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-content: center;
-  background: rgba(4, 38, 60, 0.95);
-  text-align: center;
-  padding: 24px;
-}
-.rotate-phone {
-  width: 60px;
-  height: 100px;
-  margin: 0 auto 18px;
-  border: 5px solid #fff;
-  border-radius: 12px;
-  animation: rotatePhone 1.8s ease-in-out infinite;
-}
-
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes count { 0% { transform: translate(-50%, -50%) scale(2); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; } }
 @keyframes blink { from { opacity: 1; } to { opacity: 0.55; } }
 @keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes rotatePhone { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
-@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }

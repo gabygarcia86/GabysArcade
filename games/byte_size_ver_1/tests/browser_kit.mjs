@@ -2,6 +2,8 @@
  * Runs the game in headless Chrome for the browser tests. No packages needed: a small static server
  * for the whole arcade and the DevTools protocol over Node's own WebSocket.
  * Chrome can only reach this computer, so a test can never send a score or count as a visit.
+ * Upright phones: "Turn your device" (js/splash.js) stays off here, because a tall window on a computer
+ * uses the same layouts and these tests check them. Pass rotate: true to page() to have it.
  * Chrome's profile goes in BYTE_TMP (or the system's temp folder) and is deleted afterwards.
  */
 import http from "node:http";
@@ -15,6 +17,7 @@ const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const CHROME = process.env.CHROME || ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find(existsSync);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon", ".ttf": "font/ttf", ".mp3": "audio/mpeg" };
 export const SIZES = { desktop: [1280, 720, 1, false], big: [1920, 1080, 1, false], phone: [390, 844, 3, true], small: [320, 568, 2, true], landscape: [844, 390, 3, true], tablet: [820, 1180, 2, true], tabletLand: [1180, 820, 2, true] };
+const NO_ROTATE = `{ const real = window.matchMedia.bind(window); window.matchMedia = (q) => real(q === "(orientation: portrait) and (pointer: coarse)" ? "not all" : q); }`;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function serve() {
@@ -38,7 +41,7 @@ export async function launch() {
   if (!port) { proc.kill(); throw new Error("Chrome didn't start"); }
   return {
     port,
-    async page(url, size = "desktop", { before = "" } = {}) {
+    async page(url, size = "desktop", { before = "", rotate = false } = {}) {
       const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
       const ws = new WebSocket(t.webSocketDebuggerUrl), wait = new Map(), problems = [];
       let n = 0;
@@ -71,7 +74,7 @@ export async function launch() {
       };
       await send("Runtime.enable"); await send("Page.enable"); await send("Network.enable"); await send("Emulation.setFocusEmulationEnabled", { enabled: true });
       await p.size(size);
-      await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("gabysArcade.previewUntil", String(Date.now() + 864e5));${before}` });
+      await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("gabysArcade.previewUntil", String(Date.now() + 864e5));${rotate ? "" : NO_ROTATE}${before}` });
       await go("Page.navigate", { url });
       return p;
     },

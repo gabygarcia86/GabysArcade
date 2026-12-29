@@ -305,8 +305,6 @@ export class UIManager {
     $("intro-goal").textContent = meta.goal;
     $("intro-status").textContent = "";
     this.renderControls(meta);
-    const portraitPhone = this.input.lastType === "touch" && window.innerHeight > window.innerWidth && Math.min(innerWidth, innerHeight) < 600;
-    $("intro-rotate").hidden = !(meta.land && portraitPhone);
   }
   controlLines(meta) {
     const t = this.input.lastType;

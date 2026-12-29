@@ -102,7 +102,6 @@ h4 { font-family: var(--head); letter-spacing: 0.14em; font-size: 12px; color: v
    amount keeps spaced-out text visually centered */
 .loading-core .logo { padding-left: 0.32em; white-space: nowrap; font-size: clamp(24px, 6.4vw, 52px); }
 .loading-core .tagline { padding-left: 0.3em; }
-#tap-start { padding-left: calc(26px + 0.1em); }
 .logo { font-family: var(--head); font-weight: 300; letter-spacing: 0.32em; font-size: clamp(30px, 7vw, 52px); margin: 10px 0 0; text-shadow: 0 0 22px rgba(62, 232, 255, 0.35); }
 .logo b { font-weight: 800; color: var(--amber); text-shadow: 0 0 22px rgba(255, 181, 71, 0.45); }
 .logo.small { font-size: clamp(22px, 3.2vw, 34px); margin: 0 0 18px; }
@@ -116,7 +115,7 @@ h4 { font-family: var(--head); letter-spacing: 0.14em; font-size: 12px; color: v
 .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--cyan)); transition: width 0.25s; }
 .load-text { color: var(--muted); font-size: 12px; margin: 10px 0 18px; min-height: 1.2em; }
 .boot-error { color: #ffb3bb; background: rgba(255, 77, 94, 0.1); border: 1px solid rgba(255, 77, 94, 0.4); padding: 12px; border-radius: 8px; line-height: 1.5; }
-#loading.failed .logo-mark span { animation: none; background: var(--red); box-shadow: none; }
+#splash.has-failed .logo-mark span { animation: none; background: var(--red); box-shadow: none; }
 
 /* ------------------------------------------------------------------ top bar */
 .topbar {
@@ -505,7 +504,7 @@ body.touch-ui .pause-btn, body.touch-ui .fs-btn { top: calc(10px + var(--safe-t)
   body.touch-ui .pause-btn, body.touch-ui .fs-btn { top: calc(68px + var(--safe-t)); }
 }
 
-/* ------------------------------------------------------------------ modal, toasts, rotate */
+/* ------------------------------------------------------------------ modal, toasts */
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(3, 5, 8, 0.7); backdrop-filter: blur(4px); padding: 16px; animation: screenIn 0.2s; }
 .modal-card { background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 12px; padding: 22px; width: min(460px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
 .modal-card h2 { font-size: 22px; }
@@ -523,9 +522,6 @@ body.touch-ui .pause-btn, body.touch-ui .fs-btn { top: calc(10px + var(--safe-t)
 .toast.bad { border-left-color: var(--red); }
 .toast.gold { border-left-color: var(--amber); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } }
-.rotate-hint { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(4, 6, 9, 0.92); text-align: center; padding: 30px; }
-.rot-icon { font-size: 64px; color: var(--amber); display: inline-block; animation: spin 2.5s ease-in-out infinite; }
-.rotate-hint p { font-family: var(--head); letter-spacing: 0.08em; font-size: 18px; margin: 16px 0 22px; }
 
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 1100px) {

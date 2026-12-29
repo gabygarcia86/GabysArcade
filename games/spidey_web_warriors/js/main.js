@@ -1,7 +1,7 @@
 /*
  * App controller: boots the game, owns the loop, and moves between the splash screen,
- * menus, story scenes, gameplay, results, game over and credits. Requests full screen on
- * the first tap or key press, applies settings, and saves after each level.
+ * menus, story scenes, gameplay, results, game over and credits. Applies settings and saves
+ * after each level. The splash screen, full screen and landscape are in splash.js.
  */
 (function (SW) {
   "use strict";
@@ -30,9 +30,22 @@
       this.menuScene = new SW.MenuScene();
       this.applySettings();
       this.bindGlobal();
-      this.menus.show("splash", {}, false);
       if (SW.Save.corrupt) SW.toast("Your save data couldn't be read, so a fresh save was started.", "warn", 5000);
       this.engine.start();
+      this.splash();
+    }
+
+    // The first tap or key press: sound, full screen and landscape, then the main menu.
+    splash() {
+      SplashScreen.setup({
+        onTap: () => {
+          SW.Audio.init();
+          SW.Audio.music("menu");
+        },
+        onOpen: () => this.toMenu(),
+        onTurned: () => this.pause(),
+      });
+      SplashScreen.ready();
     }
 
     // ---------- settings ----------
@@ -67,19 +80,6 @@
     }
 
     bindGlobal() {
-      const startOnce = (e) => {
-        if (this.state !== "splash") return;
-        if (e.type === "keydown" && ["Tab", "Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
-        this.start();
-      };
-      // Full screen needs a real user gesture: mouse presses count on pointerdown, touches on pointerup.
-      window.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "mouse") startOnce(e);
-      });
-      window.addEventListener("pointerup", (e) => {
-        if (e.pointerType !== "mouse") startOnce(e);
-      });
-      window.addEventListener("keydown", startOnce);
       window.addEventListener("keydown", (e) => {
         if (SW.Input.captureCb) return;
         const tag = e.target && e.target.tagName;
@@ -90,7 +90,7 @@
             return this.story.skip();
           }
           if (this.state === "credits") return this.toMenu();
-          if (this.menus.visible && !["main", "splash", "results", "gameover", "finalscore", "pause", "touchEdit"].includes(this.menus.current)) {
+          if (this.menus.visible && !["main", "results", "gameover", "finalscore", "pause", "touchEdit"].includes(this.menus.current)) {
             e.preventDefault();
             return this.menus.back();
           }
@@ -136,23 +136,6 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) autoPause();
       });
-      // Turning a phone upright mid-level pauses the game behind the rotate prompt.
-      const portrait = window.matchMedia("(orientation: portrait) and (pointer: coarse)");
-      const onOrientation = () => {
-        if (portrait.matches && this.state === "play") this.pause();
-      };
-      if (portrait.addEventListener) portrait.addEventListener("change", onOrientation);
-      else if (portrait.addListener) portrait.addListener(onOrientation);
-      SW.Input.onPad = () => {
-        if (this.state === "splash") this.start();
-      };
-    }
-
-    start() {
-      if (this.state !== "splash") return;
-      SW.Audio.init();
-      this.requestFullscreen();
-      this.toMenu();
     }
 
     requestFullscreen() {
@@ -371,6 +354,7 @@
 
     // ---------- loop ----------
     update(dt) {
+      if (SplashScreen.turned) return;
       this.t += dt;
       SW.Input.poll();
       switch (this.state) {

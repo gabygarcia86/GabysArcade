@@ -117,16 +117,6 @@ export class UI {
   }
 
   // ---------------------------------------------------------------- Splash and main menu
-  showSplash(onStart) {
-    this.screen('splash', `
-      <div class="splash">
-        <h1 class="logo">JET SKI<span>PARADISE</span></h1>
-        <p class="tagline">RIDE THE WAVES. OWN THE OCEAN.</p>
-        <button type="button" class="btn big pulse" data-action="start" autofocus>Tap to start</button>
-        <p class="hint">${this.app.save.settings.fullscreen ? 'The game will go full screen. ' : ''}Best with sound on.</p>
-      </div>`, { onAction: (a) => { if (a === 'start') onStart(); } });
-  }
-
   showMainMenu() {
     const app = this.app;
     app.ensureAttract();
