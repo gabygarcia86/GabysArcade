@@ -9,7 +9,11 @@ export function load(name) {
   return cache.get(name);
 }
 const entries = new Map(); export const get = (name) => entries.get(name);
-export async function loadAll(names, onStep) { const q = [...new Set(names)].filter((n) => !entries.has(n)); let i = 0, done = 0; onStep?.(0, q.length); await Promise.all(Array.from({ length: 8 }, async () => { while (i < q.length) { await load(q[i++]); onStep?.(++done, q.length); } })); }
+export const missing = (names) => [...new Set(names)].filter((n) => !entries.has(n));
+let urgent = 0; export async function loadAll(names, onStep) { const q = missing(names); let i = 0, done = 0; onStep?.(0, q.length); urgent++; try { await Promise.all(Array.from({ length: 8 }, async () => { while (i < q.length) { await load(q[i++]); onStep?.(++done, q.length); } })); } finally { urgent--; } }
+// In the background: a few at a time, with a breath in between so the picture doesn't stutter, and never in the way of loadAll
+const calm = () => new Promise((ok) => (globalThis.requestIdleCallback ? requestIdleCallback(ok, { timeout: 400 }) : setTimeout(ok, 40)));
+export async function loadQuietly(names) { const q = missing(names); let i = 0; await Promise.all(Array.from({ length: 3 }, async () => { while (i < q.length) { while (urgent) await new Promise((ok) => setTimeout(ok, 150)); await calm(); if (i < q.length) await load(q[i++]); } })); }
 const nameOf = (m) => String(m?.name || "plastic").replace(/\.\d+$/, "");
 
 /* A copy of a model that can move on its own. Characters get their own materials, so they can flash and fade. */

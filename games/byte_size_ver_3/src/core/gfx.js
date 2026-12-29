@@ -73,12 +73,12 @@ export function resize() {
  * UV set) in the vertices, and share these textures: color, normal and a mask (red shade, green roughness,
  * blue glow lines). Variants: char (rim light, flash, dissolve), leaf (light shines through, wind).
  */
-const made = new Set(), textures = new Map(); let white;
+const made = new Set(), textures = new Map(), coming = new Map(), white = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
 function shrink(img, size) { if (!img || img.width <= size) return img; const c = document.createElement("canvas"); c.width = c.height = size; c.getContext("2d").drawImage(img, 0, 0, size, size); return c; }
-export async function loadTextures(onStep) {
-  white = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
-  await Promise.all(Object.keys(SURFACES).map(async (s) => { const set = {}; await Promise.all(["color", "normal", "mask"].map(async (k) => { try { const img = new Image(); img.src = `${TEX}${s}/texture_${s}_${k}.webp`; await img.decode(); set[k] = img; } catch (e) { console.warn(`Byte Size 3: the texture ${s} ${k} is missing.`); } onStep?.(); })); textures.set(s, { img: set, tex: {} }); }));
-  for (const m of made) dress(m);
+/* Loads the textures of these surfaces, each only once. Until a surface has its own, it's plain. One that failed is tried again the next time. */
+export async function loadTextures(names, onStep) {
+  const one = (s, k) => { const n = `${s}_${k}`; if (!coming.has(n)) coming.set(n, (async () => { try { const img = new Image(); img.src = `${TEX}${s}/texture_${n}.webp`; await img.decode(); if (!textures.has(s)) textures.set(s, { img: {}, tex: {} }); textures.get(s).img[k] = img; return true; } catch { console.warn(`Byte Size 3: the texture ${s} ${k} couldn't be loaded.`); coming.delete(n); return false; } })()); return coming.get(n); };
+  await Promise.all(names.map(async (s) => { const had = Object.keys(textures.get(s)?.img || {}).length; await Promise.all(["color", "normal", "mask"].map(async (k) => { await one(s, k); onStep?.(); })); if (Object.keys(textures.get(s)?.img || {}).length > had) for (const m of made) if (m.userData.surface === s) dress(m); }));
 }
 function texture(s, k) {
   const e = textures.get(s), size = gfx.q.tex; if (!e?.img[k]) return null; const key = `${k}${size}`;
@@ -87,7 +87,7 @@ function texture(s, k) {
 }
 function dress(m) { // puts the textures and effects of the current quality on a material
   const u = m.userData, q = gfx.q; if (u.kind !== "surface") return;
-  m.map = texture(u.surface, "color"); m.normalMap = q.normal && !u.flat ? texture(u.surface, "normal") : null; m.normalScale.setScalar(u.bump ?? 0.8); u.uni.uMask.value = texture(u.surface, "mask") || white;
+  m.map = texture(u.surface, "color") || white; m.normalMap = q.normal && !u.flat ? texture(u.surface, "normal") : null; m.normalScale.setScalar(u.bump ?? 0.8); u.uni.uMask.value = texture(u.surface, "mask") || white;
   m.defines = { ...m.defines, STANDARD: "", PCSS_SEARCH: q.soft > 1 ? 14 : 9, PCSS_FILTER: q.soft > 1 ? 26 : 14 }; if (q.normal) m.defines.DETAIL = 1; else delete m.defines.DETAIL; if (q.sss && u.sss) m.defines.SSS = 1; else delete m.defines.SSS;
   m.envMapIntensity = 0.9; m.needsUpdate = true;
 }
@@ -118,7 +118,7 @@ if (uGhost > 0.) { if (mod(floor(gl_FragCoord.x * .5) + floor(gl_FragCoord.y * .
 totalEmissiveRadiance += uCutC * cutEdge * 4.;`)
       .replace("#include <opaque_fragment>", "outgoingLight = mix(outgoingLight, uFlash.rgb * 1.3, uFlash.a);\n#include <opaque_fragment>\ngl_FragColor.a *= uAlpha;");
   };
-  m.customProgramCacheKey = () => `s${Object.keys(m.defines).join()}${m.defines.PCSS_FILTER}`; made.add(m); if (textures.size) dress(m); return m;
+  m.customProgramCacheKey = () => `s${Object.keys(m.defines).join()}${m.defines.PCSS_FILTER}`; made.add(m); dress(m); return m;
 }
 const shared = new Map();
 export function sharedSurface(name, o = {}) { const k = name + JSON.stringify(o); let m = shared.get(k); if (!m) shared.set(k, (m = surface(name, o))); return m; }

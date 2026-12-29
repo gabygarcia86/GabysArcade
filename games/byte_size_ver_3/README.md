@@ -45,6 +45,8 @@ The game runs straight from its files: no build step and no installation. It's l
 - **Secrets:** cracked walls break when shot. Each world hides a purple pad that leads to a timed secret level with a permanent extra heart. Each pad works once per visit: after the secret level is finished, it stays dark until the whole level is restarted.
 - **Score:** each level counts with your best run, plus its floppy disks. Finishing quickly and without restarting gives bonus points.
 
+- **Just for fun:** click or tap Byte in the main menu. He has 22 silly acts, and none comes back before you've seen the others.
+
 Progress saves by itself in your browser, at every checkpoint too. **New Game** replaces it, and asks first.
 
 ## Controls
@@ -107,10 +109,26 @@ The game makes its music and effects in code. Any of them can be replaced by an 
 | Enemies, bosses and hazards | `src/game/enemies.js`, `src/game/bosses.js`, `src/game/danger.js` |
 | Films: intro, boss entrances, evolutions, ending | `src/films/` |
 | Menus and the display during play | `src/ui/`, `css/style.css` |
+| Byte's silly acts in the main menu | `src/ui/gag-list.js` |
+| What is downloaded first, and what later | `src/game/preload.js` |
 | Light, materials and effects | `src/core/gfx.js`, `src/core/shaders.js` |
 | Music and sound | `src/core/songs.js`, `src/core/audio.js` |
 
 A level is written as a walk: each platform is placed after the one before it. The top of `src/levels/builder.js` explains the commands. Add new levels as new functions, and keep the existing ones. Run `node tests/play_levels.mjs` afterwards.
+
+**A new silly act** is one entry in `src/ui/gag-list.js`: his poses, faces, words, sounds and props over time. The top of the file explains them. Nothing else has to change, and the test part `gags` plays every act in the list.
+
+### What loads when
+
+The game downloads in two steps, so the menu is there quickly (`src/game/preload.js`):
+
+1. **Before the Start button:** the code, the menu's picture, Byte, Pip and the textures they need. That's about a sixth of the game.
+2. **While the player looks at the menu:** everything else, a few files at a time. Byte's props come first, then the opening film or the overworld, then the levels in order.
+
+Starting a level before step 2 is done shows the loading screen, which waits only for what that level needs. If a file can't be downloaded, the game goes back to the menu and offers **Try again**.
+
+- Models of new levels, enemies and films are found by themselves. Something new **in the menu's picture** has to be added to `MENU_AREAS`, `MENU_PROPS` or `MENU_SURFACES`.
+- A new `.js` file also needs a `modulepreload` line in `index.html`. The test part `loading` names the missing ones.
 
 ## Edit the art
 
@@ -138,6 +156,6 @@ node tests/check_sounds.mjs    # every sound and song the game asks for exists
 node tests/test_game.mjs       # plays the game in headless Chrome. Name parts to run only those
 ```
 
-The parts of `test_game.mjs` are `pause play armor death goal secret shop saves board splash audio graphics hub touch bosses scenery levels`. Set `BYTE_GPU=1` to use the graphics card, which is much faster. The tests can't reach the internet, so they never send a score.
+The parts of `test_game.mjs` are `loading gags pause play armor death goal secret shop saves board splash audio graphics hub touch bosses scenery levels`. Set `BYTE_GPU=1` to use the graphics card, which is much faster. The tests can't reach the internet, so they never send a score.
 
 They can't replace a real phone. After bigger changes, check full screen and turning, the on-screen keyboard, sound with the silent switch on, and the speed.

@@ -2,8 +2,8 @@
  * The start of everything: the splash screen, the main menu, pausing, the corner buttons and the loop.
  * G.mode says what's going on: splash, load, menu, play, pause, station, summary, over, final or film.
  */
-import { T, gfx, post, initGfx, loadTextures, render, pace, applyQuality, isTouch, resize, SURFACES } from "./core/gfx.js";
-import { loadAll } from "./core/assets.js";
+import { T, gfx, post, initGfx, render, pace, applyQuality, isTouch, resize } from "./core/gfx.js";
+import { missing } from "./core/assets.js";
 import { loadSettings, settings, loadSave, resetSave, save, store, loadNote } from "./core/storage.js";
 import { initInput, input, enable, unlock, lock, editLayout, poll } from "./core/input.js";
 import { initAudio, ensure, setMuted, hush, playMusic, sfx, audioState } from "./core/audio.js";
@@ -11,7 +11,8 @@ import { enterFullscreen, toggleFullscreen, isFullscreen, canFullscreen } from "
 import { setupKeyboardView } from "./core/keyboardView.js";
 import { FORMS, AREAS } from "./config.js";
 import { G } from "./game/state.js";
-import { openLevel, closeLevel, tick, focus, abandon, hub, leaveSecret, inSecret, toCheckpoint, heroNames, namesFor, fades, dropJobs, bank } from "./game/game.js";
+import { openLevel, closeLevel, tick, focus, abandon, hub, leaveSecret, inSecret, toCheckpoint, fades, dropJobs, bank } from "./game/game.js";
+import { loadMenu, loadRest, menuLevel, menuNames, rest } from "./game/preload.js";
 import { Hero, Actor } from "./game/actor.js";
 import { World } from "./game/world.js";
 import { Stage } from "./game/stage.js";
@@ -23,6 +24,7 @@ import { hurt } from "./game/player.js";
 import { buildHud, hud } from "./ui/hud.js";
 import { icon } from "./ui/icons.js";
 import { initScreens, open, back, closeAll, actions, pages, padMenu, redraw } from "./ui/screens.js";
+import { Gags } from "./ui/gags.js";
 import { film, startFilm, updateFilm, skipFilm, seen } from "./films/index.js";
 import { WORLDS } from "./config.js";
 const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,7 +32,7 @@ let menu = null, upright = null, wasMode = "play", errors = 0;
 
 // ---------------------------------------------------------------- What the game asks from the screen
 let fading = 0; const ui = Object.assign(hud, {
-  async fade(fn) { const f = $("fade"), n = ++fading; ui.fading = true; f.style.opacity = 1; f.style.pointerEvents = "auto"; await wait(260); try { await fn(); } catch (e) { console.error(e); } if (n === fading) { f.style.opacity = 0; f.style.pointerEvents = "none"; ui.fading = false; } },
+  async fade(fn) { const f = $("fade"), n = ++fading; ui.fading = true; f.style.opacity = 1; f.style.pointerEvents = "auto"; await wait(260); try { await fn(); } catch (e) { if (e.lost) await lost(e, fn); else console.error(e); } if (n === fading) { f.style.opacity = 0; f.style.pointerEvents = "none"; ui.fading = false; } },
   loading(on, L) { const e = $("loading"); clearTimeout(ui.lt); if (!on) { e.hidden = true; return; } e.querySelector("b").textContent = L?.name || "Loading"; e.querySelector("p").textContent = L?.intro || "Moving the furniture..."; e.querySelector("i").style.width = "0"; ui.lt = setTimeout(() => (e.hidden = false), 260); }, progress(k) { $("loading").querySelector("i").style.width = `${Math.round(k * 100)}%`; },
   summary(s) { open("summary", s); corner(); }, gameOver() { sfx("gameOver"); playMusic("bsod"); post.glitch = 1; setTimeout(() => { hud.show(false); open("over"); corner(); }, 500); }, station() { station(); }, corner() { corner(); },
 }); G.ui = ui;
@@ -39,12 +41,14 @@ G.finale = () => ui.fade(async () => { closeAll(); await menuScene(); G.mode = "
 
 // ---------------------------------------------------------------- Splash
 async function boot() {
-  loadSettings(); loadSave(); const bar = document.querySelector("#splash .load i"), core = [...heroNames(), "character_pip", "logo_byte_size_3"], hubNames = namesFor("hub"); let a = 0, b = 0; const all = Object.keys(SURFACES).length * 3, show = () => { bar.style.width = `${Math.round((a / all) * 45 + b * 55)}%`; }, msgs = ["Waking up the bits...", "Counting to 1 and back...", "Dusting the motherboard...", "Teaching viruses to sneeze...", "Almost there..."];
+  loadSettings(); loadSave(); const bar = document.querySelector("#splash .load i"), msgs = ["Waking up the bits...", "Counting to 1 and back...", "Dusting the motherboard...", "Teaching viruses to sneeze...", "Almost there..."];
   buildHud(); initScreens(); initAudio(); setupKeyboardView("#ui"); cornerButtons();
   try { initGfx($("game")); } catch (e) { console.error(e); $("bootmsg").textContent = "This browser can't show 3D graphics (WebGL is missing or switched off)."; document.querySelector("#splash .load").hidden = true; return; }
-  gfx.scene.add(gfx.camera); initFx(); initInput($("game"), onPause); for (const id of ["jump", "fire", "swap", "dash"]) $(`t-${id}`).innerHTML = icon(id); const mt = setInterval(() => { $("bootmsg").textContent = msgs[Math.min(msgs.length - 1, Math.floor(((a / all) * 0.45 + b * 0.55) * msgs.length))]; }, 200);
-  await Promise.all([loadTextures(() => { a++; show(); }), loadAll([...core, ...hubNames], (n, m) => { b = n / Math.max(1, m); show(); }), document.fonts?.load("600 20px Fredoka").catch(() => {})]);
-  await menuScene(); clearInterval(mt); requestAnimationFrame(loop); const s = $("start"); s.hidden = false; document.querySelector("#splash .load").hidden = true; $("bootmsg").textContent = isTouch() ? "Best with sound and in full screen" : "Best with sound, in full screen"; s.focus({ preventScroll: true }); addEventListener("keydown", splashKey, true); $("splash").addEventListener("click", (e) => { if (!e.target.closest("a")) begin(); }); G.mode = "splash"; G.ready = true;
+  gfx.scene.add(gfx.camera); initFx(); initInput($("game"), onPause); for (const id of ["jump", "fire", "swap", "dash"]) $(`t-${id}`).innerHTML = icon(id); const show = (k) => { bar.style.width = `${Math.round(k * 100)}%`; $("bootmsg").textContent = msgs[Math.min(msgs.length - 1, Math.floor(k * msgs.length))]; };
+  // Only what the main menu needs. The rest of the game follows in the background (see game/preload.js)
+  await Promise.all([loadMenu(show), document.fonts?.load("600 20px Fredoka").catch(() => {})]);
+  while (missing(menuNames()).length) { $("bootmsg").textContent = "No connection. Trying again..."; await wait(2500); await loadMenu(); }
+  await menuScene(); try { await gfx.renderer.compileAsync(gfx.scene, gfx.camera); } catch { /* it compiles while drawing instead */ } G.mode = "splash"; frame(0.016); requestAnimationFrame(loop); const s = $("start"); s.hidden = false; document.querySelector("#splash .load").hidden = true; $("bootmsg").textContent = isTouch() ? "Best with sound and in full screen" : "Best with sound, in full screen"; s.focus({ preventScroll: true }); addEventListener("keydown", splashKey, true); $("splash").addEventListener("click", (e) => { if (!e.target.closest("a")) begin(); }); G.ready = true; loadRest();
 }
 const NOT = /^(Escape|Tab|Shift|Control|Alt|Meta|F\d+)$/; function splashKey(e) { if (e.repeat || NOT.test(e.key) || (e.target.closest?.("a") && G.mode === "splash")) return; e.preventDefault(); e.stopPropagation(); begin(); }
 const turned = () => matchMedia("(orientation: portrait) and (pointer: coarse)").matches;
@@ -57,12 +61,14 @@ function syncRotate() { if (!begun) return; const up = turned(); if (up === !$("
 
 // ---------------------------------------------------------------- Main menu, with Byte and Pip in front of the Computer Core
 async function menuScene() {
-  dropJobs(); closeLevel(); menu?.dispose(); const L = levelData("hub"), w = new World(L); G.level = L; G.world = w; G.boss = null; for (let n = 1; n <= 5; n++) w.press(`w${n}`); for (let k = 0; k < 60; k++) w.step(0.05); w.events.length = 0; G.stage = new Stage(w, L); if (G.hero?.form !== save.form || !G.hero) { G.hero?.dispose(); G.hero = new Hero(save.form); } gfx.scene.add(G.hero.group); const h = G.hero; h.setArmor(save.up.firewall); h.setWeapon(save.weapon, true); h.group.visible = true; h.group.position.set(2.2, 0, -16); h.group.rotation.set(0, Math.PI + 0.35, 0); h.actor.root.scale.setScalar(FORMS[save.form].scale); h.actor.cut = h.actor.cutTo = 0; h.actor.uniform("uCut", 0); h.actor.root.visible = true; h.actor.play("idle"); h.face.set("happy");
-  const pip = new Actor("character_pip"); pip.root.position.set(4, 0, -15.6); pip.root.rotation.y = Math.PI + 0.6; pip.play("idle"); gfx.scene.add(pip.root); cam.free = true; let t = 0, next = 3;
-  menu = { update(dt) { t += dt; w.step(dt); w.events.length = 0; G.stage.update(dt, w.t); h.update(dt); pip.update(dt); if ((next -= dt) <= 0) { next = 5 + Math.random() * 4; const c = ["wave", "victory", "idle2", "special", "scared"][Math.floor(Math.random() * 5)], d = h.actor.play(c, { once: true, again: true, fade: 0.25 }); h.face.set({ wave: "joy", victory: "star", special: "cool", scared: "wow" }[c] || "happy", d); pip.play(Math.random() < 0.5 ? "cheer" : "talk", { fade: 0.3 }); menu.back = d; } if (menu.back > 0 && (menu.back -= dt) <= 0) { h.actor.play("idle", { fade: 0.3 }); pip.play("idle", { fade: 0.3 }); } const c = gfx.camera, k = gfx.w / gfx.h, side = k > 1.2 ? 1.25 : 0; c.position.set(2.4 + Math.sin(t * 0.17) * 0.8 + side, 1.75 + Math.sin(t * 0.23) * 0.22, -20.9); c.lookAt(2.5 + side, 1.5, -14); gfx.fov = k > 1.2 ? 46 : 60; if (Math.random() < dt * 5) spark(Math.random() < 0.5 ? "one" : "zero", (Math.random() - 0.5) * 12, 0.3, -14 + Math.random() * 6, 0, 0.7, 0, 0x35e6ff, 0.3, 3, { drag: 0, gravity: 0 }); }, dispose() { pip.dispose(); menu = null; cam.free = false; } };
+  await loadMenu(); dropJobs(); closeLevel(); menu?.dispose(); const L = menuLevel(), w = new World(L); G.level = L; G.world = w; G.boss = null; for (let n = 1; n <= 5; n++) w.press(`w${n}`); for (let k = 0; k < 60; k++) w.step(0.05); w.events.length = 0; G.stage = new Stage(w, L); if (G.hero?.form !== save.form || !G.hero) { G.hero?.dispose(); G.hero = new Hero(save.form); } gfx.scene.add(G.hero.group); const h = G.hero; h.setArmor(save.up.firewall); h.setWeapon(save.weapon, true); h.group.visible = true; h.group.position.set(2.2, 0, -16); h.group.rotation.set(0, Math.PI + 0.35, 0); h.actor.root.scale.setScalar(FORMS[save.form].scale); h.actor.cut = h.actor.cutTo = 0; h.actor.uniform("uCut", 0); h.actor.root.visible = true; h.actor.play("idle"); h.face.set("happy");
+  const pip = new Actor("character_pip"); pip.root.position.set(4, 0, -15.6); pip.root.rotation.y = Math.PI + 0.6; pip.play("idle"); gfx.scene.add(pip.root); cam.free = true; const gags = new Gags(h, pip); let t = 0, next = 3;
+  menu = { gags, update(dt) { t += dt; w.step(dt); w.events.length = 0; G.stage.update(dt, w.t); h.update(dt); pip.update(dt); if (gags.active) { next = Math.max(next, 4); menu.back = 0; } else if ((next -= dt) <= 0) { next = 5 + Math.random() * 4; const c = ["wave", "victory", "idle2", "special", "scared"][Math.floor(Math.random() * 5)], d = h.actor.play(c, { once: true, again: true, fade: 0.25 }); h.face.set({ wave: "joy", victory: "star", special: "cool", scared: "wow" }[c] || "happy", d); pip.play(Math.random() < 0.5 ? "cheer" : "talk", { fade: 0.3 }); menu.back = d; } if (menu.back > 0 && (menu.back -= dt) <= 0) { h.actor.play("idle", { fade: 0.3 }); pip.play("idle", { fade: 0.3 }); } gags.update(dt, G.mode === "menu" && pages.top === "main" && !ui.fading); const c = gfx.camera, k = gfx.w / gfx.h, side = k > 1.2 ? 1.25 : 0; c.position.set(2.4 + Math.sin(t * 0.17) * 0.8 + side, 1.75 + Math.sin(t * 0.23) * 0.22, -20.9); c.lookAt(2.5 + side, 1.5, -14); gfx.fov = k > 1.2 ? 46 : 60; if (Math.random() < dt * 5) spark(Math.random() < 0.5 ? "one" : "zero", (Math.random() - 0.5) * 12, 0.3, -14 + Math.random() * 6, 0, 0.7, 0, 0x35e6ff, 0.3, 3, { drag: 0, gravity: 0 }); }, dispose() { gags.dispose(); pip.dispose(); menu = null; cam.free = false; } };
 }
 export function toMenu() { G.mode = "menu"; G.god = false; hud.show(false); enable(false); unlock(); closeAll(); open("main"); playMusic("menu"); hush(false); corner(); }
 const goMenu = () => ui.fade(async () => { closeAll(); await menuScene(); toMenu(); });
+// Something a level needs couldn't be downloaded: back to the menu, with a button to try again
+async function lost(e, fn) { console.warn(`Byte Size 3: ${e.message}: ${e.lost.slice(0, 5).join(", ")}`); ui.loading(false); if (G.run) abandon(); closeAll(); await menuScene(); toMenu(); sfx("ui_no"); open("lost", { fn: () => play(fn) }); }
 
 // ---------------------------------------------------------------- Playing
 async function play(fn) { closeAll(); hush(false); menu?.dispose(); if (gfx.camera.parent !== gfx.scene) gfx.scene.add(gfx.camera); if (isTouch() && !declined) screenOn(); lock(); return ui.fade(async () => { await fn(); corner(); }); }
@@ -117,4 +123,4 @@ export function frame(dt) {
 let shopCam = 0;
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); }); addEventListener("blur", () => { if (!isTouch()) pause(); }); addEventListener("pagehide", () => { if (G.run) { bank(); store(); } }); addEventListener("beforeunload", () => { if (G.run) { bank(); store(); } }); for (const t of ["resize", "orientationchange"]) addEventListener(t, () => { syncRotate(); setTimeout(syncRotate, 200); }); addEventListener("contextmenu", (e) => { if (!/INPUT/.test(e.target.tagName)) e.preventDefault(); });
 // For the tests
-Object.assign(G, { dev: { spawnFoe, hurt, levelData, openLevel, closeLevel, save: () => save, settings, gfx, post, T, applyQuality, resize, startFilm, skipFilm, film, frame, input, cam, pages, audioState, AREAS, WORLDS, loadNote: () => loadNote, seen, hub, open, back, play, menu: () => menu } }); if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.BYTE = G; boot();
+Object.assign(G, { dev: { spawnFoe, hurt, levelData, openLevel, closeLevel, save: () => save, settings, gfx, post, T, applyQuality, resize, startFilm, skipFilm, film, frame, input, cam, pages, audioState, AREAS, WORLDS, loadNote: () => loadNote, seen, hub, open, back, play, menu: () => menu, rest } }); if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.BYTE = G; boot();

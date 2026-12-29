@@ -1,5 +1,6 @@
 """Collectibles and everything in a level that does something. Moving parts are models of their own."""
 import math
+import re
 from bskit import S
 from make_enemies import glow, DARK, BLACK, WHITE, STEEL, GOLD, TAU
 NAVY, PALE = S("#27407f", 0.34, 0.2), S("#f1f4fb", 0.3)
@@ -383,5 +384,138 @@ def station(k):
     k.ring(GOLD, 0.24, 0.1, (0.75, 0.6, 3.85), (90, 30, 0), 20, 8, arc=290)
 
 
-MODELS = {f"item_{f.__name__}": f for f in (byte, byte_big, disk, heart, heart_max, shield, energy)}
+# ---------------------------------------------------------------- Props for Byte's silly gags in the main menu
+def banana(k):
+    """A banana peel, lying in wait."""
+    out, inn, tip = S("#ffe23b", 0.42, 0, 0.12), S("#fff3b8", 0.7), S("#6b4a1c", 0.7)
+    k.lathe(out, [(0.075, 0.1), (0.07, 0.15), (0.05, 0.2), (0.032, 0.25), (0.026, 0.3)], n=8)
+    k.cyl(tip, 0.028, 0.04, (0, 0, 0.31), (6, 0, 0), 0.022, 8, 0.006)
+    for i, (l, w) in enumerate(((0.34, 1), (0.3, 0.9), (0.36, 1), (0.28, 0.95))):
+        a = TAU * (i / 4 + 0.06)
+        p = [(0.05, 0.16), (0.13, 0.15), (0.21, 0.08), (l, 0.03), (l + 0.07, 0.022)]
+        k.tube(out, [(math.cos(a) * r, math.sin(a) * r, z) for r, z in p], [0.05 * w, 0.06 * w, 0.058 * w, 0.042, 0.012], 8, sub=3)
+        k.tube(inn, [(math.cos(a) * r, math.sin(a) * r, z + 0.022) for r, z in p[:4]], [0.036 * w, 0.046 * w, 0.044 * w, 0.028], 6, sub=2)
+
+
+def whoopee(k):
+    """A whoopee cushion."""
+    pink, dark = S("#ff6fa8", 0.5), S("#d63d7c", 0.55)
+    k.ball(pink, (0.27, 0.27, 0.085), (0, 0, 0.085), sub=4)
+    k.ring(dark, 0.27, 0.014, (0, 0, 0.085), n=32, m=6)
+    k.box(pink, (0.12, 0.17, 0.03), (0, 0.33, 0.085), r=0.012, taper=(1, 1))
+    k.box(dark, (0.17, 0.035, 0.036), (0, 0.42, 0.085), r=0.014)
+    for x, y in ((-0.075, -0.05), (0.075, -0.05)):  # a cheeky face, printed on top
+        k.ball(dark, (0.022, 0.032, 0.012), (x, y + 0.08, 0.163), sub=1)
+    k.tube(dark, [(-0.1, -0.03, 0.158), (-0.05, -0.08, 0.16), (0, -0.095, 0.158), (0.05, -0.08, 0.16), (0.1, -0.03, 0.158)], 0.011, 6)
+    k.ball(S("#ff9cc6", 0.5), (0.03, 0.035, 0.012), (0.035, -0.115, 0.152), sub=1)
+
+
+def tutu(k):
+    """A pink ballet skirt. Its middle is where the hips are."""
+    k.ring(S("#ff4fa3", 0.4), 0.165, 0.026, (0, 0, 0.02), n=28, m=8, scale=(1, 0.86, 1))
+    for row, (r, z, n, tilt, c) in enumerate(((0.3, 0.0, 16, 8, "#ffa9d8"), (0.28, 0.025, 15, -4, "#ffc7e6"), (0.24, 0.045, 13, -18, "#ffe2f3"))):
+        for i in range(n):
+            a = 360 * (i + row * 0.5) / n
+            k.ball(S(c, 0.75, 0, 0.08), (0.14, 0.066, 0.017), (math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r * 0.92, z + (0.012 if i % 2 else -0.012)), (0, tilt, a), 1)
+    bow = S("#ff4fa3", 0.4)
+    for s in (-1, 1):
+        k.ball(bow, (0.055, 0.02, 0.036), (0.052 * s, -0.17, 0.03), (0, 18 * s, 0), 2)
+    k.ball(bow, 0.022, (0, -0.178, 0.03), sub=2)
+
+
+def disco(k):
+    """A disco ball on a cable that ends far above the picture."""
+    k.ball(S("#5a6488", 0.3, 0.8, tex="metal"), 0.232, sub=2)
+    tint = [S("#ffffff", 0.08, 0.75, 0.12), S("#cfe6ff", 0.08, 0.75, 0.1), S("#ff9be0", 0.1, 0.5, 0.45), S("#8df3ff", 0.1, 0.5, 0.45), S("#ffe07a", 0.1, 0.5, 0.4)]
+    for row in range(1, 9):  # rows of little mirrors
+        a = math.pi * row / 9
+        n = max(5, round(17 * math.sin(a)))
+        for i in range(n):
+            q = TAU * (i + row % 2 * 0.5) / n
+            k.box(tint[(0, 1, 0, 2, 1, 0, 3, 1, 4)[(i * 5 + row * 7) % 9]], (0.076, 0.074, 0.016), (0.234 * math.sin(a) * math.cos(q), 0.234 * math.sin(a) * math.sin(q), 0.234 * math.cos(a)), (0, math.degrees(a), math.degrees(q)), r=0.003, seg=1)
+    k.cyl(GOLD, 0.045, 0.05, (0, 0, 0.25), n=14)
+    k.cyl(DARK, 0.008, 4, (0, 0, 2.25), n=6, bev=0)
+    return dict(ground=False)
+
+
+def shades(k):
+    """Sunglasses made of pixels. They sit on Byte's screen."""
+    px, blk, lit = 0.036, S("#0b0d16", 0.12), S("#f6f9ff", 0.2, 0, 0.4)
+    rows = ("################", " ####### #######", " #oo#### #oo####", " ##oo### ##oo###", "  #####   ##### ")
+    for r, line in enumerate(rows):
+        for m in re.finditer(r"#+|o+", line):
+            w = len(m.group())
+            k.box(lit if m.group()[0] == "o" else blk, (px * w, 0.05, px), ((m.start() + w / 2 - 8) * px, 0, (2 - r) * px), r=0.004, seg=1)
+    for s in (-1, 1):
+        k.box(blk, (0.024, 0.34, px), (0.3 * s, 0.17, 2 * px), r=0.004, seg=1)
+    return dict(ground=False, ao=False)
+
+
+def throne(k):
+    """The throne: where a robot goes for a core dump."""
+    por, seat, trim = S("#f7faff", 0.1), S("#4f8dff", 0.25), S("#35456f", 0.4)
+    k.lathe(por, [(0.17, 0), (0.175, 0.03), (0.13, 0.07), (0.115, 0.13), (0.15, 0.2), (0.215, 0.255), (0.225, 0.285), (0.15, 0.29), (0.12, 0.2), (0.02, 0.17)], (0, 0, 0), n=26)
+    k.ring(seat, 0.185, 0.034, (0, 0, 0.297), n=30, m=8, scale=(1, 1.06, 0.6))
+    k.ball(S("#7fd8ff", 0.05, 0, 0.35), (0.15, 0.15, 0.012), (0, 0, 0.215), sub=2)
+    k.box(por, (0.2, 0.16, 0.24), (0, 0.24, 0.17), r=0.05, seg=3)
+    k.box(por, (0.46, 0.2, 0.36), (0, 0.32, 0.47), r=0.06, seg=3)
+    k.box(por, (0.5, 0.24, 0.06), (0, 0.32, 0.67), r=0.025, seg=3)
+    k.cyl(CY, 0.04, 0.03, (0.1, 0.32, 0.705), n=16)
+    k.cyl(trim, 0.052, 0.014, (0.1, 0.32, 0.703), n=16)
+    k.box(seat, (0.36, 0.045, 0.36), (0, 0.19, 0.47), (-7, 0, 0), r=0.05, seg=3)
+    k.box(PALE, (0.05, 0.12, 0.05), (-0.26, 0.3, 0.45), r=0.012)  # the roll
+    k.cyl(WHITE, 0.075, 0.13, (-0.34, 0.24, 0.45), (0, 90, 0), n=20)
+    k.cyl(S("#b98a55", 0.8), 0.028, 0.136, (-0.34, 0.24, 0.45), (0, 90, 0), n=12, bev=0.004)
+    k.box(WHITE, (0.118, 0.008, 0.17), (-0.34, 0.166, 0.37), r=0.003, seg=1)
+
+
+def duck(k):
+    """A rubber duck. Every programmer has one."""
+    y, o = S("#ffd62e", 0.22), S("#ff8a1e", 0.3)
+    k.ball(y, (0.15, 0.19, 0.115), (0, 0.02, 0.1), sub=3)
+    k.ball(y, 0.105, (0, -0.08, 0.265), sub=3)
+    k.tube(y, [(0, 0.13, 0.12), (0, 0.2, 0.17), (0, 0.225, 0.23)], [0.075, 0.05, 0.012], 8)
+    k.ball(o, (0.055, 0.06, 0.02), (0, -0.19, 0.252), (-8, 0, 0), 2)
+    k.ball(o, (0.042, 0.045, 0.016), (0, -0.178, 0.228), (10, 0, 0), 2)
+    for s in (-1, 1):
+        k.ball(y, (0.035, 0.1, 0.06), (0.135 * s, 0.04, 0.125), (14, 0, 0), 2)
+        k.ball(WHITE, (0.026, 0.014, 0.034), (0.045 * s, -0.17, 0.3), sub=2)
+        k.ball(BLACK, (0.015, 0.01, 0.021), (0.043 * s, -0.183, 0.299), sub=1)
+
+
+def fedora(k):
+    """A hat for the moonwalk. It sits on z = 0."""
+    felt = S("#23253a", 0.85)
+    k.lathe(felt, [(0.2, -0.014), (0.42, 0.012), (0.437, 0.026), (0.42, 0.034), (0.275, 0.012), (0.262, 0.05), (0.25, 0.15), (0.215, 0.21), (0.1, 0.19), (0.01, 0.175)], n=32)
+    k.ring(S("#f4f6ff", 0.6), 0.252, 0.03, (0, 0, 0.05), n=32, m=8, scale=(1, 1, 1.1))
+    return dict(ground=False)
+
+
+def news(k):
+    """The Daily Byte, wide open. The headline is on the outside, so the reader is behind it."""
+    paper, ink = S("#f2ecd9", 0.9), S("#39405c", 0.9)
+    for s in (-1, 1):
+        k.box(paper, (0.25, 0.008, 0.34), (0.121 * s, -0.018, 0), (0, 0, -12 * s), r=0.003, seg=1)
+        for i, (w, z, h) in enumerate(((0.2, 0.125, 0.034), (0.2, 0.07, 0.01), (0.2, 0.045, 0.01), (0.09, -0.02, 0.09), (0.2, -0.09, 0.01), (0.2, -0.115, 0.01), (0.15, -0.14, 0.01))):
+            k.box(CY if i == 3 and s > 0 else ink, (w, 0.004, h), (0.121 * s - (0.2 - w) / 2 * s, -0.024 - (0.2 - w) * 0.1, z), (0, 0, -12 * s), r=0.001, seg=1)
+    return dict(ground=False)
+
+
+def clothespin(k):
+    """For Pip's nose. If he had one."""
+    wood = S("#e8b877", 0.65)
+    for s in (-1, 1):
+        k.box(wood, (0.032, 0.04, 0.17), (0.022 * s, 0, 0), (0, -7 * s, 0), r=0.008)
+    k.ring(STEEL, 0.026, 0.009, (0, 0, 0.02), (90, 0, 0), 14, 6)
+    return dict(ground=False)
+
+
+def baton(k):
+    """For the conductor of the orchestra in his pants."""
+    k.cyl(WHITE, 0.011, 0.34, (0, 0, 0.2), r2=0.006, n=8, bev=0.002)
+    k.ball(S("#b5532a", 0.4), (0.026, 0.026, 0.045), (0, 0, 0.02), sub=2)
+    return dict(ground=False)
+
+
+MODELS = {f"item_{f.__name__}": f for f in (byte, byte_big, disk, heart, heart_max, shield, energy, banana, whoopee, tutu, disco, shades, throne, duck, fedora, news, clothespin, baton)}
 MODELS.update({f"object_{f.__name__}": f for f in (checkpoint, checkpoint_top, portal, spring_base, spring_cap, crate, crack, switch_base, switch_cap, terminal, laser_post, laser_post_v2, crusher, fan_frame, fan_blades, sweeper, zapper, spikes, warp, level_gate, world_gate, boss_gate, station)})

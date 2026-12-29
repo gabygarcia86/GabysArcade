@@ -3,7 +3,6 @@
  * dying, winning and saving. What's on screen around it comes from src/ui, the films from src/films.
  */
 import { T, gfx, post, render } from "../core/gfx.js";
-import { loadAll } from "../core/assets.js";
 import { AREAS, FORMS, POINTS, WORLDS, FOES, WEAPONS } from "../config.js";
 import { save, store, levelSave, levelOpen, worldOpen, matrixOpen, totalScore, diskCount, worldDone, needs } from "../core/storage.js";
 import { input, poll, enable, unlock, showDash } from "../core/input.js";
@@ -21,6 +20,7 @@ import { updateDangers, clearDangers } from "./danger.js";
 import { updateFx, clearFx, drawShots, burst, ring, bits } from "./fx.js";
 import { updateCam, resetCam, cam, shake } from "./camera.js";
 import { levelData, LEVELS, MATRIX } from "../levels/index.js";
+import { need } from "./preload.js";
 export const BACKUPS = 3;
 export const heroNames = (form = save.form) => [`character_${FORMS[form].model}`, "character_byte", ...WEAPONS.map((w) => `weapon_${w.model}`), "armor_1", "armor_2", "armor_3"];
 export const namesFor = (id) => { const L = levelData(id); return [...KIT_NAMES(L), ...PROP_NAMES(L), ...OBJECT_NAMES, ...(L.hub ? HUB_NAMES : []), ...FOE_NAMES(L), ...(L.bossId ? BOSS_NAMES(L.bossId) : []), ...heroNames()]; };
@@ -31,7 +31,7 @@ export function closeLevel() { clearFoes(); G.boss?.dispose(); G.boss = null; G.
  * from a secret level), o.quiet: no title card.
  */
 export async function openLevel(id, o = {}) {
-  G.mode = "load"; enable(false); G.ui.loading(true, levelData(id)); const L = levelData(id); await loadAll(namesFor(id), (n, all) => G.ui.progress(n / Math.max(1, all))); G.epoch = (G.epoch || 0) + 1;
+  G.mode = "load"; enable(false); G.ui.loading(true, levelData(id)); const L = levelData(id); await need(namesFor(id), (k) => G.ui.progress(k)); G.epoch = (G.epoch || 0) + 1;
   closeLevel(); G.level = L; G.dead = false; G.slow = 1; G.stop = 0; G.freeze = 0; G.finish = 0; G.god = !!G.cheat; G.leaving = false; G.time = 0; post.glitch = post.hurt = post.flash = 0; G.bossDone = false;
   G.run = o.run || newRun(id); G.run.id = id; G.run.taken ||= new Set(); G.run.got ||= 0; if (!o.run) G.lives = BACKUPS;
   const w = (G.world = new World(L)); L.objs.forEach((d, i) => { if (G.run.taken.has(i) && d.solid !== undefined) w.break(w.solids[d.solid]); }); for (const s of G.run.switches || []) w.press(s); w.events.length = 0;

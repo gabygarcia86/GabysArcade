@@ -39,7 +39,7 @@ export async function launch() {
   if (!port) { proc.kill(); throw new Error("Chrome didn't start"); }
   return {
     port,
-    async page(url, size = "desktop", { before = "" } = {}) {
+    async page(url, size = "desktop", { before = "", blocked = [] } = {}) {
       const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
       const ws = new WebSocket(t.webSocketDebuggerUrl), wait = new Map(), problems = [];
       let n = 0;
@@ -71,6 +71,7 @@ export async function launch() {
         close: () => ws.close(),
       };
       await send("Runtime.enable"); await send("Page.enable"); await send("Network.enable"); await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+      if (blocked.length) await send("Network.setBlockedURLs", { urls: blocked }); // to act out a bad connection
       await p.size(size);
       await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("gabysArcade.previewUntil", String(Date.now() + 864e5));${before}` });
       await go("Page.navigate", { url });

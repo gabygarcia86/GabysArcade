@@ -17,6 +17,57 @@
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
     <link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <!-- Every module of the game, so they all download at the same time. Add a new file here too -->
+    <link rel="modulepreload" href="src/core/gfx.js">
+    <link rel="modulepreload" href="vendor/three/three.min.js">
+    <link rel="modulepreload" href="src/config.js">
+    <link rel="modulepreload" href="src/core/storage.js">
+    <link rel="modulepreload" href="src/core/shaders.js">
+    <link rel="modulepreload" href="src/core/assets.js">
+    <link rel="modulepreload" href="src/core/input.js">
+    <link rel="modulepreload" href="src/core/audio.js">
+    <link rel="modulepreload" href="src/core/songs.js">
+    <link rel="modulepreload" href="audio/tracks.js">
+    <link rel="modulepreload" href="src/core/fullscreen.js">
+    <link rel="modulepreload" href="src/core/keyboardView.js">
+    <link rel="modulepreload" href="src/game/state.js">
+    <link rel="modulepreload" href="src/game/game.js">
+    <link rel="modulepreload" href="src/game/world.js">
+    <link rel="modulepreload" href="src/game/stage.js">
+    <link rel="modulepreload" href="src/levels/builder.js">
+    <link rel="modulepreload" href="src/game/body.js">
+    <link rel="modulepreload" href="src/game/objects.js">
+    <link rel="modulepreload" href="src/game/fx.js">
+    <link rel="modulepreload" href="src/game/laser.js">
+    <link rel="modulepreload" href="src/game/actor.js">
+    <link rel="modulepreload" href="src/game/player.js">
+    <link rel="modulepreload" href="src/game/camera.js">
+    <link rel="modulepreload" href="src/game/combat.js">
+    <link rel="modulepreload" href="src/game/enemies.js">
+    <link rel="modulepreload" href="src/game/bosses.js">
+    <link rel="modulepreload" href="src/game/danger.js">
+    <link rel="modulepreload" href="src/game/weakpoint.js">
+    <link rel="modulepreload" href="src/levels/index.js">
+    <link rel="modulepreload" href="src/levels/w1.js">
+    <link rel="modulepreload" href="src/levels/w2.js">
+    <link rel="modulepreload" href="src/levels/w3.js">
+    <link rel="modulepreload" href="src/levels/w4.js">
+    <link rel="modulepreload" href="src/levels/w5.js">
+    <link rel="modulepreload" href="src/levels/bonus.js">
+    <link rel="modulepreload" href="src/levels/arenas.js">
+    <link rel="modulepreload" href="src/levels/hub.js">
+    <link rel="modulepreload" href="src/game/preload.js">
+    <link rel="modulepreload" href="src/films/index.js">
+    <link rel="modulepreload" href="src/films/director.js">
+    <link rel="modulepreload" href="src/films/bosses.js">
+    <link rel="modulepreload" href="src/films/evolve.js">
+    <link rel="modulepreload" href="src/films/story.js">
+    <link rel="modulepreload" href="src/ui/gags.js">
+    <link rel="modulepreload" href="src/ui/gag-list.js">
+    <link rel="modulepreload" href="src/ui/hud.js">
+    <link rel="modulepreload" href="src/ui/icons.js">
+    <link rel="modulepreload" href="src/ui/screens.js">
+    <link rel="modulepreload" href="src/ui/leaderboard.js">
     <script type="module" src="src/main.js"></script>
   </head>
   <body>

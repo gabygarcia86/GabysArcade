@@ -53,6 +53,7 @@ That's all: no other code changes. Names and paths are case-sensitive online. If
 | `environment/` | `crate` `crateHit` `wall` `fuse` `boom` `bigBoom` `click` `button` `flip` `gate` `locked` `tick` `vent` `zap` `laserOn` `crush` `crumble` `checkpoint` `portal` `warp` `rise` `countdown` |
 | `ui/` | `ui_move` `ui_ok` `ui_back` `ui_no` `ui_open` `buy` `unlock` `walk` `levelUp` `stamp` |
 | `cinematics/` | `boot` `powerOn` `powerOff` `crowd` `sneeze` `type` `type_pip` `type_low` `levelComplete` `gameOver` `evoFind` `evoTick` `evoEyes` `evoCrown` `evoCharge` `evoGather` `evoCrack` `evoBurst` `evoLetter` |
+| `gags/` (poking Byte in the main menu) | `toot` `toot_squeak` `toot_long` `toot_tiny` `toot_note` `hiss` `strain` `jet` `inflate` `deflate` `hic` `gasp` `giggle` `squeak` `boing` `slip` `splat` `plop` `flush` `snore` `bubble` `cluck` `whistle` `ratchet` `tada` `musicbox` `groove` `heehee` |
 
 `node tests/check_sounds.mjs` checks that every name the game uses exists.
 

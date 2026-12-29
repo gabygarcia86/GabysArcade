@@ -99,6 +99,8 @@ function noise(at, len, { vol = 0.2, type = "bandpass", f = 1500, to, q = 0.8, b
 const bell = (n, t, len, vol) => { const f = typeof n === "string" ? hz(noteNumber(n)) : hz(n); tone(f, t, len, { type: "sine", vol, hold: 0.05 }); tone(f * 2.76, t, len * 0.5, { type: "sine", vol: vol * 0.35, hold: 0.02 }); tone(f, t, len * 0.8, { type: "sine", vol: vol * 0.4, bus: echoIn, hold: 0.05 }); };
 const thump = (t, f, len, vol) => { tone(f, t, len, { type: "sine", to: f * 0.3, vol, hold: 0.1 }); noise(t, len * 0.8, { f: f * 7, to: f, vol: vol * 0.7, type: "lowpass" }); };
 const run = (t, notes, gap, o) => notes.forEach((n, k) => tone(hz(noteNumber(n)), t + k * gap, o?.len || gap * 1.5, { vol: 0.16, ...o }));
+// A flutter of low, short buzzes, never quite the same. It's exactly what it sounds like
+const rasp = (t, len, { f = 110, to = 90, rate = 28, vol = 0.22, cut = 760, wild = 0.22 } = {}) => { for (let a = 0; a < len;) { const p = a / len, h = (f + (to - f) * p) * (1 + (Math.random() - 0.5) * wild), g = (1 / rate) * (0.75 + Math.random() * 0.5); tone(h, t + a, g * 1.05, { type: "saw", to: h * 0.72, vol: vol * (1 - p * 0.35), cut, hold: 0.3 }); a += g; } noise(t, len, { f: cut * 0.7, vol: vol * 0.3, type: "lowpass" }); };
 const chime = (t, notes, gap, vol, len = 0.5) => notes.forEach((n, k) => bell(n, t + k * gap, len, vol));
 
 // ---------------------------------------------------------------- Effects, by the folder their files go in
@@ -232,6 +234,35 @@ const SFX = {
   evoBurst: (t) => { noise(t, 1.5, { f: 3200, to: 50, vol: 0.55, type: "lowpass" }); thump(t, 110, 1.2, 0.5); for (const n of ["C4", "G4", "C5", "E5", "G5"]) tone(hz(noteNumber(n)), t + 0.05, 1.4, { vol: 0.055, type: "saw", cut: 3200 }); chime(t + 0.1, ["C6", "E6", "G6", "C6"], 0.09, 0.08, 1.2); },
   evoLetter: (t, k = 0) => { noise(t, 0.09, { f: 700, to: 140, vol: 0.26, type: "lowpass" }); tone(hz(48 + [0, 4, 7, 12, 16, 19, 24, 28][Math.floor(k) % 8]), t, 0.13, { vol: 0.13 }); },
   boot: (t) => { chime(t, ["D5", "A5", "F#5", "D6"], 0.16, 0.14, 1.4); for (const n of ["D3", "A3", "F#4"]) tone(hz(noteNumber(n)), t, 1.8, { vol: 0.06, type: "saw", cut: 700, cutTo: 2600, attack: 0.3 }); },
+  // gags/: what Byte does when he's poked in the main menu
+  toot: (t) => rasp(t, 0.42, { f: 130, to: 92, rate: 30 }),
+  toot_squeak: (t) => { rasp(t, 0.5, { f: 330, to: 560, rate: 44, vol: 0.11, cut: 2600 }); rasp(t + 0.5, 0.12, { f: 600, to: 420, rate: 40, vol: 0.08, cut: 2600 }); },
+  toot_long: (t) => { rasp(t, 0.9, { f: 112, to: 84, rate: 24, vol: 0.24 }); rasp(t + 0.92, 0.5, { f: 90, to: 150, rate: 17, vol: 0.2 }); rasp(t + 1.5, 0.16, { f: 170, to: 120, rate: 34, vol: 0.14 }); },
+  toot_tiny: (t) => rasp(t, 0.13, { f: 250, to: 300, rate: 46, vol: 0.1, cut: 1900 }),
+  toot_note: (t, k = 60) => { rasp(t, 0.2, { f: hz(k), to: hz(k), rate: 40, vol: 0.17, cut: 1500, wild: 0 }); tone(hz(k), t, 0.2, { vol: 0.07, type: "triangle", vib: 9 }); },
+  hiss: (t) => { noise(t, 1.7, { f: 5200, to: 3000, vol: 0.09, attack: 0.2, q: 2 }); rasp(t + 1.55, 0.1, { f: 280, to: 330, rate: 40, vol: 0.05, cut: 1600 }); },
+  strain: (t) => { for (let k = 0; k < 3; k++) tone(170 + k * 34, t + k * 0.3, 0.27, { to: 205 + k * 42, vol: 0.08, type: "saw", cut: 1000 + k * 240, vib: 24 }); },
+  jet: (t) => { noise(t, 1.5, { f: 260, to: 1500, vol: 0.34, type: "lowpass" }); rasp(t, 1.3, { f: 120, to: 230, rate: 34, vol: 0.2, cut: 1300 }); },
+  inflate: (t, k = 0) => { noise(t, 0.4, { f: 700 + k * 260, to: 1700 + k * 420, vol: 0.13, attack: 0.1 }); tone(180 + k * 60, t, 0.4, { to: 320 + k * 110, vol: 0.09, type: "triangle", vib: 34 }); },
+  deflate: (t) => { for (let k = 0; k < 7; k++) rasp(t + k * 0.36, 0.38, { f: 300 + (k % 2 ? 130 : 0) - k * 18, to: 420 - (k % 2 ? 190 : 0) - k * 18, rate: 42, vol: 0.12, cut: 2300 }); noise(t, 2.6, { f: 3400, to: 900, vol: 0.09 }); },
+  hic: (t, k = 0) => { tone(330 + k * 60, t, 0.09, { to: 840 + k * 170, vol: 0.16, type: "triangle" }); noise(t + 0.07, 0.03, { f: 1900, vol: 0.12 }); },
+  gasp: (t) => { noise(t, 0.3, { f: 900, to: 2900, vol: 0.13, attack: 0.16 }); tone(420, t, 0.26, { to: 780, vol: 0.05, type: "triangle" }); },
+  giggle: (t) => { for (let k = 0; k < 6; k++) tone(760 - (k % 3) * 70 + (k > 2 ? 60 : 0), t + k * 0.095, 0.075, { to: 620 - (k % 3) * 60, vol: 0.09, type: "triangle" }); },
+  squeak: (t) => { tone(950, t, 0.09, { to: 1700, vol: 0.13, type: "triangle", vib: 50 }); tone(1500, t + 0.11, 0.1, { to: 880, vol: 0.09, type: "triangle", vib: 50 }); },
+  boing: (t) => { tone(150, t, 0.5, { to: 520, vol: 0.17, type: "triangle", vib: 70 }); tone(300, t, 0.4, { to: 900, vol: 0.05, vib: 60 }); },
+  slip: (t) => { tone(420, t, 0.32, { to: 1750, vol: 0.12, type: "triangle" }); tone(1750, t + 0.34, 0.42, { to: 220, vol: 0.12, type: "triangle" }); },
+  splat: (t) => { noise(t, 0.14, { f: 900, to: 260, vol: 0.3, type: "lowpass" }); tone(210, t, 0.12, { to: 70, vol: 0.13, type: "sine" }); },
+  plop: (t) => { tone(260, t, 0.07, { to: 130, vol: 0.14, type: "sine" }); tone(420, t + 0.09, 0.12, { to: 980, vol: 0.18, type: "sine" }); noise(t + 0.1, 0.16, { f: 1500, to: 2600, vol: 0.07 }); },
+  flush: (t) => { noise(t, 1.9, { f: 900, to: 240, vol: 0.28, attack: 0.15, q: 0.6 }); noise(t + 0.2, 1.7, { f: 2600, to: 700, vol: 0.1 }); for (let k = 0; k < 7; k++) tone(300 - k * 14, t + 1 + k * 0.13, 0.09, { to: 170, vol: 0.07, type: "sine" }); },
+  snore: (t) => { rasp(t, 0.75, { f: 74, to: 98, rate: 21, vol: 0.13, cut: 520 }); tone(620, t + 0.95, 0.5, { to: 1040, vol: 0.035, type: "sine" }); },
+  bubble: (t) => { noise(t, 0.03, { f: 3600, vol: 0.26 }); tone(900, t, 0.06, { to: 2300, vol: 0.13, type: "sine" }); },
+  cluck: (t, k = 0) => { tone(560, t, 0.07, { to: 390, vol: 0.12, type: "saw", cut: 2100 }); if (k) { tone(520, t + 0.13, 0.08, { to: 400, vol: 0.12, type: "saw", cut: 2100 }); tone(540, t + 0.27, 0.3, { to: 980, vol: 0.13, type: "saw", cut: 2700, vib: 20 }); } },
+  whistle: (t) => run(t, ["G5", "A5", "G5", "E5", "G5", "A5", "C6"], 0.2, { vol: 0.055, type: "sine", len: 0.17 }),
+  ratchet: (t) => { for (let k = 0; k < 6; k++) noise(t + k * 0.075, 0.025, { f: 2300 + k * 130, vol: 0.2, q: 4 }); },
+  tada: (t) => { run(t, ["G4", "C5"], 0.1, { vol: 0.13 }); for (const n of ["E5", "G5", "C6"]) tone(hz(noteNumber(n)), t + 0.22, 0.65, { vol: 0.085 }); },
+  musicbox: (t) => chime(t, ["E6", "D6", "C6", "D6", "E6", "G6", "E6", "C6", "D6", "E6", "D6", "G5", "C6"], 0.24, 0.085, 0.8),
+  groove: (t) => { for (let k = 0; k < 16; k++) { const b = t + k * 0.25; if (k % 2 === 0) thump(b, 120, 0.14, 0.26); else noise(b, 0.06, { f: 7800, vol: 0.09, type: "highpass" }); tone(hz([45, 45, 57, 45, 43, 43, 55, 43, 41, 41, 53, 41, 43, 55, 43, 47][k]), b, 0.2, { vol: 0.13, type: "saw", cut: 900 }); if (k % 4 === 2) for (const n of [69, 72, 76]) tone(hz(n - (k > 7 ? 4 : 0)), b, 0.12, { vol: 0.035 }); } },
+  heehee: (t) => { tone(820, t, 0.1, { to: 1250, vol: 0.12, type: "triangle", vib: 14 }); tone(1050, t + 0.17, 0.26, { to: 1500, vol: 0.13, type: "triangle", vib: 18 }); },
 };
 export const SFX_NAMES = Object.keys(SFX), SONG_NAMES = Object.keys(SONGS);
 const GAP = { shot_rapid: 0.05, wallHit: 0.05, laserOn: 0.15, hover: 0.2, byte: 0.04, hit: 0.05, bossHit: 0.05, kill: 0.04, spot: 0.25, warn: 0.12, step: 0.05, updraft: 0.3, vent: 0.2, zap: 0.1, clank: 0.06, spit: 0.05, beam: 0.15, crush: 0.12 };
