@@ -211,7 +211,8 @@ class Kit:
                         hit += 0.45
                 occ[v.index] = max(0.32, 1 - 0.95 * hit / len(rays))
         vary = getattr(s, "vary", 0)
-        if s.tex == "face":  # one picture over the whole part, seen from the front
+        flat = s.tex == "face" or (s.tex == "core" and not s.uv)
+        if flat:  # one picture over the whole part, seen from the front
             X, Z = [v.co.x for v in me.vertices], [v.co.z for v in me.vertices]
             fx, fz, fw, fh = min(X), min(Z), max(X) - min(X), max(Z) - min(Z)
         for f in me.polygons:
@@ -222,7 +223,7 @@ class Kit:
                 tint = 1 + vary * noise.noise(c * 2.2)
                 col.data[li].color = (s.color[0] * a * tint, s.color[1] * a * tint, s.color[2] * a * tint, 1 - min(s.glow, 1.0))
                 uv.data[li].uv = ((c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y))
-                uv.data[li].uv = ((c.x - fx) / fw, (c.z - fz) / fh) if s.tex == "face" else (uv.data[li].uv[0] * k, uv.data[li].uv[1] * k)
+                uv.data[li].uv = ((c.x - fx) / fw, (c.z - fz) / fh) if flat else (uv.data[li].uv[0] * k, uv.data[li].uv[1] * k)
                 pbr.data[li].uv = (s.rough, 1 - s.metal)  # glTF flips v
 
     def finish(self, glb, blend, ao=True, reach=0.55, ground=True, rays=28):

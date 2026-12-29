@@ -15,7 +15,7 @@ const nameOf = (m) => String(m?.name || "plastic").replace(/\.\d+$/, "");
 /* A copy of a model that can move on its own. Characters get their own materials, so they can flash and fade. */
 export function make(name, o = {}) {
   const e = entries.get(name); if (!e) return stand(); const skinned = !!e.clips.length || o.char, root = skinned ? T.cloneSkinned(e.scene) : e.scene.clone(true), mats = new Map();
-  root.traverse((m) => { if (!m.isMesh) return; const n = nameOf(m.material); if (n === "face" && o.face) m.material = o.face; else if (o.char) { if (!mats.has(n)) mats.set(n, surface(n, { char: 1, ...o.mat })); m.material = mats.get(n); } else m.material = sharedSurface(n, o.mat || {}); m.castShadow = o.shadow !== false; m.receiveShadow = !o.noReceive; m.frustumCulled = !m.isSkinnedMesh; });
+  root.traverse((m) => { if (!m.isMesh) return; const n = nameOf(m.material); if (n === "face" && o.face) m.material = o.face; else if (n === "core" && o.core) m.material = o.core; else if (o.char) { if (!mats.has(n)) mats.set(n, surface(n, { char: 1, ...o.mat })); m.material = mats.get(n); } else m.material = sharedSurface(n, o.mat || {}); m.castShadow = o.shadow !== false; m.receiveShadow = !o.noReceive; m.frustumCulled = !m.isSkinnedMesh; });
   root.userData.mats = [...mats.values()]; root.userData.clips = e.clips; return root;
 }
 function stand() { const m = new T.Mesh(new T.BoxGeometry(0.6, 0.6, 0.6), new T.MeshBasicMaterial({ color: 0xff5de8 })); m.position.y = 0.3; const g = new T.Group(); g.add(m); g.userData = { mats: [], clips: [] }; return g; }

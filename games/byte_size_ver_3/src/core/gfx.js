@@ -93,13 +93,13 @@ function dress(m) { // puts the textures and effects of the current quality on a
 }
 export function surface(name, o = {}) {
   const s = SURFACES[name] ? name : "plastic", m = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 1, side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!o.transparent });
-  const u = { uMask: { value: null }, uGlow: { value: o.glow ?? 2.4 }, uFlash: { value: new T.Vector4(1, 1, 1, 0) }, uCut: { value: 0 }, uCutC: { value: new T.Color(0x35e6ff) }, uTintC: { value: new T.Color(o.tint ?? 0xffffff) }, uLines: { value: o.lines ?? 1 }, uAlpha: { value: 1 }, uGhost: { value: 0 } };
+  const u = { uMask: { value: null }, uGlow: { value: o.glow ?? 2.4 }, uFlash: { value: new T.Vector4(1, 1, 1, 0) }, uCut: { value: 0 }, uCutC: { value: new T.Color(0x35e6ff) }, uTintC: { value: new T.Color(o.tint ?? 0xffffff) }, uLines: { value: o.lines ?? 1 }, uAlpha: { value: 1 }, uGhost: { value: 0 }, uHeat: { value: new T.Vector4(0, 0, 0, 0) }, uHeatC: { value: new T.Color(0xff5a20) }, uHeatR: { value: 1 } };
   m.userData = { kind: "surface", surface: s, uni: u, sss: o.sss ?? (o.char ? 0.35 : 0), bump: o.bump, flat: o.flat }; m.defines = { STANDARD: "" }; if (o.char) m.defines.CHAR = 1; if (o.leaf) m.defines.LEAF = 1; if (o.wind) m.defines.WIND = 1; u.uSss = { value: m.userData.sss };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u, uni);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vPbr; varying vec3 vWp; uniform float uTime;")
       .replace("#include <project_vertex>", "vPbr = uv1;\n#ifdef WIND\n{ float k = max(0., transformed.y) * .035; transformed.x += sin(uTime * 1.7 + transformed.z + position.x) * k; transformed.z += cos(uTime * 1.3 + transformed.x) * k * .7; }\n#endif\nvec4 wpos = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwpos = instanceMatrix * wpos;\n#endif\nvWp = (modelMatrix * wpos).xyz;\n#include <project_vertex>");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 vPbr; varying vec3 vWp; uniform sampler2D uMask; uniform float uGlow, uCut, uLines, uTime, uSss, uAlpha, uGhost; uniform vec4 uFlash; uniform vec3 uCutC, uAccent, uSunV, uSunC, uRim, uTintC;\n${NOISE}`)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 vPbr; varying vec3 vWp; uniform sampler2D uMask; uniform float uGlow, uCut, uLines, uTime, uSss, uAlpha, uGhost; uniform vec4 uFlash, uHeat; uniform float uHeatR; uniform vec3 uHeatC, uCutC, uAccent, uSunV, uSunC, uRim, uTintC;\n${NOISE}`)
       .replace("#include <color_fragment>", `float vGlowK = 1. - vColor.a; diffuseColor.rgb *= vColor.rgb * uTintC; vec3 maskK = texture2D(uMask, vMapUv).rgb; diffuseColor.rgb *= mix(1., maskK.r, .8);
 #if defined(DETAIL) && !defined(CHAR)
 { float big = vn3(vWp * .21), mid = vn3(vWp * 1.7); diffuseColor.rgb *= .9 + big * .2 + (mid - .5) * .1; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.gbr, (big - .5) * .06); }
@@ -109,7 +109,8 @@ if (uGhost > 0.) { if (mod(floor(gl_FragCoord.x * .5) + floor(gl_FragCoord.y * .
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(vPbr.x * (.62 + maskK.g * .76), .04, 1.);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vPbr.y;")
       .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance += vColor.rgb * uTintC * vGlowK * uGlow; totalEmissiveRadiance += uAccent * maskK.b * uLines * (1. - vGlowK) * (.5 + .25 * sin(uTime * 1.6 + vWp.x * .35 + vWp.z * .28));
 #ifdef CHAR
-{ float f = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.); totalEmissiveRadiance += diffuseColor.rgb * .13 + uRim * f * .75 * (.35 + .65 * saturate(normal.y * .5 + .5)); }
+{ float f = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.); totalEmissiveRadiance += diffuseColor.rgb * .13 + uRim * f * .75 * (.35 + .65 * saturate(normal.y * .5 + .5));
+  if (uHeat.w > 0.) { vec3 d = uHeat.xyz - vWp; float q = dot(d, d) * uHeatR; totalEmissiveRadiance += (diffuseColor.rgb + .03) * uHeatC * uHeat.w * (.12 + .88 * saturate(dot(normal, normalize((viewMatrix * vec4(d, 0.)).xyz)))) / (1. + q * q * 6. + q * 3.); } }
 #endif
 #ifdef SSS
 { vec3 V = normalize(vViewPosition); float b = pow(saturate(dot(V, -normalize(uSunV + normal * .35))), 3.) + .18 * saturate(dot(-normal, uSunV)); totalEmissiveRadiance += diffuseColor.rgb * uSunC * b * uSss; }
