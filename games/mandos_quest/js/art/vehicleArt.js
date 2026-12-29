@@ -5,28 +5,6 @@
   const { sin } = Math;
 
   const SHIPS = {
-    // The Mandalorian's own gunship.
-    gunship(ctx, time, thrust) {
-      if (thrust) {
-        for (const y of [-34, 22]) {
-          const size = 70 + sin(time * 40 + y) * 10;
-          poly(ctx, [-96, y - 9, -96 - size * thrust, y, -96, y + 9], "rgba(100,200,255,0.55)");
-          glow(ctx, -100, y, 48 * thrust, "#7fd4ff", 0.9);
-        }
-      }
-      box(ctx, -98, -52, 70, 34, 12, metal(ctx, "#68707a", -52, -18), INK, 2);
-      poly(ctx, [-70, -28, 40, -30, 96, -14, 138, 4, 96, 20, -30, 26, -76, 14], metal(ctx, "#9da5ab", -30, 26, 0.35), INK, 2.5);
-      poly(ctx, [40, -28, 70, -38, 98, -22, 104, -10, 56, -8], metal(ctx, "#7c858d", -38, -8), INK, 2);
-      poly(ctx, [62, -30, 72, -33, 93, -21, 96, -14, 64, -14], "#14202a", INK);
-      line(ctx, 68, -28, 86, -21, "#7fd4ff", 2);
-      box(ctx, -98, 4, 78, 36, 12, metal(ctx, "#78818a", 4, 40), INK, 2);
-      for (let i = 0; i < 3; i++) line(ctx, -84 + i * 20, 10, -84 + i * 20, 34, "#4b535c", 3);
-      poly(ctx, [-30, -8, 20, -8, 8, 4, -42, 4], "#a5553b");
-      line(ctx, -20, -22, 30, -22, "#5f676e", 2);
-      line(ctx, 100, 6, 160, 8, INK, 3);
-      box(ctx, 0, 24, 20, 8, 2, "#4b535c", INK);
-    },
-
     cruiser(ctx, time) {
       poly(ctx, [-190, 30, -190, -22, -120, -30, 210, 22], metal(ctx, "#69727c", -30, 30, 0.25), INK, 2);
       poly(ctx, [-190, 30, 210, 22, -60, 48, -186, 48], "#3a4047", INK, 2);

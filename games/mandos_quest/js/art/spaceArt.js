@@ -1,6 +1,7 @@
 /*
  * Everything drawn in the space stages. All original designs. Enemies face -x, and are
- * painted once into sprites, as dozens can be on screen. The bosses are in bossShipArt.js and miniBossArt.js.
+ * painted once into sprites, as dozens can be on screen. Mando's ship is in playerShipArt.js,
+ * and the bosses are in bossShipArt.js and miniBossArt.js.
  */
 (function (MQ) {
   const { box, poly, oval, line, glow, metal, shade, alpha, rng, makeCanvas, clamp } = MQ.U;
@@ -304,83 +305,6 @@
     glow(ctx, x, from + length * 0.4, w, "#ff8a3d", 0.7);
   }
 
-  /* ---------- Mando's ship ---------- */
-
-  function player(ctx, v) {
-    const { levels, time } = v;
-    ctx.save();
-    ctx.scale(0.52, 0.52);
-
-    if (levels.rear) {
-      box(ctx, -120, -22, 40, 12, 3, "#39414b", INK, 2);
-      oval(ctx, -121, -16, 5, 6, "#ff9bd2");
-      if (levels.rear > 1) box(ctx, -114, 0, 30, 9, 3, "#39414b", INK, 2);
-    }
-    for (let i = 0; i < levels.missile; i++) {
-      box(ctx, -34 + i * 46, 24, 40, 18, 4, "#39414b", INK, 2);
-      for (let j = 0; j < 3; j++) oval(ctx, -24 + i * 46 + j * 11, 33, 3.5, 3.5, "#ff9b4d");
-    }
-
-    MQ.VehicleArt.draw(ctx, "gunship", time, v.thrust);
-
-    // Baby G rides in the passenger bubble, with Mando in the cockpit.
-    ctx.save();
-    ctx.translate(-2, -36);
-    oval(ctx, 0, 4, 34, 22, "#14202a", INK, 2);
-    ctx.translate(0, 9);
-    ctx.scale(1.15, 1.15);
-    MQ.CharacterArt.baby(ctx, v.mood, time, { pram: false });
-    ctx.restore();
-    ctx.beginPath();
-    ctx.ellipse(-2, -34, 36, 34, 0, PI, TAU);
-    ctx.fillStyle = "rgba(150,225,255,0.13)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(200,240,255,0.75)";
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    if (v.look) {
-      ctx.save();
-      ctx.translate(76, -29);
-      ctx.scale(0.98, 0.98);
-      MQ.CharacterArt.helmet(ctx, v.look, time);
-      ctx.restore();
-    }
-
-    if (levels.twin) {
-      for (const y of [-5, 24]) {
-        box(ctx, 62, y - 5, 74, 10, 3, "#59626c", INK, 2);
-        oval(ctx, 136, y, 4, 5, "#7fd4ff");
-      }
-      if (levels.twin > 1) box(ctx, 120, -4, 44, 8, 2, "#8b949e", INK, 2);
-    }
-    for (let i = 0; i < levels.spread; i++) {
-      line(ctx, 36 - i * 30, -20, 62 - i * 30, -40, "#ffd45c", 7);
-      line(ctx, 36 - i * 30, 24, 62 - i * 30, 44, "#ffd45c", 7);
-    }
-    if (levels.laser) {
-      box(ctx, 100, -7, 62, 14, 4, "#4a3860", "#c58cff", 2.5);
-      glow(ctx, 160, 0, 22 + levels.laser * 8, "#c58cff", 0.8);
-    }
-    for (let i = 0; i < levels.speed; i++) glow(ctx, -104 - i * 24, 2, 34, "#7dffb2", 0.55);
-    if (v.vanguard) {
-      line(ctx, -50, 14, 66, 16, "#e2bd57", 5);
-      line(ctx, -40, -14, 44, -14, "#e2bd57", 3);
-    }
-
-    if (v.hp < 0.75) {
-      line(ctx, -22, -12, -8, 2, "#262226", 5);
-      line(ctx, -8, 2, -16, 10, "#262226", 3);
-    }
-    if (v.hp < 0.5) {
-      oval(ctx, 34, 8, 14, 9, "rgba(30,22,22,0.7)");
-      poly(ctx, [-70, 10, -56, 14, -62, 26, -76, 22], "#201c20");
-    }
-    if (v.hp < 0.25) glow(ctx, -58, 18, 40, "#ff7a32", 0.6 + sin(time * 22) * 0.3);
-    if (v.muzzle) glow(ctx, 150, 0, 34, "#8fe6ff", 0.9);
-    if (v.flash) glow(ctx, 10, -6, 130, "#ff5348", 0.9);
-    ctx.restore();
-  }
-
   /* ---------- Upgrade icons, collectibles and the results picture ---------- */
 
   const ICONS = {
@@ -461,7 +385,7 @@
     }
     ctx.save();
     ctx.translate(w * 0.7, h * 0.55 + sin(time * 2) * 5);
-    player(ctx, { time, thrust: 1.2, hp: 1, flash: false, mood: "victory", look, levels, vanguard, muzzle: false });
+    MQ.PlayerShip.draw(ctx, { time, thrust: 1.2, mood: "victory", look, levels, vanguard });
     ctx.restore();
   }
 
@@ -474,5 +398,5 @@
   register("imperialFighter", "fighter");
   register("eliteInterceptor");
 
-  MQ.SpaceArt = { player, enemy, rock, block, arm, strike, icon, relic, mission };
+  MQ.SpaceArt = { enemy, rock, block, arm, strike, icon, relic, mission };
 })(window.MQ);

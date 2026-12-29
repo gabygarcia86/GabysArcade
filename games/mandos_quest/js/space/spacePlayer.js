@@ -2,7 +2,7 @@
 (function (MQ) {
   const S = MQ.SPACE;
   const SHIP = S.SHIP;
-  const { clamp, approach, damp, glow, oval } = MQ.U;
+  const { clamp, approach, damp, glow } = MQ.U;
   const { hypot, sin, max, min } = Math;
 
   class SpacePlayer {
@@ -32,7 +32,7 @@
       this.time = 0;
       this.mood = "idle";
       this.moodTime = 0;
-      this.view = { time: 0, thrust: 1, hp: 1, flash: false, mood: "idle", look: null, levels: null, vanguard: false, muzzle: false };
+      this.view = { time: 0, thrust: 1, hp: 1, flash: false, mood: "idle", look: null, levels: null, vanguard: false, kick: 0, bank: 0, charge: 0 };
       this.weapons = new MQ.SpaceWeaponManager(world, this);
     }
 
@@ -234,7 +234,9 @@
       view.look = world.look;
       view.levels = weapons.levels;
       view.vanguard = this.stats.vanguard;
-      view.muzzle = weapons.muzzle > 0;
+      view.kick = max(0, weapons.muzzle / S.PRIMARY.muzzleTime);
+      view.bank = clamp(this.tilt / 0.2, -1, 1);
+      view.charge = weapons.charge;
 
       const blink = this.safeTime > 0 && !warp && (this.time * 12) % 1 < 0.35;
       ctx.save();
@@ -242,19 +244,14 @@
       ctx.translate(this.x, this.y);
       ctx.rotate(this.tilt);
       ctx.scale(1 + warp * 1.2, 1 - warp * 0.6);
-      MQ.SpaceArt.player(ctx, view);
+      MQ.PlayerShip.draw(ctx, view);
       ctx.restore();
       if (warp) glow(ctx, this.x, this.y, 150 * warp, "#8fe6ff", 0.9);
 
-      if (this.energy > 0) {
-        const k = this.energy / this.energyMax;
-        oval(ctx, this.x + 6, this.y - 4, 82, 46, `rgba(150,170,255,${0.06 + k * 0.1})`, "rgba(190,205,255,0.75)", 1 + k * 2.5);
-      }
+      if (this.energy > 0) MQ.PlayerShip.shield(ctx, "energy", this.x + 6, this.y - 4, this.time, this.energy / this.energyMax);
       if (this.deflector > 0) {
         const fading = this.deflectorTime < 0.8 && (this.time * 10) % 1 < 0.5;
-        if (!fading) {
-          oval(ctx, this.x + 6, this.y - 4, 92 + sin(this.time * 16) * 2, 54, "rgba(110,220,255,0.14)", "#8fe6ff", 3);
-        }
+        if (!fading) MQ.PlayerShip.shield(ctx, "deflector", this.x + 6, this.y - 4, this.time, 1);
       }
       if (weapons.beam > 0) this.drawBeam(ctx);
     }
@@ -262,15 +259,8 @@
     drawBeam(ctx) {
       const { levels, beam } = this.weapons;
       if (!levels.laser) return;
-      const x = this.x + 70;
       const half = S.PRIMARY.laserWidth[levels.laser - 1] * clamp(beam / S.PRIMARY.laserTime, 0.25, 1);
-      ctx.fillStyle = "rgba(190,120,255,0.4)";
-      ctx.fillRect(x, this.y - half * 1.6, MQ.VW - x, half * 3.2);
-      ctx.fillStyle = "#d9b3ff";
-      ctx.fillRect(x, this.y - half * 0.7, MQ.VW - x, half * 1.4);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x, this.y - half * 0.25, MQ.VW - x, half * 0.5);
-      glow(ctx, x, this.y, 34, "#c58cff", 0.9);
+      MQ.PlayerShip.beam(ctx, this.x + 70, this.y, half, this.time);
     }
   }
 
