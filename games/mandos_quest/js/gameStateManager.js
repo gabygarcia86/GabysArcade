@@ -16,7 +16,11 @@
       this.audio = audio;
       this.input = input;
       this.onChange = onChange;
-      this.onScreen = onScreen; // Another menu page is showing.
+      // Another menu page is showing.
+      this.onScreen = () => {
+        this.menuMusic();
+        onScreen();
+      };
 
       this.state = STATE.MENU;
       this.world = null;
@@ -70,8 +74,13 @@
       this.disposeWorld();
       this.setState(STATE.MENU);
       this.ui.show("main");
-      this.audio.music("menu");
       this.fade = 1;
+    }
+
+    // The credits have their own song, also when they're opened from the main menu.
+    menuMusic() {
+      if (this.state !== STATE.MENU || !this.ui?.visible) return;
+      this.audio.music(this.ui.current.name === "credits" ? "credits" : "menu");
     }
 
     playCinematic(shots, done, heading, music = "cinematic") {

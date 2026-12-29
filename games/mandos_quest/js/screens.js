@@ -411,11 +411,16 @@
               <h2>Featuring</h2><p>The Mudhorn</p><p>The Nevarro Reptavians</p><p>The Krayt Dragon</p><p>The Mythosaur</p><p>The Imperial Guardian</p><p>The Warden Gunship</p><p>The Orbital Bastion</p><p>Gideon&rsquo;s Command Ship</p>
               <h2>Worlds and space battles</h2>${MQ.LEVELS.map((level) => `<p>${level.planet}: ${level.title}</p>`).join("")}
               <h2>Story, levels, art, animation and code</h2><p>Gaby&rsquo;s Arcade, built with Claude</p>
-              <h2>Music and sound</h2><p>Generated live with the Web Audio API</p>
+              <h2>Music</h2><p>Main menu theme</p><p>Boss battle themes 1 to 5</p><p>End credits theme</p><p>Level music generated live with the Web Audio API</p>
+              <h2>Sound effects</h2><p>Generated live with the Web Audio API</p>
+              <h2>Music copyright warning</h2>
+              <p class="legal">The menu, boss battle and end credits songs are recordings that belong to their composers and rights holders. Listing them here does not give permission to use them, so please don&rsquo;t copy, download or reuse them.</p>
+              <p class="legal">Videos and streams with this music may be muted, blocked or given a copyright strike. Before you record or stream, open Options and turn Music all the way down.</p>
               <h2>Typeface</h2><p>Oxanium, under the SIL Open Font License</p>
               <h2>About this game</h2>
-              <p class="legal">An unofficial, non-commercial fan game with an original story, art and audio. Not affiliated with or endorsed by Lucasfilm or Disney. Star Wars, The Mandalorian and related names are trademarks of their owners.</p>
+              <p class="legal">An unofficial, non-commercial fan game with an original story and art. Not affiliated with or endorsed by Lucasfilm or Disney. Star Wars, The Mandalorian and related names are trademarks of their owners.</p>
               <h2 class="thanks">Thanks for playing</h2>
+              <p class="motto">This is the way!</p>
             </div>
           </div>
           <div class="credits-actions">${data.ending ? button("afterCredits", "Continue", { kind: "primary" }) : button("back", "Back")}</div>

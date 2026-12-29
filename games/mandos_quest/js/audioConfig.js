@@ -4,14 +4,16 @@
  * Put a file in audio/, then replace null with its path, or with
  * { file: "audio/name.mp3", volume: 1, loop: true }.
  * Anything left as null uses the built-in generated sound, as does any file that fails to load.
+ * A list in square brackets plays one of its songs at random. blend is how many seconds of a
+ * song's end overlap its start when it loops, for songs that fade in and out.
  */
 (function (MQ) {
   MQ.AUDIO_FILES = {
     music: {
-      menu: null,
+      menu: { file: "audio/Music - Main Menu.mp3", volume: 1.4, blend: 2 },
       cinematic: null,
       ending: null,
-      credits: null,
+      credits: { file: "audio/Music - End Credits.mp3", volume: 0.9, blend: 2 },
       level1: null, // The Hidden Child
       level2: null, // The Mudhorn Valley
       level3: null, // The Nevarro Underworld
@@ -25,7 +27,14 @@
       level11: null, // The Star Map Core
       level12: null, // Space: Assault on Gideon's Fleet
       level13: null, // The Darksaber
-      boss: null, // Used by any boss without its own track
+      // Used by any boss without its own track. Every song plays once before any comes back.
+      boss: [
+        { file: "audio/Music - Boss 1.mp3", volume: 0.6, blend: 2 },
+        { file: "audio/Music - Boss 2.mp3", volume: 0.65, blend: 2 },
+        { file: "audio/Music - Boss 3.mp3", volume: 0.85, blend: 2 },
+        { file: "audio/Music - Boss 4.mp3", volume: 0.75, blend: 2 },
+        { file: "audio/Music - Boss 5.mp3", volume: 0.6, blend: 2 },
+      ],
       bossMudhorn: null,
       bossReptavians: null,
       bossKrayt: null,

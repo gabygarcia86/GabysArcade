@@ -7,6 +7,7 @@
   const LOOKAHEAD = 0.2;
   const MAX_VOICES = 70;
   const MAX_SONGS = 3; // Music files kept decoded: usually the menu, a level and its boss.
+  const HEARD_KEY = "mandosQuest.songsHeard";
 
   // Minimum seconds between two plays of the same effect.
   const GAP = { hit: 0.04, enemyHit: 0.05, flame: 0.09, jetpack: 0.1, hover: 0.05, enemyWarn: 0.15, explosion: 0.06, enemyShot: 0.04, crumble: 0.1, shipBlaster: 0.09, shipPop: 0.05, shipExplosion: 0.08, shipBurst: 0.1, shieldHit: 0.07, shipBossShot: 0.12 };
@@ -170,6 +171,28 @@
     return h >>> 0;
   }
 
+  /*
+   * Mixes the start of a song into its last seconds, so it loops without a gap or a click.
+   * Playback then returns to the point just after the part that was mixed in.
+   */
+  function prepareLoop(buffer, blend) {
+    if (!blend) return { buffer, start: 0, loopStart: 0 };
+    const { length, sampleRate, numberOfChannels } = buffer;
+    const channels = Array.from({ length: numberOfChannels }, (_, i) => buffer.getChannelData(i));
+    // Skips silence at the start.
+    let first = 0;
+    while (first < length && channels.every((data) => Math.abs(data[first]) < 0.003)) first++;
+    const count = Math.min(Math.floor(blend * sampleRate), Math.floor((length - first) / 3));
+    for (const data of channels) {
+      for (let i = 0; i < count; i++) {
+        const k = ((i + 0.5) / count) * (Math.PI / 2);
+        const at = length - count + i;
+        data[at] = data[at] * Math.cos(k) + data[first + i] * Math.sin(k);
+      }
+    }
+    return { buffer, start: first / sampleRate, loopStart: (first + count) / sampleRate };
+  }
+
   class AudioManager {
     constructor(settings) {
       this.settings = settings;
@@ -181,6 +204,7 @@
       this.songs = new Map(); // Music files, as promises of their decoded sound.
       this.player = null; // The music file playing now.
       this.trackRequest = 0;
+      this.nextSongs = new Map(); // Drawn from a list, but not played yet.
       this.song = null; // The generated music playing now.
       this.ducked = false;
       this.timer = 0;
@@ -382,6 +406,55 @@
       if (resolved === this.track) return;
       this.track = resolved;
       this.startTrack(resolved);
+      // The boss song loads during the level, so it starts along with the fight.
+      if (this.ctx && name.startsWith("level")) {
+        const boss = this.songFor("boss");
+        if (boss) this.loadSong(boss).catch(() => {});
+      }
+    }
+
+    // The song to play for a name. From a list, each one is drawn once before any repeats.
+    songFor(name) {
+      const list = this.files.music[name];
+      if (!Array.isArray(list)) return this.entry("music", name);
+      if (!list.length) return null;
+      let next = this.nextSongs.get(name);
+      if (!next) {
+        const songs = list.map((song) => (typeof song === "string" ? { file: song, volume: 1 } : { volume: 1, ...song }));
+        const heard = this.songsHeard();
+        let fresh = songs.filter((song) => !heard.includes(song.file));
+        if (!fresh.length) {
+          // All played: start over, but never with the one that just played.
+          const last = heard[heard.length - 1];
+          this.saveHeard(heard.filter((file) => !songs.some((song) => song.file === file)));
+          fresh = songs.length > 1 ? songs.filter((song) => song.file !== last) : songs;
+        }
+        next = fresh[Math.floor(Math.random() * fresh.length)];
+        this.nextSongs.set(name, next);
+      }
+      return next;
+    }
+
+    // Remembered between visits, so a new session doesn't start with the same songs.
+    songsHeard() {
+      if (!this.heard) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(HEARD_KEY));
+          this.heard = Array.isArray(saved) ? saved : [];
+        } catch (error) {
+          this.heard = []; // Blocked storage or damaged data.
+        }
+      }
+      return this.heard;
+    }
+
+    saveHeard(files) {
+      this.heard = files;
+      try {
+        localStorage.setItem(HEARD_KEY, JSON.stringify(files));
+      } catch (error) {
+        // Still remembered until the page closes.
+      }
     }
 
     startTrack(name) {
@@ -391,21 +464,24 @@
       this.song = null;
       if (!this.ctx) return;
 
-      const entry = this.entry("music", name);
+      const entry = this.songFor(name);
       if (!entry) {
         this.song = this.compose(name);
         return;
       }
-      this.loadSong(entry.file).then(
-        (buffer) => {
+      if (this.nextSongs.delete(name)) this.saveHeard([...this.songsHeard(), entry.file]);
+      this.loadSong(entry).then(
+        ({ buffer, start, loopStart }) => {
           if (request !== this.trackRequest) return;
           const source = (this.player = this.ctx.createBufferSource());
           const gain = this.ctx.createGain();
           source.buffer = buffer;
           source.loop = entry.loop !== false;
+          source.loopStart = loopStart;
+          source.loopEnd = buffer.duration;
           gain.gain.value = entry.volume;
           source.connect(gain).connect(this.musicGain);
-          source.start();
+          source.start(0, start);
         },
         () => {
           console.warn(`Music "${name}" could not load, so the generated music is used.`);
@@ -416,12 +492,13 @@
 
     // Music files play through Web Audio, as iPhones ignore the volume of an audio element.
     // Decoded songs are large, so only the latest few are kept.
-    loadSong(file) {
+    loadSong({ file, blend = 0, loop = true }) {
       let song = this.songs.get(file);
       if (!song) {
         song = fetch(file)
           .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status))))
-          .then((bytes) => this.ctx.decodeAudioData(bytes));
+          .then((bytes) => this.ctx.decodeAudioData(bytes))
+          .then((buffer) => prepareLoop(buffer, loop ? blend : 0));
         song.catch(() => this.songs.delete(file)); // Tried again next time.
       }
       this.songs.delete(file);

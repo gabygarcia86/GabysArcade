@@ -1256,7 +1256,7 @@ p {
   margin: auto;
   padding-bottom: 20vh;
   text-align: center;
-  animation: roll 44s linear forwards;
+  animation: roll 54s linear forwards;
 }
 
 .credits-roll h2 {
@@ -1280,6 +1280,12 @@ p {
 .credits-roll .thanks {
   margin-top: 70px;
   font-size: 1.5rem;
+}
+
+.credits-roll .motto {
+  margin-top: 26px;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 800;
 }
 
 .credits-actions {

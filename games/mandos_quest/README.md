@@ -2,7 +2,7 @@
 
 A 2D platform action-adventure in HTML5 Canvas and vanilla JavaScript. A Mandalorian bounty hunter rescues Baby G and crosses ten worlds to stop Moff Gideon from using the Star Map Core. Between the worlds are three side-scrolling space battles, for 13 levels in all.
 
-It has no build step, dependencies, or image and audio assets apart from the icons. Characters, worlds, effects and music are generated in code.
+It has no build step, no dependencies and no image assets apart from the icons. Characters, worlds, sound effects and level music are generated in code. The menu, boss battles and credits play music files from `audio/`.
 
 An unofficial, non-commercial fan game, not affiliated with or endorsed by Lucasfilm or Disney.
 
@@ -135,7 +135,7 @@ mandos_quest/
 ├── index.html              Page, touch controls and script order
 ├── style.css               Menus, responsive layout and touch controls
 ├── leaderboard.sql         One-time Supabase setup
-├── audio/README.md         How to add music and sound effects
+├── audio/                  Music files, and README.md on adding music and sounds
 ├── icon/                   Game icons
 └── js/
     ├── main.js             Starts the game
@@ -235,6 +235,6 @@ Sound starts on the first tap and plays even with the silent switch on (iOS 16.4
 
 ## TODO
 
-- Update with new music
-- Update credits to reflect new music and copyright warning
-- Get screenshots of every boss, review the art and make improvements the the art for the bosses
+- [x] Update with new music
+- [x] Update credits to reflect new music and copyright warning
+- [x] Get screenshots of every boss, review the art and make improvements the the art for the bosses
