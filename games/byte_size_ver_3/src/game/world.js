@@ -16,7 +16,7 @@ export const cycle = (t, c) => { const all = c.on + c.off, k = (((t + (c.phase |
 export class World {
   constructor(level) {
     this.level = level; this.t = 0; this.toggle = 0; this.toggleT = 0; this.switches = {}; this.events = []; this.grid = new Map(); this.moving = [];
-    this.solids = level.solids.map((s, id) => ({ ...s, id, on: true, x0: s.x, z0: s.z, b0: s.y0, yaw0: s.yaw || 0, yaw: s.yaw || 0, dx: 0, dy: 0, dz: 0, da: 0, ghost: 0 }));
+    this.solids = level.solids.map((s, id) => ({ ...s, id, on: true, x0: s.x, z0: s.z, b0: s.y0, yaw0: s.yaw || 0, yaw: s.yaw || 0, dx: 0, dy: 0, dz: 0, da: 0, ghost: 0, sunk: 0, vs: 0 }));
     for (const s of this.solids) { this.turn(s); if (s.m || s.sw || s.gate || s.breaks) this.moving.push(s); else this.insert(s); }
     this.hazards = level.hazards.map((h, id) => ({ ...h, id, live: true, x0: h.x, y0: h.y, z0: h.z, warn: 0 }));
     this.zones = level.zones || [];
@@ -63,6 +63,12 @@ export class World {
   press(id, timer) { const w = this.switches[id]; this.switches[id] = { on: true, until: timer ? this.t + timer : Infinity }; if (!w?.on) this.events.push({ e: "switch", id }); }
   flip() { if (this.t - this.toggleT < 0.4 && this.toggleT) return; this.toggle ^= 1; this.toggleT = this.t; this.events.push({ e: "toggle" }); }
   break(s) { if (!s.on || s.broken) return; s.broken = true; s.on = false; this.events.push({ e: "break", s }); }
+  // Stacked crates (over: the one underneath). How far a crate has to come down, because crates below it are gone
+  gap(s) { let y = 0; for (let q = this.solids[s.over]; q; q = this.solids[q.over]) if (q.broken) y += q.y1 - q.y0; return y; }
+  // The height of the crates that are still standing on this one
+  above(s) { let y = 0; for (let q = s; (q = this.moving.find((o) => o.over === q.id)); ) if (!q.broken) y += q.y1 - q.y0; return y; }
+  // Puts every stack down at once, for crates that were broken before the level opened
+  settle() { for (const s of this.moving) if (s.over !== undefined) { s.sunk = this.gap(s); s.vs = 0; } this.step(0); }
   step(dt) {
     this.t += dt; const t = this.t, L = this.level;
     if (L.autoToggle && Math.floor(t / L.autoToggle) !== Math.floor((t - dt) / L.autoToggle)) { this.toggle ^= 1; this.events.push({ e: "toggle" }); }
@@ -80,6 +86,8 @@ export class World {
         case "beat": { const n = Math.floor(t / m.beat) + (m.phase || 0), k = (t / m.beat) % 1; a += (n + smooth(clamp(k * 3, 0, 1))) * m.turn; break; } // clockwork: one tick per beat
         case "press": { const p = ((t / m.period + (m.phase || 0)) % 1 + 1) % 1; y = p < 0.55 ? 0 : p < 0.7 ? Math.sin(p * 200) * 0.05 : p < 0.76 ? -m.drop * ((p - 0.7) / 0.06) ** 2 : p < 0.86 ? -m.drop : -m.drop * (1 - (p - 0.86) / 0.14); s.falling = p >= 0.7 && p < 0.77; if (p >= 0.76 && !s.slam) { s.slam = true; this.events.push({ e: "crush", s }); } else if (p < 0.7) s.slam = false; break; }
       }
+      if (s.over !== undefined && !s.broken) { const to = this.gap(s); if (s.sunk < to) { s.vs += 36 * dt; s.sunk += s.vs * dt; if (s.sunk >= to) { s.sunk = to; s.vs = 0; this.events.push({ e: "land", s }); } } }
+      y -= s.sunk;
       if (s.sw) on = on && !!this.switches[s.sw]?.on;
       if (s.gate) on = on && !this.switches[s.gate]?.on;
       const h = s.y1 - s.y0, h2 = s.t === 2 ? s.y2 - s.y1 : 0;
@@ -108,5 +116,5 @@ export class World {
   }
 }
 // Lets the tests' robot try a jump many times from the same moment
-World.prototype.save = function () { return { t: this.t, toggle: this.toggle, toggleT: this.toggleT, sw: JSON.parse(JSON.stringify(this.switches, (k, v) => (v === Infinity ? 1e9 : v))), m: this.moving.map((s) => [s.fall, s.go, s.broken]) }; };
-World.prototype.load = function (d) { this.t = d.t; this.toggle = d.toggle; this.toggleT = d.toggleT; this.switches = JSON.parse(JSON.stringify(d.sw)); this.moving.forEach((s, i) => { [s.fall, s.go, s.broken] = d.m[i]; }); this.step(0); for (const s of this.moving) s.dx = s.dy = s.dz = s.da = 0; this.events.length = 0; };
+World.prototype.save = function () { return { t: this.t, toggle: this.toggle, toggleT: this.toggleT, sw: JSON.parse(JSON.stringify(this.switches, (k, v) => (v === Infinity ? 1e9 : v))), m: this.moving.map((s) => [s.fall, s.go, s.broken, s.sunk, s.vs]) }; };
+World.prototype.load = function (d) { this.t = d.t; this.toggle = d.toggle; this.toggleT = d.toggleT; this.switches = JSON.parse(JSON.stringify(d.sw)); this.moving.forEach((s, i) => { [s.fall, s.go, s.broken, s.sunk, s.vs] = d.m[i]; }); this.step(0); for (const s of this.moving) s.dx = s.dy = s.dz = s.da = 0; this.events.length = 0; };
