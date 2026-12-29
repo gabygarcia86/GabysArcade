@@ -73,7 +73,7 @@ async function showMap(world = save.pos.world, node = save.pos.node, news = []) 
   menus.close(); if (!save.worlds[world]) { world = 1; node = "in"; } const lv = await map.enter(world, node, news); terrain(lv); clearFx(); setMode("map"); store(); bar(true); playMusic("map"); tidy([`environment/${WORLDS[world - 1].props}`, "enemies/"]);
   const seen = (save.portals[`seen${world}`] ||= 0); if (!seen) { save.portals[`seen${world}`] = 1; store(); card(`World ${world}`, WORLDS[world - 1].name); }
 }
-function card(small, big) { const c = $("#card"); c.innerHTML = `<p>${small}</p><h2>${big}</h2>`; c.hidden = false; c.classList.remove("go"); void c.offsetWidth; c.classList.add("go"); clearTimeout(card.t); card.t = setTimeout(() => (c.hidden = true), 3300); }
+function card(small, big) { const c = $("#card"); c.innerHTML = `<p>${small}</p><h2>${big}</h2>`; c.hidden = false; hud.fit(c.querySelector("h2")); c.classList.remove("go"); void c.offsetWidth; c.classList.add("go"); clearTimeout(card.t); card.t = setTimeout(() => (c.hidden = true), 3300); }
 // Terrain of a level or map, built once and kept with it
 function terrain(lv) { R.setTerrain((lv.meshes ??= meshAll(lv)), (lv.occ ??= occupancy(lv)), lv.w, lv.d, lv.h); }
 // Pictures of other worlds leave the graphics memory. They come back when they're needed
@@ -241,5 +241,5 @@ async function boot() {
   $("#boot").remove(); $("#press").insertAdjacentHTML("afterbegin", `<img src="${logoURL(view.portrait)}" alt="Byte Size Ver. 2.0">`); $("#press").hidden = false; $("#press span").textContent = isTouch() ? "TAP TO START" : "PRESS ANY KEY"; mode = "ready"; document.body.dataset.mode = "ready"; requestAnimationFrame((t) => { last = t; frame(t); });
 }
 // For the browser tests in tests/
-Object.defineProperty(window, "byteSize2", { value: { get mode() { return mode; }, get stage() { return stage; }, get map() { return map; }, get film() { return film; }, get paused() { return paused; }, get wipe() { return wipe; }, get id() { return id; }, get R() { return R; }, get auto() { return auto; }, get resStep() { return resStep; }, slow, save, settings, view, app, cam, fx, hud, menus, models, audioState, store, step, draw, startLevel, endFilm, mapPress, showMap: (...a) => cut(() => showMap(...a)), roll, films: { intro, evolve, ending } } });
+Object.defineProperty(window, "byteSize2", { value: { card, get mode() { return mode; }, get stage() { return stage; }, get map() { return map; }, get film() { return film; }, get paused() { return paused; }, get wipe() { return wipe; }, get id() { return id; }, get R() { return R; }, get auto() { return auto; }, get resStep() { return resStep; }, slow, save, settings, view, app, cam, fx, hud, menus, models, audioState, store, step, draw, startLevel, endFilm, mapPress, showMap: (...a) => cut(() => showMap(...a)), roll, films: { intro, evolve, ending } } });
 boot();

@@ -21,8 +21,8 @@ export function initHud() {
 }
 const set = (k, v, f) => { if (was[k] !== v) { const old = was[k]; was[k] = v; f(v, old); } };
 const bump = (el, c = "hit") => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
-// Makes a text that is too long for its line smaller
-const fit = (el) => { el.style.fontSize = ""; const k = el.clientWidth / el.scrollWidth; if (k < 1) el.style.fontSize = `${Math.floor(k * 98)}%`; };
+// Makes a text smaller when it, or its longest word, is too wide for its box
+export const fit = (el) => { el.style.fontSize = ""; const k = el.clientWidth / el.scrollWidth; if (k < 1) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * k * 0.98).toFixed(2)}px`; };
 export function resetHud() { was = {}; noteT = sayT = warnT = 0; said = null; for (const s of [".note", ".say", ".boss", ".intro", ".combo", ".star", ".clock"]) $(s).hidden = true; }
 export const showHud = (on) => { root.hidden = !on; };
 export function drawHud(s, { label, base, lives }) {

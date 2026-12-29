@@ -2,10 +2,11 @@
  * Checks everything around the levels in headless Chrome: node tests/shell.mjs [flow pause touch hud text graphics sound]
  * flow: new game, dying, game over, results, saving and Continue. pause: no accidental resuming.
  * touch: joystick, buttons and the layout editor. text: the name field on small screens.
- * hud: weapon names fit their panel. graphics: presets, switches, shader errors. sound: mute and interrupted sound, as Safari does it.
+ * hud: weapon names fit their panel, level titles fit the screen. graphics: presets, switches, shader errors. sound: mute and interrupted sound, as Safari does it.
  */
 import { serve, launch, sleep } from "./browser_kit.mjs";
-import { WEAPONS } from "../js/data.js";
+import { WEAPONS, LEVELS, SECRETS } from "../js/data.js";
+import { WORLDS } from "../js/config.js";
 const want = process.argv.slice(2), srv = await serve(), chrome = await launch(); let bad = 0, page = null;
 const ok = (v, text) => { if (!v) bad++; console.log(`${v ? "ok " : "BAD"} ${text}`); };
 const G = "byteSize2", $ = (s) => `document.querySelector(${JSON.stringify(s)})`, act = (a) => `[data-act="${a}"]`, corner = (a) => `#corner [data-a=${a}]`;
@@ -57,6 +58,7 @@ const parts = {
       await page.size(size); await sleep(300); const wide = [];
       for (let g = 0; g < 5; g++) { await get(`${G}.stage.p.weapon=${g}, 0`); await page.until(`${$(".gn")}.textContent===${JSON.stringify(WEAPONS[g].name)}`); if (!(await get(`(()=>{const r=document.createRange(); r.selectNodeContents(${$(".gn")}); const i=${$(".vitals .in")}.getBoundingClientRect().right-4; return r.getBoundingClientRect().right<=i && ${$(".en")}.getBoundingClientRect().right<=i})()`))) wide.push(WEAPONS[g].name); }
       ok(!wide.length, `${size}: every weapon name fits ${wide}`); ok(await get(`${$(".vitals")}.getBoundingClientRect().right<${$("#corner")}.getBoundingClientRect().left`), `${size}: the panel is clear of the corner buttons`); ok(await get(`(()=>{const r=document.createRange(); r.selectNodeContents(${$(".lives")}); return r.getBoundingClientRect().right<=${$(".vitals")}.getBoundingClientRect().right-4})()`), `${size}: the number of lives is inside the panel`);
+      const cut = await get(`${JSON.stringify([...LEVELS, ...SECRETS, ...WORLDS].map((l) => l.name))}.filter((n)=>{${G}.card("Level", n); const c=${$("#card")}, r=document.createRange(); c.classList.remove("go"); r.selectNodeContents(c.querySelector("h2")); const b=r.getBoundingClientRect(); return b.left<4||b.right>innerWidth-4||b.bottom>innerHeight})`); ok(!cut.length, `${size}: every level title fits the screen ${cut}`);
     }
   },
   async text() {
