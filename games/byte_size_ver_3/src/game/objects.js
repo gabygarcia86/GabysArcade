@@ -88,6 +88,8 @@ export class Objects {
     const y = h.y + h.ys[0], R = () => Math.random() - 0.5, at = (k, v, up, size, life) => spark(Math.random() < 0.4 ? "star" : "dot", h.x + h.bx * k, y, h.z + h.bz * k, R() * v, up + R() * v, R() * v, Math.random() < 0.3 ? 0xffb08a : 0xff3a2a, size, life, { gravity: -9, drag: 1 });
     if (first) for (let i = Math.round(16 * gfx.q.particles); i--; ) at(0.06 + Math.random() * 0.88, 3, 1.4, 0.2, 0.35); const n = Math.hypot(h.bx, h.bz) || 1; if (Math.random() < dt * 26 * gfx.q.particles) at(Math.random() < 0.5 ? 0.4 / n : 1 - 0.4 / n, 5, 1.6, 0.2, 0.4); if (Math.random() < dt * 9 * gfx.q.particles) at(0.1 + Math.random() * 0.8, 1.2, 0.3, 0.16, 0.5);
   }
+  // Puts hearts, shields and energy back in a boss arena. Returns how many there are again
+  restock() { let n = 0; for (const e of this.list) if (!e.on && ["heart", "shield", "energy"].includes(e.k)) { e.on = true; e.m.visible = true; ring(e, COLOR[e.k], 2.2, 0.5, { up: 0 }); n++; } return n; }
   drop(x, y, z, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 1.5 + Math.random() * 2.5; let s = this.bytes.find((q) => !q.on && q.free); if (!s) { if (this.bytes.length >= 420) return; s = {}; this.bytes.push(s); } Object.assign(s, { x, y: y + 0.4, z, on: true, free: true, ph: i, vx: Math.cos(a) * v, vy: 5 + Math.random() * 3, vz: Math.sin(a) * v, wait: 0.35, floor: y, life: 14, ride: null }); } }
   update(dt) {
     this.t += dt; const t = this.t, b = G.body, w = G.world, mid = b ? b.y + 0.6 : 0, cam = gfx.camera.position; let n = 0;

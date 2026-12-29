@@ -27,11 +27,11 @@ export function findAim() {
   const b = G.body, c = gfx.camera; eye.set(b.x, b.y + 0.85, b.z); let best = null, score = 1e9; const W = WEAPONS[save.weapon], range = W.range * (save.up.speed > 2 ? 1.2 : 1);
   if (input.last === "keys") {
     c.getWorldDirection(ray); const skip = Math.max(0, cam.now - 0.4), ox = c.position.x + ray.x * skip, oy = c.position.y + ray.y * skip, oz = c.position.z + ray.z * skip; let far = G.world.ray(ox, oy, oz, ray.x, ray.y, ray.z, 60);
-    for (const f of targets()) { mid(f, tv); const dx = tv.x - ox, dy = tv.y - oy, dz = tv.z - oz, along = dx * ray.x + dy * ray.y + dz * ray.z; if (along < 0.5 || along > Math.min(far + 1, range + 6)) continue; const off = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along)) - f.r; if (off < (settings.aim ? 0.35 + along * 0.055 : 0) && off + along * 0.05 < score) { score = off + along * 0.05; best = f; } }
+    for (const f of targets()) { mid(f, tv); const dx = tv.x - ox, dy = tv.y - oy, dz = tv.z - oz, along = dx * ray.x + dy * ray.y + dz * ray.z; if (along < 0.5 || along > Math.min(far + 1, range + 6)) continue; const off = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along)) - f.r; if (off < (settings.aim ? 0.35 + along * 0.055 : 0) && off + along * 0.05 - (f.lure || 0) < score) { score = off + along * 0.05 - (f.lure || 0); best = f; } }
     if (best) mid(best, aim); else aim.set(ox + ray.x * far, oy + ray.y * far, oz + ray.z * far);
   } else {
     const move = Math.hypot(b.vx, b.vz) > 1, look = move ? b.yaw : cam.yaw;
-    for (const f of targets()) { mid(f, tv); const dx = tv.x - eye.x, dy = tv.y - eye.y, dz = tv.z - eye.z, d = Math.hypot(dx, dy, dz); if (d > range) continue; let a = Math.atan2(dx, dz) - look; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.25 && d > 5) continue; const s = d + a * 5; if (s < score && G.world.ray(eye.x, eye.y, eye.z, dx / d, dy / d, dz / d, d) >= d - 0.3) { score = s; best = f; } }
+    for (const f of targets()) { mid(f, tv); const dx = tv.x - eye.x, dy = tv.y - eye.y, dz = tv.z - eye.z, d = Math.hypot(dx, dy, dz); if (d > range) continue; let a = Math.atan2(dx, dz) - look; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 1.25 && d > 5) continue; const s = d + a * 5 - (f.lure || 0); if (s < score && G.world.ray(eye.x, eye.y, eye.z, dx / d, dy / d, dz / d, d) >= d - 0.3) { score = s; best = f; } }
     if (best) mid(best, aim); else { const a = move ? b.yaw : cam.yaw; aim.set(eye.x + Math.sin(a) * 20, eye.y, eye.z + Math.cos(a) * 20); }
   }
   gun.target = best; return aim;

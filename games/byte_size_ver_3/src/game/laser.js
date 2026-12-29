@@ -10,16 +10,16 @@ function pieces() {
   const pos = [], part = [], idx = [], quad = (k, end) => { const n = pos.length / 3; for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(x, y, end); part.push(k); } idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
   quad(3, 0); quad(0, 0); quad(1, 0); quad(1, 1); quad(2, 0); quad(2, 1); const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("part", new T.Float32BufferAttribute(part, 1)); g.setIndex(idx); return g;
 }
-const VERT = `attribute float part; uniform float uLen, uY, uOn, uWarn; varying vec2 vP; varying float vPart;
+const VERT = `attribute float part; uniform float uLen, uY, uOn, uWarn, uFat; varying vec2 vP; varying float vPart;
 void main() {
   vPart = part; vec3 c = position; vec4 v; const float LENS = .36;
   if (part < .5) { // turns around its own length to face the camera
     vec3 a = (modelMatrix * vec4(0., 0., LENS, 1.)).xyz, b = (modelMatrix * vec4(0., 0., uLen - LENS, 1.)).xyz, p = mix(a, b, c.y), side = normalize(cross(b - a, cameraPosition - p));
-    vP = vec2(c.x * .62, c.y * (uLen - 2. * LENS)); v = viewMatrix * vec4(p + side * vP.x, 1.);
+    vP = vec2(c.x * .62, c.y * (uLen - 2. * LENS)); v = viewMatrix * vec4(p + side * vP.x * uFat, 1.);
   } else if (part > 2.5) { vP = vec2(c.x * 1.5, c.y * uLen); v = modelViewMatrix * vec4(vP.x, .045 - uY, vP.y, 1.); }
   else { // always faces the camera, a little in front of the post
     bool lens = part < 1.5; vP = vec2(c.x, c.y * 2. - 1.); float z = lens ? LENS : -.04; v = modelViewMatrix * vec4(0., lens ? 0. : 1.79 - uY, mix(z, uLen - z, c.z), 1.);
-    v.xy += vP * (lens ? .95 : .7); v.xyz *= 1. - .3 / max(1., -v.z);
+    v.xy += vP * (lens ? .95 : .7) * uFat; v.xyz *= 1. - .3 / max(1., -v.z);
   }
   gl_Position = projectionMatrix * v;
 }`;
@@ -58,10 +58,21 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-let shape = null;
+let shape = null, free = null;
+// A beam that goes from any point to any other, such as a boss's lasers. No posts and no strip on the ground.
+// show(from, to, on, warn): on 0..1 fires, warn 0..1 is the dotted line before it
+export class Beam {
+  constructor(fat = 1.7) {
+    if (!free) { free = pieces().clone(); free.setIndex([...free.index.array].slice(6, 24)); }
+    const m = (this.m = new T.Mesh(free, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { uTime: uni.uTime, uLen: { value: 1 }, uY: { value: 0 }, uFat: { value: fat }, uSeed: { value: Math.random() * 40 }, uOn: { value: 0 }, uWarn: { value: 0 }, uFlash: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG }))); m.frustumCulled = false; m.renderOrder = 3; m.visible = false; this.was = 0;
+  }
+  show(a, b, on, warn = 0, dt = 0) { const m = this.m, u = m.material.uniforms; m.visible = on > 0 || warn > 0; m.position.set(a.x, a.y, a.z); m.lookAt(b.x, b.y, b.z); u.uLen.value = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z)); u.uOn.value = on; u.uWarn.value = on > 0 ? 0 : warn; if (on > 0 && !this.was) u.uFlash.value = 1; this.was = on > 0; u.uFlash.value *= Math.exp(-dt * 9); }
+  hide() { this.m.visible = false; this.was = 0; }
+  dispose() { this.m.removeFromParent(); this.m.material.dispose(); }
+}
 // h: the hazard, y: the height of the beam above it
 export function laserBeam(h, y) {
-  const len = Math.hypot(h.bx, h.bz), m = new T.Mesh((shape ??= pieces()), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { uTime: uni.uTime, uLen: { value: len }, uY: { value: y }, uSeed: { value: ((h.id || 0) * 3.7) % 40 }, uOn: { value: 0 }, uWarn: { value: 0 }, uFlash: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG }));
+  const len = Math.hypot(h.bx, h.bz), m = new T.Mesh((shape ??= pieces()), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { uTime: uni.uTime, uLen: { value: len }, uY: { value: y }, uFat: { value: 1 }, uSeed: { value: ((h.id || 0) * 3.7) % 40 }, uOn: { value: 0 }, uWarn: { value: 0 }, uFlash: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG }));
   m.position.set(h.x, h.y + y, h.z); m.rotation.y = Math.atan2(h.bx, h.bz); m.frustumCulled = false; m.renderOrder = 3; return m;
 }
 export function moveLaser(m, h, dt) {

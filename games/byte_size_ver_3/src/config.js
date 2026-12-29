@@ -58,21 +58,21 @@ export const FORMS = [
 // ---------------------------------------------------------------- The AV Gun
 export const WEAPONS = [
   { id: "blaster", name: "AV Blaster", model: "blaster", cost: 0, dmg: 10, rate: 0.26, speed: 30, range: 24, size: 0.16, energy: 0, color: 0x35e6ff, sound: "shot_blaster", kick: 0.35, about: "Never runs out. Never complains." },
-  { id: "rapid", name: "Rapid Blaster", model: "rapid", cost: 250, dmg: 6, rate: 0.095, speed: 38, range: 22, size: 0.11, energy: 1, color: 0x7dff5d, sound: "shot_rapid", kick: 0.2, spread: 0.035, about: "Many small shots. Great for small problems." },
-  { id: "spread", name: "Spread Shot", model: "spread", cost: 500, dmg: 8, rate: 0.5, speed: 27, range: 13, size: 0.14, energy: 4, count: 6, fan: 0.42, color: 0xff9a3d, sound: "shot_spread", kick: 0.7, about: "Six at once. Aim roughly that way." },
-  { id: "pulse", name: "Pulse Cannon", model: "pulse", cost: 900, dmg: 55, rate: 0.35, speed: 34, range: 34, size: 0.32, energy: 9, charge: 0.75, pierce: 3, color: 0xb07dff, sound: "shot_pulse", kick: 1, about: "Hold to charge, let go to regret nothing. Goes through enemies." },
-  { id: "firewall", name: "Firewall Launcher", model: "firewall", cost: 1400, dmg: 34, rate: 0.9, speed: 16, range: 12, size: 0.3, energy: 14, wall: 2.6, color: 0xff5d3d, sound: "shot_firewall", kick: 1, about: "Throws up a wall of fire that burns enemies and stops their shots." },
+  { id: "rapid", name: "Rapid Blaster", model: "rapid", cost: 600, dmg: 6, rate: 0.095, speed: 38, range: 22, size: 0.11, energy: 1, color: 0x7dff5d, sound: "shot_rapid", kick: 0.2, spread: 0.035, about: "Many small shots. Great for small problems." },
+  { id: "spread", name: "Spread Shot", model: "spread", cost: 1200, dmg: 8, rate: 0.5, speed: 27, range: 13, size: 0.14, energy: 4, count: 6, fan: 0.42, color: 0xff9a3d, sound: "shot_spread", kick: 0.7, about: "Six at once. Aim roughly that way." },
+  { id: "pulse", name: "Pulse Cannon", model: "pulse", cost: 2200, dmg: 55, rate: 0.35, speed: 34, range: 34, size: 0.32, energy: 9, charge: 0.75, pierce: 3, color: 0xb07dff, sound: "shot_pulse", kick: 1, about: "Hold to charge, let go to regret nothing. Goes through enemies." },
+  { id: "firewall", name: "Firewall Launcher", model: "firewall", cost: 3400, dmg: 34, rate: 0.9, speed: 16, range: 12, size: 0.3, energy: 14, wall: 2.6, color: 0xff5d3d, sound: "shot_firewall", kick: 1, about: "Throws up a wall of fire that burns enemies and stops their shots." },
 ];
 export const ENERGY = { max: 100, regen: 7, delay: 0.7 };
 
 // ---------------------------------------------------------------- Upgrade station. Costs per level
 export const UPGRADES = {
-  health: { name: "Health", icon: "heart", steps: [["+1 heart", 120], ["+1 heart, slow recovery", 320], ["+1 heart", 700], ["+1 heart, faster recovery", 1400]] },
-  firewall: { name: "Firewall", icon: "shield", steps: [["Armor: 2 shield bars", 100], ["Shoulder plates: 3 bars, recovers faster", 300], ["Shield ring: 4 bars, hurts what hits you", 650], ["Hardened: 5 bars, half damage while up", 1300]] },
-  damage: { name: "Gun power", icon: "bolt", group: "gun", steps: [["+20% damage", 110], ["+40% damage", 300], ["+65% damage", 650], ["+100% damage, bigger shots", 1300]] },
-  speed: { name: "Gun speed", icon: "speed", group: "gun", steps: [["+12% firing speed", 110], ["+25% firing speed", 300], ["+40% firing speed, longer range", 650], ["+60% firing speed", 1200]] },
-  energy: { name: "Gun energy", icon: "cell", group: "gun", steps: [["+30 energy", 100], ["Refills faster", 280], ["+50 energy", 600], ["Special weapons use 30% less", 1100]] },
-  move: { name: "Movement", icon: "boot", steps: [["Better control in the air", 90], ["Air Dash: Shift or the dash button", 260], ["Hover: hold jump after a double jump", 600], ["Turbo shoes: +10% speed, the dash hits enemies", 1200]] },
+  health: { name: "Health", icon: "heart", steps: [["+1 heart", 260], ["+1 heart, slow recovery", 750], ["+1 heart", 1700], ["+1 heart, faster recovery", 3600]] },
+  firewall: { name: "Firewall", icon: "shield", steps: [["Armor: 2 shield bars", 240], ["Shoulder plates: 3 bars", 700], ["Shield ring: 4 bars, hurts what hits you", 1600], ["Hardened: 5 bars, half damage while up", 3400]] },
+  damage: { name: "Gun power", icon: "bolt", group: "gun", steps: [["+20% damage", 260], ["+40% damage", 750], ["+65% damage", 1700], ["+100% damage, bigger shots", 3600]] },
+  speed: { name: "Gun speed", icon: "speed", group: "gun", steps: [["+12% firing speed", 260], ["+25% firing speed", 750], ["+40% firing speed, longer range", 1700], ["+60% firing speed", 3400]] },
+  energy: { name: "Gun energy", icon: "cell", group: "gun", steps: [["+30 energy", 220], ["Refills faster", 650], ["+50 energy", 1500], ["Special weapons use 30% less", 3000]] },
+  move: { name: "Movement", icon: "boot", steps: [["Better control in the air", 220], ["Air Dash: Shift or the dash button", 650], ["Hover: hold jump after a double jump", 1500], ["Turbo shoes: +10% speed, the dash hits enemies", 3200]] },
 };
 
 // ---------------------------------------------------------------- Points
@@ -88,6 +88,6 @@ export const FOES = {
   mail_flyer: foe("Junk Mail", 22, "dive", 140, 4, { fly: 2.2, speed: 3.4 }), mail_spam: foe("Spam Can", 44, "lob", 200, 5, { shot: 0xff7a9a }), popup: foe("Pop-Up", 36, "popup", 170, 5, {}), ad_walker: foe("Ad Walker", 60, "shoot", 240, 6, { shot: 0xffe14d, speed: 1.8 }),
   glitch_blob: foe("Glitch Blob", 36, "hop", 160, 5, { speed: 3 }), security_bot: foe("Security Bot", 80, "beam", 320, 8, { fly: 0.3, shot: 0xff4d5d }), data_thief: foe("Data Thief", 50, "thief", 280, 12, { speed: 5 }), malware_mimic: foe("Mimic", 60, "mimic", 300, 12, { rush: 7 }), parasite: foe("Parasite", 34, "leap", 200, 5, { speed: 3.6 }), spark_imp: foe("Spark Imp", 26, "shoot", 150, 4, { shot: 0xffe14d, speed: 3 }),
 };
-export const BOSSES = { 1: { name: "The Trojan Horse", hp: 800, points: 5000, bytes: 150 }, 2: { name: "The Email Scam", hp: 1900, points: 7000, bytes: 220 }, 3: { name: "The Binary Beast", hp: 3900, points: 9000, bytes: 300 }, 4: { name: "H.I.V.", hp: 6500, points: 12000, bytes: 400 }, 5: { name: "The Master Corruptor", hp: 13000, points: 20000, bytes: 600 } };
+export const BOSSES = { 1: { name: "The Trojan Horse", hp: 1350, points: 5000, bytes: 150 }, 2: { name: "The Email Scam", hp: 1900, points: 7000, bytes: 220 }, 3: { name: "The Binary Beast", hp: 3000, points: 9000, bytes: 300 }, 4: { name: "H.I.V.", hp: 4300, points: 12000, bytes: 400 }, 5: { name: "The Master Corruptor", hp: 6800, points: 20000, bytes: 600 } };
 export const LEVEL_NEEDS = [0, 0, 0, 2, 4]; // levels of a world to finish before each one opens
 export const SUPABASE = { url: "https://rhlwushiprnnivtksvlu.supabase.co", key: "sb_publishable_6wecWNZ6eUBc2VDVNv0q9Q__GSboSQe", timeoutMs: 9000 };

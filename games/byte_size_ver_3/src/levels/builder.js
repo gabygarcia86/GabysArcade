@@ -11,7 +11,7 @@
  * Every platform remembers which one it's reached from, and tests/play_levels.mjs checks each step.
  */
 import { REACH } from "../game/body.js";
-const D = Math.PI / 180;
+const D = Math.PI / 180, seg = (x, z, bx, bz) => { const k = Math.max(0, Math.min(1, (x * bx + z * bz) / (bx * bx + bz * bz || 1))); return Math.hypot(x - bx * k, z - bz * k); };
 export function random(seed) { let a = typeof seed === "number" ? seed : [...String(seed)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261); return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // Props a player bumps into: radius and height at scale 1, or half sizes of a box.
 // An arch is a row of ramps along the prop's own x: [x, top, underside] points and a half width
@@ -121,8 +121,28 @@ export class Builder {
       const U = a < e ? Math.sign(u || 1) * (s.hw + near) : u, V = a < e ? v : Math.sign(v || 1) * (s.hd + near); o.x = s.x + c * U + n * V; o.z = s.z - n * U + c * V;
     }
   }
+  // Armor only comes back with a shield, so every part of a level between two checkpoints gets one if there is a free spot of
+  // a platform in its middle. They go to the end of the list: the numbers of the other objects must not change
+  addShields() {
+    if (this.meta.boss || this.meta.hub || (this.meta.bonus && !this.meta.matrix)) return; const main = this.plats.filter((P) => !P.side && !P.skip), has = (P, k) => this.objs.some((o) => o.k === k && Math.abs(o.y - P.y) < 2.5 && Math.hypot(o.x - P.x, o.z - P.z) < Math.max(P.w, P.l) * 0.6), parts = [[]];
+    for (const P of main) { if (has(P, "checkpoint")) parts.push([]); parts.at(-1).push(P); }
+    parts.slice(1).forEach((l) => {
+      if (l.some((P) => has(P, "shield"))) return; const mid = (l.length - 1) * 0.45, order = l.map((P, i) => [P, Math.abs(i - mid) + (P.w * P.l < 30 ? 1.5 : 0)]).sort((a, b) => a[1] - b[1]);
+      for (const [P] of order) { const at = this.freeSpot(P); if (at) { P.item("shield", ...at); return; } }
+    });
+  }
+  freeSpot(P) {
+    const s = P.s; if (s.m || s.sw || s.gate || s.breaks || s.t === 2 || s.flow || s.slip || Math.min(P.w, P.l) < 3.6) return null; const list = [], a = P.w / 2 - 1.1, e = P.l / 2 - 1.1; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i || j) list.push([(a * i) / 2, (e * j) / 2]);
+    list.sort((p, q) => Math.abs(Math.hypot(...p) - 2.2) - Math.abs(Math.hypot(...q) - 2.2)); if (s.t === 1) for (const p of list) if (Math.hypot(...p) > s.r - 1) p[0] = NaN;
+    return list.find(([u, v]) => {
+      if (isNaN(u)) return false; const [x, z] = P.at(u, v), y = P.y, near = (o, r) => Math.hypot(o.x - x, o.z - z) < r;
+      if (this.objs.some((o) => Math.abs(o.y - y) < 4 && near(o, o.k === "byte" ? 0.9 : 1.7)) || this.foes.some((f) => Math.abs(f.y - y) < 3 && near(f, 1.1)) || this.zones.some((q) => near(q, (q.r || 2) + 1))) return false;
+      if (this.hazards.some((h) => Math.abs(h.y - y) < 4 && (near(h, 1.5 + (h.r || 0) + (h.len || 0) + Math.hypot(h.hw || 0, h.hd || 0)) || (h.bx !== undefined && seg(x - h.x, z - h.z, h.bx, h.bz) < 1.5) || (h.mx !== undefined && seg(x - h.x, z - h.z, h.mx, h.mz) < 1.8)))) return false;
+      return !this.solids.some((q) => q !== s && q.y0 < y + 2 && Math.max(q.y1, q.y2 ?? q.y1) > y + 0.05 && near(q, 0.8 + (q.t === 1 ? q.r : Math.hypot(q.hw, q.hd))));
+    });
+  }
   done() {
-    this.clearBytes();
+    this.clearBytes(); this.addShields();
     const start = this.plats[0], [sx, sz] = start.at(0, -start.l / 2 + 1.6), m = this.meta;
     let lo = Infinity, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, hi = -Infinity;
     for (const s of this.solids) { const R = s.t === 1 ? s.r : Math.hypot(s.hw, s.hd); lo = Math.min(lo, s.y1); hi = Math.max(hi, s.y1); x0 = Math.min(x0, s.x - R); x1 = Math.max(x1, s.x + R); z0 = Math.min(z0, s.z - R); z1 = Math.max(z1, s.z + R); }

@@ -32,7 +32,7 @@ let menu = null, upright = null, wasMode = "play", errors = 0;
 let fading = 0; const ui = Object.assign(hud, {
   async fade(fn) { const f = $("fade"), n = ++fading; ui.fading = true; f.style.opacity = 1; f.style.pointerEvents = "auto"; await wait(260); try { await fn(); } catch (e) { console.error(e); } if (n === fading) { f.style.opacity = 0; f.style.pointerEvents = "none"; ui.fading = false; } },
   loading(on, L) { const e = $("loading"); clearTimeout(ui.lt); if (!on) { e.hidden = true; return; } e.querySelector("b").textContent = L?.name || "Loading"; e.querySelector("p").textContent = L?.intro || "Moving the furniture..."; e.querySelector("i").style.width = "0"; ui.lt = setTimeout(() => (e.hidden = false), 260); }, progress(k) { $("loading").querySelector("i").style.width = `${Math.round(k * 100)}%`; },
-  summary(s) { open("summary", s); corner(); }, gameOver() { sfx("gameOver"); playMusic("bsod"); post.glitch = 1; setTimeout(() => { hud.show(false); open("over"); corner(); }, 500); }, station() { station(); },
+  summary(s) { open("summary", s); corner(); }, gameOver() { sfx("gameOver"); playMusic("bsod"); post.glitch = 1; setTimeout(() => { hud.show(false); open("over"); corner(); }, 500); }, station() { station(); }, corner() { corner(); },
 }); G.ui = ui;
 G.film = (name, arg) => startFilm(name, arg); G.go = (fn) => play(() => fn({ openLevel })); // what comes after a film
 G.finale = () => ui.fade(async () => { closeAll(); await menuScene(); G.mode = "final"; hud.show(false); unlock(); open("final"); playMusic("ending"); corner(); });

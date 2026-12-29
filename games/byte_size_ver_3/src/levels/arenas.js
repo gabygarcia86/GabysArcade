@@ -6,7 +6,7 @@ const arena = (o, R, h = 4) => { const b = new Builder({ boss: true, music: "bos
 export function trojan() { // four capacitors: a charging horse can't stop for them
   const b = arena({ id: "b1", bossId: 1, name: "The Trojan Horse", area: "w1", mood: "corrupt", intro: "A gift! How nice. Why is it growling?" }, 17), P = b.floor;
   for (const [u, v] of [[8, 8], [-8, 8], [8, -8], [-8, -8]]) P.prop("capacitor", u, v, { s: 1.5 });
-  ring(b, 24, 8, (x, z, yaw, i) => b.scenery(i % 2 ? "capacitor" : "chip", x, -3 - (i % 3), z, 3, yaw)); P.item("heart", 13, 0).item("energy", -13, 0); return b.done();
+  ring(b, 24, 8, (x, z, yaw, i) => b.scenery(i % 2 ? "capacitor" : "chip", x, -3 - (i % 3), z, 3, yaw)); P.item("heart", 13, 0).item("energy", -13, 0).item("shield", 0, 13.4); return b.done();
 }
 export function scam() { // islands around a floor, with cover
   const b = arena({ id: "b2", bossId: 2, name: "The Email Scam", area: "w2", mood: "night", intro: "You have 1 new message. And 9,999 old ones." }, 17), P = b.floor;

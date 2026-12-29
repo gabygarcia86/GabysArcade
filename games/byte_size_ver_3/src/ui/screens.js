@@ -87,7 +87,7 @@ let padWas = {}; export function padMenu() { if (!stack.length) { padWas = null;
 
 // ---------------------------------------------------------------- Shopping
 function pay(n) { save.bytes += G.run?.bytes || 0; if (G.run) { save.stats.bytes += G.run.bytes; G.run.bytes = 0; } if (save.bytes < n) { sfx("ui_no"); const p = root().querySelector(".purse"); p.classList.remove("no"); void p.offsetWidth; p.classList.add("no"); return false; } save.bytes -= n; return true; }
-function buy(k) { const s = cost(k); if (!s || !pay(s[1])) return; save.up[k]++; sfx("buy"); refreshStats(k === "firewall" || k === "health"); G.maxEnergy = maxEnergy(); G.canRam = save.up.move > 3; showDash(save.up.move > 1); G.hero?.once?.("victory", { lock: 1.4 }); G.hero?.face.set("star", 1.6); act.bought?.(k); store(); G.ui.refresh(); draw(`[data-buy="${k}"]`); }
+function buy(k) { const s = cost(k); if (!s || !pay(s[1])) return; save.up[k]++; sfx("buy"); refreshStats(); if (k === "firewall") G.armor = G.maxArmor; if (k === "health") G.hp = G.maxHp; G.maxEnergy = maxEnergy(); G.canRam = save.up.move > 3; showDash(save.up.move > 1); G.hero?.once?.("victory", { lock: 1.4 }); G.hero?.face.set("star", 1.6); act.bought?.(k); store(); G.ui.refresh(); draw(`[data-buy="${k}"]`); }
 function unlockGun(i) { if (!pay(WEAPONS[i].cost)) return; save.weapons.push(i); save.weapons.sort(); sfx("unlock"); equip(i, true); }
 function equip(i, quiet) { selectWeapon(i, quiet); if (quiet) { G.hero?.setWeapon(i); G.ui.weapon(i); } G.hero?.once?.("shoot", { lock: 0.8 }); G.hero && (G.hero.aim = 1.2); store(); draw(`[data-gun="${i}"]`); }
 export { GAME, ARMOR, hush, maxHearts, worldDone, levelSave };

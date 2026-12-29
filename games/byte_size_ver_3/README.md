@@ -27,8 +27,18 @@ The game runs straight from its files: no build step and no installation. It's l
 | 4. The Processor Kingdom | H.I.V. (Hacker-Invaded Virus) | Terabyte |
 | 5. The Storage Dimension | The Master Corruptor | The hero of the computer |
 
-- **Health:** you start with 3 hearts. More come from evolving, the upgrade station and the secret levels. The **firewall** (the green bars under the hearts) takes hits first and comes back when you avoid damage. Each hit empties a bar, and a thin line shows how soon the next one is back. A red shield with DOWN beside it means there is no firewall left, so the next hit costs hearts.
-- **Checkpoints** give back one heart and the firewall. Without hearts you restart at the last one and use a backup. When all three backups are gone, the Blue Screen of Death ends the run. Your saved progress stays.
+- **Boss fights:** a boss can only be hurt while its red, glowing core shows, and only by hitting the core. The boss bar lights up then. Each boss repeats its attacks in a fixed order that ends with an opening, so learn the pattern. One opening never takes a whole phase, and a new phase changes the pattern and puts the arena's pickups back:
+
+| Boss | What to watch for | How the core opens |
+| --- | --- | --- |
+| The Trojan Horse | Laser eyes that follow you (capacitors block them), fans of floor lasers, charges, stomps | The hatch on his chest opens at the end of his pattern, and for longer when he runs into a capacitor |
+| The Email Scam | Mail, falling stamps, spam, copies of himself | His last stamp gets stuck, or you find the real one among the copies |
+| The Binary Beast | A new shape with its own attacks each time | Stand on its pad for a second once it lights up |
+| H.I.V. | Sneezes, slams, beams across half the floor | Clear out his helpers. Later also after his beams |
+| The Master Corruptor | Five phases with moves from every world | After his biggest attacks, by finding the real one, or by standing on the glowing pad |
+
+- **Health:** you start with 3 hearts. More come from evolving, the upgrade station and the secret levels. The **firewall** (the green bars under the hearts) takes hits first. Each hit empties a bar, and a lost bar doesn't come back by itself: only a **shield pickup** fills the firewall again. Most parts of a level between two checkpoints have one, and so does every boss arena. A new level, a new backup or a firewall upgrade also starts with full bars. A red shield means there is no firewall left, so the next hit costs hearts.
+- **Checkpoints** give back one heart, but no firewall. Without hearts you restart at the last one and use a backup. When all three backups are gone, the Blue Screen of Death ends the run. Your saved progress stays.
 - **AV Gun:** the AV Blaster never runs out. The Rapid Blaster, Spread Shot, Pulse Cannon (hold to charge) and Firewall Launcher are sold at the upgrade station and use energy, which refills by itself.
 - **Upgrades** cost Bytes: health, firewall, gun power, gun speed, gun energy and movement. Movement adds an Air Dash and a hover.
 - **Floppy disks:** every main level hides five. All 125 open **The Matrix**, a bonus world of three levels at the top of the tower.
@@ -128,6 +138,6 @@ node tests/check_sounds.mjs    # every sound and song the game asks for exists
 node tests/test_game.mjs       # plays the game in headless Chrome. Name parts to run only those
 ```
 
-The parts of `test_game.mjs` are `pause play death goal secret shop saves board splash audio graphics hub touch bosses levels`. Set `BYTE_GPU=1` to use the graphics card, which is much faster. The tests can't reach the internet, so they never send a score.
+The parts of `test_game.mjs` are `pause play armor death goal secret shop saves board splash audio graphics hub touch bosses scenery levels`. Set `BYTE_GPU=1` to use the graphics card, which is much faster. The tests can't reach the internet, so they never send a score.
 
 They can't replace a real phone. After bigger changes, check full screen and turning, the on-screen keyboard, sound with the silent switch on, and the speed.
