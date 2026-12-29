@@ -113,6 +113,16 @@
     }
   }
 
+  // A shield beam, with pulses running along it.
+  function energy(ctx, x0, y0, x1, y1, t, power) {
+    line(ctx, x0, y0, x1, y1, `rgba(88,214,194,${0.28 * power})`, 13 + sin(t * 9 + x0) * 2);
+    line(ctx, x0, y0, x1, y1, `rgba(190,255,242,${0.8 * power})`, 3);
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 1.3 + i / 3) % 1;
+      glow(ctx, lerp(x0, x1, k), lerp(y0, y1, k), 14, "#58d6c2", power * sin(k * PI));
+    }
+  }
+
   /* ---------- The core, shared by all three ---------- */
 
   const hexagon = (r) => Array.from({ length: 12 }, (_, i) => (i % 2 ? sin : cos)((floor(i / 2) / 6) * TAU) * r);
@@ -552,12 +562,7 @@
       if (!s.alive) continue;
       const a = atan2(s.y, s.x);
       const [x0, y0, x1, y1] = [s.x - cos(a) * 22, s.y - sin(a) * 22, cos(a) * 92, sin(a) * 92];
-      line(ctx, x0, y0, x1, y1, `rgba(88,214,194,${0.28 * power})`, 13 + sin(t * 9 + s.x) * 2);
-      line(ctx, x0, y0, x1, y1, `rgba(190,255,242,${0.8 * power})`, 3);
-      for (let i = 0; i < 3; i++) {
-        const k = (t * 1.3 + i / 3) % 1;
-        glow(ctx, lerp(x0, x1, k), lerp(y0, y1, k), 14, B.teal, power * sin(k * PI));
-      }
+      energy(ctx, x0, y0, x1, y1, t, power);
     }
 
     drawEmitters(ctx, v, -80);
@@ -839,43 +844,46 @@
    * wreck goes from 0 to 1 as the ship breaks in two. Each half is the whole ship, cut
    * along the same jagged line, so everything on it goes with it.
    */
-  function draw(ctx, kind, v) {
-    const ship = SHIPS[kind];
+  function split(ctx, v, broken, burns, paint, size = 1) {
     if (v.wreck < 0.01) {
-      ship.draw(ctx, v);
+      paint(ctx, v);
       return;
     }
-    const { broken } = ship;
     const cut = () => {
       ctx.beginPath();
       for (let i = 0; i < broken.length; i += 2) ctx.lineTo(broken[i], broken[i + 1]);
     };
     // Torn decks burn in the gap. Every stretch flickers on its own.
-    const inner = broken.slice(2, -2).filter((_, i, all) => abs(all[i | 1]) <= ship.burns);
+    const inner = broken.slice(2, -2).filter((_, i, all) => abs(all[i | 1]) <= burns);
     ctx.lineJoin = "round";
     for (const [color, width] of [["#1c0d0e", 84], ["#5c1c10", 50], ["#c2461a", 22], ["#ff9a3c", 8]]) {
       for (let i = 0; i < inner.length - 2; i += 2) {
         const flicker = 0.62 + sin(v.time * 15 + i * 1.9 + width) * 0.38;
         const drop = v.wreck * 14;
-        line(ctx, inner[i], inner[i + 1] + drop, inner[i + 2], inner[i + 3] + drop, alpha(color, width > 40 ? 0.95 : flicker), width * v.wreck * (0.6 + flicker * 0.4));
+        line(ctx, inner[i], inner[i + 1] + drop, inner[i + 2], inner[i + 3] + drop, alpha(color, width > 40 ? 0.95 : flicker), width * size * v.wreck * (0.6 + flicker * 0.4));
       }
     }
     for (const side of [1, -1]) {
       ctx.save();
-      ctx.translate(side * v.wreck * 34, side * v.wreck * -12 + v.wreck * 14);
+      ctx.translate(side * v.wreck * 34 * size, side * v.wreck * -12 * size + v.wreck * 14);
       ctx.rotate(side * v.wreck * 0.13);
       cut();
       ctx.lineTo(side * RANGE, RANGE);
       ctx.lineTo(side * RANGE, -RANGE);
       ctx.closePath();
       ctx.clip();
-      ship.draw(ctx, v);
+      paint(ctx, v);
       ctx.restore();
     }
     for (let i = 0; i < inner.length; i += 4) {
       const k = (v.time * 0.9 + i * 0.13) % 1;
-      glow(ctx, inner[i] + sin(i * 3) * k * 60, inner[i + 1] - k * 30, 20 + k * 34, i % 8 ? "#ff7a32" : "#ffc36a", (1 - k) * 0.9);
+      glow(ctx, inner[i] + sin(i * 3) * k * 60 * size, inner[i + 1] - k * 30 * size, (20 + k * 34) * size, i % 8 ? "#ff7a32" : "#ffc36a", (1 - k) * 0.9);
     }
+  }
+
+  function draw(ctx, kind, v) {
+    const ship = SHIPS[kind];
+    split(ctx, v, ship.broken, ship.burns, ship.draw);
   }
 
   // Paints everything before the fight, so nothing is painted in the middle of it.
@@ -912,5 +920,5 @@
     MQ.VehicleArt.register(kind, (ctx, time, thrust, options) => draw(ctx, kind, pose(kind, time, options?.smoke ? { wreck: 0.35 } : {})));
   }
 
-  MQ.BossShip = { draw, prepare, pose, wreckage };
+  MQ.BossShip = { draw, prepare, pose, wreckage, tools: { mirror, machinery, windows, emblem, torn, flame, nozzle, burning, sparks, brighten, energy, split } };
 })(window.MQ);

@@ -1,6 +1,6 @@
 /*
  * Everything drawn in the space stages. All original designs. Enemies face -x, and are
- * painted once into sprites, as dozens can be on screen. The bosses are in bossShipArt.js.
+ * painted once into sprites, as dozens can be on screen. The bosses are in bossShipArt.js and miniBossArt.js.
  */
 (function (MQ) {
   const { box, poly, oval, line, glow, metal, shade, alpha, rng, makeCanvas, clamp } = MQ.U;
@@ -53,50 +53,6 @@
     box(ctx, -30, -24, 26, 6, 2, "#262b31", INK, 1.5);
     line(ctx, 4, -4, 32, -2, trim, 5);
     redLight(ctx, -12, 4, 3);
-  }
-
-  function transport(ctx) {
-    for (const y of [-28, 0, 28]) engine(ctx, 136, y, 11);
-    poly(ctx, [-142, 14, -118, -30, -40, -44, 132, -44, 140, 34, 60, 50, -110, 46], metal(ctx, "#6a737d", -44, 50), INK, 3);
-    poly(ctx, [-120, -22, -84, -32, -70, -12, -128, -6], "#10141a", INK, 2);
-    line(ctx, -118, -19, -84, -26, "#ff8a70", 2);
-    for (let i = 0; i < 4; i++) {
-      box(ctx, -46 + i * 44, -32, 38, 58, 3, i % 2 ? "#4a525c" : "#58616c", INK, 2);
-      line(ctx, -40 + i * 44, -10, -14 + i * 44, -10, "#39414b", 4);
-      redLight(ctx, -27 + i * 44, 16, 3);
-    }
-    box(ctx, -20, -56, 70, 14, 4, "#4a525c", INK, 2);
-    box(ctx, -100, 30, 50, 12, 3, "#2c323a", INK, 2);
-  }
-
-  function capital(ctx) {
-    for (const y of [-38, 0, 38]) engine(ctx, 198, y, 14, "#7fb8ff");
-    // A hammerhead prow on a long stepped spine.
-    poly(ctx, [-208, -44, -194, -68, -156, -70, -138, -26, 150, -46, 196, -54, 200, 54, 150, 50, -138, 28, -156, 72, -194, 70, -208, 46], metal(ctx, "#68727d", -70, 72), INK, 3);
-    poly(ctx, [-110, -22, 120, -42, 120, -4, -110, -4], shade("#68727d", -0.2), INK, 2);
-    box(ctx, 60, -72, 70, 28, 4, metal(ctx, "#78838f", -72, -44), INK, 2);
-    for (let i = 0; i < 5; i++) line(ctx, 68 + i * 12, -60, 74 + i * 12, -60, "#cfe8ff", 3);
-    for (let i = 0; i < 6; i++) {
-      box(ctx, -124 + i * 42, 4 + i * 2, 22, 12, 2, "#333a43", INK, 1.5);
-      line(ctx, -124 + i * 42, -12, -108 + i * 42, -14, "#cfe8ff", 2);
-    }
-    poly(ctx, [-200, -38, -176, -50, -176, 52, -200, 40], "#3a414b", INK, 2);
-    for (let i = 0; i < 4; i++) line(ctx, -192, -24 + i * 16, -183, -24 + i * 16, "#cfe8ff", 3);
-    redLight(ctx, -180, -60, 4);
-    redLight(ctx, -180, 62, 4);
-  }
-
-  function platform(ctx) {
-    for (let i = 0; i < 4; i++) {
-      const a = PI / 4 + (i * PI) / 2;
-      line(ctx, 0, 0, cos(a) * 56, sin(a) * 50, "#39414b", 14);
-      oval(ctx, cos(a) * 56, sin(a) * 50, 13, 13, "#59626c", INK, 2);
-      redLight(ctx, cos(a) * 56, sin(a) * 50, 3);
-    }
-    poly(ctx, [-38, 0, -20, -34, 20, -34, 38, 0, 20, 34, -20, 34], metal(ctx, "#6a737d", -34, 34), INK, 3);
-    oval(ctx, 0, 0, 16, 16, "#1a1f26", "#58d6c2", 4);
-    glow(ctx, 0, 0, 30, "#58d6c2", 0.7);
-    box(ctx, -62, -5, 28, 10, 2, "#2c323a", INK, 2);
   }
 
   const SHIPS = {
@@ -162,9 +118,6 @@
       oval(ctx, 0, -16, 9, 9, "#8ff0e0", INK, 2);
       glow(ctx, 0, -14, 30, "#58d6c2", 0.8);
     }],
-    transport: [340, 150, transport],
-    platform: [170, 150, platform],
-    capital: [480, 190, capital],
   };
 
   /* ---------- Sprite cache ---------- */
@@ -519,7 +472,7 @@
     ctx.drawImage(plain, -w / 2, -h / 2, w, h);
   });
   register("imperialFighter", "fighter");
-  for (const kind of ["eliteInterceptor", "transport", "platform", "capital"]) register(kind);
+  register("eliteInterceptor");
 
   MQ.SpaceArt = { player, enemy, rock, block, arm, strike, icon, relic, mission };
 })(window.MQ);

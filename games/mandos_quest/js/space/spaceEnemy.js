@@ -13,6 +13,8 @@
   const ARMOR = 0.35;
   const TOP = 112;
   const BOTTOM = 612;
+  const WRECKS = 3;
+  const WRECK_TIME = 1.7;
 
   // Each returns false once the enemy has left.
   const MOVES = {
@@ -183,6 +185,7 @@
       this.serial++;
       this.kind = kind;
       this.def = def;
+      this.view = MQ.MiniBossArt.has(def.art) ? MQ.MiniBossArt.pose() : null;
       this.x = this.anchor = x;
       this.y = this.baseY = y;
       this.rx = def.rx;
@@ -243,6 +246,24 @@
       }
       this.shielded = !!this.group && this.kind !== "generator" && world.enemies.generatorsLeft(this.group) > 0;
       if (def.fire) this.attack(dt);
+      if (this.view) this.pose(dt);
+    }
+
+    // What the art of the big ships shows. Nothing here changes the fight.
+    pose(dt) {
+      const { view, world, hp, maxHp } = this;
+      view.time = this.age;
+      view.hurt = hp > maxHp * 0.66 ? 0 : hp > maxHp * 0.33 ? 1 : 2;
+      view.flash = this.flash > 0;
+      view.aimX = world.player.x - this.x;
+      view.aimY = world.player.y - this.y;
+      view.charge = this.winding > 0 ? 1 - this.winding / WIND : 0;
+      if (this.volley !== view.volley) view.kick = 1;
+      view.volley = this.volley;
+      view.kick = damp(view.kick, 0, 6, dt);
+      // Every other volley launches a drone, so the doors open for that one.
+      const launching = this.def.fire === "launch" && (this.winding > 0 ? this.volley % 2 === 0 : this.volley % 2 === 1 && this.cooldown > this.def.every * 0.45);
+      view.open = damp(view.open, launching ? 1 : 0, 7, dt);
     }
 
     attack(dt) {
@@ -299,16 +320,22 @@
         world.shake(this.rx > 100 ? 0.8 : 0.3);
       }
       world.sfx(def.heavy ? "shipExplosion" : "shipPop");
+      if (this.view) world.enemies.addWreck(this);
       if (reward) world.enemyDestroyed(this);
     }
 
     draw(ctx, time) {
       const { def, x, y } = this;
       if (this.move === "dive" && this.step === 1) line(ctx, x - this.rx, y, 0, this.lockY, "rgba(255,90,90,0.4)", 2);
-      if (this.move === "orbit" && this.parent.active) line(ctx, x, y, this.parent.x, this.parent.y, "rgba(88,214,194,0.35)", 3);
-
       if (this.capsule) glow(ctx, x, y, this.rx + 26, "#ffc84d", 0.5 + sin(time * 8) * 0.25);
-      MQ.SpaceArt.enemy(ctx, def.art, x, y, this.face, this.flash > 0, this.ceiling, this.move === "circle" ? 0 : clamp(this.vy / 900, -0.2, 0.2));
+      if (this.view) {
+        ctx.save();
+        ctx.translate(x, y);
+        MQ.MiniBossArt.draw(ctx, def.art, this.view);
+        ctx.restore();
+      } else if (this.move === "orbit") {
+        MQ.MiniBossArt.node(ctx, x, y, this.parent.x, this.parent.y, this.parent.rx + 14, time, this.hp < this.maxHp * 0.5, this.flash > 0, this.offset);
+      } else MQ.SpaceArt.enemy(ctx, def.art, x, y, this.face, this.flash > 0, this.ceiling, this.move === "circle" ? 0 : clamp(this.vy / 900, -0.2, 0.2));
       if (this.capsule) oval(ctx, x, y - this.ry - 9, 4, 4, "#ffc84d", "#3a2708", 1.5);
 
       if (this.shielded) oval(ctx, x, y, this.rx + 16, this.ry + 16, "rgba(88,214,194,0.12)", "#58d6c2", 2 + sin(time * 10));
@@ -324,6 +351,8 @@
     constructor(world) {
       this.world = world;
       this.items = Array.from({ length: MAX }, () => new SpaceEnemy());
+      // Big ships breaking up. They can't be hit and hurt nobody.
+      this.wrecks = Array.from({ length: WRECKS }, () => ({ active: false, art: "", x: 0, y: 0, rx: 0, ry: 0, time: 0, view: null }));
       // Reused whenever game code spawns an enemy mid-fight.
       this.options = {};
       this.clearOptions();
@@ -350,6 +379,35 @@
       return null;
     }
 
+    addWreck(ship) {
+      const wreck = this.wrecks.find((w) => !w.active) || this.wrecks[0];
+      wreck.active = true;
+      wreck.art = ship.def.art;
+      wreck.x = ship.x;
+      wreck.y = ship.y;
+      wreck.rx = ship.rx;
+      wreck.ry = ship.ry;
+      wreck.time = 0;
+      wreck.view = ship.view;
+      Object.assign(wreck.view, { hurt: 2, flash: false, charge: 0 });
+    }
+
+    updateWreck(wreck, dt) {
+      const { particles } = this.world;
+      const { view } = wreck;
+      const t = (wreck.time += dt);
+      wreck.x += 16 * dt;
+      wreck.y += 60 * t * dt;
+      view.time += dt;
+      view.power = t < 0.4 ? 0.3 + abs(sin(t * 29)) * 0.7 : Math.max(0, 1 - (t - 0.4) * 4);
+      view.wreck = clamp(t / WRECK_TIME, 0, 1) ** 1.2;
+      if (Math.random() < dt * 9) particles.explosion(wreck.x + (Math.random() - 0.5) * wreck.rx * 1.6, wreck.y + (Math.random() - 0.5) * wreck.ry * 1.4, 0.4 + Math.random() * 0.4);
+      if (t < WRECK_TIME) return;
+      wreck.active = false;
+      for (let i = -1; i <= 1; i++) particles.explosion(wreck.x + i * wreck.rx * 0.6, wreck.y, i ? 1 : 1.5);
+      this.world.sfx("shipExplosion");
+    }
+
     generatorsLeft(group) {
       let count = 0;
       for (let i = 0; i < MAX; i++) {
@@ -372,13 +430,24 @@
 
     clear() {
       for (let i = 0; i < MAX; i++) this.items[i].active = false;
+      for (const wreck of this.wrecks) wreck.active = false;
     }
 
     update(dt) {
       for (let i = 0; i < MAX; i++) if (this.items[i].active) this.items[i].update(dt);
+      for (let i = 0; i < WRECKS; i++) if (this.wrecks[i].active) this.updateWreck(this.wrecks[i], dt);
     }
 
     draw(ctx, time) {
+      for (let i = 0; i < WRECKS; i++) {
+        const wreck = this.wrecks[i];
+        if (!wreck.active) continue;
+        ctx.save();
+        ctx.globalAlpha = clamp((WRECK_TIME - wreck.time) / 0.3, 0, 1);
+        ctx.translate(wreck.x, wreck.y);
+        MQ.MiniBossArt.draw(ctx, wreck.art, wreck.view);
+        ctx.restore();
+      }
       for (let i = 0; i < MAX; i++) if (this.items[i].active) this.items[i].draw(ctx, time);
     }
   }

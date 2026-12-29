@@ -63,6 +63,7 @@
       this.collision = new MQ.SpaceCollisionManager(this);
       this.player = new MQ.SpacePlayer(this);
       this.waves = new MQ.SpaceWaveManager(this, def);
+      for (const event of this.waves.events) if (event.type === "elite") MQ.MiniBossArt.prepare(event.kind);
       this.ui = services.spaceUI;
       this.ui.reset();
       this.ui.title(`LEVEL ${def.id}  ·  ${def.planet.toUpperCase()}`, def.title);
