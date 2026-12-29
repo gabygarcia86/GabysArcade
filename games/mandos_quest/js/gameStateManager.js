@@ -1,11 +1,11 @@
 /*
- * The game's flow: menu, cinematic, playing, paused and results, and the moves between them.
+ * The game's flow: splash, menu, cinematic, playing, paused and results, and the moves between them.
  * Story Mode runs intro, level, outro, completion, rewards, then the next intro.
  * A level is played by World on the ground, or by SpaceLevelManager in space.
  */
 (function (MQ) {
   const D = MQ.DATA;
-  const STATE = { MENU: "menu", CINEMATIC: "cinematic", PLAYING: "playing", PAUSED: "paused", RESULT: "result" };
+  const STATE = { SPLASH: "splash", MENU: "menu", CINEMATIC: "cinematic", PLAYING: "playing", PAUSED: "paused", RESULT: "result" };
   const FADE_SPEED = 2.6;
 
   class GameStateManager {
@@ -22,7 +22,7 @@
         onScreen();
       };
 
-      this.state = STATE.MENU;
+      this.state = STATE.SPLASH;
       this.world = null;
       this.time = 0;
       this.fade = 1;
@@ -69,6 +69,14 @@
     }
 
     /* ---------- Moving between states ---------- */
+
+    // The splash was tapped. The music starts in the tap itself, as phones need, and the menu
+    // follows once the screen has turned.
+    async begin() {
+      this.audio.music("menu");
+      await this.screen.begin();
+      this.showMenu();
+    }
 
     showMenu() {
       this.disposeWorld();
@@ -249,9 +257,6 @@
         case "fullscreen":
           this.screen.toggle();
           break;
-        case "landscape":
-          this.screen.goLandscape();
-          break;
         case "touchLayout": {
           data.touchRestored = false;
           const kind = this.world?.mode === "space" ? "space" : "ground";
@@ -353,6 +358,8 @@
         }
       } else if (this.state === STATE.CINEMATIC) {
         this.cinematic.draw(ctx);
+      } else if (this.state === STATE.SPLASH) {
+        this.menuScene.drawSplash(ctx, this.time);
       } else {
         this.menuScene.draw(ctx, this.time, this.ui.current?.name === "main", this.hud.scale);
       }

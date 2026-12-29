@@ -231,8 +231,9 @@
     }
 
     start() {
-      this.states.showMenu();
-      this.states.screen.sync(); // The page may have opened on a phone held upright.
+      this.states.audio.prefetch("menu"); // So the music starts with the first tap.
+      this.splash = new MQ.Splash(document.getElementById("splash"), () => this.states.begin());
+      this.syncControls();
       this.resize();
       document.fonts?.load(`700 20px "Oxanium"`).catch(() => {});
       requestAnimationFrame((time) => this.frame(time));

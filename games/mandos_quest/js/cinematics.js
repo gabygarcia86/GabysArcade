@@ -367,6 +367,13 @@
       this.ship = { a: "ship", kind: "gunship", x: 0, y: 130, scale: 0.55 };
     }
 
+    // Behind the splash screen: the planet, with Mando's ship low over its horizon.
+    drawSplash(ctx, time) {
+      MQ.Backgrounds.get("galaxy").draw(ctx, time * 14, 0, time);
+      MQ.MenuArt.planet(ctx, time);
+      drawActor(ctx, { ...this.ship, x: ((time * 60 + 420) % 1700) - 220, y: 520 }, time, this.stage);
+    }
+
     draw(ctx, time, showHeroes, textScale) {
       MQ.Backgrounds.get("galaxy").draw(ctx, time * 14, 0, time);
       this.ship.x = ((time * 60) % 1700) - 220;

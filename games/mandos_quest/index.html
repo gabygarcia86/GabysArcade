@@ -84,15 +84,24 @@
 
       <div id="ui" hidden></div>
 
-      <!-- Phones and tablets held upright. -->
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <h1 class="logo"><img src="assets/ui/ui_logo.webp" width="1080" height="460" alt="Mando&rsquo;s Quest: The Last Star Map" draggable="false"></h1>
+          <button type="button" class="btn primary" disabled>Loading&hellip;</button>
+        </div>
+        <a class="btn ghost arcade-link" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
       <div id="rotate" role="dialog" aria-labelledby="rotate-title" hidden>
         <div class="rotate-card">
           <div class="rotate-phone" aria-hidden="true"><i></i></div>
-          <h2 id="rotate-title">Best in landscape</h2>
-          <p>Mando&rsquo;s Quest is made for a wide screen.</p>
+          <h2 id="rotate-title">Turn your device</h2>
+          <p>Mando&rsquo;s Quest is played in landscape.</p>
           <button type="button" class="btn primary wide" data-rotate="landscape">Play in landscape</button>
-          <p class="rotate-help">Turn your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
-          <button type="button" class="btn ghost wide" data-rotate="upright">Keep playing upright</button>
+          <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+          <a class="btn ghost wide arcade-link" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
         </div>
       </div>
     </main>
@@ -108,6 +117,7 @@
     <script src="js/audioManager.js"></script>
     <script src="js/inputManager.js"></script>
     <script src="js/screenMode.js"></script>
+    <script src="js/splash.js"></script>
     <script src="js/keyboardView.js"></script>
     <script src="js/camera.js"></script>
     <script src="js/collisionManager.js"></script>

@@ -68,11 +68,11 @@ During play, the top-right corner has **pause**, **sound mute** and **full scree
 
 **Restore default layout** resets the positions, sizes and transparency. The layout is saved with your settings as a share of the screen, so it survives rotation. Controls always stay on screen, clear of the corner buttons and at least 44 pixels across.
 
-### Full screen and landscape
+### Splash screen, full screen and landscape
 
-The game goes full screen with the first tap, click or key press, and leaving full screen pauses it. On phones and tablets the first tap also turns the game to landscape, if the browser allows it, as on Android.
+The game opens on a splash screen. The first tap, click or key press goes full screen, starts the menu music and opens the main menu. On phones and tablets it also turns the game to landscape, if the browser allows it, as on Android. Leaving full screen pauses the game.
 
-A phone or tablet held upright shows a prompt first. **Play in landscape** goes full screen and turns the picture in one tap. iPhones and iPads don't let a page do that, so there the prompt asks the player to turn the device. **Keep playing upright** closes it for that visit, and **Options > Play in landscape** brings it back. iPhones have no full screen for web pages, so the game fills the browser window and the full screen button is dimmed.
+Phones and tablets only play in landscape. Held upright, the game is paused and covered until the player turns the device. **Play in landscape** does that in one tap where the browser allows it. iPhones and iPads don't let a page turn the screen, so there the game asks the player to turn the device. iPhones have no full screen for web pages, so the game fills the browser window and the full screen button is dimmed.
 
 ## Campaign
 
@@ -183,6 +183,7 @@ mandos_quest/
     ├── audioManager.js     Playback and generated audio
     ├── inputManager.js     Keyboard and multi-touch
     ├── touchLayout.js      Touch control size, placement and the editor for them
+    ├── splash.js           The splash screen, whose first tap starts full screen and music
     ├── screenMode.js       Full screen, landscape and the rotate prompt
     ├── keyboardView.js     Keeps the name field above a phone's keyboard
     ├── leaderboard.js      Supabase requests

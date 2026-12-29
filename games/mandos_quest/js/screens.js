@@ -374,7 +374,6 @@
               ${select("effects", "Visual effects", [["high", "High"], ["low", "Low: faster"]])}
               ${toggle("shake", "Screen shake")}
               ${app.screen.supported ? button("fullscreen", app.screen.active ? "Leave full screen" : "Full screen") : ""}
-              ${app.screen.upright ? button("landscape", "Play in landscape") : ""}
             </div>
             <div class="option-group">
               <h2>Touch</h2>

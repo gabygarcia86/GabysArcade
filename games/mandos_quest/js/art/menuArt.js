@@ -209,18 +209,25 @@
 
   let art = null;
 
-  function ground(ctx, time, standing) {
+  // The fire in the ground glows and fades.
+  const pulse = (time) => 0.3 + sin(time * 1.3) * 0.2;
+
+  function planet(ctx, time) {
     art ||= { planet: paintPlanet(), air: paintAir(), ledge: paintLedge() };
-    const { planet, air, ledge } = art;
+    const { planet: globe, air } = art;
     const height = MQ.VH - TOP;
     ctx.drawImage(air, 0, 500);
-    ctx.drawImage(planet.canvas, 0, TOP, RIGHT, height);
-    const beat = 0.3 + sin(time * 1.3) * 0.2;
+    ctx.drawImage(globe.canvas, 0, TOP, RIGHT, height);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha *= beat;
-    ctx.drawImage(planet.fire, 0, TOP, RIGHT, height);
+    ctx.globalAlpha *= pulse(time);
+    ctx.drawImage(globe.fire, 0, TOP, RIGHT, height);
     ctx.restore();
+  }
+
+  function ground(ctx, time, standing) {
+    planet(ctx, time);
+    const { ledge } = art;
     // The ledge rests in its own shadow.
     ctx.save();
     ctx.translate(292, 712);
@@ -230,7 +237,7 @@
     ctx.drawImage(ledge.canvas, LEDGE.x, LEDGE.y, LEDGE.w, LEDGE.h);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha *= beat + sin(time * 2.1 + 1) * 0.1;
+    ctx.globalAlpha *= pulse(time) + sin(time * 2.1 + 1) * 0.1;
     ctx.drawImage(ledge.fire, LEDGE.x, LEDGE.y, LEDGE.w, LEDGE.h);
     ctx.restore();
     if (!standing) return;
@@ -242,5 +249,5 @@
     ctx.restore();
   }
 
-  MQ.MenuArt = { ground };
+  MQ.MenuArt = { ground, planet };
 })(window.MQ);

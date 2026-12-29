@@ -192,6 +192,8 @@
     return { buffer, start: first / sampleRate, loopStart: (first + count) / sampleRate };
   }
 
+  const download = (file) => fetch(file).then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status))));
+
   class AudioManager {
     constructor(settings) {
       this.settings = settings;
@@ -289,8 +291,7 @@
       for (const name of Object.keys(this.files.sfx)) {
         const entry = this.entry("sfx", name);
         if (!entry) continue;
-        fetch(entry.file)
-          .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status))))
+        download(entry.file)
           .then((bytes) => this.ctx.decodeAudioData(bytes))
           .then((buffer) => this.buffers.set(name, { buffer, volume: entry.volume }))
           .catch(() => console.info(`Sound "${name}" could not load, so the generated sound is used.`));
@@ -411,6 +412,15 @@
       if (this.ctx && following) this.preload(following);
     }
 
+    // Downloads a song before the first tap. It can only be decoded after it.
+    prefetch(name) {
+      const entry = this.songFor(name);
+      if (!entry) return;
+      const bytes = download(entry.file);
+      bytes.catch(() => {}); // loadSong reports it.
+      this.early = { file: entry.file, bytes };
+    }
+
     preload(name) {
       const entry = this.songFor(name);
       if (entry) this.loadSong(entry).catch(() => {});
@@ -498,8 +508,9 @@
     loadSong({ file, blend = 0, loop = true }) {
       let song = this.songs.get(file);
       if (!song) {
-        song = fetch(file)
-          .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status))))
+        const early = this.early?.file === file ? this.early.bytes : null;
+        if (early) this.early = null;
+        song = (early || download(file))
           .then((bytes) => this.ctx.decodeAudioData(bytes))
           .then((buffer) => prepareLoop(buffer, loop ? blend : 0));
         song.catch(() => this.songs.delete(file)); // Tried again next time.
