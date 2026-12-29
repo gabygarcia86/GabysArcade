@@ -50,6 +50,7 @@
       this.creditCount = 0;
       this.boss = null;
       this.miniBoss = null;
+      MQ.BossShip.prepare(def.bossKind);
       this.victory = false;
       // GameStateManager sets shakeEnabled when the option changes.
       this.camera = { shakeEnabled: this.settings.shake, trauma: 0, sees: () => true };

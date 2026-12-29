@@ -1,6 +1,6 @@
 /*
  * Everything drawn in the space stages. All original designs. Enemies face -x, and are
- * painted once into sprites, as dozens can be on screen.
+ * painted once into sprites, as dozens can be on screen. The bosses are in bossShipArt.js.
  */
 (function (MQ) {
   const { box, poly, oval, line, glow, metal, shade, alpha, rng, makeCanvas, clamp } = MQ.U;
@@ -167,64 +167,6 @@
     capital: [480, 190, capital],
   };
 
-  /* ---------- Boss hulls ---------- */
-
-  function warden(ctx) {
-    for (const y of [-62, 62]) engine(ctx, 128, y, 16);
-    engine(ctx, 150, 0, 18);
-    for (const side of [-1, 1]) {
-      const y = side * 62;
-      poly(ctx, [10, side * 30, 60, side * 20, 96, y, 40, y], "#39414b", INK, 3);
-      poly(ctx, [-46, y, -14, y - 22, 120, y - 26, 124, y + 22, -18, y + 20], metal(ctx, "#5c6671", y - 26, y + 22), INK, 3);
-      box(ctx, -86, y - 7, 56, 14, 3, "#262b31", INK, 2);
-      line(ctx, 6, y, 100, y, "#c8463c", 5);
-    }
-    poly(ctx, [-178, 12, -150, -20, -70, -52, 96, -46, 152, -22, 150, 30, 60, 52, -90, 44], metal(ctx, "#75808b", -52, 52), INK, 3.5);
-    box(ctx, -198, -9, 62, 18, 4, "#262b31", INK, 2.5);
-    poly(ctx, [20, -44, 70, -42, 78, -20, 10, -22], "#10141a", INK, 2);
-    for (let i = 0; i < 4; i++) redLight(ctx, 26 + i * 13, -31, 2.5);
-    for (let i = 0; i < 4; i++) line(ctx, 18 + i * 24, 10, 28 + i * 24, 30, "#4a525c", 5);
-  }
-
-  function bastion(ctx) {
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 180, 195, 0, 0, TAU);
-    ctx.strokeStyle = "rgba(88,214,194,0.3)";
-    ctx.lineWidth = 10;
-    ctx.stroke();
-    for (let i = 0; i < 8; i++) {
-      const a = (i * TAU) / 8 + 0.2;
-      const x = cos(a) * 112;
-      const y = sin(a) * 112;
-      line(ctx, 0, 0, x, y, "#2c343c", 20);
-      box(ctx, x - 14, y - 14, 28, 28, 5, "#4a555f", INK, 2.5);
-      redLight(ctx, x, y, 3);
-    }
-    oval(ctx, 0, 0, 88, 88, metal(ctx, "#5c6975", -88, 88), INK, 4);
-    for (let i = 0; i < 16; i++) {
-      const a = (i * TAU) / 16;
-      line(ctx, cos(a) * 72, sin(a) * 72, cos(a) * 84, sin(a) * 84, "#2c343c", 5);
-    }
-    box(ctx, -124, -13, 66, 26, 4, "#262b31", INK, 3);
-  }
-
-  function command(ctx) {
-    for (const y of [-190, -60, 60, 190]) engine(ctx, 226, y, 22, "#b98cff");
-    for (const side of [-1, 1]) {
-      poly(ctx, [-70, side * 168, -22, side * 160, 120, side * 150, 226, side * 160, 226, side * 222, 40, side * 226, -58, side * 206], metal(ctx, "#4d5464", -226, 226), INK, 3.5);
-      poly(ctx, [40, side * 120, 170, side * 120, 190, side * 160, 20, side * 160], "#2b3039", INK, 3);
-      for (let i = 0; i < 7; i++) line(ctx, 10 + i * 28, side * 186, 22 + i * 28, side * 186, "#cfe8ff", 3);
-    }
-    poly(ctx, [-140, -40, -110, -130, 20, -152, 226, -120, 240, 0, 226, 120, 20, 152, -110, 130, -140, 40, -60, 0], metal(ctx, "#5a6273", -152, 152), INK, 4);
-    poly(ctx, [40, -70, 170, -56, 180, 56, 40, 70], "#353b47", INK, 3);
-    box(ctx, 90, -22, 70, 44, 5, "#12151c", INK, 2.5);
-    for (let i = 0; i < 4; i++) line(ctx, 98 + i * 16, -8, 106 + i * 16, -8, "#d24cff", 4);
-    for (let i = 0; i < 5; i++) line(ctx, -20 + i * 14, -120, -30 + i * 14, -92, "#39404d", 6);
-    for (let i = 0; i < 5; i++) line(ctx, -30 + i * 14, 92, -20 + i * 14, 120, "#39404d", 6);
-  }
-
-  const HULLS = { warden: [430, 220, warden], bastion: [410, 430, bastion], command: [560, 480, command] };
-
   /* ---------- Sprite cache ---------- */
 
   const sprites = new Map();
@@ -242,7 +184,7 @@
   function sprite(name) {
     let cached = sprites.get(name);
     if (cached) return cached;
-    const [w, h, paint] = SHIPS[name] || HULLS[name];
+    const [w, h, paint] = SHIPS[name];
     const canvas = makeCanvas(w * RESOLUTION, h * RESOLUTION);
     const c = canvas.getContext("2d");
     c.scale(RESOLUTION, RESOLUTION);
@@ -486,49 +428,6 @@
     ctx.restore();
   }
 
-  /* ---------- Bosses ---------- */
-
-  function bossSystem(ctx, part, art, time) {
-    const { x, y, rx, ry } = part;
-    if (part.hp <= 0) {
-      oval(ctx, x, y, rx * 0.8, ry * 0.8, "#15161a", "#3a2a28", 3);
-      glow(ctx, x, y, rx, "#ff7a32", 0.25 + sin(time * 12 + x) * 0.15);
-      return;
-    }
-    const color = part.flash > 0 ? "#ffffff" : art === "bastion" ? "#58d6c2" : part.id === "missile" ? "#ff6a3d" : "#ff4f7d";
-    if (art === "bastion") {
-      poly(ctx, [x - rx, y, x, y - ry, x + rx, y, x, y + ry], "#2c3a3c", color, 4);
-    } else {
-      box(ctx, x - rx, y - ry * 0.8, rx * 2, ry * 1.6, 6, "#2b3039", INK, 3);
-      box(ctx, x - rx - 22, y - 6, 34, 12, 3, "#14171d", INK, 2);
-      if (part.id === "missile") for (let i = -1; i <= 1; i++) oval(ctx, x + i * 18, y, 6, 6, "#14171d", color, 2);
-    }
-    oval(ctx, x, y, 10, 10, color);
-    glow(ctx, x, y, 34, color, 0.6);
-  }
-
-  function boss(ctx, b, time) {
-    const { art } = b.spec;
-    const { w, h, plain, lit } = sprite(art);
-    ctx.drawImage(b.core.flash > 0 ? lit : plain, b.x - w / 2, b.y - h / 2, w, h);
-
-    if (art === "bastion") {
-      for (let i = 0; i < b.weapons.length; i++) {
-        if (b.weapons[i].hp > 0) line(ctx, b.x, b.y, b.weapons[i].x, b.weapons[i].y, "rgba(88,214,194,0.45)", 4 + sin(time * 14 + i) * 2);
-      }
-    }
-    for (let i = 0; i < b.parts.length; i++) if (!b.parts[i].core) bossSystem(ctx, b.parts[i], art, time);
-
-    const { core } = b;
-    const r = art === "warden" ? 26 : art === "bastion" ? 40 : 34;
-    const color = b.phase === 3 ? "#ff4f3d" : core.shielded ? "#58d6c2" : "#ffb04d";
-    poly(ctx, [core.x - r, core.y, core.x - r * 0.5, core.y - r * 0.87, core.x + r * 0.5, core.y - r * 0.87, core.x + r, core.y, core.x + r * 0.5, core.y + r * 0.87, core.x - r * 0.5, core.y + r * 0.87], "#14171d", color, 4);
-    // Its shutters open when it can be hurt.
-    const open = core.shielded ? 0.15 : 0.55 + sin(time * 6) * 0.12;
-    oval(ctx, core.x, core.y, r * 0.7, r * open, color);
-    glow(ctx, core.x, core.y, r * 2.2, color, core.shielded ? 0.3 : 0.75);
-  }
-
   /* ---------- Upgrade icons, collectibles and the results picture ---------- */
 
   const ICONS = {
@@ -596,12 +495,12 @@
   function mission(ctx, level, w, h, time, look, vanguard, levels) {
     MQ.SpaceBackground.get(level.backdrop).thumbnail(ctx, w, h, time);
     const [scale] = MISSION[level.bossKind];
-    const wreckage = sprite(level.bossKind);
+    const wreckage = MQ.BossShip.wreckage(level.bossKind);
     ctx.save();
     ctx.translate(w * 0.24, h * 0.5);
     ctx.rotate(-0.3);
     ctx.globalAlpha = 0.6;
-    ctx.drawImage(wreckage.plain, (-wreckage.w * scale) / 2, (-wreckage.h * scale) / 2, wreckage.w * scale, wreckage.h * scale);
+    ctx.drawImage(wreckage.canvas, (-wreckage.w * scale) / 2, (-wreckage.h * scale) / 2, wreckage.w * scale, wreckage.h * scale);
     ctx.restore();
     for (let i = 0; i < 4; i++) {
       const k = (time * 0.5 + i / 4) % 1;
@@ -618,12 +517,9 @@
   const register = (kind, name = kind) => MQ.VehicleArt.register(kind, (ctx, time) => {
     const { w, h, plain } = sprite(name);
     ctx.drawImage(plain, -w / 2, -h / 2, w, h);
-    if (name === "warden") glow(ctx, -60, 0, 50, "#ffb04d", 0.6 + sin(time * 5) * 0.2);
-    else if (name === "bastion") glow(ctx, 0, 0, 90, "#58d6c2", 0.6 + sin(time * 4) * 0.2);
-    else if (name === "command") glow(ctx, -80, 0, 80, "#d24cff", 0.6 + sin(time * 4) * 0.2);
   });
   register("imperialFighter", "fighter");
-  for (const kind of ["eliteInterceptor", "transport", "platform", "capital", "warden", "bastion", "command"]) register(kind);
+  for (const kind of ["eliteInterceptor", "transport", "platform", "capital"]) register(kind);
 
-  MQ.SpaceArt = { player, enemy, rock, block, arm, strike, boss, icon, relic, mission };
+  MQ.SpaceArt = { player, enemy, rock, block, arm, strike, icon, relic, mission };
 })(window.MQ);

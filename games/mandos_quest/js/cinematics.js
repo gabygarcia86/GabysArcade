@@ -154,7 +154,7 @@
       ctx.translate(x, o.y + (o.thrust === 0 ? 0 : sin(t * 2) * 7));
       const s = o.scale || 1;
       ctx.scale(o.flip ? -s : s, s);
-      MQ.VehicleArt.draw(ctx, o.kind, t, o.thrust ?? 1);
+      MQ.VehicleArt.draw(ctx, o.kind, t, o.thrust ?? 1, o);
       ctx.restore();
       if (o.smoke) {
         for (let i = 0; i < 5; i++) {
