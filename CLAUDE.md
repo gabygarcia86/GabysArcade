@@ -415,29 +415,61 @@ Build 3D models and worlds with the techniques below. Use each one wherever the 
 | 8 | **Soft shadows (PCSS)** | Shadows that are sharp at the contact point and softer farther away, such as a railing shading a deck | Medium: a small, plain soft shadow map. Low: blob or baked shadows |
 | 9 | **Ambient occlusion** | Subtle darkening where things meet | Baked into the models only |
 | 10 | **Planar reflection** | Still water, polished floors and mirrors that reflect the real scene | Environment map |
-| 11 | **Flow map** | Ripples and foam that follow the current around rocks and banks |   Keep it, with fewer texture layers |
+| 11 | **Flow map** | Ripples and foam that follow the current around rocks and banks | Keep it, with fewer texture layers |
 | 12 | **Particle systems** | Mist and spray under waterfalls, dust, sparks, embers, falling leaves | Fewer, larger particles |
 | 13 | **Volumetric lighting** | Light catching haze: sun shafts, lamp cones, fog | Medium: simple see-through light cones. Low: fog only |
 | 14 | **Bloom** | Lanterns, neon, fire and magic that really glow | Off. Use glow sprites |
 
-**How to build them**
+**Cinematic techniques, when the user asks for high quality**
 
+When the user asks for high-quality, cinematic or realistic 3D, also use the techniques below, under the same rules. Two from the first table become a must: every material gets a full set of **PBR textures** (4 to 6), and **volumetric lighting** (13) adds depth and leads the eye.
+
+| # | Technique | Use it for | Low and Medium (phones) |
+| --- | --- | --- | --- |
+| 15 | **High-poly modeling** | A detailed source model in Blender: rounded edges, sculpted folds, real panel gaps, bolts and wear | A lighter mesh with the same baked detail |
+| 16 | **Three-point lighting** | Key, fill and rim light on characters, bosses, vehicles, splash art, menus and cutscenes | Key light plus environment light. Fake the rim in the material |
+| 17 | **Image-based lighting** | Light and reflections from an environment image that matches the scene's sky or room | Keep it, with a smaller image |
+| 18 | **Procedural scattering** | Rocks, grass, flowers, debris and trees spread naturally by rules | Fewer items, shorter draw distance |
+| 19 | **Digital set extension** | Making the world seem to go on past the playable area: distant mountains, skyline, sky, far rooms | Fewer layers, smaller images |
+| 20 | **FX simulation** | Smoke, fire, explosions, water, cloth and breaking objects that move believably | Shorter, smaller or fewer baked effects |
+| 21 | **Day-for-night relighting** | A night, dusk or dawn version of a scene without building it twice | Keep it. It costs almost nothing |
+| 22 | **Cinematic color grading** | One consistent mood per level: contrast, tint, warm and cool balance | Medium: keep it if the frame rate allows. Low: tone mapping, light and fog colors only |
+
+**How to build them: shape and placement**
+
+- **High-poly models** are the source, not what the game loads. Keep them in `blender/`, build a lighter game mesh with the same outline, and bake the detail into its normal and occlusion maps. Spend the game mesh's polygons on the outline and on what the player sees up close.
 - **Displacement** needs enough geometry to move. Bake it into the model in Blender, or displace a finely divided mesh once at load, not every frame. Collisions must match the shape the player sees.
-- **Trees and foliage:** draw repeated ones with `InstancedMesh`, use level of detail for distant ones, and add gentle wind in the vertex shader. Use a fixed seed, so a world looks the same on every visit.
-- **Alpha cards** use `alphaTest`, not ordinary transparency, so they sort correctly and cast leaf-shaped shadows. Cross or bend the cards so they don't look flat. This is the one exception to the "no flat images" rule in 8.4.
-- **Procedural textures** are made once at load and reused, or baked to files when that takes too long. Make matching color, normal and roughness maps, tile them without seams, and hide the repeats with variation in color, scale or rotation.
-- **Noise** is layered at several scales: large, soft patches of color, medium forms such as dunes or stains, then fine grain. Vary hue and brightness a little, not only brightness. Shape the noise to the material: stretched for wood grain and wind ripples, cell-like for cracked mud and pebbles, ridged for rock. Make the color, normal and roughness maps from the same height pattern, so a crack is dark, recessed and rough in the same place.
-- **Normal maps** only change how light falls. The outline stays flat, so use displacement or real geometry for anything seen from the side or deep enough to notice. Bake them from a detailed model in Blender, or make them from a height pattern. Use the OpenGL (+Y) kind and load them as data (`NoColorSpace`), not as color. If dents look like bumps, flip the green channel. Compression damage shows up as blotchy highlights, so save them at a higher WebP quality or lossless.
+- **Trees, foliage and scattering:** draw repeated objects with `InstancedMesh`, use level of detail for distant ones, and add gentle wind to plants in the vertex shader. Use a fixed seed, so a world looks the same on every visit. Place things by rules for slope, height, spacing and clusters, with varied size, rotation and color. Keep paths, spawn points, items and doors clear, and give anything solid a matching collision.
+- **Alpha cards** use `alphaTest`, not ordinary transparency, so they sort correctly and cast leaf-shaped shadows. Cross or bend the cards so they don't look flat. Only these cards and the far layers of a set extension are exceptions to the "no flat images" rule in 8.4.
+- **Set extension** goes from real models nearby, to simple ones farther away, to painted or rendered layers at the horizon. Match the fog, light direction and color where they meet. The player must never reach the flat layers, get close to them or see behind the edge.
+
+**How to build them: surfaces**
+
+- **PBR texture sets** hold color, normal, roughness, metalness and occlusion, plus emission where the material glows. Make them all from the same height pattern, so a crack is dark, recessed and rough in the same place. Don't paint shadows or highlights into the color map, because the lights add those. Pack occlusion, roughness and metalness into one texture (red, green, blue), which is what GLB and three.js expect.
+- **Procedural textures** are made once at load and reused, or baked to files when that takes too long. Tile them without seams, and hide the repeats with variation in color, scale or rotation.
+- **Noise** is layered at several scales: large, soft patches of color, medium forms such as dunes or stains, then fine grain. Vary hue and brightness a little, not only brightness. Shape the noise to the material: stretched for wood grain and wind ripples, cell-like for cracked mud and pebbles, ridged for rock.
+- **Normal maps** only change how light falls. The outline stays flat, so use displacement or real geometry for anything seen from the side or deep enough to notice. Bake them from a high-poly model, or make them from a height pattern. Use the OpenGL (+Y) kind and load them as data (`NoColorSpace`), not as color. If dents look like bumps, flip the green channel. Compression damage shows up as blotchy highlights, so save them at a higher WebP quality or lossless.
 - **Roughness** is what stops a model from looking like plastic. Never leave a whole model at one default value: give each material its own range, and vary it inside that range with a map. Starting points: sand, soil and cloth 0.85–1, dry wood and stone 0.6–0.9, painted metal 0.3–0.5, chrome 0.05–0.15.
-- **Metalness** is 1 for bare metal and 0 for nearly everything else, including painted or rusty areas. Chrome gets its look from what it reflects, so it needs an environment map with bright and dark areas in it, or it renders almost black. Pack occlusion, roughness and metalness into one texture (red, green, blue), which is what GLB and three.js expect.
+- **Metalness** is 1 for bare metal and 0 for nearly everything else, including painted or rusty areas. Chrome gets its look from what it reflects, so it needs an environment image with bright and dark areas in it, or it renders almost black.
 - **Subsurface scattering** only shows with a light behind or beside the object, so place the sun or a lamp to suit it. three.js has no built-in setting for it on `MeshStandardMaterial`: add a small backlight term to the material's shader, tinted with the object's own color and controlled by a thickness map (thin parts glow, seams, folds and the flagpole stay dark). Don't use `transmission` for this. It's made for glass and draws the scene again.
-- **Blender materials don't all survive the GLB export.** Noise nodes and subsurface settings are lost, so bake noise to color, normal and roughness maps, and rebuild the light-through effect in the game.
+- **Blender materials don't all survive the GLB export.** Noise nodes and subsurface settings are lost, so bake noise into the PBR set, and rebuild the light-through effect in the game.
+
+**How to build them: light**
+
+- **Three-point lighting:** the key light sets the direction and is the only one that casts shadows, the fill is softer and dimmer, and the rim separates the subject from the background. In a playable world, the sun or main lamp is the key, the environment light is the fill, and a subtle rim helps the player and enemies stand out.
+- **Image-based lighting** goes through `PMREMGenerator` into `scene.environment`. Render the image from the scene in Blender or make it in code, and use a downloaded one only if its license allows it. Its sun must match the key light in direction and color. Keep it small, because it's seen only as light and blurry reflections.
 - **Shadows and occlusion** stay subtle: no black corners, no dark halos around objects and no shimmering edges. three.js has no built-in PCSS setting, so it needs a custom shadow shader.
 - **Planar reflections** draw the scene a second time. Use at most one at a time, at reduced resolution, only while it's in view, and leave out small details.
+- **Volumetric light** is rendered at reduced resolution and only for the few lights that matter.
+- **Day-for-night** changes the light, not just the brightness: a cool, dim moon as the key, a darker sky and environment image, denser fog, and warm lamps and windows switched on.
+
+**How to build them: effects and finish**
+
 - **Flow maps** point downstream and around obstacles. Blend two offset phases, so the water never visibly jumps or resets.
 - **Particles** come from a fixed pool with a maximum count. Fade them where they meet surfaces.
-- **Volumetric light** is rendered at reduced resolution and only for the few lights that matter.
-- **Bloom** applies only to things that give off light. White walls, bright sky and shiny floors must not glow, and text and the HUD must stay sharp.
+- **FX simulations** run in Blender, never live in the browser. Bake smoke, fire and explosions to sprite sheets, and cloth or breaking objects to animations in the GLB. Match the effect's timing to the moment it hits or does damage in the game.
+- **Bloom** applies only to things that give off light. White walls, bright sky and shiny floors must not glow.
+- **Color grading** is one pass at the end, after tone mapping. Fix the lighting and materials first, because grading can't rescue them. Keep detail in the darkest and brightest areas, and keep the colors that mean something in the game (health, danger, teams) easy to tell apart.
 
 **Combining them on one surface**
 
@@ -454,10 +486,10 @@ A convincing material is usually several techniques together. Work in this order
 
 **Quality bar**
 
-- Every material is recognizable by its surface alone. Nothing looks like plastic unless it's meant to be plastic. Check by moving a light or the camera around it: highlights should break up differently on each material.
+- Every material is recognizable by its surface alone. Nothing looks like plastic unless it's meant to be plastic. Check under a bright and a dim light, and by moving a light or the camera around it: highlights should break up differently on each material.
 - Give each scene a clear focal point, one main light direction, a consistent palette, and detail at three sizes: large shapes, medium forms and small surface detail.
 - No plain gray boxes, stretched textures, visible texture repeats, floating objects or empty horizons in finished work.
-- Effects support the game: the player can always read the path, enemies, items and controls.
+- Effects support the game: the player can always read the path, enemies, items and controls, at night too. Bloom and color grading never touch the HUD, menus or text.
 - Compare screenshots at Low, Medium, High and Ultra, on desktop and at phone size, and fix what looks wrong before showing the user.
 - Report draw calls, triangles and download size for the heaviest scene.
 
