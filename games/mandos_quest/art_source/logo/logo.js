@@ -1,10 +1,10 @@
 /*
- * Paints the game's logo: forged letters with chiselled edges, steel over gold. The Q holds the
- * last star map, and its tail is a blade that underlines the rest of the word. The game doesn't
- * load this file. It loads the picture that make_logo.html saves: assets/ui/ui_logo.webp.
+ * Paints the game's logo: forged letters with chiselled edges, steel over gold. The tail
+ * of the Q is a blade that underlines the rest of the word. The game doesn't load this file. It
+ * loads the picture that make_logo.html saves: assets/ui/ui_logo.webp.
  */
 (function (MQ) {
-  const { clamp, lerp, smooth, rng, makeCanvas } = MQ.U;
+  const { clamp, lerp, smooth, makeCanvas } = MQ.U;
   const { noise } = MQ.SpaceRocks.relief;
   const { sin, cos, min, max, sqrt, PI } = Math;
   const TAU = MQ.TAU;
@@ -16,7 +16,7 @@
   // wide is how far the letters are stretched. The top line is spaced to nearly fill the word below.
   const TOP_LINE = { size: 128, base: 126, wide: 1.2, fill: 0.95 };
   const BIG = { size: 258, base: 339, gap: 10, wide: 1 };
-  const Q_WIDE = 1.16; // Makes room for the map.
+  const Q_WIDE = 1.16; // The Q is a little wider than the other letters.
 
   // How far every pixel is from the edge of the letters, by the exact distance transform.
   function depths(alpha, w, h) {
@@ -107,51 +107,6 @@
     const q = big.letters[0];
     const [x, y] = [q.x + q.w, BIG.base];
     shape(c, [x - 66, y - 30, x - 34, y - 46, x + 14, y + 19, big.right + 30, y + 19, big.right - 44, y + 39, x - 14, y + 39]);
-  }
-
-  // The hologram inside the Q.
-  function starMap(c, q) {
-    const x = q.x + q.w / 2;
-    const y = BIG.base - BIG.size * 0.35;
-    const [rx, ry] = [q.w * 0.36, BIG.size * 0.3];
-    c.save();
-    c.beginPath();
-    c.rect(x - rx, y - ry, rx * 2, ry * 2);
-    c.clip();
-    const deep = c.createRadialGradient(x, y, 4, x, y, ry * 1.1);
-    deep.addColorStop(0, "#1b6f96");
-    deep.addColorStop(0.45, "#0b2f52");
-    deep.addColorStop(1, "#050b1c");
-    c.fillStyle = deep;
-    c.fillRect(x - rx, y - ry, rx * 2, ry * 2);
-    c.strokeStyle = "rgba(126,226,255,0.6)";
-    c.lineWidth = 2;
-    for (const [w, h, turn] of [[46, 15, -0.5], [46, 15, 0.62], [31, 31, 0], [58, 58, 0]]) {
-      c.beginPath();
-      c.ellipse(x, y, w, h, turn, 0, TAU);
-      c.stroke();
-    }
-    const random = rng(12);
-    const stars = Array.from({ length: 9 }, (_, i) => {
-      const a = (i / 9) * TAU + random.range(-0.2, 0.2);
-      const d = random.range(22, 56);
-      return [x + cos(a) * d * 0.86, y + sin(a) * d];
-    });
-    c.strokeStyle = "rgba(170,240,255,0.5)";
-    c.lineWidth = 1.6;
-    c.beginPath();
-    for (const i of [0, 2, 3, 5, 6, 8, 0]) c.lineTo(...stars[i]);
-    c.stroke();
-    c.shadowColor = "#7ee2ff";
-    c.shadowBlur = 12;
-    c.fillStyle = "#e6fbff";
-    for (const [sx, sy] of stars) {
-      c.beginPath();
-      c.arc(sx, sy, random.range(1.8, 3.8), 0, TAU);
-      c.fill();
-    }
-    spark(c, x, y, 31, "#ffffff");
-    c.restore();
   }
 
   // A star with four points.
@@ -260,7 +215,6 @@
 
     const out = makeCanvas(W, H);
     const c = out.getContext("2d");
-    const q = big.letters[0];
     const stamp = (tint, spread, drop, steel) => {
       const one = makeCanvas(W, H);
       const o = one.getContext("2d");
@@ -282,7 +236,6 @@
     c.drawImage(flat, 0, 0);
     c.restore();
     stamp("#070a16", 9, 3);
-    starMap(c, q);
     const side = stamp("#4a240c", 0, 0, "#28313f");
     for (let i = 9; i > 0; i--) c.drawImage(side, 0, i * 0.9);
     f.putImageData(metal, 0, 0);

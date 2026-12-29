@@ -11,6 +11,8 @@
   const PERSON_SCALE = 2.2;
   const CHARS_PER_SECOND = 48;
   const FADE = 0.45;
+  const LOGO = new Image();
+  LOGO.src = "assets/ui/ui_logo.webp";
 
   function core(ctx, x, y, scale, t, broken) {
     ctx.save();
@@ -329,10 +331,12 @@
         ctx.fillStyle = `rgba(0,0,0,${min(0.35, t * 0.2)})`;
         ctx.fillRect(0, 0, MQ.VW, MQ.VH);
         ctx.globalAlpha = smooth((t - 0.4) / 1.2);
-        glow(ctx, 640, 290, 380, "#d4a93f", 0.3);
-        text(ctx, shot.title, 640, 310, 94, "#ffd45c", "center", 800);
+        glow(ctx, 640, 270, 460, "#d4a93f", 0.26);
+        // The name in words, if the picture is missing.
+        if (LOGO.naturalWidth) ctx.drawImage(LOGO, 240, 74, 800, 800 * (LOGO.naturalHeight / LOGO.naturalWidth));
+        else text(ctx, shot.title, 640, 310, 94, "#ffd45c", "center", 800);
         ctx.globalAlpha = smooth((t - 1.5) / 1);
-        text(ctx, shot.subtitle, 640, 372, 30, "#e6edf5", "center", 600);
+        text(ctx, shot.subtitle, 640, 462, 30, "#e6edf5", "center", 600);
         ctx.globalAlpha = 1;
         return;
       }
