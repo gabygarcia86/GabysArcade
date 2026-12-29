@@ -648,7 +648,7 @@
       const from = fromTop ? m.h - deep : 0;
       for (let i = max(0, floor(-x / m.w)); x + i * m.w < min(MQ.VW, x + w); i++) {
         const wide = min(m.w, x + w - (x + i * m.w));
-        ctx.drawImage(image, 0, from * SHARP, wide * SHARP, deep * SHARP, x + i * m.w, top + from, wide, deep);
+        ctx.drawImage(image, 0, from * SHARP, wide * SHARP, deep * SHARP, x + i * m.w, top + from, wide + 0.7, deep); // Overlaps, so no gap shows.
       }
     };
     ctx.save();
@@ -687,6 +687,7 @@
 
   MQ.SpaceRocks = {
     rock, wall, prepare, SOLID_SIZE,
+    relief: { surface, findSlopes, lit, outlined, noise }, // Also used for the station.
     isWall: (style) => style in WALLS,
     chunk: (style) => STYLES[style].chunk,
   };

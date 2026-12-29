@@ -1,7 +1,8 @@
 /*
  * Everything drawn in the space stages. All original designs. Enemies face -x, and are
  * painted once into sprites, as dozens can be on screen. Mando's ship is in playerShipArt.js,
- * the rocks are in spaceRockArt.js, and the bosses are in bossShipArt.js and miniBossArt.js.
+ * the rocks are in spaceRockArt.js, the station is in stationArt.js, and the bosses are in
+ * bossShipArt.js and miniBossArt.js.
  */
 (function (MQ) {
   const { box, poly, oval, line, glow, metal, shade, alpha, makeCanvas, clamp } = MQ.U;
@@ -167,7 +168,6 @@
   /* ---------- Structures ---------- */
 
   const BLOCKS = {
-    station: ["#35434a", "#58d6c2"],
     hull: ["#3f4657", "#b98cff"],
   };
 
@@ -179,6 +179,10 @@
     }
     if (MQ.SpaceRocks.isWall(style)) {
       MQ.SpaceRocks.wall(ctx, o, time);
+      return;
+    }
+    if (style === "station") {
+      MQ.Station.wall(ctx, o, time);
       return;
     }
     const [color, light] = BLOCKS[style];
