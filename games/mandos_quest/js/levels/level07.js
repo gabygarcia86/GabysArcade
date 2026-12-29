@@ -142,7 +142,7 @@ MQ.defineLevel({
     b.fall(7680, 1440, 160);
     b.fall(8460, 1440, 160);
     b.fall(8720, 1565, 160);
-    b.ledge(8060, 1380, 160);
+    b.fall(8060, 1380, 160);
     b.deco("column", 7560, 1700, { h: 220 });
     b.deco("column", 8600, 1700, { h: 220 });
     b.arena("mythosaur", 7260, 9120, 1700, "sanctum");
