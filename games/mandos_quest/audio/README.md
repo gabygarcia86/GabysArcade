@@ -20,8 +20,10 @@ Only use audio you made or have permission to use.
 | Format | Best for | Notes |
 | --- | --- | --- |
 | MP3 | Music and effects | Plays in every modern browser. The safest choice |
-| OGG | Looping music | Loops without a gap, but older Safari and iOS versions can't play it |
+| M4A (AAC) | Music and effects | Plays in every modern browser, and often smaller than MP3 |
 | WAV | Short effects | Plays everywhere and starts instantly. Too large for music |
+
+Don't use OGG, Opus or WebM. Some iPhones and Macs can't play them.
 
 ## Recommended file names
 
@@ -135,8 +137,6 @@ Music loops by default. To play a track once, add `loop: false`:
 ending: { file: "audio/music-ending.mp3", loop: false },
 ```
 
-A music track can't go louder than full volume, so above `1` it only makes up for lower slider settings. iPhones ignore volume settings for music files, so export music at a comfortable level.
-
 The default slider positions are in `defaults()` in `js/saveManager.js`. They only affect players without a save.
 
 ## How the AudioManager works
@@ -145,7 +145,7 @@ The default slider positions are in `defaults()` in `js/saveManager.js`. They on
 
 1. **It waits for the first tap, click or key press**, because browsers block sound until then.
 2. **It loads effects at that moment.** Each configured effect is fetched and decoded once, then played from memory.
-3. **It streams music** through an audio element when the track is needed, so long songs don't delay the game.
+3. **It loads music when the track is needed** and plays it through Web Audio, so the volume sliders and mute also work on iPhones. A long song can take a moment to start the first time. The latest three songs stay in memory. A decoded song takes about 20 MB per minute of stereo, so keep tracks short enough to loop, about one to three minutes.
 4. **It falls back automatically.** A `null` entry, a missing file or an unreadable file uses the generated sound.
 5. **It never requests unconfigured files**, so the empty setup causes no 404 errors.
 6. **It limits repeats and voices**, so busy fights don't distort or slow down.
@@ -161,4 +161,4 @@ From the repository root:
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/>, then enter through the game's Coming Soon card. Custom effects can't load when you open `index.html` directly from disk, because browsers block `fetch` there.
+Open <http://localhost:8000/>, then enter through the game's Coming Soon card. Your own music and effects can't load when you open `index.html` directly from disk, because browsers block `fetch` there.

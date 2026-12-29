@@ -15,6 +15,7 @@
       this.turn = 1;
       this.dragX = null;
       this.boardRequest = 0;
+      this.pressed = null; // The button whose click is being handled.
 
       root.addEventListener("click", (event) => this.click(event));
       root.addEventListener("input", (event) => this.input(event));
@@ -57,7 +58,7 @@
     }
 
     open(name, data = {}) {
-      const entry = { name, data, openedAt: performance.now() };
+      const entry = { name, data, opener: this.pressed, openedAt: performance.now() };
       if (name === "map") entry.data.selected ??= this.app.progression.nextLevel();
       if (name === "customize") entry.data.tab ??= "sets";
       this.stack.push(entry);
@@ -71,12 +72,16 @@
       this.root.replaceChildren();
       this.root.hidden = true;
       document.activeElement?.blur?.();
+      this.app.onScreen();
     }
 
     back() {
       if (this.stack.length < 2) return false;
-      this.stack.pop();
+      const { opener } = this.stack.pop();
       this.render(true);
+      // Back on the button that opened the page. On the pause screen, a second press
+      // would otherwise land on Resume.
+      this.focusOn(opener);
       return true;
     }
 
@@ -99,21 +104,27 @@
       root.dataset.screen = current.name;
       root.innerHTML = MQ.Screens[current.name](this.app, current.data);
       this.setupPreviews();
+      this.app.onScreen();
 
       if (!focusFirst) {
         root.querySelectorAll("[data-scroll]").forEach((el) => {
           const position = scrolls.get(el.dataset.scroll);
           if (position) [el.scrollLeft, el.scrollTop] = position;
         });
-        if (!focusKey) return;
-        const match = [...root.querySelectorAll("[data-action-ui]")].find((el) =>
-          el.dataset.actionUi === focusKey.actionUi && el.dataset.id === focusKey.id &&
-          el.dataset.slot === focusKey.slot && el.dataset.field === focusKey.field);
-        match?.focus({ preventScroll: true });
+        this.focusOn(focusKey);
         return;
       }
       const first = root.querySelector("button.primary:not([disabled]), button:not([disabled])");
       first?.focus({ preventScroll: true });
+    }
+
+    // Focuses the button with these data attributes, if it's on screen.
+    focusOn(key) {
+      if (!key) return;
+      const match = [...this.root.querySelectorAll("[data-action-ui]")].find((el) =>
+        el.dataset.actionUi === key.actionUi && el.dataset.id === key.id &&
+        el.dataset.slot === key.slot && el.dataset.field === key.field);
+      match?.focus({ preventScroll: true });
     }
 
     setupPreviews() {
@@ -176,6 +187,12 @@
     click(event) {
       const control = event.target.closest("[data-action-ui]");
       if (!control || control.disabled) return;
+      this.pressed = { ...control.dataset };
+      this.act(control);
+      this.pressed = null;
+    }
+
+    act(control) {
       const { actionUi: action, id, slot, field } = control.dataset;
       const { app } = this;
       app.audio.sfx("click");
@@ -238,6 +255,9 @@
       const { app } = this;
       if (target.dataset.volume) {
         app.changeSetting(target.dataset.volume, Number(target.value) / 100);
+      } else if (target.dataset.percent) {
+        app.changeSetting(target.dataset.percent, Number(target.value) / 100);
+        target.nextElementSibling.textContent = `${target.value}%`;
       } else if (target.dataset.colorSlot) {
         // No re-render here, or the open color picker would close.
         app.customization.setColor(target.dataset.colorSlot, target.value, target.dataset.field);
@@ -266,9 +286,10 @@
       const input = form.querySelector("input");
       const submit = form.querySelector('[type="submit"]');
       const name = MQ.Leaderboard.cleanName(input.value);
+      input.blur(); // Closes a phone's keyboard, so the result is in view.
       if (!name) {
         status.textContent = "Enter a name first.";
-        input.focus();
+        if (!app.input.usingTouch) input.focus();
         return;
       }
       if (!score || entry.sending) return;

@@ -196,6 +196,7 @@
       let cx = 0;
       let cy = 0;
       let radius = 1;
+      let travel = 1; // How far the knob moves, before the stick's own size applies.
 
       const set = (x, y) => {
         this.stick.x = x;
@@ -209,7 +210,7 @@
           x /= length;
           y /= length;
         }
-        knob.style.transform = `translate(${x * radius * 0.6}px, ${y * radius * 0.6}px)`;
+        knob.style.transform = `translate(${x * travel}px, ${y * travel}px)`;
         const reach = Math.min(1, length);
         if (reach < STICK_DEAD) set(0, 0);
         else {
@@ -233,6 +234,7 @@
         cx = rect.left + rect.width / 2;
         cy = rect.top + rect.height / 2;
         radius = (rect.width / 2) * 0.8;
+        travel = base.offsetWidth * 0.24;
         try {
           zone.setPointerCapture(event.pointerId);
         } catch (error) {

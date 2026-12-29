@@ -41,8 +41,10 @@
         hints: true,
         effects: "high",
         touch: "auto",
-        touchSize: "normal",
-        touchLayout: {}, // Control id: [x, y] offset as a share of the screen.
+        touchScale: 1,
+        touchFade: 0, // Transparency, from 0 (solid).
+        touchSpots: {}, // Control id: [x, y] of its middle, as a share of the screen.
+        touchScales: {}, // Control id: its own size.
       },
     };
   }
@@ -102,13 +104,16 @@
     s.difficulty = oneOf(from.difficulty, Object.keys(D.DIFFICULTY), s.difficulty);
     s.effects = oneOf(from.effects, ["high", "low"], s.effects);
     s.touch = oneOf(from.touch, ["auto", "on", "off"], s.touch);
-    s.touchSize = oneOf(from.touchSize, ["normal", "large", "huge"], s.touchSize);
-    const layout = from.touchLayout;
-    if (layout && typeof layout === "object") {
-      for (const id of ["move", "weapon", "force", "fire", "jump", "stick", "upgrade", "shield", "rockets", "spaceFire"]) {
-        const at = layout[id];
-        if (Array.isArray(at) && at.length === 2 && at.every(Number.isFinite)) s.touchLayout[id] = [clamp(at[0], -1, 1), clamp(at[1], -1, 1)];
-      }
+    const { CONTROLS, SCALE, SIZE, FADE_MAX } = MQ.TouchLayout;
+    // Older saves have a named size.
+    const touchScale = from.touchScale ?? { large: 1.2, huge: 1.4 }[from.touchSize];
+    if (Number.isFinite(touchScale)) s.touchScale = clamp(touchScale, SIZE.min, SIZE.max);
+    if (Number.isFinite(from.touchFade)) s.touchFade = clamp(from.touchFade, 0, FADE_MAX);
+    for (const id of CONTROLS) {
+      const at = from.touchSpots?.[id];
+      if (Array.isArray(at) && at.length === 2 && at.every(Number.isFinite)) s.touchSpots[id] = at.map((v) => clamp(v, 0, 1));
+      const scale = from.touchScales?.[id];
+      if (Number.isFinite(scale)) s.touchScales[id] = clamp(scale, SCALE.min, SCALE.max);
     }
 
     const pending = raw.pendingScore;

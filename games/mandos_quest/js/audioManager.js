@@ -6,6 +6,7 @@
   const { clamp, rng } = MQ.U;
   const LOOKAHEAD = 0.2;
   const MAX_VOICES = 70;
+  const MAX_SONGS = 3; // Music files kept decoded: usually the menu, a level and its boss.
 
   // Minimum seconds between two plays of the same effect.
   const GAP = { hit: 0.04, enemyHit: 0.05, flame: 0.09, jetpack: 0.1, hover: 0.05, enemyWarn: 0.15, explosion: 0.06, enemyShot: 0.04, crumble: 0.1, shipBlaster: 0.09, shipPop: 0.05, shipExplosion: 0.08, shipBurst: 0.1, shieldHit: 0.07, shipBossShot: 0.12 };
@@ -177,8 +178,10 @@
       this.buffers = new Map();
       this.voices = 0;
       this.track = null;
-      this.element = null;
-      this.song = null;
+      this.songs = new Map(); // Music files, as promises of their decoded sound.
+      this.player = null; // The music file playing now.
+      this.trackRequest = 0;
+      this.song = null; // The generated music playing now.
       this.ducked = false;
       this.timer = 0;
       this.files = MQ.AUDIO_FILES;
@@ -189,7 +192,6 @@
       }
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
-          this.element?.audio.pause();
           this.ctx?.suspend().catch(() => {});
         } else if (this.ctx) {
           this.unlock();
@@ -236,9 +238,6 @@
         silence.connect(this.ctx.destination);
         silence.start();
       }
-      if (this.element?.audio.paused && !this.element.audio.ended) {
-        this.element.audio.play().catch(() => {});
-      }
     }
 
     applyVolume() {
@@ -248,11 +247,6 @@
         this.masterGain.gain.value = s.muted ? 0 : s.master;
         this.musicGain.gain.value = s.music * duck;
         this.sfxGain.gain.value = s.sfx;
-      }
-      if (this.element) {
-        const level = s.muted ? 0 : clamp(s.master * s.music * duck * this.element.volume, 0, 1);
-        this.element.audio.volume = level;
-        this.element.audio.muted = level === 0; // iPhones ignore volume
       }
     }
 
@@ -391,10 +385,9 @@
     }
 
     startTrack(name) {
-      if (this.element) {
-        this.element.audio.pause();
-        this.element = null;
-      }
+      const request = ++this.trackRequest;
+      this.player?.stop();
+      this.player = null;
       this.song = null;
       if (!this.ctx) return;
 
@@ -403,19 +396,38 @@
         this.song = this.compose(name);
         return;
       }
-      const audio = new Audio(entry.file);
-      audio.loop = entry.loop !== false;
-      const element = (this.element = { audio, volume: entry.volume });
-      const fallback = () => {
-        if (this.element !== element) return;
-        this.element = null;
-        this.song = this.compose(name);
-      };
-      audio.addEventListener("error", fallback, { once: true });
-      this.applyVolume();
-      audio.play().catch((error) => {
-        if (error.name === "NotSupportedError") fallback();
-      });
+      this.loadSong(entry.file).then(
+        (buffer) => {
+          if (request !== this.trackRequest) return;
+          const source = (this.player = this.ctx.createBufferSource());
+          const gain = this.ctx.createGain();
+          source.buffer = buffer;
+          source.loop = entry.loop !== false;
+          gain.gain.value = entry.volume;
+          source.connect(gain).connect(this.musicGain);
+          source.start();
+        },
+        () => {
+          console.warn(`Music "${name}" could not load, so the generated music is used.`);
+          if (request === this.trackRequest) this.song = this.compose(name);
+        },
+      );
+    }
+
+    // Music files play through Web Audio, as iPhones ignore the volume of an audio element.
+    // Decoded songs are large, so only the latest few are kept.
+    loadSong(file) {
+      let song = this.songs.get(file);
+      if (!song) {
+        song = fetch(file)
+          .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status))))
+          .then((bytes) => this.ctx.decodeAudioData(bytes));
+        song.catch(() => this.songs.delete(file)); // Tried again next time.
+      }
+      this.songs.delete(file);
+      this.songs.set(file, song);
+      if (this.songs.size > MAX_SONGS) this.songs.delete(this.songs.keys().next().value);
+      return song;
     }
 
     compose(name) {

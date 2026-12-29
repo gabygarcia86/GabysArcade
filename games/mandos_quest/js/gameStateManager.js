@@ -9,19 +9,24 @@
   const FADE_SPEED = 2.6;
 
   class GameStateManager {
-    constructor({ saveManager, progression, customization, audio, input, uiRoot, onChange }) {
+    constructor({ saveManager, progression, customization, audio, input, uiRoot, rotatePrompt, onChange, onScreen }) {
       this.saveManager = saveManager;
       this.progression = progression;
       this.customization = customization;
       this.audio = audio;
       this.input = input;
       this.onChange = onChange;
+      this.onScreen = onScreen; // Another menu page is showing.
 
       this.state = STATE.MENU;
       this.world = null;
       this.time = 0;
       this.fade = 1;
-      this.canFullscreen = !!document.fullscreenEnabled;
+      this.screen = new MQ.ScreenMode(rotatePrompt, {
+        onChange: () => this.screenChanged(),
+        onLeave: () => this.pause(),
+        onPrompt: () => this.pause(),
+      });
 
       this.hud = new MQ.Hud(input);
       this.spaceUI = new MQ.SpaceUIManager(this.hud);
@@ -39,6 +44,12 @@
 
     get inLevel() {
       return this.state === STATE.PAUSED;
+    }
+
+    // The pause screen itself is showing, with nothing over it. Only then can the game resume.
+    get canResume() {
+      return this.state === STATE.PAUSED && this.ui.current?.name === "pause" &&
+        !this.touchLayout.editing && !this.screen.prompting;
     }
 
     setState(state) {
@@ -74,7 +85,7 @@
 
     startLevel(id, withIntro = true) {
       if (!this.progression.isUnlocked(id)) return;
-      this.autoFullscreen();
+      this.screen.forLevel();
       const level = MQ.LEVELS[id - 1];
       if (withIntro) this.playCinematic(level.intro, () => this.beginLevel(level), `Level ${id}: ${level.title}`);
       else this.beginLevel(level);
@@ -98,6 +109,7 @@
       });
       this.setState(STATE.PLAYING);
       this.fade = 1;
+      if (this.screen.prompting) this.pause();
     }
 
     pause() {
@@ -107,7 +119,7 @@
     }
 
     resume() {
-      if (this.state !== STATE.PAUSED) return;
+      if (!this.canResume) return;
       this.ui.hide();
       this.setState(STATE.PLAYING);
     }
@@ -180,7 +192,7 @@
             message: this.attemptWarning(),
             label: "Restart",
             run: () => {
-              this.autoFullscreen();
+              this.screen.forLevel();
               this.beginLevel(this.world.def);
             },
           });
@@ -194,7 +206,7 @@
           });
           break;
         case "retry":
-          this.autoFullscreen();
+          this.screen.forLevel();
           this.beginLevel(data.level);
           break;
         case "toMenu":
@@ -227,10 +239,24 @@
           });
           break;
         case "fullscreen":
-          this.toggleFullscreen();
+          this.screen.toggle();
           break;
-        case "touchLayout":
-          this.touchLayout.open(() => this.ui.render());
+        case "landscape":
+          this.screen.goLandscape();
+          break;
+        case "touchLayout": {
+          data.touchRestored = false;
+          const kind = this.world?.mode === "space" ? "space" : "ground";
+          this.touchLayout.open(kind, () => {
+            this.ui.render();
+            this.ui.focusOn({ actionUi: "touchLayout" });
+          });
+          break;
+        }
+        case "touchDefaults":
+          this.touchLayout.restoreDefaults();
+          data.touchRestored = true;
+          this.ui.render();
           break;
       }
     }
@@ -248,25 +274,19 @@
       this.showMenu();
     }
 
-    toggleFullscreen() {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else this.requestFullscreen();
+    // Options shows whether the sound is muted and the game is full screen.
+    toggleMute() {
+      this.changeSetting("muted", !this.save.settings.muted);
+      this.refreshOptions();
     }
 
-    // Phones and tablets go full screen when a level starts. It has to be called straight from
-    // the button, as browsers only allow it just after a tap.
-    autoFullscreen() {
-      if (!window.matchMedia("(pointer: coarse)").matches) return;
-      if (document.fullscreenElement || document.webkitFullscreenElement) return;
-      this.requestFullscreen();
+    screenChanged() {
+      this.refreshOptions();
+      this.onChange();
     }
 
-    requestFullscreen() {
-      const root = document.documentElement;
-      const request = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (!request) return; // iPhones only allow fullscreen video.
-      // The prefixed version returns no promise. If refused, the game runs in the normal window.
-      Promise.resolve(request.call(root, { navigationUI: "hide" })).catch(() => {});
+    refreshOptions() {
+      if (this.ui.current?.name === "options" && !this.touchLayout.editing) this.ui.render();
     }
 
     equip(id) {
@@ -310,7 +330,7 @@
     frame(dt) {
       this.time += dt;
       this.fade = Math.max(0, this.fade - dt * FADE_SPEED);
-      if (this.state === STATE.CINEMATIC) this.cinematic.update(dt);
+      if (this.state === STATE.CINEMATIC && !this.screen.prompting) this.cinematic.update(dt);
     }
 
     draw(ctx) {

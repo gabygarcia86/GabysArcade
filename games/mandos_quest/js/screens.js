@@ -335,7 +335,7 @@
         </section>`;
     },
 
-    options(app) {
+    options(app, data) {
       const s = app.save.settings;
       const slider = (key, label) => `
         <label class="option"><span>${label}</span>
@@ -343,6 +343,12 @@
       const toggle = (key, label) => `
         <label class="option"><span>${label}</span>
           <input class="switch" type="checkbox" data-setting="${key}" ${s[key] ? "checked" : ""}></label>`;
+      // A slider for a setting that is a number, with its value in percent.
+      const percent = (key, label, min, max) => `
+        <label class="option"><span>${label}</span>
+          <span class="option-value"><input type="range" min="${Math.round(min * 100)}" max="${Math.round(max * 100)}" step="5" value="${Math.round(s[key] * 100)}" data-percent="${key}">
+          <output>${Math.round(s[key] * 100)}%</output></span></label>`;
+      const { SIZE, FADE_MAX } = MQ.TouchLayout;
       const select = (key, label, options) => `
         <label class="option"><span>${label}</span>
           <select data-setting="${key}">${options.map(([value, name]) => `<option value="${value}" ${s[key] === value ? "selected" : ""}>${name}</option>`).join("")}</select></label>`;
@@ -362,13 +368,20 @@
               ${toggle("aimAssist", "Aim assist")}${toggle("hints", "Tutorial hints")}
             </div>
             <div class="option-group">
-              <h2>Display and controls</h2>
+              <h2>Display</h2>
               ${select("effects", "Visual effects", [["high", "High"], ["low", "Low: faster"]])}
               ${toggle("shake", "Screen shake")}
+              ${app.screen.supported ? button("fullscreen", app.screen.active ? "Leave full screen" : "Full screen") : ""}
+              ${app.screen.upright ? button("landscape", "Play in landscape") : ""}
+            </div>
+            <div class="option-group">
+              <h2>Touch</h2>
               ${select("touch", "Touch controls", [["auto", "Automatic"], ["on", "Always show"], ["off", "Always hide"]])}
-              ${select("touchSize", "Touch control size", MQ.TouchLayout.SIZE_NAMES)}
-              ${button("touchLayout", "Arrange touch controls")}
-              ${app.canFullscreen ? button("fullscreen", "Toggle fullscreen") : ""}
+              ${percent("touchScale", "Button size", SIZE.min, SIZE.max)}
+              ${percent("touchFade", "Button transparency", 0, FADE_MAX)}
+              ${button("touchLayout", "Edit touch layout")}
+              ${button("touchDefaults", "Restore default layout")}
+              <p class="muted" role="status">${data.touchRestored ? "The touch controls are back to their defaults." : ""}</p>
             </div>
             <div class="option-group">
               <h2>Ground controls</h2>

@@ -5,7 +5,7 @@
   const MAX_FRAME = 0.1;
   const MAX_WIDTH = { high: 1920, low: 960 };
   const COMMON_RATES = [30, 60, 120];
-  const PAUSE_BUTTON_SPACE = 64; // CSS pixels kept clear for the pause button.
+  const CORNER_GAP = 10; // CSS pixels kept clear beside the corner buttons.
 
   class GameEngine {
     constructor() {
@@ -15,7 +15,7 @@
       this.stage = document.getElementById("stage");
       this.touch = document.getElementById("touch");
       this.spaceTouch = document.getElementById("space-touch");
-      this.pauseButton = document.getElementById("pause");
+      this.corner = document.getElementById("corner");
       this.cinematicControls = document.getElementById("cinematic-controls");
       this.accumulator = 0;
       this.last = 0;
@@ -33,11 +33,14 @@
         saveManager, progression, customization, audio,
         input: this.input,
         uiRoot: document.getElementById("ui"),
+        rotatePrompt: document.getElementById("rotate"),
         onChange: () => this.syncControls(),
+        onScreen: () => this.syncCorner(),
       });
       this.input.onDeviceChange = () => this.syncControls();
       this.touchLayout = new MQ.TouchLayout(
         this.app,
+        this.corner,
         { ground: this.touch, space: this.spaceTouch },
         () => saveManager.data.settings,
         (key, value) => this.states.changeSetting(key, value),
@@ -46,13 +49,13 @@
       this.app.addEventListener("touchlayoutchange", () => this.syncControls());
       this.bindEvents();
       this.bindMenuAntics();
+      MQ.setupKeyboardView(document.getElementById("ui"));
     }
 
     bindEvents() {
       const resize = () => this.resize();
       window.addEventListener("resize", resize);
       window.visualViewport?.addEventListener("resize", resize);
-      document.addEventListener("fullscreenchange", resize);
       // Notch insets can change without a resize event, as when going full screen. #safe-corner
       // catches a half turn, which moves the notch but leaves #app's usable size the same.
       const safeArea = new ResizeObserver(resize);
@@ -65,7 +68,16 @@
         this.last = 0;
       });
 
-      this.pauseButton.addEventListener("click", () => this.states.pause());
+      this.corner.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button || button.disabled) return;
+        const { states } = this;
+        if (button.dataset.corner === "mute") states.toggleMute();
+        else if (button.dataset.corner === "full") states.screen.toggle();
+        else if (states.state === STATE.PLAYING) states.pause();
+        else states.resume();
+        button.blur(); // Or Space would press it again during play.
+      });
       document.getElementById("cinematic-next").addEventListener("click", () => this.states.cinematic.next());
       document.getElementById("cinematic-skip").addEventListener("click", () => this.states.cinematic.skip());
       this.stage.addEventListener("pointerdown", () => {
@@ -123,11 +135,36 @@
       const editing = this.touchLayout?.kind;
       this.touch.hidden = editing ? editing !== "ground" : !(playing && touchWanted && !inSpace);
       this.spaceTouch.hidden = editing ? editing !== "space" : !(playing && touchWanted && inSpace);
-      this.pauseButton.hidden = !playing;
+      this.syncCorner();
       this.cinematicControls.hidden = state !== STATE.CINEMATIC;
       this.app.dataset.state = state;
       this.app.classList.toggle("touch-mode", touchWanted);
       this.resize();
+    }
+
+    // Pause, mute and full screen show during play and on the pause pages. Pause is dimmed
+    // on every page but the pause screen itself, as only that can resume the game.
+    syncCorner() {
+      const { states } = this;
+      if (!states?.touchLayout) return; // Still starting.
+      const playing = states.state === STATE.PLAYING;
+      const paused = states.state === STATE.PAUSED;
+      this.corner.hidden = !(playing || paused || states.touchLayout.editing);
+
+      const set = (name, on, label) => {
+        const button = this.corner.querySelector(`[data-corner="${name}"]`);
+        button.classList.toggle("is-on", on);
+        button.setAttribute("aria-label", label);
+        if (name !== "pause") button.setAttribute("aria-pressed", on);
+        return button;
+      };
+      set("pause", paused, paused ? "Resume" : "Pause").disabled = !playing && !states.canResume;
+      const { muted } = states.save.settings;
+      set("mute", muted, muted ? "Turn sound on" : "Mute sound");
+      const full = states.screen.active;
+      const button = set("full", full, full ? "Leave full screen" : "Full screen");
+      button.disabled = !states.screen.supported;
+      button.title = states.screen.supported ? "" : "This browser has no full screen. The game already fills the page.";
     }
 
     resize() {
@@ -164,11 +201,12 @@
         this.canvas.height = backingHeight;
       }
 
-      // Keep the HUD readable on small screens, and clear of the pause button.
+      // Keep the HUD readable on small screens, and clear of the corner buttons.
       const { hud } = this.states;
       hud.scale = clamp(0.8 / scale, 1, 1.5);
-      const buttonReaches = top < 56;
-      hud.rightInset = buttonReaches ? Math.max(12, (PAUSE_BUTTON_SPACE - left) / scale) : 12;
+      const corner = this.corner.getBoundingClientRect();
+      const reaches = corner.width && safeTop + top < corner.bottom + 4;
+      hud.rightInset = reaches ? Math.max(12, (safeLeft + left + cssWidth - corner.left + CORNER_GAP) / scale) : 12;
 
       // Sized and moved before they're measured.
       this.touchLayout.apply();
@@ -194,6 +232,7 @@
 
     start() {
       this.states.showMenu();
+      this.states.screen.sync(); // The page may have opened on a phone held upright.
       this.resize();
       document.fonts?.load(`700 20px "Oxanium"`).catch(() => {});
       requestAnimationFrame((time) => this.frame(time));
