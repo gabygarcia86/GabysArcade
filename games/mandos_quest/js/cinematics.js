@@ -77,10 +77,10 @@
   }
 
   const BOSSES = {
-    mudhorn: (t, o) => ({ time: t, gait: 0, head: o.down ? 0.45 : sin(t) * 0.1, dazed: o.down, snort: !o.down }),
+    mudhorn: (t, o) => ({ time: t, gait: 0, head: sin(t) * 0.1, snort: !o.down, fall: o.down ? 1 : 0, hurt: o.down ? 2 : 0 }),
     reptavian: (t) => ({ time: t, flying: true, flap: t * 7, active: true, mouth: sin(t * 2) > 0.2, gait: 0 }),
     krayt: (t) => ({ time: t, headX: 130, headY: -210 + sin(t) * 18, head: -0.1, mouth: 0.5 + sin(t * 2) * 0.4, weak: true }),
-    mythosaur: (t, o) => ({ time: t, gait: 0, headX: o.bow ? 220 : 190, headY: o.bow ? -60 : -185 + sin(t) * 10, head: o.bow ? 0.45 : 0 }),
+    mythosaur: (t, o) => ({ time: t, gait: 0, headX: o.bow ? 220 : 190, headY: o.bow ? -60 : -185 + sin(t) * 10, head: o.bow ? 0.45 : 0, bow: o.bow ? 1 : 0, hurt: o.bow ? 2 : 0 }),
     guardian: (t, o) => ({ time: t, gait: 0, open: o.down ? 1 : 0, aim: sin(t) * 0.2, slam: 0, dazed: o.down }),
   };
 
@@ -166,18 +166,35 @@
     }
 
     if (o.a === "boss") {
+      if (o.shadow) {
+        // A carving: flattened first, so its overlapping parts don't show through.
+        const flat = (owner.flat ||= MQ.U.makeCanvas(MQ.VW, MQ.VH));
+        const c = flat.getContext("2d");
+        c.clearRect(0, 0, MQ.VW, MQ.VH);
+        drawActor(c, { ...o, shadow: false }, t, owner);
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.drawImage(flat, 0, 0, MQ.VW, MQ.VH);
+        ctx.restore();
+        return undefined;
+      }
       const scale = o.scale || 1;
       ctx.save();
       ctx.translate(x, (o.y ?? GROUND_Y + 10) + (o.kind === "reptavian" ? sin(t * 3 + x) * 14 : 0));
       ctx.scale(o.flip ? -scale : scale, scale);
-      if (o.down) ctx.rotate(0.1);
-      if (o.shadow) ctx.globalAlpha = 0.5;
+      if (o.down && o.kind !== "mudhorn") ctx.rotate(0.1);
       if (o.kind === "krayt") {
+        MQ.BossArt.slabs(ctx, t, false);
+        ctx.save();
         ctx.beginPath();
         ctx.rect(-500, -700, 1100, 704);
         ctx.clip();
       }
       MQ.BossArt[o.kind](ctx, BOSSES[o.kind](t, o));
+      if (o.kind === "krayt") {
+        ctx.restore();
+        MQ.BossArt.soil(ctx, t, false);
+      }
       ctx.restore();
       return undefined;
     }

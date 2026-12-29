@@ -148,6 +148,13 @@
       }
     }
 
+    // The thud when a beast's body reaches the ground.
+    land(width) {
+      this.world.camera.shake(0.7);
+      this.world.sfx("crumble");
+      for (let i = -2; i <= 2; i++) this.world.particles.dust(this.x + i * width * 0.25, this.arena.floor, "#b59c7c", 6, 170);
+    }
+
     defeat() {
       this.dead = true;
       this.active = false;
@@ -412,6 +419,12 @@
       this.roaring = k > 0.3 && k < 0.75;
     }
 
+    // Its legs give way and it drops onto its belly.
+    updateDefeat() {
+      this.fall = min(1, (this.stateTime / 0.6) ** 2);
+      if (this.fall === 1) this.once(0, 0, () => this.land(340));
+    }
+
     draw(ctx) {
       const { view, state, stateTime: t } = this;
       view.time = this.time;
@@ -421,6 +434,8 @@
       view.snort = state === "paw" || state === "charge";
       view.dazed = state === "dazed";
       view.enraged = this.phase > 1;
+      view.hurt = this.phase - 1;
+      view.fall = this.fall || 0;
       view.mouth = state === "roar" || (!this.active && this.roaring);
       view.rear = state === "stomp" ? (t < 0.85 / this.speed ? min(1, t * 1.8) : 0) : 0;
       view.head = {
@@ -429,7 +444,6 @@
         roar: -0.35,
         dazed: 0.3 + sin(this.time * 3) * 0.1,
         gore: t < 0.55 ? 0.4 : lerp(-0.5, 0, clamp((t - 0.7) * 2, 0, 1)),
-        defeated: 0.5,
       }[state] || 0;
 
       if (state === "paw") {
@@ -441,17 +455,13 @@
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.scale(this.facing, 1);
-      if (state === "defeated") {
-        ctx.translate(0, min(1, t) * 22);
-        ctx.rotate(-min(1, t) * 0.12);
-      }
       MQ.BossArt.mudhorn(ctx, view);
       ctx.restore();
       this.drawFlash(ctx, this.x, this.y - 100, 190);
 
       const head = this.x + this.facing * 110;
       if (state === "paw") this.warn(ctx, head, this.y - 230, "CHARGE");
-      else if (state === "stomp" && t < 0.8) this.warn(ctx, head, this.y - 230, "JUMP");
+      else if (state === "stomp" && t < 0.8) this.warn(ctx, head, this.y - 305, "JUMP");
       else if ((state === "gore" && t < 0.55) || (state === "roar" && t < 0.65)) this.warn(ctx, head, this.y - 230);
     }
   }
@@ -973,9 +983,15 @@
     }
 
     updateDefeat(dt) {
-      this.headX = damp(this.headX, 230, 2, dt);
-      this.headY = damp(this.headY, -20, 2, dt);
-      this.tilt = damp(this.tilt, 0.3, 2, dt);
+      // One last rear, then the neck goes slack.
+      this.depth = approach(this.depth, 0, dt * 4);
+      const falling = this.stateTime > 0.45;
+      this.fall = falling ? min(1, ((this.stateTime - 0.45) / 0.55) ** 2) : 0;
+      this.headX = damp(this.headX, falling ? 230 : 70, 6, dt);
+      this.headY = falling ? min(-44, this.headY + this.fall * 900 * dt) : damp(this.headY, -270, 5, dt);
+      this.tilt = damp(this.tilt, falling ? 0.1 : -0.6, 6, dt);
+      this.mouth = damp(this.mouth, falling ? 0.2 : 0.9, 5, dt);
+      if (this.fall === 1) this.once(0, 0, () => this.land(420));
     }
 
     updateParts() {
@@ -993,6 +1009,11 @@
         ctx.fillStyle = `rgba(255,83,72,${0.12 + t * 0.15})`;
         ctx.fillRect(this.facing > 0 ? this.x - 90 : this.x - 480, floor - 88, 570, 88);
       }
+      const digging = state === "tunnel";
+      ctx.save();
+      ctx.translate(this.x, floor);
+      MQ.BossArt.slabs(ctx, this.time, digging);
+      ctx.restore();
       if (this.depth < 0.99) {
         ctx.save();
         ctx.beginPath();
@@ -1008,17 +1029,19 @@
         view.mouth = this.mouth;
         view.weak = this.mouth > 0.5;
         view.enraged = this.phase === 3;
+        view.hurt = this.phase - 1;
+        view.fall = this.fall || 0;
         view.dazed = state === "stunned";
         MQ.BossArt.krayt(ctx, view);
         ctx.restore();
       }
 
       // The mound where it breaks the surface.
-      for (let i = 0; i < 7; i++) {
-        const lift = state === "tunnel" ? abs(sin(this.time * 16 + i)) * 12 : 4;
-        oval(ctx, this.x - 75 + i * 25, floor, 26, 8 + lift, i % 2 ? "#8a5a38" : "#a06c42", "#553522", 1.5);
-      }
-      if (state === "tunnel") {
+      ctx.save();
+      ctx.translate(this.x, floor);
+      MQ.BossArt.soil(ctx, this.time, digging);
+      ctx.restore();
+      if (digging) {
         glow(ctx, this.x, floor, 130, "#ff5348", clamp(t - 0.8, 0, 0.8));
         if (t > 1.35 / this.speed) this.warn(ctx, this.x, floor - 60, "MOVE");
         return;
@@ -1193,6 +1216,7 @@
 
     updateDefeat(dt) {
       // It yields rather than dying: a bow.
+      this.bow = damp(this.bow || 0, 1, 2, dt);
       this.headX = damp(this.headX, 225, 2, dt);
       this.headY = damp(this.headY, -50, 2, dt);
       this.tilt = damp(this.tilt, 0.5, 2, dt);
@@ -1225,6 +1249,8 @@
       view.weak = this.weak && !this.dead;
       view.mouth = state === "bellow";
       view.enraged = this.phase === 3 && !this.dead;
+      view.hurt = this.phase - 1;
+      view.bow = this.bow || 0;
 
       ctx.save();
       ctx.translate(this.x, this.y);
@@ -1234,10 +1260,10 @@
       this.drawFlash(ctx, this.x + f * this.headX, this.y + this.headY, 150);
 
       const hx = this.x + f * 200;
-      if (state === "stomp" && t < 1.1 / this.speed) this.warn(ctx, hx, this.y - 310, "JUMP");
+      if (state === "stomp" && t < 1.1 / this.speed) this.warn(ctx, hx, this.y - 385, "JUMP");
       else if (state === "brace") this.warn(ctx, hx, this.y - 280, "CHARGE");
       else if (state === "sweep" && t < 0.9 / this.speed) this.warn(ctx, hx, this.y - 280, "JUMP");
-      else if (state === "bellow" && t < 0.9) this.warn(ctx, hx, this.y - 310);
+      else if (state === "bellow" && t < 0.9) this.warn(ctx, hx, this.y - 370);
     }
   }
 
