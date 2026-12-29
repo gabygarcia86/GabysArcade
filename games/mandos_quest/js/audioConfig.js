@@ -12,7 +12,6 @@
     music: {
       menu: { file: "audio/Music - Main Menu.mp3", volume: 1.4, blend: 2 },
       cinematic: { file: "audio/Music - Cinematics.mp3", volume: 0.55, blend: 2 },
-      ending: null,
       credits: { file: "audio/Music - End Credits.mp3", volume: 0.9, blend: 2 },
       level1: null, // The Hidden Child
       level2: null, // The Mudhorn Valley

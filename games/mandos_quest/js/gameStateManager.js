@@ -135,14 +135,14 @@
 
     levelFinished(world) {
       const result = this.progression.completeLevel(world.def, world.run);
-      const last = result.finale;
       const screen = world.mode === "space" ? "spaceComplete" : "complete";
       this.playCinematic(
         world.def.outro,
         () => {
           this.setState(STATE.RESULT);
           this.ui.show(screen, { result });
-          this.audio.music(last ? "ending" : "menu");
+          // After the last level, the song from the ending plays on until the credits.
+          if (!result.finale) this.audio.music("menu");
           if (result.rewards.length) this.audio.sfx("unlock");
         },
         "",

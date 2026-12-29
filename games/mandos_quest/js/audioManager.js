@@ -137,7 +137,6 @@
   const TRACKS = {
     menu: { root: 50, scale: "dorian", bpm: 84, lead: "sine", drums: 1, chords: [0, 5, 3, 4] },
     cinematic: { root: 48, scale: "minor", bpm: 66, lead: "sine", drums: 0, chords: [0, 3, 5, 4] },
-    ending: { root: 53, scale: "lydian", bpm: 80, lead: "triangle", drums: 1, chords: [0, 4, 5, 1] },
     credits: { root: 55, scale: "dorian", bpm: 96, lead: "triangle", drums: 1, chords: [0, 3, 6, 4] },
     level1: { root: 50, scale: "desert", bpm: 92, lead: "triangle", drums: 1, chords: [0, 1, 0, 6] },
     level2: { root: 45, scale: "dorian", bpm: 100, lead: "square", drums: 2, chords: [0, 3, 0, 4] },

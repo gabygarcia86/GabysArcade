@@ -234,7 +234,3 @@ The game is Coming Soon while its `<title>` starts with those words. To publish 
 Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
 
 ## TODO
-
-- [x] Update with new music
-- [x] Update credits to reflect new music and copyright warning
-- [x] Get screenshots of every boss, review the art and make improvements the the art for the bosses
