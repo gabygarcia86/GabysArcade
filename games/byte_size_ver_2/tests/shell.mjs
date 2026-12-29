@@ -1,10 +1,11 @@
 /*
- * Checks everything around the levels in headless Chrome: node tests/shell.mjs [flow pause touch text graphics sound]
+ * Checks everything around the levels in headless Chrome: node tests/shell.mjs [flow pause touch hud text graphics sound]
  * flow: new game, dying, game over, results, saving and Continue. pause: no accidental resuming.
  * touch: joystick, buttons and the layout editor. text: the name field on small screens.
- * graphics: presets, switches, shader errors. sound: mute and interrupted sound, as Safari does it.
+ * hud: weapon names fit their panel. graphics: presets, switches, shader errors. sound: mute and interrupted sound, as Safari does it.
  */
 import { serve, launch, sleep } from "./browser_kit.mjs";
+import { WEAPONS } from "../js/data.js";
 const want = process.argv.slice(2), srv = await serve(), chrome = await launch(); let bad = 0, page = null;
 const ok = (v, text) => { if (!v) bad++; console.log(`${v ? "ok " : "BAD"} ${text}`); };
 const G = "byteSize2", $ = (s) => `document.querySelector(${JSON.stringify(s)})`, act = (a) => `[data-act="${a}"]`, corner = (a) => `#corner [data-a=${a}]`;
@@ -49,6 +50,14 @@ const parts = {
     const before = await mid("fire"); await drag("fire", 200, 450); let f = await mid("fire"); ok(Math.hypot(f[0] - 200, f[1] - 450) < 4, "a control can be dragged"); await click("#touchbar [data-a=more]"); await click("#touchbar [data-a=more]"); ok((await mid("fire"))[2] > f[2] + 5, "and made bigger"); await page.key("Escape"); f = await mid("fire").catch(() => null); ok((await title()) === "SETTINGS" && (await get(`${G}.paused`)), "Esc cancels and returns to the settings"); await click(act("layout")); ok(Math.abs((await mid("fire"))[0] - before[0]) < 3, "Cancel put it back");
     await drag("fire", 200, 450); await click("#touchbar [data-a=more]"); await drag("jump", 380, 20); ok(await get(`(()=>{const a=${$('[data-ctl="jump"]')}.getBoundingClientRect(),c=${$("#corner")}.getBoundingClientRect();return a.top>=c.bottom})()`), "a control can't cover the corner buttons"); await click("#touchbar [data-a=save]"); ok((await still()) && (await title()) === "SETTINGS", "Save returns to the settings, still paused");
     await page.reload(); await page.until(`window.${G}?.mode==="ready"`, 25000); await page.key("Space"); await level("01"); f = await mid("fire"); ok(Math.hypot(f[0] - 200, f[1] - 450) < 6, "the layout survives a reload"); await page.size("landscape"); await sleep(300); f = await mid("fire"); ok(Math.abs(f[0] / 844 - 200 / 390) < 0.03 && Math.abs(f[1] / 390 - 450 / 844) < 0.06, "and turning the phone"); await page.size("phone"); await sleep(300); await click(corner("pause")); await click(act("options")); await click(act("page:Touch")); await click(act("touch")); ok(await get(`Object.keys(${G}.settings.touch.layout).length`) === 0, "Restore default layout works");
+  },
+  async hud() {
+    await open("phone"); await level("03");
+    for (const size of ["phone", "small", [344, 882, 3, true], "landscape", "tablet", "desktop"]) { // the names of all weapons fit their panel
+      await page.size(size); await sleep(300); const wide = [];
+      for (let g = 0; g < 5; g++) { await get(`${G}.stage.p.weapon=${g}, 0`); await page.until(`${$(".gn")}.textContent===${JSON.stringify(WEAPONS[g].name)}`); if (!(await get(`(()=>{const r=document.createRange(); r.selectNodeContents(${$(".gn")}); const i=${$(".vitals .in")}.getBoundingClientRect().right-4; return r.getBoundingClientRect().right<=i && ${$(".en")}.getBoundingClientRect().right<=i})()`))) wide.push(WEAPONS[g].name); }
+      ok(!wide.length, `${size}: every weapon name fits ${wide}`); ok(await get(`${$(".vitals")}.getBoundingClientRect().right<${$("#corner")}.getBoundingClientRect().left`), `${size}: the panel is clear of the corner buttons`); ok(await get(`(()=>{const r=document.createRange(); r.selectNodeContents(${$(".lives")}); return r.getBoundingClientRect().right<=${$(".vitals")}.getBoundingClientRect().right-4})()`), `${size}: the number of lives is inside the panel`);
+    }
   },
   async text() {
     await open("small");

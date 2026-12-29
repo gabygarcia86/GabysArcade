@@ -7,10 +7,11 @@ import { WEAPONS } from "./data.js";
 import { FORMS } from "./config.js";
 import { settings } from "./save.js";
 import { spriteURL } from "./assets.js";
+import { onResize } from "./view.js";
 const $ = (s) => root.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 let root, was = {}, noteT = 0, sayT = 0, said = null, typed = 0, warnT = 0;
 export function initHud() {
-  root = document.getElementById("hud");
+  root = document.getElementById("hud"); onResize(() => fit($(".gn")));
   root.innerHTML = `<div class="vitals win"><div class="bar"><span class="lv"></span><span class="lives"></span></div><div class="in"><div class="hearts"></div><div class="plates"></div><div class="gun"><span class="gi"></span><div class="gt"><span class="gn"></span><div class="en"><i></i></div></div></div></div></div>
     <div class="tally"><div class="score">0</div><div class="line"><span class="bytes"></span><span class="disks"></span></div><div class="combo" hidden></div><div class="star" hidden>FIREWALL FEVER</div></div>
     <div class="boss" hidden><div class="bn"></div><div class="bb"><i class="lag"></i><i class="now"></i><b style="left:33.3%"></b><b style="left:66.6%"></b></div><div class="bp"></div></div>
@@ -20,6 +21,8 @@ export function initHud() {
 }
 const set = (k, v, f) => { if (was[k] !== v) { const old = was[k]; was[k] = v; f(v, old); } };
 const bump = (el, c = "hit") => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+// Makes a text that is too long for its line smaller
+const fit = (el) => { el.style.fontSize = ""; const k = el.clientWidth / el.scrollWidth; if (k < 1) el.style.fontSize = `${Math.floor(k * 98)}%`; };
 export function resetHud() { was = {}; noteT = sayT = warnT = 0; said = null; for (const s of [".note", ".say", ".boss", ".intro", ".combo", ".star", ".clock"]) $(s).hidden = true; }
 export const showHud = (on) => { root.hidden = !on; };
 export function drawHud(s, { label, base, lives }) {
@@ -27,7 +30,7 @@ export function drawHud(s, { label, base, lives }) {
   set("label", `${label}|${FORMS[p.form].name}`, () => { $(".lv").textContent = label; }); set("lives", lives, (v) => { $(".lives").innerHTML = `${icon("life", 1, "Lives")} ${v}`; });
   set("hearts", `${Math.max(0, p.hearts)}/${p.maxHearts}`, (v, old) => { $(".hearts").innerHTML = Array.from({ length: p.maxHearts }, (_, i) => icon(i < p.hearts ? "heart" : "heart_off")).join(""); $(".hearts").setAttribute("aria-label", `${p.hearts} of ${p.maxHearts} hearts`); if (old) bump($(".hearts")); $(".vitals").classList.toggle("low", p.hearts <= 1 && !p.dead); });
   set("plates", `${p.shield}/${p.maxShield}`, (v, old) => { $(".plates").innerHTML = Array.from({ length: p.maxShield }, (_, i) => icon(i < p.shield ? "plate" : "plate_off")).join(""); $(".plates").setAttribute("aria-label", `Firewall ${p.shield} of ${p.maxShield}`); if (old) bump($(".plates")); });
-  set("gun", p.weapon, (v, old) => { $(".gi").innerHTML = `<img src="${spriteURL(w.icon)}" alt="">`; $(".gn").textContent = w.name; $(".gun").style.setProperty("--gc", w.css); if (old !== undefined) bump($(".gun")); });
+  set("gun", p.weapon, (v, old) => { $(".gi").innerHTML = `<img src="${spriteURL(w.icon)}" alt="">`; $(".gn").textContent = w.name; fit($(".gn")); $(".gun").style.setProperty("--gc", w.css); if (old !== undefined) bump($(".gun")); });
   const free = !w.energy || p.form >= 5; set("en", free ? -1 : Math.round((p.energy / p.energyMax) * 60), (v) => { $(".en").classList.toggle("free", v < 0); $(".en i").style.width = v < 0 ? "100%" : `${(v / 60) * 100}%`; $(".en").classList.toggle("empty", v >= 0 && p.energy < w.energy); });
   set("score", base + s.points, (v) => { $(".score").textContent = v.toLocaleString("en-US"); });
   set("bytes", s.bytes + (s.tally?.bytes || 0), (v) => { $(".bytes").innerHTML = `${icon("byte")} ${v}`; });
