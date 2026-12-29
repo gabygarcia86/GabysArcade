@@ -68,7 +68,7 @@ export const intro = {
 // ---------------------------------------------------------------- The end
 const DONE = ["Running smoothly", "Remembers everything", "Now in full color", "Cool again", "Tidied up. Mostly."];
 export const ending = {
-  once: true, title: "The Grand Finale", names: () => { const L = levelData("hub"); return [...KIT_NAMES(L), ...PROP_NAMES(L), ...FORMS.map((F) => `character_${F.model}`), "character_pip", "boss_trojan_horse", "boss_email_scam", "boss_binary_beast", "logo_byte_size_3", ...PARTY.map((k) => `enemy_${k}`), ...GATE]; },
+  once: true, title: "The computer wakes up", names: () => { const L = levelData("hub"); return [...KIT_NAMES(L), ...PROP_NAMES(L), ...FORMS.map((F) => `character_${F.model}`), "character_pip", "boss_trojan_horse", "boss_email_scam", "boss_binary_beast", "logo_byte_size_3", ...PARTY.map((k) => `enemy_${k}`), ...GATE]; },
   *play(f) {
     const L = levelData("hub"); f.set(L); gates(f, L); f.mood("corrupt", 0.45); playMusic("ending"); const Z = -16;
     // The five worlds light up

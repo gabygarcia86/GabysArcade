@@ -1,4 +1,4 @@
-# Byte Size Ver. 3.0: The Grand Finale
+# Byte Size Ver. 3.0
 
 A 3D platforming adventure inside a computer, and the last part of the Byte Size trilogy. You are Byte, eight bits of courage with an antivirus gun. Run, jump and shoot through 25 levels in five worlds, beat five bosses, and grow from a Byte into a Terabyte.
 
@@ -32,7 +32,7 @@ The game runs straight from its files: no build step and no installation. It's l
 - **AV Gun:** the AV Blaster never runs out. The Rapid Blaster, Spread Shot, Pulse Cannon (hold to charge) and Firewall Launcher are sold at the upgrade station and use energy, which refills by itself.
 - **Upgrades** cost Bytes: health, firewall, gun power, gun speed, gun energy and movement. Movement adds an Air Dash and a hover.
 - **Floppy disks:** every main level hides five. All 125 open **The Matrix**, a bonus world of three levels at the top of the tower.
-- **Secrets:** cracked walls break when shot. Each world hides a purple pad that leads to a timed secret level with a permanent extra heart.
+- **Secrets:** cracked walls break when shot. Each world hides a purple pad that leads to a timed secret level with a permanent extra heart. Each pad works once per visit: after the secret level is finished, it stays dark until the whole level is restarted.
 - **Score:** each level counts with your best run, plus its floppy disks. Finishing quickly and without restarting gives bonus points.
 
 Progress saves by itself in your browser, at every checkpoint too. **New Game** replaces it, and asks first.

@@ -1,5 +1,5 @@
 /* Every number that shapes the game: worlds, forms, weapons, upgrades, enemies, points and graphics. */
-export const GAME = { name: "Byte Size Ver. 3.0", sub: "The Grand Finale", version: "3.0", saveKey: "byteSize3.save", settingsKey: "byteSize3.settings", boardKey: "byteSize3.scores" };
+export const GAME = { name: "Byte Size Ver. 3.0", version: "3.0", saveKey: "byteSize3.save", settingsKey: "byteSize3.settings", boardKey: "byteSize3.scores" };
 
 // ---------------------------------------------------------------- Graphics (every preset in one table)
 export const PRESETS = ["low", "medium", "high", "ultra"];

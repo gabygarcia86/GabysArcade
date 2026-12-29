@@ -11,7 +11,7 @@ import { enterFullscreen, toggleFullscreen, isFullscreen, canFullscreen } from "
 import { setupKeyboardView } from "./core/keyboardView.js";
 import { FORMS, AREAS } from "./config.js";
 import { G } from "./game/state.js";
-import { openLevel, closeLevel, tick, focus, abandon, hub, leaveSecret, toCheckpoint, heroNames, namesFor, fades, dropJobs, bank } from "./game/game.js";
+import { openLevel, closeLevel, tick, focus, abandon, hub, leaveSecret, inSecret, toCheckpoint, heroNames, namesFor, fades, dropJobs, bank } from "./game/game.js";
 import { Hero, Actor } from "./game/actor.js";
 import { World } from "./game/world.js";
 import { Stage } from "./game/stage.js";
@@ -71,7 +71,7 @@ actions({
   changed: () => corner(), corner: () => corner(), resume: () => resume(), quality: () => {},
   continue: () => play(() => openLevel("hub")), new: () => { if (save.started && (save.stats.bytes || save.bosses.length)) open("confirm", { title: "Start over?", text: "Your saved game will be replaced: levels, disks, upgrades, everything.", yes: "New Game", fn: newGame }); else newGame(); },
   level: (id) => { const from = G.mode; if (from !== "menu") abandon(); G.from = { gate: id }; play(() => openLevel(id)); },
-  checkpoint: () => { closeAll(); G.mode = "play"; hush(false); enable(true); lock(); toCheckpoint(); corner(); }, tohub: () => { abandon(); G.secretFrom = null; play(() => openLevel("hub", { at: gateSpot() })); }, tomenu: () => { if (G.mode === "pause") abandon(); goMenu(); }, full: () => { fullscreen(); }, restart: () => { const id = G.run.id; play(() => openLevel(id)); }, replay: () => { const id = G.run.id; play(() => openLevel(id)); }, matrix: () => play(() => openLevel("m1")),
+  checkpoint: () => { closeAll(); G.mode = "play"; hush(false); enable(true); lock(); toCheckpoint(); corner(); }, tohub: () => { abandon(); G.secretFrom = null; play(() => openLevel("hub", { at: gateSpot() })); }, tomenu: () => { if (G.mode === "pause") abandon(); goMenu(); }, full: () => { fullscreen(); }, restart: () => { const id = inSecret() ? G.secretFrom.id : G.run.id; G.secretFrom = null; play(() => openLevel(id)); }, replay: () => { const id = G.run.id; play(() => openLevel(id)); }, matrix: () => play(() => openLevel("m1")),
   next: (s) => next(s), closed: (name) => { if (G.mode === "station") leaveStation(); else if (G.mode === "menu") open("main"); void name; }, bought: () => { bits(G.hero.group.position, 0xffe14d, 30, { lift: 2.5, r: 0.8 }); },
 });
 function gateSpot() { const L = levelData("hub"), g = G.from?.gate, e = g && L.objs.find((q) => q.id === g); return e ? { x: e.x + Math.sin(e.yaw) * 3.6, y: e.y, z: e.z + Math.cos(e.yaw) * 3.6, yaw: e.yaw } : null; }
