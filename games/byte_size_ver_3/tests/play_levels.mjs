@@ -107,7 +107,7 @@ export function play(L, { verbose } = {}) {
     const at = walk(u); if (at !== null && at < keep * p.s) problems.push(`Byte walks into the ${p.k} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`);
     if (p.k === "memory_arch" && walk(0) > 0) problems.push(`the arch at (${p.x.toFixed(0)}, ${p.z.toFixed(0)}) is blocked`);
   }
-  for (const o of L.objs) for (const s of L.solids) if ((SOLID[s.prop] || s.prop === "data_cube") && o.y > s.y0 && o.y < s.y1 && w.topAt(w.solids[s.n], o.x, o.z, 0.2) !== null) problems.push(`${o.k} is stuck inside a ${s.prop}`);
+  for (const o of L.objs) if (["byte", "big", "disk", "heart", "heartMax", "shield", "energy"].includes(o.k)) for (const s of w.solids) if (!s.m && o.y + 0.2 > s.y0 && o.y - 0.2 < s.y1 && w.topAt(s, o.x, o.z, 0.25) !== null) problems.push(`${o.k} at (${o.x.toFixed(0)}, ${o.z.toFixed(0)}) is stuck inside ${s.prop || (s.breaks ? "a crate" : "a wall")}`);
   for (const h of L.hazards.filter((q) => q.k === "laser")) if (L.solids.filter((s) => s.prop === "laser_post" && (Math.hypot(s.x - h.x, s.z - h.z) < 0.01 || Math.hypot(s.x - h.x - h.bx, s.z - h.z - h.bz) < 0.01)).length < 2) problems.push("a laser post isn't solid");
   // The big gears are solid too, and still let a rider go all the way around
   for (const p of L.props.filter((q) => q.k === "gear")) {

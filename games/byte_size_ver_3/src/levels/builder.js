@@ -112,7 +112,17 @@ export class Builder {
   branch(P, dir, fn, off = 0) { const keep = [this.x, this.y, this.z, this.yaw, this.last, this.side]; P.go(dir, off); this.side = true; fn(this); [this.x, this.y, this.z, this.yaw, this.last, this.side] = keep; return P; }
   // Scenery that isn't on a platform. Positions are in the world
   scenery(k, x, y, z, s = 1, yaw = 0, o = {}) { this.props.push({ k, x, y, z, s, yaw: yaw * D, ...o }); return this; }
+  // Bytes that landed inside scenery or a crate slide out sideways, so every one can be seen
+  clearBytes() {
+    const near = 0.42, S = this.solids.filter((s) => (s.prop || s.breaks) && !s.m); for (const o of this.objs) if (o.k === "byte" && o.on === undefined) for (let i = 0; i < 3; i++) for (const s of S) {
+      if (o.y - 0.25 >= Math.max(s.y1, s.y2 ?? s.y1) || o.y + 0.25 <= s.y0) continue; const dx = o.x - s.x, dz = o.z - s.z;
+      if (s.t === 1) { const d = Math.hypot(dx, dz), k = s.r + near; if (d < k - 0.001 && d > 0.01) { o.x = s.x + (dx / d) * k; o.z = s.z + (dz / d) * k; } continue; }
+      const c = Math.cos(s.yaw), n = Math.sin(s.yaw), u = dx * c - dz * n, v = dx * n + dz * c, a = s.hw + near - Math.abs(u), e = s.hd + near - Math.abs(v); if (a <= 0.001 || e <= 0.001) continue;
+      const U = a < e ? Math.sign(u || 1) * (s.hw + near) : u, V = a < e ? v : Math.sign(v || 1) * (s.hd + near); o.x = s.x + c * U + n * V; o.z = s.z - n * U + c * V;
+    }
+  }
   done() {
+    this.clearBytes();
     const start = this.plats[0], [sx, sz] = start.at(0, -start.l / 2 + 1.6), m = this.meta;
     let lo = Infinity, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, hi = -Infinity;
     for (const s of this.solids) { const R = s.t === 1 ? s.r : Math.hypot(s.hw, s.hd); lo = Math.min(lo, s.y1); hi = Math.max(hi, s.y1); x0 = Math.min(x0, s.x - R); x1 = Math.max(x1, s.x + R); z0 = Math.min(z0, s.z - R); z1 = Math.max(z1, s.z + R); }

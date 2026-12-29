@@ -81,7 +81,8 @@ export function dataBridges() {
 }
 export function chipsetCaverns() {
   const b = make({ id: "1-4", n: 4, name: "Chipset Caverns", par: 190, intro: "Under the board, where the old chips sleep.", dark: 0.45, walls: 1, depth: 18 });
-  const cave = (P, h = 4.6, n = 4) => { for (const a of [-1, 1]) for (let i = 0; i < n; i++) { const k = (i + 0.5) / n - 0.5; P.wall(a * (P.w / 2 + 0.7), k * P.l, 1.6, P.l / n, h + ((i * 7) % 3) * 0.8, { up: -2, tint: "rock", yaw: ((i * 37) % 9) - 4 }); } return P; };
+  const cave = (P, h = 4.6, n = 4, door = 0) => { // door: the side (1 or -1) whose middle stays open
+    for (const a of [-1, 1]) for (let i = 0; i < n; i++) { if (a === door && i === n >> 1) continue; const k = (i + 0.5) / n - 0.5; P.wall(a * (P.w / 2 + 0.7), k * P.l, 1.6, P.l / n, h + ((i * 7) % 3) * 0.8, { up: -2, tint: "rock", yaw: ((i * 37) % 9) - 4 }); } return P; };
   let P = b.p(0, 0, 9, 13); cave(P).hint("It's dark down here. Glowing things are usually good. Usually.", 2.4, -1, 210).prop("led", -3, 2).prop("led", 3, 4);
   P = b.p(2.6, -1, 8, 9); cave(P).foe("bug_crawler", 0, 2).foe("bug_crawler", 2, 0).prop("led", -3, 3);
   P = b.p(3, -1.4, 7, 9); cave(P).crusher(0, 0, { period: 3.2 }).bytes(4, { u: 2.4 }).hint("Those blocks have a temper. They shake before they drop.", -2.4, -3.4);
@@ -91,7 +92,7 @@ export function chipsetCaverns() {
   P = b.p(2.6, 0, 9, 9); P.checkpoint(-2.8, -2.8).fan(0, 0, 8).edges("led", 2);
   b.branch(P, "r", (b) => { const S = b.p(3, -2.4, 5, 7); S.disk(0, 1.6).foe("bug_bomb", 0, 0).prop("resistor", 0, 3); });
   P = b.p(1, 7, 8, 7); P.foe("virus_basic", 0, 0).bytes(4, { x: 1 });
-  P.go("l"); P = b.crumble(2.6, 0.6, 3.4); P = b.crumble(2.6, 0.6, 3.4); P.byte(0, 0); P = b.crumble(2.6, 0.6, 3.4); P = b.p(2.6, 0.6, 8, 8); cave(P, 4, 3).foe("bug_crawler", 0, 1).foe("bug_bomb", 2, 2).prop("coil", -2, 2);
+  P.go("l"); P = b.crumble(2.6, 0.6, 3.4); P = b.crumble(2.6, 0.6, 3.4); P.byte(0, 0); P = b.crumble(2.6, 0.6, 3.4); P = b.p(2.6, 0.6, 8, 8); cave(P, 4, 3, 1).foe("bug_crawler", 0, 1).foe("bug_bomb", 2, 2).prop("coil", -2, 2);
   b.branch(P, "f", (b) => { const S = b.p(5, 2.6, 4, 4); S.disk(0, 0).prop("led", 1.4, 1.4); });
   P.go("r"); P = b.p(3, 0, 8, 12); cave(P).laser(-4, -2, 4, -2, { on: 1.2, off: 1.4, ys: [0.5] }).laser(-4, 1, 4, 1, { on: 1.2, off: 1.4, phase: 0.33, ys: [0.5] }).laser(-4, 4, 4, 4, { on: 1.2, off: 1.4, phase: 0.66, ys: [0.5] }).bytes(6);
   P = b.p(2.6, 1, 10, 10); P.checkpoint(0, -3).switch("a", 0, 1).foe("spark_imp", 3, 0).foe("spark_imp", -3, 0).corners("led").prop("usb_port", 0, 4, { yaw: 180 });
