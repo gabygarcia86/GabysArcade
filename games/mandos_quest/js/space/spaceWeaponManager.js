@@ -26,6 +26,7 @@
       this.ammo = ROCKET.ammo;
       this.reload = 0;
       this.muzzle = 0;
+      this.charge = 0; // How brightly the laser glows before its next shot. Looks only.
       for (const upgrade of UPGRADES) this.levels[upgrade.id] = 0;
       this.applyBase();
     }
@@ -103,6 +104,9 @@
         }
       }
 
+      const ready = firing && this.levels.laser ? 1 - min(1, Math.max(0, this.laserTime) / GUN.laserEvery) : 0;
+      this.charge = MQ.U.damp(this.charge, ready, 14, dt);
+
       if (secondary) this.launchRockets();
       if (!firing) return;
       if (this.cooldown <= 0) this.shoot();
@@ -119,7 +123,7 @@
       const color = vanguard ? PLASMA : CYAN;
       const r = vanguard ? 5 : 4;
       this.cooldown = GUN.cooldown;
-      this.muzzle = 0.06;
+      this.muzzle = GUN.muzzleTime;
 
       if (levels.twin) {
         const damage = GUN.twinDamage * boost;

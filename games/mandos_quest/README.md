@@ -2,7 +2,7 @@
 
 A 2D platform action-adventure in HTML5 Canvas and vanilla JavaScript. A Mandalorian bounty hunter rescues Baby G and crosses ten worlds to stop Moff Gideon from using the Star Map Core. Between the worlds are three side-scrolling space battles, for 13 levels in all.
 
-It has no build step, dependencies, or image and audio assets apart from the icons. Characters, worlds, effects and music are generated in code.
+It has no build step, no dependencies and no image assets apart from the icons. Characters, worlds, sound effects and level music are generated in code. The menu, cinematics, boss battles and credits play music files from `audio/`.
 
 An unofficial, non-commercial fan game, not affiliated with or endorsed by Lucasfilm or Disney.
 
@@ -56,9 +56,23 @@ Scores can be submitted on Game Over and after the credits. A finished run that 
 | Shield | Shift | Shield |
 | Pause | Escape | Pause button |
 
-**Options > Touch control size** makes the on-screen controls Normal, Large or Extra large. **Options > Arrange touch controls** opens an editor where you drag each control (or the movement arrows with Drop) to a new place, for both the ground and the space controls. Reset puts them back. The layout is saved with your settings as a share of the screen, so it also fits after rotating the device, and controls are always kept on screen.
+During play, the top-right corner has **pause**, **sound mute** and **full screen** buttons. Mute and full screen keep working while the game is paused. Only the pause screen itself can resume the game: on the pages behind it, such as Options, the pause button is dimmed, and Back and Escape go back one page at a time.
 
-On phones and tablets, starting, restarting or retrying a level switches to full screen where the browser allows it. iPhone browsers don't, so the game runs in the normal window there. **Options > Toggle fullscreen** works on any browser that supports it.
+### Touch controls
+
+**Options > Touch** has a **Button size** slider and a **Button transparency** slider for all the on-screen controls. **Edit touch layout** opens an editor over the game:
+
+- Drag a control to move it. Tap one to select it, then use **−** and **+** to resize only that one, from 60% to 180%.
+- **Space** and **Ground** switch between the two sets of controls.
+- **Defaults** puts the set on screen back, **Cancel** (or Escape) drops the changes and **Save** keeps them.
+
+**Restore default layout** resets the positions, sizes and transparency. The layout is saved with your settings as a share of the screen, so it survives rotation. Controls always stay on screen, clear of the corner buttons and at least 44 pixels across.
+
+### Splash screen, full screen and landscape
+
+The game opens on a splash screen. The first tap, click or key press goes full screen, starts the menu music and opens the main menu. On phones and tablets it also turns the game to landscape, if the browser allows it, as on Android. Leaving full screen pauses the game.
+
+Phones and tablets only play in landscape. Held upright, the game is paused and covered until the player turns the device. **Play in landscape** does that in one tap where the browser allows it. iPhones and iPads don't let a page turn the screen, so there the game asks the player to turn the device. iPhones have no full screen for web pages, so the game fills the browser window and the full screen button is dimmed.
 
 ## Campaign
 
@@ -121,8 +135,10 @@ mandos_quest/
 ├── index.html              Page, touch controls and script order
 ├── style.css               Menus, responsive layout and touch controls
 ├── leaderboard.sql         One-time Supabase setup
-├── audio/README.md         How to add music and sound effects
+├── audio/                  Music files, and README.md on adding music and sounds
 ├── icon/                   Game icons
+├── assets/ui/              The logo picture
+├── art_source/logo/        What the logo is made with. Not published
 └── js/
     ├── main.js             Starts the game
     ├── gameEngine.js       Frame loop and Canvas scaling
@@ -167,6 +183,9 @@ mandos_quest/
     ├── audioManager.js     Playback and generated audio
     ├── inputManager.js     Keyboard and multi-touch
     ├── touchLayout.js      Touch control size, placement and the editor for them
+    ├── splash.js           The splash screen, whose first tap starts full screen and music
+    ├── screenMode.js       Full screen, landscape and the rotate prompt
+    ├── keyboardView.js     Keeps the name field above a phone's keyboard
     ├── leaderboard.js      Supabase requests
     ├── hud.js              In-game display
     ├── notices.js          Popup placement on touch and small screens
@@ -179,6 +198,14 @@ mandos_quest/
 ```
 
 The scripts are plain files on `window.MQ`, not modules, so the game also runs from `file://`.
+
+## Changing the logo
+
+The game shows `assets/ui/ui_logo.webp`. To change it:
+
+1. Edit `art_source/logo/logo.js`, which paints the letters.
+2. Start a local server from the repository root and open `/games/mandos_quest/art_source/logo/make_logo.html`.
+3. Click **Save ui_logo.webp** and put the file in `assets/ui/`. Keep the size at 1080 x 460.
 
 ## Editing a level
 
@@ -218,8 +245,3 @@ The game is Coming Soon while its `<title>` starts with those words. To publish 
 Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
 
 ## TODO
-
-- Update with new music
-- Update credits to reflect new music and copyright warning
-- Like the spidey game, for mobile, when its in portrait mode, prompt the user to rotate to landscape for best experience
-- Get screenshots of every boss, review the art and make improvements the the art for the bosses

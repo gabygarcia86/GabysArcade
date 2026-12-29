@@ -1,27 +1,36 @@
 /*
- * The game's flow: menu, cinematic, playing, paused and results, and the moves between them.
+ * The game's flow: splash, menu, cinematic, playing, paused and results, and the moves between them.
  * Story Mode runs intro, level, outro, completion, rewards, then the next intro.
  * A level is played by World on the ground, or by SpaceLevelManager in space.
  */
 (function (MQ) {
   const D = MQ.DATA;
-  const STATE = { MENU: "menu", CINEMATIC: "cinematic", PLAYING: "playing", PAUSED: "paused", RESULT: "result" };
+  const STATE = { SPLASH: "splash", MENU: "menu", CINEMATIC: "cinematic", PLAYING: "playing", PAUSED: "paused", RESULT: "result" };
   const FADE_SPEED = 2.6;
 
   class GameStateManager {
-    constructor({ saveManager, progression, customization, audio, input, uiRoot, onChange }) {
+    constructor({ saveManager, progression, customization, audio, input, uiRoot, rotatePrompt, onChange, onScreen }) {
       this.saveManager = saveManager;
       this.progression = progression;
       this.customization = customization;
       this.audio = audio;
       this.input = input;
       this.onChange = onChange;
+      // Another menu page is showing.
+      this.onScreen = () => {
+        this.menuMusic();
+        onScreen();
+      };
 
-      this.state = STATE.MENU;
+      this.state = STATE.SPLASH;
       this.world = null;
       this.time = 0;
       this.fade = 1;
-      this.canFullscreen = !!document.fullscreenEnabled;
+      this.screen = new MQ.ScreenMode(rotatePrompt, {
+        onChange: () => this.screenChanged(),
+        onLeave: () => this.pause(),
+        onPrompt: () => this.pause(),
+      });
 
       this.hud = new MQ.Hud(input);
       this.spaceUI = new MQ.SpaceUIManager(this.hud);
@@ -41,6 +50,12 @@
       return this.state === STATE.PAUSED;
     }
 
+    // The pause screen itself is showing, with nothing over it. Only then can the game resume.
+    get canResume() {
+      return this.state === STATE.PAUSED && this.ui.current?.name === "pause" &&
+        !this.touchLayout.editing && !this.screen.prompting;
+    }
+
     setState(state) {
       this.state = state;
       this.input.setEnabled(state === STATE.PLAYING);
@@ -55,26 +70,39 @@
 
     /* ---------- Moving between states ---------- */
 
+    // The splash was tapped. The music starts in the tap itself, as phones need, and the menu
+    // follows once the screen has turned.
+    async begin() {
+      this.audio.music("menu");
+      await this.screen.begin();
+      this.showMenu();
+    }
+
     showMenu() {
       this.disposeWorld();
       this.setState(STATE.MENU);
       this.ui.show("main");
-      this.audio.music("menu");
       this.fade = 1;
     }
 
-    playCinematic(shots, done, heading, music = "cinematic") {
+    // The credits have their own song, also when they're opened from the main menu.
+    menuMusic() {
+      if (this.state !== STATE.MENU || !this.ui?.visible) return;
+      this.audio.music(this.ui.current.name === "credits" ? "credits" : "menu");
+    }
+
+    playCinematic(shots, done, heading) {
       this.disposeWorld();
       this.ui.hide();
       this.setState(STATE.CINEMATIC);
       this.cinematic.play(shots, done, heading);
-      this.audio.music(music);
+      this.audio.music("cinematic");
       this.fade = 1;
     }
 
     startLevel(id, withIntro = true) {
       if (!this.progression.isUnlocked(id)) return;
-      this.autoFullscreen();
+      this.screen.forLevel();
       const level = MQ.LEVELS[id - 1];
       if (withIntro) this.playCinematic(level.intro, () => this.beginLevel(level), `Level ${id}: ${level.title}`);
       else this.beginLevel(level);
@@ -98,6 +126,7 @@
       });
       this.setState(STATE.PLAYING);
       this.fade = 1;
+      if (this.screen.prompting) this.pause();
     }
 
     pause() {
@@ -107,25 +136,24 @@
     }
 
     resume() {
-      if (this.state !== STATE.PAUSED) return;
+      if (!this.canResume) return;
       this.ui.hide();
       this.setState(STATE.PLAYING);
     }
 
     levelFinished(world) {
       const result = this.progression.completeLevel(world.def, world.run);
-      const last = result.finale;
       const screen = world.mode === "space" ? "spaceComplete" : "complete";
       this.playCinematic(
         world.def.outro,
         () => {
           this.setState(STATE.RESULT);
           this.ui.show(screen, { result });
-          this.audio.music(last ? "ending" : "menu");
+          // After the last level, the song from the ending plays on until the credits.
+          if (!result.finale) this.audio.music("menu");
           if (result.rewards.length) this.audio.sfx("unlock");
         },
         "",
-        last ? "ending" : "cinematic",
       );
     }
 
@@ -180,7 +208,7 @@
             message: this.attemptWarning(),
             label: "Restart",
             run: () => {
-              this.autoFullscreen();
+              this.screen.forLevel();
               this.beginLevel(this.world.def);
             },
           });
@@ -194,7 +222,7 @@
           });
           break;
         case "retry":
-          this.autoFullscreen();
+          this.screen.forLevel();
           this.beginLevel(data.level);
           break;
         case "toMenu":
@@ -227,10 +255,21 @@
           });
           break;
         case "fullscreen":
-          this.toggleFullscreen();
+          this.screen.toggle();
           break;
-        case "touchLayout":
-          this.touchLayout.open(() => this.ui.render());
+        case "touchLayout": {
+          data.touchRestored = false;
+          const kind = this.world?.mode === "space" ? "space" : "ground";
+          this.touchLayout.open(kind, () => {
+            this.ui.render();
+            this.ui.focusOn({ actionUi: "touchLayout" });
+          });
+          break;
+        }
+        case "touchDefaults":
+          this.touchLayout.restoreDefaults();
+          data.touchRestored = true;
+          this.ui.render();
           break;
       }
     }
@@ -248,25 +287,19 @@
       this.showMenu();
     }
 
-    toggleFullscreen() {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else this.requestFullscreen();
+    // Options shows whether the sound is muted and the game is full screen.
+    toggleMute() {
+      this.changeSetting("muted", !this.save.settings.muted);
+      this.refreshOptions();
     }
 
-    // Phones and tablets go full screen when a level starts. It has to be called straight from
-    // the button, as browsers only allow it just after a tap.
-    autoFullscreen() {
-      if (!window.matchMedia("(pointer: coarse)").matches) return;
-      if (document.fullscreenElement || document.webkitFullscreenElement) return;
-      this.requestFullscreen();
+    screenChanged() {
+      this.refreshOptions();
+      this.onChange();
     }
 
-    requestFullscreen() {
-      const root = document.documentElement;
-      const request = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (!request) return; // iPhones only allow fullscreen video.
-      // The prefixed version returns no promise. If refused, the game runs in the normal window.
-      Promise.resolve(request.call(root, { navigationUI: "hide" })).catch(() => {});
+    refreshOptions() {
+      if (this.ui.current?.name === "options" && !this.touchLayout.editing) this.ui.render();
     }
 
     equip(id) {
@@ -310,7 +343,7 @@
     frame(dt) {
       this.time += dt;
       this.fade = Math.max(0, this.fade - dt * FADE_SPEED);
-      if (this.state === STATE.CINEMATIC) this.cinematic.update(dt);
+      if (this.state === STATE.CINEMATIC && !this.screen.prompting) this.cinematic.update(dt);
     }
 
     draw(ctx) {
@@ -325,6 +358,8 @@
         }
       } else if (this.state === STATE.CINEMATIC) {
         this.cinematic.draw(ctx);
+      } else if (this.state === STATE.SPLASH) {
+        this.menuScene.drawSplash(ctx, this.time);
       } else {
         this.menuScene.draw(ctx, this.time, this.ui.current?.name === "main", this.hud.scale);
       }

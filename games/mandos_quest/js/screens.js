@@ -12,6 +12,8 @@
   ];
   const PLANET_COLORS = ["#d99a62", "#a4644f", "#c4562c", "#8f3a24", "#5f8a4a", "#e6c48a", "#4f7a6c", "#1f5f5a", "#3fb8c9", "#c8d8e2", "#6f7cc9", "#4a2a68", "#9a5cc9"];
 
+  const LOGO = `<h1 class="logo"><img src="assets/ui/ui_logo.webp" width="1080" height="460" alt="Mando&rsquo;s Quest: The Last Star Map" draggable="false"></h1>`;
+
   const button = (action, label, options = {}) => {
     const { id, kind = "", disabled = false } = options;
     return `<button class="btn ${kind}" type="button" data-action-ui="${action}"${id === undefined ? "" : ` data-id="${esc(id)}"`}${disabled ? " disabled" : ""}>${label}</button>`;
@@ -157,7 +159,7 @@
       return `
         <section class="screen main-menu">
           <div class="menu-column">
-            <h1 class="logo"><span>Mando&rsquo;s</span><strong>Quest</strong><em>The Last Star Map</em></h1>
+            ${LOGO}
             <nav class="menu-list" aria-label="Main menu">
               ${button("story", `Story Mode <small>${save.completed ? (progression.allCleared ? "Completed" : `Continue: Level ${progression.nextLevel()}`) : "New adventure"}</small>`, { kind: "primary wide" })}
               ${button("open", "Level Select", { id: "map" })}
@@ -335,7 +337,7 @@
         </section>`;
     },
 
-    options(app) {
+    options(app, data) {
       const s = app.save.settings;
       const slider = (key, label) => `
         <label class="option"><span>${label}</span>
@@ -343,6 +345,12 @@
       const toggle = (key, label) => `
         <label class="option"><span>${label}</span>
           <input class="switch" type="checkbox" data-setting="${key}" ${s[key] ? "checked" : ""}></label>`;
+      // A slider for a setting that is a number, with its value in percent.
+      const percent = (key, label, min, max) => `
+        <label class="option"><span>${label}</span>
+          <span class="option-value"><input type="range" min="${Math.round(min * 100)}" max="${Math.round(max * 100)}" step="5" value="${Math.round(s[key] * 100)}" data-percent="${key}">
+          <output>${Math.round(s[key] * 100)}%</output></span></label>`;
+      const { SIZE, FADE_MAX } = MQ.TouchLayout;
       const select = (key, label, options) => `
         <label class="option"><span>${label}</span>
           <select data-setting="${key}">${options.map(([value, name]) => `<option value="${value}" ${s[key] === value ? "selected" : ""}>${name}</option>`).join("")}</select></label>`;
@@ -362,13 +370,19 @@
               ${toggle("aimAssist", "Aim assist")}${toggle("hints", "Tutorial hints")}
             </div>
             <div class="option-group">
-              <h2>Display and controls</h2>
+              <h2>Display</h2>
               ${select("effects", "Visual effects", [["high", "High"], ["low", "Low: faster"]])}
               ${toggle("shake", "Screen shake")}
+              ${app.screen.supported ? button("fullscreen", app.screen.active ? "Leave full screen" : "Full screen") : ""}
+            </div>
+            <div class="option-group">
+              <h2>Touch</h2>
               ${select("touch", "Touch controls", [["auto", "Automatic"], ["on", "Always show"], ["off", "Always hide"]])}
-              ${select("touchSize", "Touch control size", MQ.TouchLayout.SIZE_NAMES)}
-              ${button("touchLayout", "Arrange touch controls")}
-              ${app.canFullscreen ? button("fullscreen", "Toggle fullscreen") : ""}
+              ${percent("touchScale", "Button size", SIZE.min, SIZE.max)}
+              ${percent("touchFade", "Button transparency", 0, FADE_MAX)}
+              ${button("touchLayout", "Edit touch layout")}
+              ${button("touchDefaults", "Restore default layout")}
+              <p class="muted" role="status">${data.touchRestored ? "The touch controls are back to their defaults." : ""}</p>
             </div>
             <div class="option-group">
               <h2>Ground controls</h2>
@@ -392,17 +406,22 @@
         <section class="screen credits">
           <div class="credits-window">
             <div class="credits-roll ${data.ending ? "is-ending" : ""}">
-              <h1 class="logo"><span>Mando&rsquo;s</span><strong>Quest</strong><em>The Last Star Map</em></h1>
+              ${LOGO}
               <h2>A game from</h2><p>Gaby&rsquo;s Arcade</p>
               <h2>Starring</h2><p>The Mandalorian</p><p>Baby G</p><p>and Moff Gideon</p>
               <h2>Featuring</h2><p>The Mudhorn</p><p>The Nevarro Reptavians</p><p>The Krayt Dragon</p><p>The Mythosaur</p><p>The Imperial Guardian</p><p>The Warden Gunship</p><p>The Orbital Bastion</p><p>Gideon&rsquo;s Command Ship</p>
               <h2>Worlds and space battles</h2>${MQ.LEVELS.map((level) => `<p>${level.planet}: ${level.title}</p>`).join("")}
               <h2>Story, levels, art, animation and code</h2><p>Gaby&rsquo;s Arcade, built with Claude</p>
-              <h2>Music and sound</h2><p>Generated live with the Web Audio API</p>
+              <h2>Music</h2><p>Main menu theme</p><p>Cinematics theme</p><p>Boss battle themes 1 to 5</p><p>End credits theme</p><p>Level music generated live with the Web Audio API</p>
+              <h2>Sound effects</h2><p>Generated live with the Web Audio API</p>
+              <h2>Music copyright warning</h2>
+              <p class="legal">The menu, cinematics, boss battle and end credits songs are recordings that belong to their composers and rights holders. Listing them here does not give permission to use them, so please don&rsquo;t copy, download or reuse them.</p>
+              <p class="legal">Videos and streams with this music may be muted, blocked or given a copyright strike. Before you record or stream, open Options and turn Music all the way down.</p>
               <h2>Typeface</h2><p>Oxanium, under the SIL Open Font License</p>
               <h2>About this game</h2>
-              <p class="legal">An unofficial, non-commercial fan game with an original story, art and audio. Not affiliated with or endorsed by Lucasfilm or Disney. Star Wars, The Mandalorian and related names are trademarks of their owners.</p>
+              <p class="legal">An unofficial, non-commercial fan game with an original story and art. Not affiliated with or endorsed by Lucasfilm or Disney. Star Wars, The Mandalorian and related names are trademarks of their owners.</p>
               <h2 class="thanks">Thanks for playing</h2>
+              <p class="motto">This is the way!</p>
             </div>
           </div>
           <div class="credits-actions">${data.ending ? button("afterCredits", "Continue", { kind: "primary" }) : button("back", "Back")}</div>

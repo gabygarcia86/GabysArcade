@@ -3,7 +3,7 @@
  * and one line of narration. See the intro and outro lists in js/levels.
  */
 (function (MQ) {
-  const { box, oval, poly, glow, text, wrap, smooth, clamp, alpha, shade } = MQ.U;
+  const { box, oval, poly, glow, text, wrap, smooth, clamp, shade } = MQ.U;
   const { sin, cos, min, max, floor } = Math;
   const TAU = MQ.TAU;
 
@@ -11,6 +11,8 @@
   const PERSON_SCALE = 2.2;
   const CHARS_PER_SECOND = 48;
   const FADE = 0.45;
+  const LOGO = new Image();
+  LOGO.src = "assets/ui/ui_logo.webp";
 
   function core(ctx, x, y, scale, t, broken) {
     ctx.save();
@@ -77,11 +79,11 @@
   }
 
   const BOSSES = {
-    mudhorn: (t, o) => ({ time: t, gait: 0, head: o.down ? 0.45 : sin(t) * 0.1, dazed: o.down, snort: !o.down }),
-    reptavian: (t) => ({ time: t, flying: true, flap: t * 7, active: true, mouth: sin(t * 2) > 0.2, gait: 0 }),
+    mudhorn: (t, o) => ({ time: t, gait: 0, head: sin(t) * 0.1, snort: !o.down, fall: o.down ? 1 : 0, hurt: o.down ? 2 : 0 }),
+    reptavian: (t, o) => ({ variant: o.variant || 0, time: t, flying: true, flap: t * 7, active: true, mouth: sin(t * 2) > 0.2, gait: 0 }),
     krayt: (t) => ({ time: t, headX: 130, headY: -210 + sin(t) * 18, head: -0.1, mouth: 0.5 + sin(t * 2) * 0.4, weak: true }),
-    mythosaur: (t, o) => ({ time: t, gait: 0, headX: o.bow ? 220 : 190, headY: o.bow ? -60 : -185 + sin(t) * 10, head: o.bow ? 0.45 : 0 }),
-    guardian: (t, o) => ({ time: t, gait: 0, open: o.down ? 1 : 0, aim: sin(t) * 0.2, slam: 0, dazed: o.down }),
+    mythosaur: (t, o) => ({ time: t, gait: 0, headX: o.bow ? 220 : 190, headY: o.bow ? -60 : -185 + sin(t) * 10, head: o.bow ? 0.45 : 0, bow: o.bow ? 1 : 0, hurt: o.bow ? 2 : 0 }),
+    guardian: (t, o) => ({ time: t, gait: 0, open: o.down ? 1 : 0, aim: sin(t) * 0.2, slam: 0, fall: o.down ? 1 : 0, power: o.down ? 0 : 1, hurt: o.down ? 2 : 0 }),
   };
 
   const ACTORS = {
@@ -154,7 +156,7 @@
       ctx.translate(x, o.y + (o.thrust === 0 ? 0 : sin(t * 2) * 7));
       const s = o.scale || 1;
       ctx.scale(o.flip ? -s : s, s);
-      MQ.VehicleArt.draw(ctx, o.kind, t, o.thrust ?? 1);
+      MQ.VehicleArt.draw(ctx, o.kind, t, o.thrust ?? 1, o);
       ctx.restore();
       if (o.smoke) {
         for (let i = 0; i < 5; i++) {
@@ -166,18 +168,34 @@
     }
 
     if (o.a === "boss") {
+      if (o.shadow) {
+        // A carving: flattened first, so its overlapping parts don't show through.
+        const flat = (owner.flat ||= MQ.U.makeCanvas(MQ.VW, MQ.VH));
+        const c = flat.getContext("2d");
+        c.clearRect(0, 0, MQ.VW, MQ.VH);
+        drawActor(c, { ...o, shadow: false }, t, owner);
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.drawImage(flat, 0, 0, MQ.VW, MQ.VH);
+        ctx.restore();
+        return undefined;
+      }
       const scale = o.scale || 1;
       ctx.save();
       ctx.translate(x, (o.y ?? GROUND_Y + 10) + (o.kind === "reptavian" ? sin(t * 3 + x) * 14 : 0));
       ctx.scale(o.flip ? -scale : scale, scale);
-      if (o.down) ctx.rotate(0.1);
-      if (o.shadow) ctx.globalAlpha = 0.5;
       if (o.kind === "krayt") {
+        MQ.BossArt.slabs(ctx, t, false);
+        ctx.save();
         ctx.beginPath();
         ctx.rect(-500, -700, 1100, 704);
         ctx.clip();
       }
       MQ.BossArt[o.kind](ctx, BOSSES[o.kind](t, o));
+      if (o.kind === "krayt") {
+        ctx.restore();
+        MQ.BossArt.soil(ctx, t, false);
+      }
       ctx.restore();
       return undefined;
     }
@@ -313,10 +331,12 @@
         ctx.fillStyle = `rgba(0,0,0,${min(0.35, t * 0.2)})`;
         ctx.fillRect(0, 0, MQ.VW, MQ.VH);
         ctx.globalAlpha = smooth((t - 0.4) / 1.2);
-        glow(ctx, 640, 290, 380, "#d4a93f", 0.3);
-        text(ctx, shot.title, 640, 310, 94, "#ffd45c", "center", 800);
+        glow(ctx, 640, 270, 460, "#d4a93f", 0.26);
+        // The name in words, if the picture is missing.
+        if (LOGO.naturalWidth) ctx.drawImage(LOGO, 240, 74, 800, 800 * (LOGO.naturalHeight / LOGO.naturalWidth));
+        else text(ctx, shot.title, 640, 310, 94, "#ffd45c", "center", 800);
         ctx.globalAlpha = smooth((t - 1.5) / 1);
-        text(ctx, shot.subtitle, 640, 372, 30, "#e6edf5", "center", 600);
+        text(ctx, shot.subtitle, 640, 462, 30, "#e6edf5", "center", 600);
         ctx.globalAlpha = 1;
         return;
       }
@@ -347,21 +367,19 @@
       this.ship = { a: "ship", kind: "gunship", x: 0, y: 130, scale: 0.55 };
     }
 
+    // Behind the splash screen: the planet, with Mando's ship low over its horizon.
+    drawSplash(ctx, time) {
+      MQ.Backgrounds.get("galaxy").draw(ctx, time * 14, 0, time);
+      MQ.MenuArt.planet(ctx, time);
+      drawActor(ctx, { ...this.ship, x: ((time * 60 + 420) % 1700) - 220, y: 520 }, time, this.stage);
+    }
+
     draw(ctx, time, showHeroes, textScale) {
       MQ.Backgrounds.get("galaxy").draw(ctx, time * 14, 0, time);
       this.ship.x = ((time * 60) % 1700) - 220;
       drawActor(ctx, this.ship, time, this.stage);
 
-      ctx.beginPath();
-      ctx.ellipse(420, 1010, 720, 460, 0, 0, TAU);
-      ctx.fillStyle = "#2b1c22";
-      ctx.fill();
-      ctx.strokeStyle = alpha("#ff9a5c", 0.5);
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      glow(ctx, 420, 560, 260, "#8c3f2b", 0.25);
-      poly(ctx, [120, 640, 160, 600, 330, 592, 400, 634, 420, 720, 100, 720], "#3a272c", MQ.INK, 2);
-      poly(ctx, [160, 600, 330, 592, 345, 606, 178, 614], "#59393a");
+      MQ.MenuArt.ground(ctx, time, showHeroes);
       if (!showHeroes) {
         this.antics.stop();
         return;

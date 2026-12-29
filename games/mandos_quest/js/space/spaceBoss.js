@@ -12,6 +12,7 @@
   const CONTACT = 20;
   const ESCORT_EVERY = 8;
   const LANES = 6;
+  const LAST_BLAST = 2.3;
 
   class Part {
     constructor(boss, id, ox, oy, rx, ry, hp, options = {}) {
@@ -70,6 +71,9 @@
       this.parts = spec.parts.map(([id, ox, oy, rx, ry, hp, options]) => new Part(this, id, ox, oy, rx, ry, hp, options));
       this.core = this.parts.find((part) => part.core);
       this.weapons = this.parts.filter((part) => part.weapon);
+      this.view = MQ.BossShip.pose(spec.art);
+      this.view.lanes = this.lanes.map(() => ({ y: 0, out: 0 }));
+      this.shots = 0;
     }
 
     get exposed() {
@@ -211,6 +215,49 @@
     }
 
     update(dt) {
+      this.act(dt);
+      this.pose(dt);
+    }
+
+    // What the art shows. Nothing here changes the fight.
+    pose(dt) {
+      const { view, state, stateTime: t, attack } = this;
+      const { player } = this.world;
+      view.time = this.time;
+      view.hurt = this.phase - 1;
+      view.shielded = !this.exposed;
+      view.flash = this.core.flash > 0;
+      view.aimX = player.x - this.x;
+      view.aimY = player.y - this.y;
+      view.open = damp(view.open, view.shielded ? 0 : state === "shift" ? 0.5 : 1, 6, dt);
+      view.heat = damp(view.heat, this.phase === 3 ? 1 : 0, 2.5, dt);
+      const bombing = attack && attack === this.spec.attacks.bombs && (state === "wind" || state === "act");
+      view.bays = damp(view.bays, this.phase < 2 ? 0 : bombing ? 1 : 0.4, 7, dt);
+      // Guns jump back with every shot, and stay back while a beam fires.
+      if (state === "act" && this.ticks !== this.shots) view.kick = 1;
+      this.shots = this.ticks;
+      view.kick = damp(view.kick, state === "act" && this.lanes[0].on && this.lanes[0].active ? 0.8 : 0, 9, dt);
+      for (let i = 0; i < LANES; i++) {
+        const lane = this.lanes[i];
+        if (lane.active) view.lanes[i].y = lane.y - this.y;
+        view.lanes[i].out = damp(view.lanes[i].out, lane.active ? 1 : 0, 9, dt);
+      }
+      for (let i = 0; i < this.weapons.length; i++) {
+        const part = this.weapons[i];
+        const system = view.systems[i];
+        system.x = part.ox;
+        system.y = part.oy;
+        system.alive = part.hp > 0;
+        system.hurt = part.hp < part.maxHp * 0.5;
+        system.flash = part.flash > 0;
+      }
+      if (!this.dead) return;
+      // The lights stutter and go out, then the hull breaks in two.
+      view.power = t < 0.8 ? 0.35 + abs(sin(t * 27)) * 0.65 : max(0, 1 - (t - 0.8) * 3);
+      view.wreck = clamp((t - 0.6) / 2.2, 0, 1) ** 1.4;
+    }
+
+    act(dt) {
       this.time += dt;
       for (let i = 0; i < this.parts.length; i++) this.parts[i].flash -= dt;
       if (this.dead) {
@@ -224,11 +271,7 @@
       if (this.state === "intro") this.x = damp(this.x, spec.x, 2.2, dt);
       else this.x = damp(this.x, spec.x + sin(this.time * 0.45) * spec.driftX, 1.5, dt);
       if (!still) this.y = damp(this.y, spec.y + sin(this.time * spec.bob) * spec.driftY, 1.4, dt);
-      spec.place?.(this);
-      for (let i = 0; i < this.parts.length; i++) {
-        this.parts[i].x = this.x + this.parts[i].ox;
-        this.parts[i].y = this.y + this.parts[i].oy;
-      }
+      this.placeParts();
 
       switch (this.state) {
         case "intro":
@@ -267,6 +310,15 @@
           break;
       }
       this.callEscorts(dt);
+    }
+
+    // Keeps the core and the weapons on the hull.
+    placeParts() {
+      this.spec.place?.(this);
+      for (let i = 0; i < this.parts.length; i++) {
+        this.parts[i].x = this.x + this.parts[i].ox;
+        this.parts[i].y = this.y + this.parts[i].oy;
+      }
     }
 
     // Escorts carry capsules, so losing upgrades in the fight isn't the end of it.
@@ -316,10 +368,18 @@
     }
 
     sinking(dt) {
+      const before = this.stateTime;
       this.stateTime += dt;
       if (this.stateTime > 3) return;
+      if (before < LAST_BLAST && this.stateTime >= LAST_BLAST) {
+        const { particles } = this.world;
+        for (let i = -1; i <= 1; i++) particles.explosion(this.x + i * this.spec.halfWidth * 0.55, this.y - i * this.spec.halfHeight * 0.2, i ? 1.5 : 2.2);
+        particles.ring(this.x, this.y, 420, "#ffd45c", 0.8);
+        this.world.shake(0.8);
+      }
       this.x += 22 * dt;
       this.y += 30 * dt;
+      this.placeParts();
       if (Math.random() > dt * 12) return;
       const x = this.x + (Math.random() - 0.5) * this.spec.halfWidth * 1.7;
       const y = this.y + (Math.random() - 0.5) * this.spec.halfHeight * 1.7;
@@ -332,7 +392,8 @@
       if (this.dead && this.stateTime > 3.1) return;
       ctx.save();
       if (this.dead) ctx.globalAlpha = clamp((3.1 - this.stateTime) / 0.7, 0, 1);
-      MQ.SpaceArt.boss(ctx, this, time);
+      ctx.translate(this.x, this.y);
+      MQ.BossShip.draw(ctx, this.spec.art, this.view);
       ctx.restore();
       if (this.dead) return;
 

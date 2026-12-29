@@ -36,13 +36,13 @@
       <canvas id="notices" aria-hidden="true" hidden></canvas>
 
       <div id="touch" hidden>
-        <div class="touch-left" data-layout="move">
-          <div class="touch-move" data-move-pad>
+        <div class="touch-left">
+          <div class="touch-move" data-move-pad data-layout="move">
             <div class="touch-btn" data-action="left" aria-label="Move left"><span>&#9664;</span></div>
             <div class="touch-btn" data-action="right" aria-label="Move right"><span>&#9654;</span></div>
           </div>
           <!-- Outside the pad, so sliding between the arrows can't drop through a ledge. -->
-          <div class="touch-btn drop" data-action="down" aria-label="Drop through ledge"><span>&#9660;<small>Drop</small></span></div>
+          <div class="touch-btn drop" data-action="down" data-layout="drop" aria-label="Drop through ledge"><span>&#9660;<small>Drop</small></span></div>
         </div>
         <div class="touch-actions">
           <div class="touch-btn small" data-action="switch" data-layout="weapon"><span>Weapon</span></div>
@@ -64,7 +64,18 @@
         </div>
       </div>
 
-      <button id="pause" type="button" aria-label="Pause" hidden><i></i><i></i></button>
+      <!-- Above the menus, so mute and full screen always work. -->
+      <div id="corner" hidden>
+        <button type="button" data-corner="pause" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="on" d="M7 4l13 8-13 8z"/></svg>
+        </button>
+        <button type="button" data-corner="mute" aria-label="Mute sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="off line" d="M16 9q3 3 0 6M18.5 6.5q5 5.5 0 11"/><path class="on line" d="M16 9l6 6M22 9l-6 6"/></svg>
+        </button>
+        <button type="button" data-corner="full" aria-label="Full screen" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="on line" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+        </button>
+      </div>
 
       <div id="cinematic-controls" hidden>
         <button id="cinematic-skip" class="btn ghost" type="button">Skip</button>
@@ -72,6 +83,27 @@
       </div>
 
       <div id="ui" hidden></div>
+
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <h1 class="logo"><img src="assets/ui/ui_logo.webp" width="1080" height="460" alt="Mando&rsquo;s Quest: The Last Star Map" draggable="false"></h1>
+          <button type="button" class="btn primary" disabled>Loading&hellip;</button>
+        </div>
+        <a class="btn ghost arcade-link" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
+      <div id="rotate" role="dialog" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-card">
+          <div class="rotate-phone" aria-hidden="true"><i></i></div>
+          <h2 id="rotate-title">Turn your device</h2>
+          <p>Mando&rsquo;s Quest is played in landscape.</p>
+          <button type="button" class="btn primary wide" data-rotate="landscape">Play in landscape</button>
+          <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+          <a class="btn ghost wide arcade-link" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+        </div>
+      </div>
     </main>
     <noscript>Mando's Quest needs JavaScript to run.</noscript>
 
@@ -84,6 +116,9 @@
     <script src="js/audioConfig.js"></script>
     <script src="js/audioManager.js"></script>
     <script src="js/inputManager.js"></script>
+    <script src="js/screenMode.js"></script>
+    <script src="js/splash.js"></script>
+    <script src="js/keyboardView.js"></script>
     <script src="js/camera.js"></script>
     <script src="js/collisionManager.js"></script>
     <script src="js/particleSystem.js"></script>
@@ -93,10 +128,19 @@
     <script src="js/art/characterArt.js"></script>
     <script src="js/art/enemyArt.js"></script>
     <script src="js/art/bossArt.js"></script>
+    <script src="js/art/beastArt.js"></script>
+    <script src="js/art/machineArt.js"></script>
     <script src="js/art/vehicleArt.js"></script>
+    <script src="js/art/bossShipArt.js"></script>
+    <script src="js/art/miniBossArt.js"></script>
+    <script src="js/art/playerShipArt.js"></script>
     <script src="js/art/backgrounds.js"></script>
     <script src="js/art/terrainArt.js"></script>
     <script src="js/art/objectArt.js"></script>
+    <script src="js/art/spaceRockArt.js"></script>
+    <script src="js/art/structureArt.js"></script>
+    <script src="js/art/eruptionArt.js"></script>
+    <script src="js/art/menuArt.js"></script>
     <script src="js/art/spaceArt.js"></script>
 
     <script src="js/projectile.js"></script>

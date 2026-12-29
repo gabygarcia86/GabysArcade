@@ -19,6 +19,7 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
+  --corner: 148px; /* The three corner buttons, with the gaps around them. */
   color-scheme: dark;
 }
 
@@ -268,37 +269,44 @@ p {
 }
 
 .logo {
-  line-height: 0.88;
+  position: relative;
+  width: min(100%, 84vh - 70px);
+  max-width: 540px;
+  margin-inline: auto;
+  color: var(--gold); /* The name in words, if the picture is missing. */
+  line-height: 1;
   text-align: center;
-  text-transform: uppercase;
 }
 
-.logo span {
+.logo img {
   display: block;
-  color: var(--text);
-  font-size: clamp(1.7rem, min(5.2vw, 9.5vh), 4.2rem);
-  letter-spacing: 0.1em;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
 }
 
-.logo strong {
-  display: block;
-  background: linear-gradient(180deg, #fff3bd 10%, #ffd45c 45%, #a96d16 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 18px rgba(255, 190, 70, 0.35));
-  font-size: clamp(3rem, min(9.4vw, 17vh), 7.6rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
+/* Light sweeps over the metal now and then. */
+.logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, 0.75) 50%, transparent 56%) 130% 0 / 300% 100% no-repeat;
+  -webkit-mask: url("assets/ui/ui_logo.webp") center / 100% 100% no-repeat;
+  mask: url("assets/ui/ui_logo.webp") center / 100% 100% no-repeat;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  animation: logo-shine 8s ease-in-out 1.2s infinite;
 }
 
-.logo em {
-  display: block;
-  margin-top: 0.7em;
-  color: var(--cyan);
-  font-size: clamp(0.7rem, min(1.8vw, 3.4vh), 1.1rem);
-  font-style: normal;
-  letter-spacing: 0.32em;
+@keyframes logo-shine {
+  0% {
+    background-position: 130% 0;
+  }
+
+  22%,
+  100% {
+    background-position: -30% 0;
+  }
 }
 
 .menu-list {
@@ -955,6 +963,26 @@ p {
   touch-action: pan-y;
 }
 
+.option-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 52%;
+}
+
+.option .option-value input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.option-value output {
+  width: 3em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .option select {
   max-width: 62%;
   min-height: 36px;
@@ -1140,13 +1168,14 @@ p {
 
 .score-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   margin-top: 8px;
 }
 
 .score-row input {
-  flex: 1;
+  flex: 1 1 190px; /* Room for a whole name. On narrow phones, Submit moves below it. */
   min-width: 0;
   max-width: 260px;
   min-height: 44px;
@@ -1234,7 +1263,7 @@ p {
   margin: auto;
   padding-bottom: 20vh;
   text-align: center;
-  animation: roll 44s linear forwards;
+  animation: roll 54s linear forwards;
 }
 
 .credits-roll h2 {
@@ -1260,6 +1289,12 @@ p {
   font-size: 1.5rem;
 }
 
+.credits-roll .motto {
+  margin-top: 26px;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 800;
+}
+
 .credits-actions {
   position: absolute;
   right: calc(18px + var(--safe-r));
@@ -1278,29 +1313,61 @@ p {
 
 /* ---------- In-game controls ---------- */
 
-#pause {
+#corner {
   position: absolute;
-  z-index: 4;
-  top: calc(8px + var(--safe-t));
-  right: calc(8px + var(--safe-r));
+  z-index: 40; /* Above the menus and the touch layout editor. */
+  top: calc(4px + var(--safe-t));
+  right: calc(4px + var(--safe-r));
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 46px;
-  height: 46px;
+  gap: 4px;
+}
+
+#corner button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: rgba(6, 9, 16, 0.65);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-#pause i {
-  width: 5px;
-  height: 17px;
-  border-radius: 1px;
-  background: var(--text);
+#corner button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#corner .is-on:not([data-corner="pause"]) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+#corner svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+#corner .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#corner .is-on .off,
+#corner button:not(.is-on) .on {
+  display: none;
+}
+
+/* The menus over a paused game leave room for the corner buttons. */
+#app[data-state="paused"] .screen-head {
+  min-height: 44px;
+  padding-right: calc(var(--corner) - 10px);
 }
 
 #cinematic-controls {
@@ -1338,9 +1405,11 @@ p {
   position: relative;
 }
 
-/* Moved by the player in Options > Arrange touch controls. */
+/* Moved and resized by the player in Options > Edit touch layout. Neither affects the
+   layout around it, so the other controls stay where they are. */
 [data-layout] {
-  position: relative;
+  translate: var(--dx, 0px) var(--dy, 0px);
+  scale: var(--own, 1);
 }
 
 /* ---------- Arranging the touch controls ---------- */
@@ -1351,22 +1420,32 @@ p {
 }
 
 .is-editing [data-layout] {
-  outline: 2px dashed rgba(255, 212, 92, 0.8);
-  outline-offset: 4px;
   cursor: grab;
   pointer-events: auto;
 }
 
+.is-editing :is(.touch-btn, .stick-base) {
+  outline: 2px dashed rgba(255, 212, 92, 0.8);
+  outline-offset: 3px;
+}
+
+.is-editing :is(.touch-btn.is-selected, .is-selected .touch-btn, .is-selected .stick-base) {
+  outline: 3px solid var(--gold);
+}
+
 .is-editing .is-dragging {
-  outline-style: solid;
   cursor: grabbing;
+}
+
+.is-arranging #ui {
+  visibility: hidden;
 }
 
 #touch-editor-backdrop {
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: rgba(5, 10, 18, 0.72);
+  background: rgba(5, 10, 18, 0.5);
 }
 
 #touch-editor {
@@ -1378,6 +1457,12 @@ p {
   align-items: flex-start;
   padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b));
   pointer-events: none;
+}
+
+/* Beside the corner buttons. */
+#touch-editor[data-spot="top"] {
+  padding-top: calc(4px + var(--safe-t));
+  padding-right: calc(var(--corner) + 8px + var(--safe-r));
 }
 
 #touch-editor[data-spot="middle"] {
@@ -1422,8 +1507,15 @@ p {
 }
 
 .touch-editor-row .btn {
-  min-height: 38px;
+  min-width: 44px;
   padding: 6px 12px;
+}
+
+.touch-editor-name {
+  align-self: center;
+  min-width: 118px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .touch-move {
@@ -1580,6 +1672,147 @@ p {
   transform: scale(0.93);
 }
 
+/* ---------- Splash screen ---------- */
+
+#splash {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: calc(20px + var(--safe-t)) calc(20px + var(--safe-r)) calc(20px + var(--safe-b)) calc(20px + var(--safe-l));
+  overflow: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.45s;
+}
+
+#splash.is-gone {
+  opacity: 0;
+}
+
+.splash-card {
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 5vh, 44px);
+  width: min(100%, 680px);
+  margin: auto;
+}
+
+#splash .logo {
+  width: min(100%, 118vh - 90px);
+  max-width: 680px;
+}
+
+#splash .primary {
+  min-width: min(300px, 100%);
+  min-height: clamp(54px, 10vh, 76px);
+  font-size: clamp(1.2rem, 3.4vh, 1.6rem);
+  animation: splash-glow 2.4s ease-in-out infinite;
+}
+
+#splash .primary:disabled,
+#splash.is-starting .primary {
+  animation: none;
+}
+
+@keyframes splash-glow {
+  50% {
+    box-shadow: 0 0 34px rgba(255, 212, 92, 0.6);
+  }
+}
+
+/* The picture is only a strip on an upright phone, so the splash paints its own sky. */
+@media (orientation: portrait) {
+  #splash {
+    background: radial-gradient(ellipse 130% 34% at 50% 104%, #a84a26, #43203a 48%, transparent 74%), linear-gradient(#03050c, #0b1230);
+  }
+}
+
+/* ---------- Rotate prompt ---------- */
+
+#rotate {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
+  overflow: auto;
+  background: radial-gradient(circle at 50% 32%, #1c304e, #03050c 70%);
+}
+
+.rotate-card {
+  display: grid;
+  gap: 14px;
+  width: min(340px, 100%);
+  margin: auto;
+  text-align: center;
+}
+
+.rotate-card h2 {
+  color: var(--gold);
+  font-size: 1.7rem;
+  text-transform: uppercase;
+}
+
+.rotate-card p {
+  line-height: 1.45;
+}
+
+.rotate-help {
+  display: none;
+  color: var(--muted);
+}
+
+.needs-help .rotate-help {
+  display: block;
+}
+
+.rotate-card .primary {
+  min-height: 60px;
+  font-size: 1.2rem;
+}
+
+.rotate-phone {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 126px;
+  margin: 0 auto 6px;
+  border: 4px solid var(--cyan);
+  border-radius: 14px;
+  background: #0b1220;
+  animation: turn-device 3s ease-in-out infinite;
+}
+
+.rotate-phone i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3bd, var(--gold) 45%, #a96d16);
+}
+
+@keyframes turn-device {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* ---------- Typing on a phone ---------- */
+
+/* Room below the name field, so it can scroll clear of the on-screen keyboard. */
+.dialog-screen.is-typing {
+  display: block;
+}
+
+:is(.scroll, .dialog-screen).is-typing::after {
+  content: "";
+  display: block;
+  height: 85vh;
+}
+
 /* ---------- Portrait phones and small windows ---------- */
 
 @media (max-width: 760px) and (orientation: portrait) {
@@ -1597,6 +1830,11 @@ p {
 
   .touch-mode .menu-column {
     padding-top: calc(56.25vw + 24px);
+  }
+
+  .logo {
+    width: min(100%, 210px);
+    margin-right: 0;
   }
 
   .map-layout {
@@ -1677,8 +1915,7 @@ p {
   .touch-btn.drop {
     top: auto;
     bottom: calc(var(--size) + 12px);
-    left: calc(50% - 2px);
-    translate: -50%;
+    left: calc(50% - 2px - max(48px, var(--size) * 0.8) / 2);
   }
 
   .touch-actions {
@@ -1687,6 +1924,33 @@ p {
 
   .touch-btn small {
     display: block;
+  }
+
+  /* Too narrow for the corner buttons beside the menus, so they go above them. */
+  #app[data-state="paused"] .screen {
+    padding-top: calc(58px + var(--safe-t));
+  }
+
+  #app[data-state="paused"] .screen-head {
+    padding-right: 0;
+  }
+
+  #touch-editor[data-spot="top"] {
+    padding-top: calc(58px + var(--safe-t));
+    padding-right: 16px;
+  }
+
+  .touch-editor-bar {
+    padding: 8px;
+  }
+
+  .touch-editor-row .btn {
+    padding: 6px 10px;
+  }
+
+  .touch-editor-name {
+    min-width: 92px;
+    font-size: 0.9rem;
   }
 
   .board th:nth-child(5),
@@ -1703,6 +1967,16 @@ p {
 
   .panel-screen {
     gap: 6px;
+  }
+
+  .panel-screen.is-typing > .screen-head,
+  .touch-editor-title {
+    display: none;
+  }
+
+  .touch-editor-bar {
+    gap: 6px;
+    padding: 6px 8px;
   }
 
   .screen-head .btn,
@@ -1722,10 +1996,6 @@ p {
   .menu-column {
     gap: 10px;
     margin-right: 0;
-  }
-
-  .logo em {
-    margin-top: 0.35em;
   }
 
   .level-card {
@@ -1765,6 +2035,13 @@ p {
   }
 }
 
+/* The dialog would reach under the corner buttons. */
+@media (max-width: 800px) and (max-height: 500px) and (orientation: landscape) {
+  #app[data-state="paused"] .dialog-screen {
+    padding-right: calc(var(--corner) + 8px + var(--safe-r));
+  }
+}
+
 /* Too small for labels on the map. The card beside it names the selected level. */
 @media (max-width: 720px) and (max-height: 400px) and (orientation: landscape) {
   .planet {
@@ -1777,8 +2054,15 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rotate-phone {
+    transform: rotate(-90deg);
+    animation: none;
+  }
+
   .planet.open .orb,
-  .rewards li {
+  .rewards li,
+  .logo::after,
+  #splash .primary {
     animation: none;
   }
 

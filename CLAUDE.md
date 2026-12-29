@@ -88,13 +88,22 @@ New games must meet all of these. When working on an existing game that's missin
 
 ### 5.1 Mobile and desktop
 
-- Works on phones, tablets and desktop: a viewport meta tag, touch or pointer controls alongside keyboard, and UI that fits small screens in portrait and landscape.
+- Works on phones, tablets and desktop: a viewport meta tag, touch or pointer controls alongside keyboard, and UI that fits small screens. Phones and tablets play in landscape (see 5.2).
 - Touch targets are at least 44 × 44 CSS pixels. Check the mobile layout whenever UI changes.
 
-### 5.2 Full screen
+### 5.2 Splash screen, full screen and landscape
 
-- The game supports full screen mode.
-- It goes full screen at the first opportunity after it loads. Browsers only allow `requestFullscreen()` during a user gesture, so request it on the first tap, click or key press (for example, the start screen's Play or "tap to start"), not on page load.
+- **Every game opens on a splash screen:** the game's logo over its own art, one large **Start Game** button and a link back to the arcade. If the game has to load first, the splash shows the progress, and the button appears when it's ready.
+- **The first tap, click or key press on it does three things at once**, because browsers only allow them during a gesture, not on page load: it goes full screen, turns the screen to landscape and starts the menu music. Then the main menu opens.
+  - Start the sound directly in the handler, before waiting for full screen (see 5.5). The menu song's file can download while the splash shows.
+  - Keep the splash up until full screen and the turn are done, or for about 1.5 seconds at most, so the menu never flashes upright. If the browser refuses either one, the menu still opens.
+  - The same tap or key press must not also choose something in the menu behind the splash.
+- **Games are played in landscape only** on phones and tablets, unless the user asks for a portrait game. Don't offer a way to keep playing upright.
+  - Where the browser allows it (Android), lock it with `screen.orientation.lock("landscape")`, which only works in full screen.
+  - iPhones and iPads don't allow it. There, and whenever the device is upright, a "Turn your device" screen covers the game and pauses it. Turning back never resumes a paused game (see 5.3).
+  - Detect upright with `(orientation: portrait) and (pointer: coarse)`, so a narrow window on a computer isn't blocked.
+- `games/mandos_quest/` is a working example: `js/splash.js`, `js/screenMode.js` and `#splash` and `#rotate` in `index.html`.
+- The game supports full screen mode, also from its corner button (5.3).
 - Where the Fullscreen API isn't available (iPhone Safari), fill the viewport with CSS instead and don't show an error. `games/droid_factory/src/core/fullscreen.js` is a working example.
 
 ### 5.3 Gameplay controls
@@ -462,6 +471,7 @@ A convincing material is usually several techniques together. Work in this order
 - Headless WebGL runs slower than real time, so wait on game state (for example, `phase === "play"`) instead of fixed delays.
 - Test at a phone-sized viewport as well as desktop.
 - For 3D games, test every graphics preset and switch (5.8): it applies during play, survives a reload and shows no console or shader errors. Headless Chrome renders in software, so its frame rate says nothing about a real phone. Ask the user to check the speed on one.
+- For the splash screen (5.2), check that one tap requests full screen, then landscape, and starts the music, that a refused request still opens the menu, and that an upright phone can't reach the game. Headless Chrome can't really turn or go full screen, so stand in for `requestFullscreen` and `orientation.lock`, and ask the user to confirm on a real Android phone and iPhone.
 - For every text field, test at 320 and 360 px wide and in phone landscape: focus the field and check that it's in the top part of the screen and that nothing overflows its box. Headless Chrome has no on-screen keyboard, so check the position both with no keyboard reported and with a simulated smaller `visualViewport`, and ask the user to confirm on a real phone.
 - For the touch layout editor (5.7), drag and resize a control, save, reload the page and rotate the screen: the layout must come back the same, and Cancel and Restore default layout must work.
 - For pausing (5.3), tap the pause button and press Esc in the settings and in the touch layout editor: the game clock must not move. Then resume, and check that the game runs and can be paused again.

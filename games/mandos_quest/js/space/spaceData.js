@@ -42,6 +42,7 @@
 
     PRIMARY: {
       cooldown: 0.15,
+      muzzleTime: 0.08, // How long a muzzle flash shows.
       speed: 1100,
       damage: 12,
       twinDamage: 10,

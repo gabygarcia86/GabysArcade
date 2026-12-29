@@ -50,6 +50,8 @@
       this.creditCount = 0;
       this.boss = null;
       this.miniBoss = null;
+      MQ.BossShip.prepare(def.bossKind);
+      MQ.PlayerShip.prepare(this.look, this.stats.vanguard);
       this.victory = false;
       // GameStateManager sets shakeEnabled when the option changes.
       this.camera = { shakeEnabled: this.settings.shake, trauma: 0, sees: () => true };
@@ -62,6 +64,10 @@
       this.collision = new MQ.SpaceCollisionManager(this);
       this.player = new MQ.SpacePlayer(this);
       this.waves = new MQ.SpaceWaveManager(this, def);
+      MQ.SpaceRocks.prepare(this.waves.events);
+      MQ.Structures.prepare(this.waves.events);
+      MQ.Eruption.prepare(this.waves.events);
+      for (const event of this.waves.events) if (event.type === "elite") MQ.MiniBossArt.prepare(event.kind);
       this.ui = services.spaceUI;
       this.ui.reset();
       this.ui.title(`LEVEL ${def.id}  ·  ${def.planet.toUpperCase()}`, def.title);

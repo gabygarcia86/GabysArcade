@@ -1,13 +1,20 @@
 # Adding your own audio
 
-Mando's Quest ships without audio files. The music and sound effects are generated live with the Web Audio API. You can replace any of them, one at a time, and everything you don't replace keeps its generated sound.
+The menu, the cinematics, the boss battles and the credits play the music files in this folder. The level music and all sound effects are generated live with the Web Audio API. You can replace any of them, one at a time, and everything you don't replace keeps its generated sound.
+
+| File | Plays |
+| --- | --- |
+| `Music - Main Menu.mp3` | On the main menu and its pages, and between levels, including Customize |
+| `Music - Cinematics.mp3` | During the story scenes before and after each level, and on the results page after the last one |
+| `Music - Boss 1.mp3` to `Music - Boss 5.mp3` | During boss battles, one picked at random for each battle |
+| `Music - End Credits.mp3` | During the credits, after the story and from the main menu |
 
 Only use audio you made or have permission to use.
 
 ## Quick start
 
 1. Put the file in this folder, for example `audio/music-menu.mp3`.
-2. Open `js/audioConfig.js` and replace that sound's `null` with the path:
+2. Open `js/audioConfig.js` and replace that sound's `null` (or its current file) with the path:
 
    ```js
    menu: "audio/music-menu.mp3",
@@ -20,8 +27,10 @@ Only use audio you made or have permission to use.
 | Format | Best for | Notes |
 | --- | --- | --- |
 | MP3 | Music and effects | Plays in every modern browser. The safest choice |
-| OGG | Looping music | Loops without a gap, but older Safari and iOS versions can't play it |
+| M4A (AAC) | Music and effects | Plays in every modern browser, and often smaller than MP3 |
 | WAV | Short effects | Plays everywhere and starts instantly. Too large for music |
+
+Don't use OGG, Opus or WebM. Some iPhones and Macs can't play them.
 
 ## Recommended file names
 
@@ -51,9 +60,8 @@ These work the same way:
 
 | Name | Plays during |
 | --- | --- |
-| `cinematic` | Story introductions and conclusions |
-| `ending` | The ending cinematic and final completion screen |
-| `credits` | The credits after the story |
+| `cinematic` | Story introductions and conclusions, and the results page after the last level |
+| `credits` | The credits, after the story and from the main menu |
 
 ## Level music
 
@@ -67,10 +75,13 @@ level4: "audio/music-space-01.mp3",
 
 ## Boss music
 
-`boss` covers every boss that doesn't have its own track:
+`boss` covers every boss that doesn't have its own track. With a list, each battle gets a random song. Every song plays once before any comes back, and the game remembers which ones were played between visits:
 
 ```js
-boss: "audio/music-boss.mp3",
+boss: [
+  { file: "audio/Music - Boss 1.mp3", volume: 0.6, blend: 2 },
+  { file: "audio/Music - Boss 2.mp3", volume: 0.65, blend: 2 },
+],
 bossGideon: "audio/music-boss-gideon.mp3", // Overrides "boss" for this fight
 ```
 
@@ -129,13 +140,17 @@ menu: { file: "audio/music-menu.mp3", volume: 0.8 },
 blaster: { file: "audio/sfx-blaster.wav", volume: 1.4 },
 ```
 
-Music loops by default. To play a track once, add `loop: false`:
+Music loops by default. If a song fades in and out, `blend` overlaps its end with its start for that many seconds, so the loop has no gap. Leave it out for a file that already loops perfectly.
 
 ```js
-ending: { file: "audio/music-ending.mp3", loop: false },
+menu: { file: "audio/music-menu.mp3", blend: 2 },
 ```
 
-A music track can't go louder than full volume, so above `1` it only makes up for lower slider settings. iPhones ignore volume settings for music files, so export music at a comfortable level.
+To play a track once, add `loop: false`:
+
+```js
+credits: { file: "audio/music-credits.mp3", loop: false },
+```
 
 The default slider positions are in `defaults()` in `js/saveManager.js`. They only affect players without a save.
 
@@ -145,9 +160,9 @@ The default slider positions are in `defaults()` in `js/saveManager.js`. They on
 
 1. **It waits for the first tap, click or key press**, because browsers block sound until then.
 2. **It loads effects at that moment.** Each configured effect is fetched and decoded once, then played from memory.
-3. **It streams music** through an audio element when the track is needed, so long songs don't delay the game.
+3. **It loads music when the track is needed** and plays it through Web Audio, so the volume sliders and mute also work on iPhones. A long song can take a moment to start the first time. The latest three songs stay in memory. A decoded song takes about 20 MB per minute of stereo, so keep tracks short enough to loop, about one to three minutes.
 4. **It falls back automatically.** A `null` entry, a missing file or an unreadable file uses the generated sound.
-5. **It never requests unconfigured files**, so the empty setup causes no 404 errors.
+5. **It never requests unconfigured files**, so sounds left as `null` cause no 404 errors.
 6. **It limits repeats and voices**, so busy fights don't distort or slow down.
 7. **It lowers music while paused** and stops audio while the tab is hidden.
 
@@ -161,4 +176,4 @@ From the repository root:
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/>, then enter through the game's Coming Soon card. Custom effects can't load when you open `index.html` directly from disk, because browsers block `fetch` there.
+Open <http://localhost:8000/>, then enter through the game's Coming Soon card. Your own music and effects can't load when you open `index.html` directly from disk, because browsers block `fetch` there.

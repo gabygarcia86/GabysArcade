@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Make the Mando's Quest logo</title>
+    <style>
+      @font-face {
+        font-family: "Oxanium";
+        src: url("../../../../assets/fonts/oxanium-latin-wght-normal.woff2") format("woff2");
+        font-weight: 200 800;
+      }
+      body { margin: 0; padding: 24px; background: #0a0f20; color: #eef4fb; font: 16px sans-serif; }
+      canvas { display: block; max-width: 100%; margin-bottom: 16px; }
+      a { color: #8fdcff; }
+    </style>
+  </head>
+  <body>
+    <!-- Run a local server from the repository root and open this page. See the game's README. -->
+    <a id="save" download="ui_logo.webp">Save ui_logo.webp</a>
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/art/spaceRockArt.js"></script>
+    <script src="logo.js"></script>
+    <script>
+      MQ.paintLogo().then((canvas) => {
+        document.body.prepend(canvas);
+        canvas.toBlob((blob) => (document.getElementById("save").href = URL.createObjectURL(blob)), "image/webp", 0.8);
+      });
+    </script>
+  </body>
+</html>

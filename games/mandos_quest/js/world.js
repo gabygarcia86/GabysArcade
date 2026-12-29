@@ -41,6 +41,7 @@
 
       this.particles = new MQ.ParticleSystem(this.settings.effects);
       this.level = new MQ.LevelManager(this, def);
+      MQ.BossArt.prepare(this.level.data.arenaDef?.boss);
       this.col = this.level.col;
       this.width = def.width;
       this.height = def.height;
