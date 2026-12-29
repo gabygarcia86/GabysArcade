@@ -41,6 +41,22 @@ export function overlay(s, area) { // the moving surface of streams and speed ro
   g.setAttribute("size", new T.BufferAttribute(z, 2)); const m = new T.Mesh(g, streamMaterial(s.look.k === "road" || s.look.k === "slab" || s.look.k === "block", s.flow || 1, area)); m.position.set(s.x, s.y1 + 0.03, s.z); m.rotation.y = s.yaw; m.renderOrder = 1; return m;
 }
 
+// Every place a platform can be, moving ones along their whole way: a box or a circle (r) with a bottom and a top
+function footprints(solids) {
+  const l = []; for (const s of solids) {
+    if (!s.look) continue; const m = s.m, y0 = s.b0, y1 = y0 + s.top - s.y0, R = Math.hypot(s.hw || s.r, s.hd || s.r), f = { x: s.x0, z: s.z0, c: Math.cos(s.yaw0), n: Math.sin(s.yaw0), hw: s.hw, hd: s.hd, r: s.t === 1 ? s.r : m?.k === "spin" || m?.k === "beat" ? R : 0, y0, y1 };
+    if (m?.k === "move") { const n = Math.ceil(Math.hypot(m.x, m.y, m.z) / 2) || 1; for (let i = 0; i <= n; i++) l.push({ ...f, x: f.x + (m.x * i) / n, z: f.z + (m.z * i) / n, y0: y0 + (m.y * i) / n, y1: y1 + (m.y * i) / n }); }
+    else if (m?.k === "orbit") l.push({ ...f, x: m.cx, z: m.cz, r: m.r + R, y0: m.cy - (m.flat ? 1 : m.r + 1), y1: m.cy + (m.flat ? 0 : m.r) }); else l.push(f);
+  } return l;
+}
+const sizes = {}, sizeOf = (k) => (sizes[k] ??= parts(`prop_${k}`).reduce((o, { geo }) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { o.r = Math.max(o.r, Math.hypot(p.getX(i), p.getZ(i))); o.lo = Math.min(o.lo, p.getY(i)); o.hi = Math.max(o.hi, p.getY(i)); } return o; }, { r: 0, lo: 1e9, hi: -1e9 }));
+// Does this piece of scenery stay out of every platform? Tall ones keep further away, so they don't block the camera either
+function clear(p, prints) {
+  const o = sizeOf(p.k), r = o.r * p.s, lo = p.y + o.lo * p.s, hi = p.y + o.hi * p.s;
+  for (const f of prints) { if (hi < f.y0 - 1.5 || lo > f.y1 + 6) continue; const dx = p.x - f.x, dz = p.z - f.z, d = f.r ? Math.hypot(dx, dz) - f.r : Math.hypot(Math.max(0, Math.abs(dx * f.c - dz * f.n) - f.hw), Math.max(0, Math.abs(dx * f.n + dz * f.c) - f.hd)); if (d < r + (hi > f.y1 ? 5 : 2)) return false; }
+  return true;
+}
+
 export class Stage {
   constructor(world, level) { this.w = world; this.L = level; this.root = new T.Group(); this.live = []; this.tick = []; this.trash = []; gfx.scene.add(this.root); setArea(level.area, level.mood, level.dark || 0, level.seaY); this.build(); }
   own(x) { this.trash.push(x); return x; }
@@ -66,8 +82,8 @@ export class Stage {
     const { L } = this, q = gfx.q, A = AREAS[L.area], groups = new Map(), rnd = random(`${L.id}far`), B = L.bounds, add = (p, far) => { const k = `${p.k}|${far ? "far" : `${Math.floor(p.x / 60)},${Math.floor(p.z / 60)}`}`; const l = groups.get(k); l ? l.push(p) : groups.set(k, [p]); };
     for (const p of L.props) { if (p.spin !== undefined) this.gear(p); else add(p); }
     // Scenery below and around the level, so that the world never looks empty. It stands clear of the path
-    const n = Math.round((L.hub ? 46 : 60) * q.scenery), spots = L.plats, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, rx = (B.x1 - B.x0) / 2 + 60, rz = (B.z1 - B.z0) / 2 + 60;
-    for (let i = 0, tries = 0; i < n && tries < n * 8; tries++) { const x = cx + (rnd() * 2 - 1) * rx, z = cz + (rnd() * 2 - 1) * rz; let d = 1e9, y = 0; for (const P of spots) { const e = Math.hypot(P.x - x, P.z - z) - Math.max(P.w, P.l) * 0.6; if (e < d) { d = e; y = P.y; } } if (d < 9 || d > 95) continue; const k = A.far[Math.floor(rnd() * A.far.length)], sc = (k === "far_tower" ? 1.6 : k === "cpu_tower" ? 1 : 2.6 + rnd() * 3.4) * (0.8 + rnd() * 0.6), floats = k === "pixel_cloud"; add({ k, x, y: floats ? y - 6 + rnd() * 16 : L.seaY - 0.4, z, yaw: rnd() * 6.3, s: sc * (floats ? 1.4 : 1) }, true); i++; }
+    const n = Math.round((L.hub ? 46 : 60) * q.scenery), spots = L.plats, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, rx = (B.x1 - B.x0) / 2 + 60, rz = (B.z1 - B.z0) / 2 + 60, prints = footprints(this.w.solids);
+    for (let i = 0, tries = 0; i < n && tries < n * 12; tries++) { const x = cx + (rnd() * 2 - 1) * rx, z = cz + (rnd() * 2 - 1) * rz; let d = 1e9, y = 0; for (const P of spots) { const e = Math.hypot(P.x - x, P.z - z) - Math.max(P.w, P.l) * 0.6; if (e < d) { d = e; y = P.y; } } if (d < 9 || d > 95) continue; const k = A.far[Math.floor(rnd() * A.far.length)], sc = (k === "far_tower" ? 1.6 : k === "cpu_tower" ? 1 : 2.6 + rnd() * 3.4) * (0.8 + rnd() * 0.6), floats = k === "pixel_cloud"; const p = { k, x, y: floats ? y - 6 + rnd() * 16 : L.seaY - 0.4, z, yaw: rnd() * 6.3, s: sc * (floats ? 1.4 : 1) }; if (!clear(p, prints)) continue; add(p, true); i++; }
     for (const [key, list] of groups) for (const { mat, geo } of parts(`prop_${key.split("|")[0]}`)) {
       const k = key.split("|")[0], far = key.endsWith("far"), m = new T.InstancedMesh(geo, sharedSurface(mat, flowers.has(k) ? { wind: 1, sss: 0.9 } : {}), list.length); list.forEach((p, i) => m.setMatrixAt(i, M.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw || 0), S3.setScalar(p.s || 1)))); m.castShadow = !far; m.receiveShadow = !far; m.computeBoundingSphere(); this.root.add(m); this.own({ dispose: () => m.dispose() });
     }

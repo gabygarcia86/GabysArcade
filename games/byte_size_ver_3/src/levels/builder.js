@@ -111,7 +111,7 @@ export class Builder {
   stairs(n, rise = 1.3, run = 1.6, w = 3, l = 2.6, o = {}) { let P; for (let i = 0; i < n; i++) { if (o.turn && i) this.turn(o.turn); P = this.p(run, rise, w, l, { h: o.h || 1.2, noArc: true, ...o, side: 0 }); if (o.bytes) P.byte(0, 0); } return P; }
   branch(P, dir, fn, off = 0) { const keep = [this.x, this.y, this.z, this.yaw, this.last, this.side]; P.go(dir, off); this.side = true; fn(this); [this.x, this.y, this.z, this.yaw, this.last, this.side] = keep; return P; }
   // Scenery that isn't on a platform. Positions are in the world
-  scenery(k, x, y, z, s = 1, yaw = 0, o = {}) { this.props.push({ k, x, y, z, s, yaw: yaw * D, ...o }); return this; }
+  scenery(k, x, y, z, s = 1, yaw = 0, o = {}) { this.props.push({ k, x, y, z, s, yaw: yaw * D, loose: 1, ...o }); return this; }
   // Bytes that landed inside scenery or a crate slide out sideways, so every one can be seen
   clearBytes() {
     const near = 0.42, S = this.solids.filter((s) => (s.prop || s.breaks) && !s.m); for (const o of this.objs) if (o.k === "byte" && o.on === undefined) for (let i = 0; i < 3; i++) for (const s of S) {

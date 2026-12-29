@@ -38,8 +38,8 @@ export function capacitorCanyon() {
   P = b.p(3, 0.9, 5, 5, { round: 1 }).go("l"); P = b.p(2.6, 0, 7, 12); P.zap(0, -2, 7, 2.4).zap(0, 2.6, 7, 2.4, { phase: 0.5 }).bytes(5).edges("capacitor_gold", 3);
   b.branch(P, "l", (b) => { let S = b.p(3, 1.5, 3, 3, { round: 1 }); S = b.p(3, 1.5, 3, 3, { round: 1 }); S = b.p(3, 1.5, 4.5, 4.5, { round: 1 }); S.disk(0, 0).bytes(5, { ring: 1.7 }); });
   P = b.p(2.6, 1, 9, 9); P.checkpoint(0, -2.5).foe("virus_basic", 2, 2).foe("bug_crawler", -2, 1).corners("capacitor");
-  // The climb: a spiral of capacitors around a giant one
-  P.go("r"); b.scenery("capacitor", b.x + 7, b.y - 12, b.z - 7, 9);
+  // The climb: steps past a giant capacitor
+  P.go("r"); b.scenery("capacitor", b.x + 14.5, b.y - 12, b.z - 7, 9);
   P = b.stairs(9, 1.5, 1.7, 4, 3.4, { turn: 0, round: 0, bytes: 1, h: 2 }); P.foe("bug_crawler", 0, 0);
   P.go("l"); P = b.p(2, 1, 8, 8); P.bytes(6, { ring: 2.4 }).prop("coil", 0, 0).checkpoint(-2.6, -2.6);
   b.branch(P, "r", (b) => { const S = b.p(5.5, -3, 5, 5); S.disk(0, 0).crate(-1.4, 1).crate(1.4, 1, 2, { gives: "heart" }); });
