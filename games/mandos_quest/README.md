@@ -137,6 +137,8 @@ mandos_quest/
 ├── leaderboard.sql         One-time Supabase setup
 ├── audio/                  Music files, and README.md on adding music and sounds
 ├── icon/                   Game icons
+├── assets/ui/              The logo picture
+├── art_source/logo/        What the logo is made with. Not published
 └── js/
     ├── main.js             Starts the game
     ├── gameEngine.js       Frame loop and Canvas scaling
@@ -195,6 +197,14 @@ mandos_quest/
 ```
 
 The scripts are plain files on `window.MQ`, not modules, so the game also runs from `file://`.
+
+## Changing the logo
+
+The game shows `assets/ui/ui_logo.webp`. To change it:
+
+1. Edit `art_source/logo/logo.js`, which paints the letters.
+2. Start a local server from the repository root and open `/games/mandos_quest/art_source/logo/make_logo.html`.
+3. Click **Save ui_logo.webp** and put the file in `assets/ui/`. Keep the size at 1080 x 460.
 
 ## Editing a level
 

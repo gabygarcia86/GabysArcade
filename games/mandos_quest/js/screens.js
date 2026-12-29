@@ -12,6 +12,8 @@
   ];
   const PLANET_COLORS = ["#d99a62", "#a4644f", "#c4562c", "#8f3a24", "#5f8a4a", "#e6c48a", "#4f7a6c", "#1f5f5a", "#3fb8c9", "#c8d8e2", "#6f7cc9", "#4a2a68", "#9a5cc9"];
 
+  const LOGO = `<h1 class="logo"><img src="assets/ui/ui_logo.webp" width="1080" height="460" alt="Mando&rsquo;s Quest: The Last Star Map" draggable="false"></h1>`;
+
   const button = (action, label, options = {}) => {
     const { id, kind = "", disabled = false } = options;
     return `<button class="btn ${kind}" type="button" data-action-ui="${action}"${id === undefined ? "" : ` data-id="${esc(id)}"`}${disabled ? " disabled" : ""}>${label}</button>`;
@@ -157,7 +159,7 @@
       return `
         <section class="screen main-menu">
           <div class="menu-column">
-            <h1 class="logo"><span>Mando&rsquo;s</span><strong>Quest</strong><em>The Last Star Map</em></h1>
+            ${LOGO}
             <nav class="menu-list" aria-label="Main menu">
               ${button("story", `Story Mode <small>${save.completed ? (progression.allCleared ? "Completed" : `Continue: Level ${progression.nextLevel()}`) : "New adventure"}</small>`, { kind: "primary wide" })}
               ${button("open", "Level Select", { id: "map" })}
@@ -405,7 +407,7 @@
         <section class="screen credits">
           <div class="credits-window">
             <div class="credits-roll ${data.ending ? "is-ending" : ""}">
-              <h1 class="logo"><span>Mando&rsquo;s</span><strong>Quest</strong><em>The Last Star Map</em></h1>
+              ${LOGO}
               <h2>A game from</h2><p>Gaby&rsquo;s Arcade</p>
               <h2>Starring</h2><p>The Mandalorian</p><p>Baby G</p><p>and Moff Gideon</p>
               <h2>Featuring</h2><p>The Mudhorn</p><p>The Nevarro Reptavians</p><p>The Krayt Dragon</p><p>The Mythosaur</p><p>The Imperial Guardian</p><p>The Warden Gunship</p><p>The Orbital Bastion</p><p>Gideon&rsquo;s Command Ship</p>

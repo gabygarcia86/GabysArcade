@@ -687,7 +687,7 @@
 
   MQ.SpaceRocks = {
     rock, wall, prepare, SOLID_SIZE,
-    relief: { surface, findSlopes, lit, outlined, noise }, // Also used for the station.
+    relief: { surface, findSlopes, lit, outlined, noise, cells, embers }, // Also used by other art.
     isWall: (style) => style in WALLS,
     chunk: (style) => STYLES[style].chunk,
   };

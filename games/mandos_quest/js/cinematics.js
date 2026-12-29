@@ -3,7 +3,7 @@
  * and one line of narration. See the intro and outro lists in js/levels.
  */
 (function (MQ) {
-  const { box, oval, poly, glow, text, wrap, smooth, clamp, alpha, shade } = MQ.U;
+  const { box, oval, poly, glow, text, wrap, smooth, clamp, shade } = MQ.U;
   const { sin, cos, min, max, floor } = Math;
   const TAU = MQ.TAU;
 
@@ -368,16 +368,7 @@
       this.ship.x = ((time * 60) % 1700) - 220;
       drawActor(ctx, this.ship, time, this.stage);
 
-      ctx.beginPath();
-      ctx.ellipse(420, 1010, 720, 460, 0, 0, TAU);
-      ctx.fillStyle = "#2b1c22";
-      ctx.fill();
-      ctx.strokeStyle = alpha("#ff9a5c", 0.5);
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      glow(ctx, 420, 560, 260, "#8c3f2b", 0.25);
-      poly(ctx, [120, 640, 160, 600, 330, 592, 400, 634, 420, 720, 100, 720], "#3a272c", MQ.INK, 2);
-      poly(ctx, [160, 600, 330, 592, 345, 606, 178, 614], "#59393a");
+      MQ.MenuArt.ground(ctx, time, showHeroes);
       if (!showHeroes) {
         this.antics.stop();
         return;

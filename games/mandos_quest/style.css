@@ -269,37 +269,44 @@ p {
 }
 
 .logo {
-  line-height: 0.88;
+  position: relative;
+  width: min(100%, 84vh - 70px);
+  max-width: 540px;
+  margin-inline: auto;
+  color: var(--gold); /* The name in words, if the picture is missing. */
+  line-height: 1;
   text-align: center;
-  text-transform: uppercase;
 }
 
-.logo span {
+.logo img {
   display: block;
-  color: var(--text);
-  font-size: clamp(1.7rem, min(5.2vw, 9.5vh), 4.2rem);
-  letter-spacing: 0.1em;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
 }
 
-.logo strong {
-  display: block;
-  background: linear-gradient(180deg, #fff3bd 10%, #ffd45c 45%, #a96d16 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 18px rgba(255, 190, 70, 0.35));
-  font-size: clamp(3rem, min(9.4vw, 17vh), 7.6rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
+/* Light sweeps over the metal now and then. */
+.logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, 0.75) 50%, transparent 56%) 130% 0 / 300% 100% no-repeat;
+  -webkit-mask: url("assets/ui/ui_logo.webp") center / 100% 100% no-repeat;
+  mask: url("assets/ui/ui_logo.webp") center / 100% 100% no-repeat;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  animation: logo-shine 8s ease-in-out 1.2s infinite;
 }
 
-.logo em {
-  display: block;
-  margin-top: 0.7em;
-  color: var(--cyan);
-  font-size: clamp(0.7rem, min(1.8vw, 3.4vh), 1.1rem);
-  font-style: normal;
-  letter-spacing: 0.32em;
+@keyframes logo-shine {
+  0% {
+    background-position: 130% 0;
+  }
+
+  22%,
+  100% {
+    background-position: -30% 0;
+  }
 }
 
 .menu-list {
@@ -1766,6 +1773,11 @@ p {
     padding-top: calc(56.25vw + 24px);
   }
 
+  .logo {
+    width: min(100%, 210px);
+    margin-right: 0;
+  }
+
   .map-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
@@ -1927,10 +1939,6 @@ p {
     margin-right: 0;
   }
 
-  .logo em {
-    margin-top: 0.35em;
-  }
-
   .level-card {
     gap: 4px;
     padding: 10px;
@@ -1993,7 +2001,8 @@ p {
   }
 
   .planet.open .orb,
-  .rewards li {
+  .rewards li,
+  .logo::after {
     animation: none;
   }
 
