@@ -16,7 +16,7 @@
 /* Vertical centring that still scrolls (instead of clipping) when the content is taller. */
 .screen > * { margin-top: auto; margin-bottom: auto; }
 .showroom-screen > * { margin: 0; }
-.screen-menu, .screen-splash { background: linear-gradient(90deg, rgba(3, 30, 50, 0.7) 0%, rgba(3, 30, 50, 0.25) 55%, rgba(3, 30, 50, 0) 100%); justify-content: flex-start; }
+.screen-menu { background: linear-gradient(90deg, rgba(3, 30, 50, 0.7) 0%, rgba(3, 30, 50, 0.25) 55%, rgba(3, 30, 50, 0) 100%); justify-content: flex-start; }
 .screen-pause, .screen-results { background: rgba(3, 26, 44, 0.6); }
 .showroom-screen { background: none; pointer-events: none; justify-content: flex-end; align-items: stretch; padding: 0; }
 .showroom-screen .side-panel { pointer-events: auto; }
@@ -64,13 +64,10 @@
 .btn.gold { background: linear-gradient(180deg, #ffd23f, #f0a500); color: #3a2200; box-shadow: 0 4px 0 #9a6400, 0 8px 18px rgba(0, 0, 0, 0.3); }
 .btn.ghost { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
 .btn.danger { background: linear-gradient(180deg, #ff6a4a, #c9301a); box-shadow: 0 4px 0 #7a1a0a; }
-.btn.pulse { animation: pulse 1.6s ease-in-out infinite; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 
-/* ---------------------------------------------------------------- Splash and main menu */
-.splash, .menu-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 560px; padding-left: clamp(4px, 4vw, 60px); }
-.splash .btn { margin-top: 24px; }
-.splash .hint { opacity: 0.8; }
+/* ---------------------------------------------------------------- Main menu */
+.menu-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 560px; padding-left: clamp(4px, 4vw, 60px); }
 .menu-top { display: flex; align-items: center; gap: 14px; width: 100%; justify-content: flex-end; }
 /* The link back to the arcade, styled as one of the menu buttons. It comes last, so in the
    two-column menu it sits beside Settings. */

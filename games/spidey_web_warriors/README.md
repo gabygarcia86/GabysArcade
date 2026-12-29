@@ -33,7 +33,7 @@ Open <http://localhost:8000/> and enter through the Coming Soon card. While the 
 
 The game uses plain scripts rather than ES modules, so opening `index.html` straight from disk also works once the Coming Soon guard has let you through. The leaderboard and custom audio need http(s).
 
-The game asks for full screen on the first tap or key press (browsers only allow full screen after a user gesture). You can leave and re-enter full screen in **Options → Display**.
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the main menu opens. The game is only played in landscape: where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and a level pauses. You can leave and re-enter full screen in **Options → Display**.
 
 ## Publish on GitHub Pages
 

@@ -71,6 +71,8 @@ A **campaign score** is the best score from each cleared level (capped at 90,000
 | Pause | Esc or P | ❚❚ button | Start |
 | Character info | Tab | Pause → Character Info | Back |
 
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the main menu opens. The game is only played in landscape: where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and the game pauses. Turning back doesn't resume it.
+
 Keys can be rebound in **Settings → Controls**. Touch buttons can be moved and resized in **Settings → Touch**.
 
 ## How to play

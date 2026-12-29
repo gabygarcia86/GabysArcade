@@ -51,9 +51,9 @@ The look is saved with your settings and kept by **Reset progress**.
 | Tractor beam | Space (hold) | BEAM button (right, hold) |
 | Pause | Escape or P | Pause button |
 
-Settings can switch the beam to tap-to-toggle, fix the joystick in place, swap the controls for left-handed play, and show or hide the touch controls. In portrait, the controls get their own strip under the picture.
+Settings can switch the beam to tap-to-toggle, fix the joystick in place, swap the controls for left-handed play, and show or hide the touch controls.
 
-Phones and tablets switch to full screen on the first tap, and again on the next tap if the browser drops out of it. Browsers only allow full screen after a tap, so the title screen shows first. Turning full screen off in **Settings** stops it switching back on. iPhones don't allow web pages to go full screen; there, **Share > Add to Home Screen** opens the game without the browser bar, using `manifest.json`.
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the title screen opens. Browsers only allow these after a tap. If a phone or tablet drops out of full screen, the next tap brings it back, unless you turned full screen off in **Settings**. The game is only played in landscape: where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and the mission pauses. iPhones don't allow web pages to go full screen; there, **Share > Add to Home Screen** opens the game without the browser bar, using `manifest.json`.
 
 ## How it plays
 

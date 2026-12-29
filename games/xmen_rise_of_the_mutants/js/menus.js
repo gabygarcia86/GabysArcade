@@ -398,10 +398,6 @@
       return `<header class="bar"><button class="btn ghost" data-act="back" aria-label="${backLabel}">◀ ${backLabel}</button><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : "<span></span>"}</header>`;
     }
 
-    render_splash() {
-      return `<div class="splash" data-act="noop"><div class="logo"><span class="x">X</span><div><h1>X-MEN</h1><h3>RISE OF THE MUTANTS</h3></div></div><p class="blink">${XM.Input.usingTouch ? "Tap to start" : "Press any key or click to start"}</p><p class="muted small">Plays in full screen. Headphones recommended.</p></div>`;
-    }
-
     render_main() {
       const S = XM.Save.data;
       const started = S.campaign.started;

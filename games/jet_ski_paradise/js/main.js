@@ -303,10 +303,6 @@ class App {
     const show = playing && (isTouch() || this.input.usingTouch);
     touch.classList.toggle('hidden', !show);
     touch.classList.toggle('tilt', !!this.save.settings.tilt);
-    const portrait = window.innerHeight > window.innerWidth;
-    const block = show && portrait;
-    document.getElementById('rotate-msg').classList.toggle('hidden', !block);
-    this.rotateBlocked = block;
     this.input.gameActive = !!playing;
   }
 
@@ -341,13 +337,14 @@ class App {
   frame(t) {
     const dt = Math.min(0.1, Math.max(0, (t - this.last) / 1000));
     this.last = t;
+    if (SplashScreen.turned) return;
     const s = this.session;
     if (this.showroomKind) {
       this.showroom.update(dt);
       this.showroom.render(this.renderer, window.innerWidth, window.innerHeight);
       return;
     }
-    const running = s && !s.paused && !this.rotateBlocked;
+    const running = s && !s.paused;
     if (running) s.update(dt);
     else if (!s && this.attract) this.attract.update(dt);
     // Keep the camera FOV-dependent particle scale in sync.
@@ -372,11 +369,8 @@ class App {
 
 // ---------------------------------------------------------------- Boot
 async function boot() {
-  const fill = document.getElementById('load-fill');
-  const text = document.getElementById('load-text');
   const step = async (pct, msg) => {
-    fill.style.width = `${pct}%`;
-    text.textContent = msg;
+    SplashScreen.progress(pct / 100, msg);
     await new Promise((r) => setTimeout(r, 30));
   };
   try {
@@ -386,12 +380,16 @@ async function boot() {
     await step(55, 'Planting palm trees...');
     app.ensureAttract();
     await step(90, 'Waxing the jet skis...');
-    document.getElementById('loading').classList.add('hidden');
-    app.ui.showSplash(() => {
-      app.audio.unlock();
-      app.requestFullscreen();
-      app.ui.showMainMenu();
+    SplashScreen.setup({
+      fullscreen: () => app.save.settings.fullscreen,
+      onTap: () => {
+        app.audio.unlock();
+        app.audio.playMusic('menu');
+      },
+      onOpen: () => app.ui.showMainMenu(),
+      onTurned: () => app.pause(),
     });
+    SplashScreen.ready();
   } catch (error) {
     console.error(error);
     window.showBootError(`Jet Ski Paradise couldn't start: ${error.message}. Try a browser with WebGL 2 enabled.`);

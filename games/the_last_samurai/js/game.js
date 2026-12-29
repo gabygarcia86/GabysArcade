@@ -155,8 +155,6 @@ export class Game {
     this.camera.updateProjectionMatrix();
     this.post.setSize(w, h);
     this.particles.setScale(h * this.renderer.getPixelRatio());
-    const portrait = h > w && isTouchDevice();
-    document.getElementById('rotate-msg').classList.toggle('hidden', !portrait);
   }
   // Dynamic resolution when "Auto" quality struggles.
   reportFps(fps) {
@@ -190,12 +188,6 @@ export class Game {
   }
 
   // ---------------------------------------------------------------- menu flow
-  firstInteraction() {
-    this.audio.unlock();
-    this.requestFullscreen();
-    this.audio.setMusic('menu');
-    this.ui.mainMenu();
-  }
   _menuCamera() {
     const f = this.level.menuFocus || new THREE.Vector3();
     this.cam.orbit(f, 26, 9, 0.04);
@@ -662,6 +654,7 @@ export class Game {
     const rawDt = Math.min(0.25, (now - this.last) / 1000);
     const dt = Math.min(0.05, rawDt);
     this.last = now;
+    if (SplashScreen.turned) return; // "Turn your device" covers the game, cutscenes included
     const c = this.controls;
     c.poll(dt);
     if (c.pressed('mute')) this.ui.toast(this.audio.toggleMute() ? 'Sound off' : 'Sound on');

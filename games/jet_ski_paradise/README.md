@@ -68,7 +68,7 @@ The leaderboard ranks **Stunt Showdown** scores (2 minutes of freestyle in the S
 
 Keys can be remapped in **Settings**. In the air, accelerate tilts the nose down and brake tilts it up. Holding Space (or JUMP) while starting a backflip, barrel roll or Superman turns it into a Double Backflip, Double Barrel Roll or Superman Backflip.
 
-The game goes full screen on the first tap and when a race starts (turn this off in **Settings**). iPhones don't let web pages go full screen. There, **Share → Add to Home Screen** opens the game without the browser bar using `manifest.json`. In portrait, gameplay pauses behind a "turn your device sideways" message.
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the main menu opens. Starting a race goes back to full screen too (turn this off in **Settings**). iPhones don't let web pages go full screen. There, **Share → Add to Home Screen** opens the game without the browser bar using `manifest.json`. The game is only played in landscape: held upright, it pauses behind a "Turn your device" screen.
 
 ## Tricks and scoring
 

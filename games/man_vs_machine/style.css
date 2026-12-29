@@ -136,15 +136,6 @@ kbd {
 @keyframes glitchB { 0%, 88%, 100% { transform: none; opacity: 0; } 89% { transform: translate(4px, 0); opacity: 1; clip-path: inset(40% 0 35% 0); } 93% { transform: translate(-3px, 1px); opacity: 1; clip-path: inset(5% 0 75% 0); } }
 .records { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
 
-/* ---------- splash ---------- */
-#splash {
-  position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; cursor: pointer;
-  background: radial-gradient(ellipse at center, rgba(10, 20, 36, 0.75), rgba(2, 4, 8, 0.96));
-  transition: opacity 0.5s;
-}
-#splash.out { opacity: 0; pointer-events: none; }
-.splash-inner { text-align: center; padding: 20px; }
-.press { font-size: 18px; letter-spacing: 0.14em; color: #fff; text-transform: uppercase; margin-top: 28px; animation: blink 1.4s infinite; }
 @keyframes blink { 50% { opacity: 0.35; } }
 
 /* ---------- arcade menu ---------- */
@@ -375,15 +366,7 @@ kbd {
 #fs-btn .fs-exit, #fs-btn.is-fs .fs-enter { display: none; }
 #fs-btn.is-fs .fs-exit { display: block; }
 
-/* ---------- rotate prompt ---------- */
-#rotate { display: none; position: absolute; inset: 0; z-index: 60; background: var(--bg); place-items: center; text-align: center; padding: 20px; }
-@media (orientation: portrait) and (pointer: coarse) and (max-width: 900px) {
-  #rotate { display: grid; }
-}
-.rotate-card h2 { margin: 18px 0 6px; }
-.phone { width: 54px; height: 90px; border: 4px solid var(--cyan); border-radius: 10px; margin: 0 auto; animation: rotatePhone 2s infinite ease-in-out; }
-@keyframes rotatePhone { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
-#boot-error { position: absolute; left: 20px; right: 20px; bottom: 20px; z-index: 70; padding: 12px; background: #400; color: #fff; }
+#boot-error { padding: 12px; background: #400; color: #fff; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 900px), (max-height: 560px) {

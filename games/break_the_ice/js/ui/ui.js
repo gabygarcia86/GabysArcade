@@ -121,20 +121,6 @@ export class UI {
     });
   }
 
-  // ================================================================ loading
-  setLoading(fraction, text) {
-    $("#load-bar").style.width = `${Math.round(fraction * 100)}%`;
-    if (text) $("#load-text").textContent = text;
-  }
-
-  showTapToStart(onStart) {
-    const btn = $("#tap-start");
-    btn.hidden = false;
-    $("#load-text").textContent = "Ready!";
-    btn.focus({ preventScroll: true });
-    btn.addEventListener("click", onStart, { once: true });
-  }
-
   // ================================================================ HUD
   showHud(on) {
     this.hud.root.hidden = !on;

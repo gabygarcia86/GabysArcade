@@ -35,7 +35,8 @@ Keep `index.html`, `styles.css`, `game.js`, and this README together. Three.js i
 - In tracked AR, turn and walk around a clear, safe area to find the five pumpkins. Tap each pumpkin itself to smash it.
 - Use the music-note button to enable or disable synthesized sound effects.
 - **Camera** switches back to demo mode. **Reset** restores all five pumpkins in their current locations.
-- The layout works in portrait and landscape.
+- The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen. Sound starts off: the ♪ button switches it on.
+- The game is played in portrait or landscape, and you can turn the device at any time. This game has no "Turn your device" screen, unlike the others in the arcade.
 
 ## Safety
 

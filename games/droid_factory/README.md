@@ -59,7 +59,7 @@ The game is **Coming Soon**: its `<title>` starts with "Coming Soon", so the arc
 | Pause | Esc or P | Pause button |
 | Full screen | F | Full-screen button (top right, next to pause) |
 
-The game goes full screen on the first tap (turn that off in Settings). On a phone held upright it asks you to rotate.
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the main menu opens. You can turn the full screen part off in Settings. The game is only played in landscape: where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and a battle pauses.
 
 On touch screens, aim assist locks on over a wider angle than with a mouse, and **Camera follows target** (Settings, on by default) turns the camera toward an enemy that's roughly ahead while you move, and makes your shots lead a moving target. It backs off while you use the aim stick or drag to look. With **AUTO** on, you can steer with one thumb and let the droid keep shooting. Auto fire uses energy like normal shots, so it leaves less for boost and specials.
 

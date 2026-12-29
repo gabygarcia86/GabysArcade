@@ -26,6 +26,7 @@
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/splash.css">
     <!-- Three.js loads from a pinned CDN build, so the game needs internet access. -->
     <script type="importmap">
   {
@@ -39,8 +40,7 @@
     // If the module graph (including the CDN import) fails, explain instead of showing a blank screen.
     window.showBootError = function (message) {
       var box = document.getElementById('boot-error');
-      var load = document.getElementById('loading');
-      if (load) load.classList.add('hidden');
+      document.getElementById('splash').hidden = true;
       if (!box) return;
       if (message) box.querySelector('p').textContent = message;
       box.classList.remove('hidden');
@@ -132,20 +132,41 @@
       <div id="screens"></div>
       <div id="toasts" aria-live="polite"></div>
 
-      <div id="rotate-msg" class="hidden" role="alert">
-        <div class="rotate-card">
-          <div class="rotate-phone" aria-hidden="true"></div>
-          <h2>Turn your device sideways</h2>
-          <p>The Last Samurai plays best in landscape.</p>
-        </div>
-      </div>
-
-      <div id="loading">
+      <!-- While a chapter loads -->
+      <div id="loading" class="hidden">
         <div class="load-sun" aria-hidden="true"></div>
         <div class="load-logo"><span class="load-kanji" aria-hidden="true">最後の侍</span><span class="load-line">THE LAST</span><span class="load-line load-big">SAMURAI</span></div>
         <div class="load-bar"><i id="load-fill"></i></div>
         <p id="load-text">Sharpening the blade...</p>
       </div>
+
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <div class="splash-logo title-block">
+            <div class="title-kanji" aria-hidden="true">最後の侍</div>
+            <h1 class="game-title">THE LAST <span>SAMURAI</span></h1>
+            <p class="tagline">Honor. Revenge. Redemption.</p>
+          </div>
+          <div class="splash-go">
+            <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+            <p class="splash-text" aria-live="polite">Sharpening the blade...</p>
+            <button type="button" class="btn big splash-start" hidden>Start Game</button>
+          </div>
+        </div>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
+      <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-device" aria-hidden="true"></div>
+        <h2 id="rotate-title">Turn your device</h2>
+        <p>The Last Samurai is played in landscape.</p>
+        <button type="button" class="btn big rotate-button">Play in landscape</button>
+        <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+      <script src="js/splash.js"></script>
 
       <div id="boot-error" class="hidden" role="alert">
         <h2>The Last Samurai couldn't start</h2>
@@ -153,6 +174,6 @@
         <a href="../../index.html">Back to Gaby's Arcade</a>
       </div>
     </div>
-    <noscript>The Last Samurai needs JavaScript to run.</noscript>
+    <noscript><style>#splash { display: none; }</style>The Last Samurai needs JavaScript to run.</noscript>
   </body>
 </html>

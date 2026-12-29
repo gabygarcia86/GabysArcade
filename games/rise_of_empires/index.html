@@ -20,6 +20,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/splash.css">
     <script type="importmap">
       {
         "imports": {
@@ -33,23 +34,6 @@
     <canvas id="scene" aria-label="Battlefield"></canvas>
 
     <div id="ui">
-      <!-- loading and title -->
-      <section id="boot" class="boot">
-        <div class="boot-inner">
-          <div class="logo">
-            <div class="logo-crest" aria-hidden="true"></div>
-            <h1 class="logo-title">RISE OF EMPIRES</h1>
-            <p class="logo-tag">BUILD YOUR ARMY. COMMAND YOUR KINGDOM. CONQUER THE REALMS.</p>
-          </div>
-          <div class="boot-progress" id="boot-progress">
-            <div class="bar"><i id="boot-bar"></i></div>
-            <p id="boot-text">Forging the realms…</p>
-          </div>
-          <button class="tap-start" id="tap-start" hidden>TAP TO BEGIN</button>
-          <p class="boot-note" id="boot-note"></p>
-        </div>
-      </section>
-
       <!-- menus are rendered into here -->
       <main id="screen" hidden></main>
 
@@ -60,7 +44,35 @@
 
     <div id="modal" class="modal" hidden><div id="modal-card" class="modal-card" role="dialog" aria-modal="true"></div></div>
     <div id="toasts" aria-live="polite"></div>
-    <noscript><p class="noscript">Rise of Empires needs JavaScript to run.</p></noscript>
+    <!-- The first thing a player sees. src/splash.js -->
+    <div id="splash">
+      <div class="splash-card">
+        <div class="splash-logo logo">
+          <div class="logo-crest" aria-hidden="true"></div>
+          <h1 class="logo-title">RISE OF EMPIRES</h1>
+          <p class="logo-tag">BUILD YOUR ARMY. COMMAND YOUR KINGDOM. CONQUER THE REALMS.</p>
+        </div>
+        <div class="splash-go">
+          <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+          <p class="splash-text" aria-live="polite">Forging the realms…</p>
+          <button type="button" class="btn primary big splash-start" hidden>Start Game</button>
+        </div>
+      </div>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+
+    <!-- Phones and tablets held upright. The game is only played in landscape. -->
+    <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+      <div class="rotate-device" aria-hidden="true"></div>
+      <h2 id="rotate-title">Turn your device</h2>
+      <p>Rise of Empires is played in landscape.</p>
+      <button type="button" class="btn primary big rotate-button">Play in landscape</button>
+      <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <script src="src/splash.js"></script>
+
+    <noscript><style>#splash { display: none; }</style><p class="noscript">Rise of Empires needs JavaScript to run.</p></noscript>
 
     <script type="module" src="src/main.js"></script>
   </body>

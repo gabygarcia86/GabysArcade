@@ -69,21 +69,7 @@ export class UI {
     if (show) t.apply();
   }
 
-  // ---------------------------------------------------------------- splash and main menu
-  splash(onStart) {
-    const root = this.show('splash', `
-      <div class="splash">
-        <div class="title-block">
-          <div class="title-kanji">最後の侍</div>
-          <h1 class="game-title">THE LAST <span>SAMURAI</span></h1>
-          <p class="tagline">Honor. Revenge. Redemption.</p>
-        </div>
-        <button class="btn big pulse" data-a="start" autofocus>${this.game.controls.isTouch ? 'Tap to begin' : 'Press to begin'}</button>
-        <p class="hint">${this.game.save.settings.fullscreen ? 'The game will go full screen. ' : ''}Best played with sound on.</p>
-      </div>`, 'splash-screen');
-    this.bind(root, { start: () => onStart() });
-  }
-
+  // ---------------------------------------------------------------- main menu
   mainMenu() {
     const g = this.game, save = g.save.data;
     const camp = save.campaign;

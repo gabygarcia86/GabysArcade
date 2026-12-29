@@ -30,9 +30,12 @@ link directly sends you back to the arcade until you've entered the PIN. To publ
 Three.js loads from cdn.jsdelivr.net, so the two 3D games need an internet connection.
 The rest of the game works offline once it has loaded.
 
-The first tap or key press on the boot screen switches to full screen (where the browser
-allows it) and starts the audio. The button in the menu footer and in Settings toggles
-full screen afterwards.
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on
+it) switches to full screen, turns a phone or tablet to landscape and starts the music, then
+the menu opens. The button in the menu footer and in Settings toggles full screen afterwards.
+The game is only played in landscape: where the browser can't turn the screen (iPhones and
+iPads), a "Turn your device" screen covers the game while it's held upright, and a running
+game pauses.
 
 ## Set up the leaderboard
 
@@ -78,7 +81,6 @@ The pause menu has resume, restart, controls, volume and exit.
 Each game's intro shows its controls for the device you're using: mouse, keyboard or
 touch. On phones and tablets, games that need them get on-screen controls (left/right
 buttons, a d-pad, a joystick or action buttons) beside the play area, never on top of it.
-Games marked for landscape show a rotate hint in portrait.
 
 Menus work with the keyboard: arrow keys move, Enter selects, Escape goes back.
 
@@ -105,7 +107,7 @@ harder). To use your own tracks or sound effects, see [`assets/audio/README.md`]
 
 | Path | What it does |
 | --- | --- |
-| `index.html` | All the screens (boot, menu, game list, settings, statistics, credits, leaderboard, intro, play, pause, results) |
+| `index.html` | All the screens (splash, menu, game list, settings, statistics, credits, leaderboard, intro, play, pause, results) |
 | `css/` | Styles: `main.css` (shared), `menu.css`, `gameplay.css` (HUD and touch controls), `responsive.css` |
 | `js/main.js` | Boot, menu actions, full screen, settings, the animated menu background |
 | `js/registry.js` | The list of 50 games: names, categories, difficulty, controls, colors, music style |

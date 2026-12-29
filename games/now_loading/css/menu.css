@@ -437,11 +437,6 @@
   display: inline-block;
   min-width: 26px;
 }
-.intro-rotate {
-  color: var(--yellow);
-  font-size: 14px;
-  margin: 10px 0 0;
-}
 .intro-status {
   color: var(--muted);
   font-size: 14px;

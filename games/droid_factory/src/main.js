@@ -4,7 +4,7 @@
 import { Renderer } from "./core/renderer.js";
 import { Settings } from "./core/settings.js";
 import { bus } from "./core/events.js";
-import { enterFullscreen, toggleFullscreen, isFullscreen } from "./core/fullscreen.js";
+import { toggleFullscreen, isFullscreen } from "./core/fullscreen.js";
 import { $, $$, el, fmt, isTouchDevice } from "./utilities/dom.js";
 import { loadParts, prefetchArena } from "./droids/models.js";
 import { FactoryScene } from "./scenes/factoryScene.js";
@@ -63,7 +63,6 @@ const app = {
     $("#topbar").hidden = true;
     const loading = $("#loading");
     loading.classList.add("active");
-    $("#tap-start").hidden = true;
     $("#load-text").textContent = "Preparing the arena…";
     $("#load-bar").style.width = "60%";
     try {
@@ -74,6 +73,7 @@ const app = {
       $("#battle").classList.add("active");
       this.screen = "battle";
       b.start();
+      if (SplashScreen.turned) b.openPause(); // turned upright while the arena was loading
     } catch (e) {
       console.error(e);
       loading.classList.remove("active");
@@ -162,12 +162,7 @@ function renderMenuCard() {
 
 // ---------------------------------------------------------------------------- boot
 async function boot() {
-  const bar = $("#load-bar");
-  const text = $("#load-text");
-  const setProgress = (k, msg) => {
-    bar.style.width = `${Math.round(k * 100)}%`;
-    if (msg) text.textContent = msg;
-  };
+  const setProgress = SplashScreen.progress;
   setProgress(0.04, "Starting the renderer…");
   let R;
   try {
@@ -238,7 +233,7 @@ async function boot() {
     last = now;
     try {
       if (app.battle && app.inBattle) app.battle.update(dt);
-      else {
+      else if (!SplashScreen.turned) {
         app.factory.update(dt);
         R.render(dt);
       }
@@ -251,24 +246,22 @@ async function boot() {
   window.__dfBooted = true;
   ["factory", "scrapyard", "desert"].forEach((a, i) => setTimeout(() => prefetchArena(a), 1500 + i * 1200));
 
-  setProgress(1, "Ready.");
-  const tap = $("#tap-start");
-  tap.hidden = false;
-  tap.focus();
-  const enter = () => {
-    audio.unlock();
-    if (Settings.get().autoFullscreen) enterFullscreen();
-    audio.play("go");
-    $("#loading").classList.remove("active");
-    updateTopbar();
-    const wanted = location.hash.slice(1);
-    app.go(app.screens[wanted] ? wanted : "menu");
-    if (app.recoveryMode) app.go("profile");
-    window.removeEventListener("keydown", keyEnter);
-  };
-  const keyEnter = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); } };
-  tap.addEventListener("click", enter, { once: true });
-  window.addEventListener("keydown", keyEnter);
+  SplashScreen.setup({
+    fullscreen: () => Settings.get().autoFullscreen,
+    onTap: () => {
+      audio.unlock();
+      audio.setMood("menu");
+      audio.play("go");
+    },
+    onOpen: () => {
+      updateTopbar();
+      const wanted = location.hash.slice(1);
+      app.go(app.screens[wanted] ? wanted : "menu");
+      if (app.recoveryMode) app.go("profile");
+    },
+    onTurned: () => { if (app.battle) app.battle.openPause(); },
+  });
+  SplashScreen.ready();
 }
 
 function wireChrome() {

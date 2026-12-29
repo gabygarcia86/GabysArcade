@@ -32,6 +32,8 @@ You start at your desk, in a room with four doors. Find your way up through thre
 | Pause | Esc | Pause button |
 | Full screen | F | Full screen button |
 
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the music, then the main menu opens. The game is only played in landscape: where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and the clock stops.
+
 The game saves as you go. **CONTINUE** on the main menu brings you back to the same building and the same room. Only finished runs can be submitted to the leaderboard. If you leave the ending without submitting, **SUBMIT TIME** stays on the main menu until you submit it or finish another escape. On a phone, the keyboard's own done key only closes the keyboard: your time is sent when you tap SUBMIT.
 
 ## Run it on your computer

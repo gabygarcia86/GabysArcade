@@ -4,7 +4,8 @@ A strategic card battle for one or two players. Each round both players secretly
 
 - **Play vs Computer** with Easy, Medium or Hard opponents. Runs entirely in the browser, offline.
 - **Multiplayer** online. Host a **public game** that anyone can find and join by your name, or a **private game** your friend joins with a 4-digit code. The server runs on Supabase.
-- Works on desktop, tablets and phones, in portrait or landscape. Goes full screen on the first tap.
+- Works on desktop, tablets and phones. It opens on a splash screen: **Start Game** (or a tap, click or key press anywhere on it) goes full screen, turns a phone or tablet to landscape and starts the sound.
+- Played in landscape only. Where the browser can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's held upright, and a match against the computer pauses.
 
 It's a static site like the rest of the arcade. **GitHub Pages hosts the game files. Supabase only runs the multiplayer server** (database, sign-in and one Edge Function). Single player needs no Supabase at all.
 
@@ -222,7 +223,7 @@ super_mario_shuffle/
 │   ├── styles.css             Layout, components, board, responsive rules
 │   └── animations.css         Keyframes (flip, stack, burst, banners…)
 ├── js/
-│   ├── main.js                Boot: data, preload, tap to start, full screen
+│   ├── main.js                Boot: data, preload, hands over to splash.js (full screen, landscape)
 │   ├── cardManager.js         Card database helpers            ┐
 │   ├── deckManager.js         Decks, shuffling, drawing        │ shared with the
 │   ├── locationManager.js     Location effects                 │ Edge Function
@@ -368,7 +369,7 @@ The `audio/` folder is empty on purpose. The game plays short built-in sound eff
 | Opponent always shows as disconnected | The presence channel needs the policies on `realtime.messages` from `schema.sql`. Re-run it. The game still works without presence. |
 | "Can't start the game" | The page was opened as a file. Use a web server (see [Run it on your computer](#run-it-on-your-computer)). |
 | The page jumps back to the arcade | That's the Coming Soon guard. Open the game from its card on the home page with the PIN. |
-| Not full screen | Browsers only allow full screen after a tap, so it starts on the first tap of the title screen. iPhone Safari doesn't support full screen for web pages; use **Share → Add to Home Screen** for a full-screen app. Toggle it any time with the button in the top corner or in **Settings**. |
+| Not full screen | Browsers only allow full screen after a tap, so it starts on the first tap of the splash screen. iPhone Safari doesn't support full screen for web pages; use **Share → Add to Home Screen** for a full-screen app. Toggle it any time with the button in the top corner or in **Settings**. |
 
 ## Sound on iPhone and iPad
 

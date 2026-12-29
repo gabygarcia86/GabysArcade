@@ -32,8 +32,11 @@ python -m http.server 8000
 Then open <http://localhost:8000/games/the_last_samurai/>. While the game is Coming Soon, the
 arcade's PIN dialog unlocks the direct link.
 
-The first tap or key press starts the audio and switches to full screen (you can turn
-full screen off in Settings).
+The game opens on a splash screen. **Start Game** (or a tap, click or key press anywhere on it)
+goes full screen (you can turn that off in Settings), turns a phone or tablet to landscape and
+starts the music, then the main menu opens. The game is only played in landscape: where the browser
+can't turn the screen (iPhones and iPads), a "Turn your device" screen covers the game while it's
+held upright, and a fight pauses.
 
 ## Controls
 

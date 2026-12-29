@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="css/menu.css?v=2">
     <link rel="stylesheet" href="css/gameplay.css?v=2">
     <link rel="stylesheet" href="css/responsive.css?v=2">
+    <link rel="stylesheet" href="css/splash.css">
     <script type="importmap">
       { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
     </script>
@@ -38,23 +39,11 @@
         if (!window.__nlBooted) window.showBootError("Now Loading... couldn't start: " + (e.message || "script error") + ". (Ironic.) Reload to try again.");
       });
     </script>
-    <script type="module" src="js/main.js?v=2"
+    <script type="module" src="js/main.js?v=3"
       onerror="showBootError('The game scripts could not be loaded. Now Loading... must be served over http(s) rather than opened as a file.')"></script>
   </head>
   <body>
     <canvas id="bg" aria-hidden="true"></canvas>
-
-    <!-- ============================================================ boot -->
-    <section id="scr-boot" class="screen active" aria-labelledby="boot-title">
-      <div class="boot">
-        <h1 id="boot-title" class="logo"><span class="logo-now">NOW</span> <span class="logo-loading">LOADING</span><span class="logo-dots"><i>.</i><i>.</i><i>.</i></span></h1>
-        <p class="tagline">50 Games. 50 Ways to Wait.</p>
-        <div class="boot-bar" aria-hidden="true"><i id="boot-fill"></i></div>
-        <p id="boot-msg" class="boot-msg" aria-live="polite">Loading loading screen...</p>
-        <button id="boot-start" class="btn big glow" type="button" hidden>Press to continue loading</button>
-        <p id="boot-error" class="boot-error" hidden></p>
-      </div>
-    </section>
 
     <!-- ============================================================ main menu -->
     <section id="scr-menu" class="screen" aria-labelledby="menu-title">
@@ -207,7 +196,6 @@
         <p id="intro-text" class="intro-text"></p>
         <div class="intro-goal"><b>Objective</b><p id="intro-goal"></p></div>
         <div class="intro-controls"><b id="intro-ctl-title">Controls</b><ul id="intro-ctl"></ul></div>
-        <p id="intro-rotate" class="intro-rotate" hidden>↻ This one plays best with your phone turned sideways.</p>
         <p id="intro-status" class="intro-status" aria-live="polite"></p>
         <div class="intro-actions">
           <button id="intro-back" class="btn ghost" type="button">← Back</button>
@@ -310,5 +298,33 @@
 
     <div id="toasts" class="toasts" aria-live="polite"></div>
     <canvas id="transition" class="transition" hidden aria-hidden="true"></canvas>
+    <!-- The first thing a player sees. js/splash.js -->
+    <div id="splash">
+      <div class="splash-card">
+        <div class="splash-logo">
+          <h1 class="logo"><span class="logo-now">NOW</span> <span class="logo-loading">LOADING</span><span class="logo-dots"><i>.</i><i>.</i><i>.</i></span></h1>
+          <p class="tagline">50 Games. 50 Ways to Wait.</p>
+        </div>
+        <div class="splash-go">
+          <div class="splash-bar boot-bar" role="progressbar" aria-label="Loading"><i></i></div>
+          <p class="splash-text" aria-live="polite">Loading loading screen...</p>
+          <p id="boot-error" class="boot-error" hidden></p>
+          <button type="button" class="btn big glow splash-start" hidden>Start Game</button>
+        </div>
+      </div>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+
+    <!-- Phones and tablets held upright. The game is only played in landscape. -->
+    <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+      <div class="rotate-device" aria-hidden="true"></div>
+      <h2 id="rotate-title">Turn your device</h2>
+      <p>Now Loading... is played in landscape.</p>
+      <button type="button" class="btn big glow rotate-button">Play in landscape</button>
+      <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <script src="js/splash.js"></script>
+
   </body>
 </html>

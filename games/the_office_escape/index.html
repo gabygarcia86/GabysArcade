@@ -21,6 +21,7 @@
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
     <link rel="preload" href="../../assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/splash.css">
     <script type="importmap">
       {
         "imports": {
@@ -70,15 +71,34 @@
     <!-- Menus are filled in by src/ui/menus.js -->
     <main id="screens"></main>
 
-    <section id="boot">
-      <h1 class="logo"><span>THE OFFICE</span> <strong><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M39 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM24 20l11-2 7 4 5 8 8 1v5l-11-1-5-6-4 9 8 9-3 15h-6l3-13-9-9-5 12H9v-5h10l7-19-6 2-3 9-5-2 4-11z"/></svg>ESCAPE</strong></h1>
-      <p class="tag">Find the arcade. Play the game. Escape the office.</p>
-      <div id="boot-load"><div class="bar"><i></i></div><p id="boot-text">Unlocking the building...</p></div>
-      <button type="button" class="big" id="boot-start" hidden>START GAME</button>
-      <a class="home" href="../../index.html">&larr; Gaby's Arcade</a>
-    </section>
+    <!-- The first thing a player sees. src/splash.js -->
+    <div id="splash">
+      <div class="splash-card">
+        <div class="splash-logo">
+          <h1 class="logo"><span>THE OFFICE</span> <strong><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M39 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM24 20l11-2 7 4 5 8 8 1v5l-11-1-5-6-4 9 8 9-3 15h-6l3-13-9-9-5 12H9v-5h10l7-19-6 2-3 9-5-2 4-11z"/></svg>ESCAPE</strong></h1>
+          <p class="tag">Find the arcade. Play the game. Escape the office.</p>
+        </div>
+        <div class="splash-go">
+          <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+          <p class="splash-text" aria-live="polite">Unlocking the building...</p>
+          <button type="button" class="big splash-start" hidden>Start Game</button>
+        </div>
+      </div>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
 
-    <noscript>The Office Escape needs JavaScript.</noscript>
+    <!-- Phones and tablets held upright. The game is only played in landscape. -->
+    <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+      <div class="rotate-device" aria-hidden="true"></div>
+      <h2 id="rotate-title">Turn your device</h2>
+      <p>The Office Escape is played in landscape.</p>
+      <button type="button" class="big rotate-button">Play in landscape</button>
+      <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <script src="src/splash.js"></script>
+
+    <noscript><style>#splash { display: none; }</style>The Office Escape needs JavaScript.</noscript>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

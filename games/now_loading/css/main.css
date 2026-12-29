@@ -265,19 +265,7 @@ select {
   }
 }
 
-/* ------------------------------------------------------------------ boot */
-#scr-boot.active {
-  display: grid;
-  place-items: center;
-}
-.boot {
-  width: min(680px, 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-}
+/* ------------------------------------------------------------------ boot (splash.css has the rest) */
 .boot-bar {
   width: min(460px, 90%);
   height: 22px;
@@ -293,12 +281,6 @@ select {
   width: 0%;
   background: repeating-linear-gradient(-45deg, var(--green) 0 12px, #2fd486 12px 24px);
   transition: width 0.2s ease;
-}
-.boot-msg {
-  color: var(--muted);
-  margin: 0;
-  min-height: 1.4em;
-  font-size: 15px;
 }
 .boot-error {
   color: var(--red);

@@ -528,7 +528,7 @@ h1 span, h2 span {
 @media (orientation:portrait) {
   .hint-pill {
     position: absolute;
-    bottom: calc(76px + var(--safe-bottom));
+    bottom: calc(86px + var(--safe-bottom));
     left: 50%;
     width: calc(100vw - 28px);
     max-width: none;
@@ -537,7 +537,22 @@ h1 span, h2 span {
   }
 
   .toast {
-    bottom: calc(130px + var(--safe-bottom))
+    bottom: calc(140px + var(--safe-bottom))
+  }
+}
+
+/* Narrow phones: a smaller title, clear of the score box */
+@media (orientation:portrait) and (max-width:380px) {
+  .brand-pumpkin {
+    font-size: 20px
+  }
+
+  .brand-title {
+    font-size: 12px
+  }
+
+  .brand-subtitle {
+    display: none
   }
 }
 

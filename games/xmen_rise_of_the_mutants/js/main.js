@@ -1,7 +1,8 @@
 /*
  * App controller: boots the game, owns the loop, and moves between the splash screen,
  * menus, story scenes, gameplay, results, game over and credits. Also applies settings
- * and writes progress to the save after each level.
+ * and writes progress to the save after each level. The splash screen, full screen and
+ * landscape are in splash.js.
  */
 (function (XM) {
   "use strict";
@@ -32,9 +33,22 @@
       this.storyControls = document.getElementById("story-controls");
       this.applySettings();
       this.bindGlobal();
-      this.menus.show("splash", {}, false);
       XM.Audio.music("menu");
       this.engine.start();
+      this.splash();
+    }
+
+    // The first tap or key press: sound, full screen and landscape, then the main menu.
+    splash() {
+      SplashScreen.setup({
+        onTap: () => {
+          XM.Audio.init();
+          XM.Audio.music("menu");
+        },
+        onOpen: () => this.toMenu(),
+        onTurned: () => this.pause(),
+      });
+      SplashScreen.ready();
     }
 
     // ---------- settings ----------
@@ -68,21 +82,6 @@
     }
 
     bindGlobal() {
-      const startOnce = (e) => {
-        if (this.state !== "splash") return;
-        if (e.type === "keydown" && ["Tab", "Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
-        this.start();
-      };
-      // Browsers only allow full screen from a real user gesture. A mouse press counts on
-      // pointerdown, but a touch only counts once the finger lifts, so touches start the
-      // game on pointerup.
-      window.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "mouse") startOnce(e);
-      });
-      window.addEventListener("pointerup", (e) => {
-        if (e.pointerType !== "mouse") startOnce(e);
-      });
-      window.addEventListener("keydown", startOnce);
       window.addEventListener("keydown", (e) => {
         if (XM.Input.captureCb) return;
         if (e.code === "Escape") {
@@ -91,7 +90,7 @@
             return this.story.finish();
           }
           if (this.state === "credits") return this.skipCredits();
-          if (this.menus.visible && !["main", "splash", "results", "gameover", "finalscore", "touchEdit"].includes(this.menus.current) && this.state !== "play") {
+          if (this.menus.visible && !["main", "results", "gameover", "finalscore", "touchEdit"].includes(this.menus.current) && this.state !== "play") {
             e.preventDefault();
             this.menus.back();
           }
@@ -116,17 +115,6 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) autoPause();
       });
-      XM.Input.onPad = (pad) => {
-        if (this.state === "splash") this.start();
-      };
-    }
-
-    start() {
-      if (this.state !== "splash") return;
-      XM.Audio.init();
-      this.requestFullscreen();
-      this.startedAt = performance.now();
-      this.toMenu();
     }
 
     requestFullscreen() {
@@ -406,8 +394,6 @@
 
     menuClick(clientX, clientY) {
       if (this.state !== "menu") return;
-      // A touch starts the game on pointerup, so its click lands on the fresh main menu.
-      if (performance.now() - (this.startedAt || 0) < 400) return;
       const slot = this.menuPoint(clientX, clientY);
       if (slot) this.antics.trigger(slot);
     }
@@ -443,6 +429,7 @@
 
     // ---------- loop ----------
     update(dt) {
+      if (SplashScreen.turned) return; // "Turn your device" covers the game
       this.t += dt;
       this.hud.update(dt);
       this.menus.tick(dt);

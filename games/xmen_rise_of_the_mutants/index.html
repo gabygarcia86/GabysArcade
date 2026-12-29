@@ -27,6 +27,7 @@
     <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2"
       as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/splash.css">
   </head>
   <body>
     <main id="app">
@@ -51,10 +52,33 @@
 
       <div id="ui" hidden></div>
       <div id="toasts" aria-live="polite"></div>
-      <div id="rotate"><span>⟳</span><p>Turn your device sideways to play</p></div>
-      <p id="boot-error" hidden></p>
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <div class="splash-logo logo"><span class="x">X</span><div><h1>X-MEN</h1><h3>RISE OF THE MUTANTS</h3></div></div>
+          <div class="splash-go">
+            <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+            <p class="splash-text" aria-live="polite">Assembling the team…</p>
+            <p id="boot-error" class="boot-error" hidden></p>
+            <button type="button" class="btn primary splash-start" hidden>Start Game</button>
+          </div>
+        </div>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
+      <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-device" aria-hidden="true"></div>
+        <h2 id="rotate-title">Turn your device</h2>
+        <p>X-Men: Rise of the Mutants is played in landscape.</p>
+        <button type="button" class="btn primary rotate-button">Play in landscape</button>
+        <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+      <script src="js/splash.js"></script>
+
     </main>
-    <noscript>X-Men: Rise of the Mutants needs JavaScript to run.</noscript>
+    <noscript><style>#splash { display: none; }</style>X-Men: Rise of the Mutants needs JavaScript to run.</noscript>
 
     <!-- Plain scripts, not ES modules, so the game also runs from file://. Order matters. -->
     <script src="js/engine.js"></script>

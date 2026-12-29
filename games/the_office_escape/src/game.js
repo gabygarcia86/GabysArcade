@@ -186,7 +186,7 @@ export class Game {
   frame(now) {
     const real = now - this.last;
     this.last = now;
-    if (this.phase === "lost" || this.phase === "boot") return;
+    if (this.phase === "lost" || this.phase === "boot" || SplashScreen.turned) return;
     const dt = Math.min(0.05, real / 1000);
     const live = this.phase === "play" || this.phase === "modal";
     if (live) {

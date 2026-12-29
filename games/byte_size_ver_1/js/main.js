@@ -11,7 +11,7 @@ import { Hud } from "./hud.js";
 import { initView, view, onResize, isTouch } from "./view.js";
 import { initInput, sample, idle, pollPads, releaseAll, keyName, isCapturing } from "./input.js";
 import { initTouch, showTouch, editTouch, isEditing, cancelEdit, placeTouch } from "./touch.js";
-import { initAudio, sfx, playMusic, stopMusic, setMuted, hush, audioState } from "./audio.js";
+import { initAudio, ensure, sfx, playMusic, stopMusic, setMuted, hush, audioState } from "./audio.js";
 import { setupKeyboardView } from "./keyboardView.js";
 import { enterFullscreen, isFullscreen, toggleFullscreen, canFullscreen } from "./fullscreen.js";
 import { showLogo, hideLogo } from "./logo.js";
@@ -240,7 +240,7 @@ function mapPress(a) {
 function press(a, e) {
   if (isCapturing()) return;
   if (isEditing()) { if (a === "pause") cancelEdit(); return; }
-  if (mode === "ready") { e?.preventDefault(); return begin(); }
+  if (mode === "ready") return; // the splash screen is open
   if (menus.isOpen()) return menus.key(a, e);
   if (mode === "film") { if (a === "pause") endFilm(); else if (!e || (e.target.id !== "skip" && !e.repeat)) film?.tap(); return; }
   if (a === "pause") return pause();
@@ -272,7 +272,7 @@ function step() {
 let last = 0, acc = 0, ground = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  if (document.hidden || mode === "boot") { last = now; return; }
+  if (document.hidden || mode === "boot" || SplashScreen.turned) { last = now; return; }
   acc += Math.min(100, now - last); last = now;
   pollPads();
   let n = 0;
@@ -326,12 +326,16 @@ function backdrop(g, W, H) {
     const show = !menus.isOpen() || nav;
     if (view.portrait && show) showLogo({ t, top: safe.t, bottom: Math.min(menuTop, (mode === "ready" ? H * 0.6 : H) * view.css), ground: (floor - 42) * view.css, mask: wipe && ((c) => drawWipe(c, W, H)) });
     else { hideLogo(); if (show) drawSprite(g, "ui_logo", "idle", t, W / 2, 56 + Math.round(Math.sin(t * 0.04) * 2)); }
-    if (mode === "ready" && t % 50 < 34) drawText(g, isTouch() ? "TAP TO START" : "PRESS ANY KEY", W / 2, view.portrait ? H * 0.62 : H * 0.6, { align: 0.5, color: "#ffe052", outline: "#0b0b1a" });
   }
 }
 
 // ---------------------------------------------------------------- Start
-function begin() { if (mode !== "ready") return; goFull(); sfx("ui_ok"); showTitle(); }
+// The splash screen (splash.js) takes the first press: sound, full screen and landscape, then the title
+SplashScreen.setup({
+  onTap: () => { ensure(); sfx("ui_ok"); playMusic("menu"); },
+  onOpen: () => showTitle(),
+  onTurned: () => { if (mode === "play" && !paused) pause(); },
+});
 function measure() { const c = getComputedStyle($("#corner")); safe = { t: 0, l: 0, r: 0 }; const px = (v) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0; if (c) safe = { t: px("--st"), l: px("--sl"), r: px("--sr") }; }
 async function boot() {
   loadAll();
@@ -353,24 +357,23 @@ async function boot() {
   });
   if (!canFullscreen()) $("#corner [data-a=full]").title = "This browser has no full screen. The game already fills the page.";
   $("#mapbar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) mapPress(b.dataset.a); });
-  // Taps on the picture: start, next line, or walk on the map
+  // Taps on the picture: next line, or walk on the map
   const tap = (e) => {
     if (e.target.closest?.("button, .panel, #mapbar, #touchbar")) return;
-    if (mode === "ready") begin();
-    else if (mode === "film") film?.tap();
+    if (mode === "film") film?.tap();
     else if (mode === "map" && !paused && !wipe) { const [ox, oy] = map.offset(view.W, view.H), r = map.tap(e.clientX / view.css + ox, e.clientY / view.css + oy); if (r === "enter") mapPress("go"); }
   };
   window.addEventListener("click", tap);
-  try { await loadAssets((k) => { $("#boot i").style.width = `${Math.round(k * 100)}%`; }); await document.fonts?.load?.('16px "Byte Size"').catch(() => {}); } catch (e) {
+  try { await loadAssets((k) => SplashScreen.progress(k)); await document.fonts?.load?.('16px "Byte Size"').catch(() => {}); } catch (e) {
     console.error(e);
-    $("#bootmsg").textContent = "Some files didn't load. Check your connection.";
-    const b = document.createElement("button"); b.textContent = "Try again"; b.onclick = () => location.reload(); $("#boot").append(b);
+    SplashScreen.fail("Some files didn't load. Check your connection.");
+    const b = document.createElement("button"); b.textContent = "Try again"; b.onclick = () => location.reload(); $(".splash-go").append(b);
     return;
   }
   map = new Overworld();
-  $("#boot").remove();
   mode = "ready"; document.body.dataset.mode = "ready";
   requestAnimationFrame((n) => { last = n; frame(n); });
+  SplashScreen.ready();
 }
 // For the browser tests in tests/
 Object.defineProperty(window, "byteSize", { value: { get mode() { return mode; }, get stage() { return stage; }, get map() { return map; }, get film() { return film; }, get paused() { return paused; }, get wipe() { return wipe; }, get id() { return id; }, save, settings, view, app, menus, audioState, sprites, idle, disksOf, BOSS_OF, BONUS_NAMES, levelName, store, get formOf() { return formOf(); }, step, draw } });

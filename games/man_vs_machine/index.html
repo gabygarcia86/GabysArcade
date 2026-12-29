@@ -27,6 +27,7 @@
     <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2"
       as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="splash.css">
   </head>
   <body>
     <main id="app">
@@ -56,26 +57,35 @@
 
       <div id="ui" hidden></div>
 
-      <div id="splash" hidden>
-        <div class="splash-inner">
-          <div class="logo">
+      <!-- The first thing a player sees. js/splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <div class="splash-logo logo">
             <div class="logo-man">MAN</div><div class="logo-vs">VS</div><div class="logo-mach glitch" data-text="MACHINES">MACHINES</div>
           </div>
-          <p class="press">Click, tap or press any key to begin</p>
-          <p class="muted">Best with sound on · The game goes fullscreen</p>
+          <div class="splash-go">
+            <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+            <p class="splash-text" aria-live="polite">Loading…</p>
+            <p id="boot-error" class="boot-error" hidden></p>
+            <button type="button" class="btn primary big splash-start" hidden>Start Game</button>
+          </div>
         </div>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
       </div>
 
-      <div id="rotate" role="alert">
-        <div class="rotate-card">
-          <div class="phone"></div>
-          <h2>Rotate your device</h2>
-          <p>Man VS Machines plays in landscape. Turn your phone sideways.</p>
-        </div>
+      <!-- Phones and tablets held upright. The game is only played in landscape. -->
+      <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+        <div class="rotate-device" aria-hidden="true"></div>
+        <h2 id="rotate-title">Turn your device</h2>
+        <p>Man VS Machines is played in landscape.</p>
+        <button type="button" class="btn primary big rotate-button">Play in landscape</button>
+        <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
       </div>
-      <p id="boot-error" hidden></p>
+      <script src="js/splash.js"></script>
+
     </main>
-    <noscript>Man VS Machines needs JavaScript to run.</noscript>
+    <noscript><style>#splash { display: none; }</style>Man VS Machines needs JavaScript to run.</noscript>
 
     <!-- Plain scripts, not ES modules, so the game also runs from file://. Order matters. -->
     <script src="js/utilities.js"></script>

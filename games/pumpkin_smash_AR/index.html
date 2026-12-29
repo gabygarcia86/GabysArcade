@@ -19,6 +19,7 @@
       href="icon/icon-256.png">
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png"> <link
       rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="splash.css">
     <script type="importmap">
     {
       "imports": {
@@ -35,6 +36,21 @@
       <div id="demo-background" aria-hidden="true"></div>
       <div id="atmosphere" aria-hidden="true"></div>
       <div id="scene-root" aria-label="Animated Halloween characters"></div>
+
+      <!-- The first thing a player sees. splash.js -->
+      <div id="splash">
+        <div class="splash-card">
+          <h1 class="splash-logo">PUMPKIN<br><span>SMASH!</span></h1>
+          <div class="splash-go">
+            <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+            <p class="splash-text" aria-live="polite">Carving the pumpkins…</p>
+            <button type="button" class="button button-primary splash-start" hidden>Start Game</button>
+          </div>
+        </div>
+        <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+      </div>
+
+      <script src="splash.js"></script>
 
       <section id="start-screen" class="screen-card-wrap">
         <div class="start-card">
@@ -130,6 +146,7 @@
       }
       const demoButton = document.getElementById('demo-start');
       if (demoButton) demoButton.disabled = true;
+      SplashScreen.fail('The game could not load its 3D engine. Check your internet connection and reload this page.');
     });
   </script>
   </body>

@@ -28,6 +28,7 @@
     <link rel="preload" href="assets/fonts/nunito-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/splash.css">
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
@@ -66,19 +67,6 @@
     </div>
 
     <main id="app">
-      <!-- Tap to start: the first tap unlocks audio and enters full screen. -->
-      <section class="screen active" id="screen-splash" aria-label="Start">
-        <h1 class="logo big" data-logo="SUPER MARIO|SHUFFLE">Super Mario Shuffle</h1>
-        <div class="splash-cards" id="splash-cards"></div>
-        <div class="press">TAP TO START</div>
-        <div class="note">Best with sound on · The game goes full screen</div>
-      </section>
-
-      <section class="screen" id="screen-loading" aria-label="Loading">
-        <h1 class="logo mid" data-logo="SUPER MARIO|SHUFFLE">Super Mario Shuffle</h1>
-        <div class="loader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="loader-fill"></div></div>
-        <div class="loader-text" id="loader-text">Shuffling the deck…</div>
-      </section>
 
       <section class="screen" id="screen-menu" aria-label="Main menu">
         <div class="menu-side-cards" id="menu-cards" aria-hidden="true"></div>
@@ -265,8 +253,33 @@
     <div id="toasts" aria-live="polite"></div>
     <div id="overlay-root"></div>
 
-    <noscript>
+    <noscript><style>#splash { display: none; }</style>
       <p style="position:fixed;inset:auto 0 0 0;background:#fff;padding:16px;font-weight:bold;z-index:99">Super Mario Shuffle needs JavaScript turned on.</p>
     </noscript>
+    <!-- The first thing a player sees. js/splash.js -->
+    <div id="splash">
+      <div class="splash-card">
+        <h1 class="splash-logo logo big" data-logo="SUPER MARIO|SHUFFLE">Super Mario Shuffle</h1>
+        <div class="splash-cards" id="splash-cards"></div>
+        <div class="splash-go">
+          <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+          <p class="splash-text" aria-live="polite">Shuffling the deck…</p>
+          <button type="button" class="btn red splash-start" hidden>Start Game</button>
+        </div>
+      </div>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+
+    <!-- Phones and tablets held upright. The game is only played in landscape. -->
+    <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+      <div class="rotate-device" aria-hidden="true"></div>
+      <h2 id="rotate-title">Turn your device</h2>
+      <p>Super Mario Shuffle is played in landscape.</p>
+      <button type="button" class="btn red rotate-button">Play in landscape</button>
+      <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <script src="js/splash.js"></script>
+
   </body>
 </html>

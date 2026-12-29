@@ -21,6 +21,7 @@
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
     <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/splash.css">
     <script type="importmap">
       {
         "imports": {
@@ -35,8 +36,7 @@
         if (!el) return;
         el.textContent = msg;
         el.hidden = false;
-        var l = document.getElementById("loading");
-        if (l) l.classList.add("failed");
+        document.getElementById("splash").classList.add("has-failed");
       };
       window.addEventListener("error", function (e) {
         if (!window.__dfBooted) window.showBootError("Droid Factory couldn't start: " + (e.message || "script error") + ". Reload to try again.");
@@ -50,15 +50,13 @@
     <div id="views" aria-hidden="true"></div>
 
     <!-- ===================================================== loading -->
-    <section id="loading" class="screen active" aria-live="polite">
+    <section id="loading" class="screen" aria-live="polite">
       <div class="loading-core">
         <div class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></div>
         <h1 class="logo">DROID<b>FACTORY</b></h1>
         <p class="tagline">Forgeworks Assembly Line 07</p>
         <div class="bar"><i id="load-bar"></i></div>
-        <p id="load-text" class="load-text">Powering up the assembly line…</p>
-        <p id="boot-error" class="boot-error" hidden></p>
-        <button id="tap-start" class="btn primary big" hidden>TAP TO ENTER THE FACTORY</button>
+        <p id="load-text" class="load-text">Preparing the arena…</p>
       </div>
     </section>
 
@@ -208,11 +206,36 @@
     </section>
 
     <!-- ===================================================== overlays -->
-    <div id="rotate-hint" class="rotate-hint" hidden>
-      <div><span class="rot-icon" aria-hidden="true">&#x21BB;</span><p>Turn your device sideways for the best battle view.</p>
-        <button class="btn" id="rotate-dismiss">PLAY IN PORTRAIT</button></div>
-    </div>
     <div id="modal" class="modal" hidden role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
     <div id="toasts" class="toasts" aria-live="polite"></div>
+    <!-- The first thing a player sees. src/splash.js -->
+    <div id="splash">
+      <div class="splash-card">
+        <div class="splash-logo">
+          <div class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h1 class="logo">DROID<b>FACTORY</b></h1>
+          <p class="tagline">Forgeworks Assembly Line 07</p>
+        </div>
+        <div class="splash-go">
+          <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+          <p class="splash-text" aria-live="polite">Powering up the assembly line…</p>
+          <p id="boot-error" class="boot-error" hidden></p>
+          <button type="button" class="btn primary big splash-start" hidden>Start Game</button>
+        </div>
+      </div>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+
+    <!-- Phones and tablets held upright. The game is only played in landscape. -->
+    <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+      <div class="rotate-device" aria-hidden="true"></div>
+      <h2 id="rotate-title">Turn your device</h2>
+      <p>Droid Factory is played in landscape.</p>
+      <button type="button" class="btn primary big rotate-button">Play in landscape</button>
+      <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <script src="src/splash.js"></script>
+
   </body>
 </html>
