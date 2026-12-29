@@ -46,7 +46,7 @@ export const LEVELS = {
       // Second step: an island with a welcoming committee, and the dam
       k.floor(43, 21, 8, 7, 3.5, "gpu_core", 3).foes("virus", [[48, 25]]).foe("dead_pixel", 46, 22).item("armor", 49, 22).light(47, 24, 5.5, [0.4, 1, 1.3], 5).floor(39, 25, 2, 2, 3.5, "gpu_led", 2).floor(53, 21, 2, 2, 3.5, "gpu_led", 2);
       k.block(59, 14, 2, 17, 1, 6, "gpu_fins").cut(59, 24, 2, 2, 3.5, 6).gate("dam", 59, 24, 2, 2, 3.5, 2.5).floor(57, 24, 2, 2, 3.5, "gpu_core", 2);
-      k.block(40, 11, 19, 9, 1, 4, "gpu_board").wall(40, 10, 20, 1, 4, 2).button("dam", 56, 14, "blue").foe("ray_tracer", 50, 13).foe("byte_bug", 54, 17).dress("broken_column", [[42, 12], [47, 12]]).crates([[44, 16], [45, 16]]).bits(43, 18, 55, 18, 5).sign(57, 18, "A blue button! Those open blue... well, any gate really.");
+      k.block(40, 11, 19, 9, 1, 4, "gpu_board").wall(40, 10, 20, 1, 4, 2).button("dam", 53, 14, "blue").foe("ray_tracer", 50, 13).foe("byte_bug", 54, 17).dress("broken_column", [[42, 12], [47, 12]]).crates([[44, 16], [45, 16]]).bits(43, 18, 55, 18, 5).sign(53, 17, "A blue button! Those open blue... well, any gate really.");
       // Below the dam on the south side
       k.floor(44, 29, 6, 6, 3, "gpu_board", 2.5).floor(52, 31, 3, 3, 3.5, "gpu_led", 1).floor(57, 33, 5, 5, 4, "gpu_board", 2).disk(2, 59, 36).bits(52, 32, 58, 34, 4, 4.4, 0.6).foe("fan_bat", 58, 34);
       // Last step: rafts in a circle, then out before the falls
