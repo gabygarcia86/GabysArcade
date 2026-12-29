@@ -34,14 +34,17 @@ export class Face {
   dispose() { this.tex.dispose(); this.mat.dispose(); }
 }
 // ---------------------------------------------------------------- The hero
-const QF = new T.Quaternion(), X = new T.Vector3(1, 0, 0), ID = new T.Quaternion();
+// The bones have z up and look along -y, other than the models. So a model that hangs on one is turned to match.
+// GRIP is the middle of the right fist, seen from the wrist (hands() in make_characters.py)
+const GRIP = [-0.005, -0.005, -0.06];
+const QF = new T.Quaternion(), QA = new T.Quaternion(), QB = new T.Quaternion(), QH = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), ID = new T.Quaternion(), ARM = new T.Quaternion().setFromEuler(new T.Euler(-0.5, 0.42, 0)), LEVEL = new Set(["idle", "idle2", "walk", "run", "jump", "fall", "land", "hurt", "dash", "hover", "wave", "scared", "shoot"]);
 export class Hero {
   constructor(form = 0) { this.group = new T.Group(); this.aim = 0; this.kick = 0; this.idle = 0; this.lock = 0; this.spin = 0; this.lean = 0; this.squash = 0; this.pitch = 0; this.face = new Face(); this.setForm(form); this.setWeapon(0); }
   setForm(n) {
     const F = FORMS[n], w = this.weaponId ?? 0, old = this.actor; this.form = n; this.face.color = new T.Color(F.glow).getStyle(); this.face.drawn = ""; this.actor = new Actor(`character_${F.model}`, { face: this.face.mat, clips: get("character_byte")?.clips || [] }); this.actor.root.scale.setScalar(F.scale); this.group.add(this.actor.root); this.lock = 0; if (old) { this.actor.play("idle"); old.dispose(); this.setWeapon(w, true); this.setArmor(this.armor || 0); }
   }
-  setWeapon(i, force) { if (i === this.weaponId && !force) return; this.weaponId = i; this.gun?.removeFromParent(); const g = (this.gun = make(`weapon_${WEAPONS[i].model}`)); g.rotation.x = Math.PI / 2; g.scale.setScalar(1.25); this.actor.bones.handR?.add(g); this.muzzle = g.getObjectByName("muzzle") || g; }
-  setArmor(n) { this.armor = n; for (const a of this.plates || []) a.removeFromParent(); this.plates = []; const c = this.actor.bones.chest; if (!c) return; for (let i = 1; i <= Math.min(3, n); i++) { const a = make(`armor_${i}`, { mat: { glow: 2.4 + (n > 3 ? 1.6 : 0) } }); c.add(a); this.plates.push(a); } }
+  setWeapon(i, force) { if (i === this.weaponId && !force) return; this.weaponId = i; this.gun?.removeFromParent(); const g = (this.gun = make(`weapon_${WEAPONS[i].model}`)); g.rotation.x = Math.PI; g.position.set(...GRIP); g.scale.setScalar(1.25); this.actor.bones.handR?.add(g); this.muzzle = g.getObjectByName("muzzle") || g; }
+  setArmor(n) { this.armor = n; for (const a of this.plates || []) a.removeFromParent(); this.plates = []; const c = this.actor.bones.chest; if (!c) return; for (let i = 1; i <= Math.min(3, n); i++) { const a = make(`armor_${i}`, { mat: { glow: 2.4 + (n > 3 ? 1.6 : 0) } }), p = new T.Group(); p.rotation.x = Math.PI / 2; p.add(a); c.add(p); this.plates.push(p); } }
   tip(out) { this.actor.root.updateWorldMatrix(true, true); return this.muzzle.getWorldPosition(out); }
   once(name, o = {}) { const d = this.actor.play(name, { once: true, again: true, fade: 0.08, ...o }); this.lock = o.lock ?? d * 0.8; return d; }
   // What to play follows from how the body moves
@@ -54,10 +57,21 @@ export class Hero {
     let turn = b.yaw - (this.yaw ?? b.yaw); turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw = b.yaw; this.lean += ((dt ? turn / dt : 0) * -0.035 * Math.min(1, v / 6) - this.lean) * Math.min(1, dt * 9); this.squash += (0 - this.squash) * Math.min(1, dt * 11);
     this.group.position.set(b.x, b.y, b.z); this.group.rotation.set(0, b.yaw, Math.max(-0.35, Math.min(0.35, this.lean))); const q = 1 - this.squash, s = FORMS[this.form].scale; a.root.scale.set(s * (1 + this.squash * 0.5), s * q, s * (1 + this.squash * 0.5));
   }
-  update(dt) { // after move: the arm with the gun follows the aim, on top of whatever the body does
-    const a = this.actor; a.update(dt); this.face.update(dt); this.kick = Math.max(0, this.kick - dt * 6); this.aimW = (this.aimW || 0) + ((this.aim > 0 ? 1 : 0) - (this.aimW || 0)) * Math.min(1, dt * 18); this.aim = Math.max(0, this.aim - dt);
-    if (this.aimW > 0.01) { const arm = a.bones.armR, f = a.bones.foreR, h = a.bones.handR; if (arm) { QF.setFromAxisAngle(X, -Math.PI / 2 - this.pitch - this.kick * 0.5); arm.quaternion.slerp(QF, this.aimW); f?.quaternion.slerp(ID, this.aimW); h?.quaternion.slerp(ID, this.aimW); } }
-    const r = this.plates?.[2]; if (r) r.rotation.y += dt * 1.6;
+  // After move: the arm with the gun, on top of whatever the body does. While he aims, the barrel points exactly there.
+  // In every other clip where he holds it (LEVEL) it stays level, because the forearm makes up for how the body leans
+  update(dt) {
+    const a = this.actor, B = a.bones, arm = B.armR, f = B.foreR, h = B.handR, S = this.clipArm; if (S && S.of === a) { arm.quaternion.copy(S.arm); f.quaternion.copy(S.f); h.quaternion.copy(S.h); }
+    a.update(dt); this.face.update(dt); this.kick = Math.max(0, this.kick - dt * 6); this.aimW = (this.aimW || 0) + ((this.aim > 0 ? 1 : 0) - (this.aimW || 0)) * Math.min(1, dt * 18); this.aim = Math.max(0, this.aim - dt);
+    if (arm && f && h) {
+      this.clipArm = { of: a, arm: arm.quaternion.clone(), f: f.quaternion.clone(), h: h.quaternion.clone() }; const held = !!this.gun?.parent, n = a.now, go = Math.min(1, dt * 16), to = (k, on) => (this[k] = (this[k] || 0) + ((held && on ? 1 : 0) - (this[k] || 0)) * go), level = to("level", LEVEL.has(n)), cheer = to("cheer", n === "victory"), w = Math.max(this.aimW, level), aim = this.aimW;
+      if (cheer > 0.01) arm.quaternion.premultiply(QA.setFromAxisAngle(Y, -0.5 * cheer)); // beside his head, not into it
+      if (w > 0.01) {
+        const up = this.pitch * aim - 0.1 * (1 - aim) + this.kick * 0.5 + (n === "shoot" ? Math.max(0, -1.6 * f.quaternion.x - 0.06) : 0), firm = aim + (1 - aim) * (n === "scared" || n === "shoot" ? 1 : 0.6);
+        QH.copy(B.hips.quaternion).multiply(B.chest.quaternion); QA.setFromAxisAngle(X, -up * 0.5).multiply(ARM); QB.copy(QH).multiply(arm.quaternion).slerp(QA, firm); arm.quaternion.slerp(QA.copy(QH).invert().multiply(QB), w);
+        QF.setFromAxisAngle(X, -Math.PI / 2 - up); QB.copy(QH).multiply(arm.quaternion).invert().multiply(QF); f.quaternion.slerp(QB, w); h.quaternion.slerp(ID, w);
+      }
+    }
+    const r = this.plates?.[2]?.children[0]; if (r) r.rotation.y += dt * 1.6;
   }
   dispose() { this.actor.dispose(); this.face.dispose(); this.group.removeFromParent(); }
 }

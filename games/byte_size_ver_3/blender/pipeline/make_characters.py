@@ -35,6 +35,22 @@ def rig(k):
         B("wing" + s, (0.12 * x, 0.2, 0.55), "chest")
 
 
+def hands(k):
+    """The left glove is open. The right one is a fist around the grip of the gun, which sits at GRIP (see Hero.setWeapon)."""
+    k.cyl(WHITE, 0.064, 0.05, (0.318, -0.01, 0.318), (0, -20, 0), 0.07, 14, 0.015, "handL")
+    k.ball(WHITE, (0.072, 0.078, 0.07), (0.335, -0.012, 0.262), (0, -15, 0), 2, "handL")
+    for i, y in enumerate((-0.052, -0.004, 0.044)):
+        k.tube(WHITE, [(0.352, y - 0.004, 0.232), (0.357, y - 0.006, 0.196), (0.336, y - 0.008, 0.172)], [0.027, 0.028, 0.024], 8, "handL", sub=2)
+    k.tube(WHITE, [(0.31, -0.055, 0.262), (0.292, -0.092, 0.236), (0.296, -0.105, 0.205)], [0.027, 0.027, 0.022], 8, "handL", sub=2)
+    # With the arm down the barrel points at the floor, and the grip runs from front (-y) to back
+    k.cyl(WHITE, 0.064, 0.05, (-0.318, -0.01, 0.318), (0, 20, 0), 0.07, 14, 0.015, "handR")
+    k.ball(WHITE, (0.07, 0.085, 0.05), (-0.328, 0.012, 0.292), bone="handR", sub=2)
+    k.ball(WHITE, (0.036, 0.08, 0.055), (-0.372, 0.014, 0.262), bone="handR", sub=2)
+    for y in (-0.03, 0.022, 0.072):
+        k.tube(WHITE, [(-0.378, y, 0.268), (-0.386, y, 0.226), (-0.36, y, 0.19), (-0.315, y, 0.18), (-0.276, y, 0.196), (-0.268, y, 0.226)], [0.026, 0.029, 0.028, 0.028, 0.027, 0.023], 8, "handR", sub=2)
+    k.tube(WHITE, [(-0.29, 0.0, 0.295), (-0.262, -0.028, 0.258), (-0.262, -0.036, 0.208)], [0.03, 0.028, 0.023], 8, "handR", sub=2)
+
+
 def limbs(k, c, big=1.0):
     m = k.mark()
     # Arm: sleeve, elbow, forearm with a light band, glove
@@ -43,11 +59,6 @@ def limbs(k, c, big=1.0):
     k.ball(JOINT, 0.05, (0.275, 0, 0.415), bone="foreL", sub=2)
     k.tube(DARK, [(0.275, 0, 0.415), (0.3, -0.005, 0.365), (0.32, -0.01, 0.315)], [0.046, 0.055, 0.06], 10, "foreL")
     k.ring(c["glow"], 0.058, 0.009, (0.303, -0.006, 0.36), (0, -24, 0), 16, 6, "foreL")
-    k.cyl(WHITE, 0.064, 0.05, (0.318, -0.01, 0.318), (0, -20, 0), 0.07, 14, 0.015, "handL")
-    k.ball(WHITE, (0.072, 0.078, 0.07), (0.335, -0.012, 0.262), (0, -15, 0), 2, "handL")
-    for i, y in enumerate((-0.052, -0.004, 0.044)):
-        k.tube(WHITE, [(0.352, y - 0.004, 0.232), (0.357, y - 0.006, 0.196), (0.336, y - 0.008, 0.172)], [0.027, 0.028, 0.024], 8, "handL", sub=2)
-    k.tube(WHITE, [(0.31, -0.055, 0.262), (0.292, -0.092, 0.236), (0.296, -0.105, 0.205)], [0.027, 0.027, 0.022], 8, "handL", sub=2)
     # Leg and sneaker
     k.tube(c["suit"], [(0.09, 0, 0.35), (0.095, 0, 0.27), (0.1, 0, 0.21)], [0.07, 0.066, 0.058], 10, "legL")
     k.tube(DARK, [(0.1, 0, 0.22), (0.1, 0.004, 0.16), (0.1, 0.008, 0.1)], [0.058, 0.054, 0.056], 10, "shinL")
@@ -260,6 +271,7 @@ def hero(form):
         rig(k)
         torso(k, c, 0.3 + n * 0.012)
         limbs(k, c, 1 + n * 0.12)
+        hands(k)
         HEADS[form](k, c)
         m = k.mark()
         if n >= 2:  # shoulder pads from Megabyte on

@@ -14,7 +14,7 @@ import { hurt } from "./player.js";
 import { clamp } from "./world.js";
 export const DMG = [1, 1.2, 1.4, 1.65, 2], RATE = [1, 1.12, 1.25, 1.4, 1.6];
 export const power = () => FORMS[save.form].power * DMG[save.up.damage], maxEnergy = () => ENERGY.max + (save.up.energy > 0 ? 30 : 0) + (save.up.energy > 2 ? 50 : 0);
-const tip = new T.Vector3(), aim = new T.Vector3(), dir = new T.Vector3(), eye = new T.Vector3(), ray = new T.Vector3(), tv = new T.Vector3();
+const tip = new T.Vector3(), from = new T.Vector3(), aim = new T.Vector3(), dir = new T.Vector3(), eye = new T.Vector3(), ray = new T.Vector3(), tv = new T.Vector3();
 export const gun = { cool: 0, charge: 0, full: false, hum: 0, target: null };
 export const walls = [];
 export function resetGun() { Object.assign(gun, { cool: 0, charge: 0, full: false, target: null }); for (const w of walls) drop(w); walls.length = 0; G.maxEnergy = maxEnergy(); G.energy = G.maxEnergy; }
@@ -56,8 +56,11 @@ export function updateGun(dt) {
 function fire(W, k) {
   const b = G.body, h = G.hero, big = save.up.damage > 3 ? 1.35 : 1, range = W.range * (save.up.speed > 2 ? 1.2 : 1), dmg = W.dmg * power() * k; gun.cool = W.rate / RATE[save.up.speed]; findAim(); point(); h.group.position.set(b.x, b.y, b.z); h.group.rotation.y = b.yaw; h.kick = W.kick; h.tip(tip);
   if (G.world.ray(eye.x, eye.y, eye.z, (tip.x - eye.x), (tip.y - eye.y), (tip.z - eye.z), 1) < 0.98) tip.copy(eye); // never shoot from inside a wall
-  dir.subVectors(aim, tip); if (dir.length() < 1.2) dir.set(Math.sin(b.yaw), Math.sin(h.pitch), Math.cos(b.yaw)); dir.normalize(); const n = W.count || 1; if (input.last !== "touch") cam.kick = Math.max(cam.kick, W.kick * 1.4);
-  for (let i = 0; i < n; i++) { const s = W.spread || 0, a = n > 1 ? (i / (n - 1) - 0.5) * W.fan : (Math.random() - 0.5) * s, up = n > 1 ? (i % 2 ? 0.05 : -0.02) : (Math.random() - 0.5) * s, c = Math.cos(a), q = Math.sin(a), v = { x: (dir.x * c + dir.z * q) * W.speed, y: (dir.y + up) * W.speed, z: (dir.z * c - dir.x * q) * W.speed }; shoot(tip, v, { dmg, size: W.size * big * (W.charge ? 0.6 + k * 0.7 : 1), life: range / W.speed, color: W.color, pierce: W.charge && k === 1 ? W.pierce : 0, kind: W.id, heavy: !!W.charge || !!W.wall, wall: W.wall, dirx: dir.x, dirz: dir.z, long: W.charge ? 1.5 : W.id === "rapid" ? 3.2 : 1.9 }); }
+  // Something right in front of him can be closer than the end of the barrel. Then the shot starts at his body and goes there
+  from.copy(tip); const long = Math.hypot(tip.x - b.x, tip.z - b.z); let near = 99; for (const f of targets()) { const dx = f.x - b.x, dz = f.z - b.z, d = Math.hypot(dx, dz) - f.r; if (d < long + 0.1 && d < near && f.y < b.y + 1.5 && f.y + f.h > b.y && dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw) > (d + f.r) * 0.6) { near = d; mid(f, aim); } }
+  if (near < 99) from.set(b.x, Math.min(eye.y, Math.max(b.y + 0.35, aim.y)), b.z);
+  dir.subVectors(aim, from); if (dir.length() < 1.2) dir.set(Math.sin(b.yaw), Math.sin(h.pitch), Math.cos(b.yaw)); dir.normalize(); const n = W.count || 1; if (input.last !== "touch") cam.kick = Math.max(cam.kick, W.kick * 1.4);
+  for (let i = 0; i < n; i++) { const s = W.spread || 0, a = n > 1 ? (i / (n - 1) - 0.5) * W.fan : (Math.random() - 0.5) * s, up = n > 1 ? (i % 2 ? 0.05 : -0.02) : (Math.random() - 0.5) * s, c = Math.cos(a), q = Math.sin(a), v = { x: (dir.x * c + dir.z * q) * W.speed, y: (dir.y + up) * W.speed, z: (dir.z * c - dir.x * q) * W.speed }; shoot(from, v, { dmg, size: W.size * big * (W.charge ? 0.6 + k * 0.7 : 1), life: range / W.speed, color: W.color, pierce: W.charge && k === 1 ? W.pierce : 0, kind: W.id, heavy: !!W.charge || !!W.wall, wall: W.wall, dirx: dir.x, dirz: dir.z, long: W.charge ? 1.5 : W.id === "rapid" ? 3.2 : 1.9 }); }
   sfx(W.sound, W.charge ? 0.6 + k * 0.4 : 0.8); burst(tip, W.color, W.kick > 0.6 ? 12 : 5, { speed: 4, life: 0.18, gravity: 0, lift: 0, size: 0.26 }); spark("star", tip.x, tip.y, tip.z, 0, 0, 0, W.color, 0.55 + W.kick * 0.5, 0.07);
   if (W.kick >= 0.7) { shake(0.2 + W.kick * 0.12); const p = W.kick * 2.2; b.vx -= dir.x * p; b.vz -= dir.z * p; } if (W.wall) { ring(b, W.color, 3.2, 0.4); for (const f of G.foes) { const dx = f.x - b.x, dz = f.z - b.z, d = Math.hypot(dx, dz); if (f.on && d < 3.2 && Math.abs(f.y - b.y) < 2.5) f.push(dx / d, dz / d, 9); } for (const s of shots) if (s.on && s.foe && Math.hypot(s.x - b.x, s.z - b.z) < 3.4) pop(s); }
 }
