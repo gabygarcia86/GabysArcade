@@ -13,7 +13,7 @@ export function computerCore() {
   plaza.hint("This is the Computer Core. Five gates, five worlds. Fix them all and I'll stop crying in the vents.", 4, -13.4, 170).bytes(16, { ring: 15 });
   for (const [u, v] of [[13, -13], [-13, -13], [17, 2], [-17, 2]]) plaza.prop("lamp", u, v, { yaw: 90 });
   for (const [u, v, k] of [[7, 13, "hologram"], [-7, 13, "hologram"], [12, -6, "cable_bundle"], [-12, -6, "cable_bundle"]]) plaza.prop(k, u, v, { yaw: u * 9 });
-  plaza.crate(-15, -7, 2).crate(-14, -8.4).crate(15, -7, 1, { gives: "heart" });
+  plaza.crate(-15, -7, 2).crate(-14.8, -8.5).crate(15, -7, 1, { gives: "heart" });
   const terrace = [];
   const world = (n, deg, lift, area, build) => {
     plaza.go(deg); let P; const o = { h: 1.4 };

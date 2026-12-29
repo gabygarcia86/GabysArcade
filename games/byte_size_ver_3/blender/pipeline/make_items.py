@@ -190,6 +190,50 @@ def laser_post(k):
         k.box(BLACK, (0.35, 0.35, 0.07), (0, 0, 0.72 + i * 0.5), r=0.02, seg=1)
 
 
+def laser_post_v2(k):
+    """A laser emitter that looks like it means it: an armored tower with claws around a red-hot lens. The lens looks at -Y, 0.58 up."""
+    gun, plate, hot, core = S("#363d54", 0.38, 0.7, tex="metal"), S("#76819f", 0.32, 0.7, tex="metal"), glow("#ff2a2a"), glow("#ff8a70")
+    yel = S("#ffc21f", 0.42)
+    # Base with hazard stripes
+    k.box(gun, (0.62, 0.62, 0.16), (0, 0, 0.08), r=0.05, seg=3, taper=(0.92, 0.92))
+    k.box(yel, (0.55, 0.55, 0.12), (0, 0, 0.2), r=0.02)
+    for a in range(4):
+        for i in range(3):
+            x, y = -0.17 + i * 0.17, -0.279
+            c, s = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2)
+            k.box(BLACK, (0.065, 0.012, 0.095), (x * c - y * s, x * s + y * c, 0.2), (0, 32, a * 90), 0.002, 1)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            k.cyl(STEEL, 0.035, 0.05, (0.24 * x, 0.24 * y, 0.17), n=6, bev=0.006)
+    # Tower: a dark core with red light in the gaps between the armor plates
+    k.box(gun, (0.3, 0.3, 1.5), (0, 0.04, 1.0), r=0.04, taper=(0.72, 0.72))
+    for x in (-1, 1):
+        k.box(hot, (0.03, 0.05, 1.12), (0.139 * x, 0.02, 1.02), (0, -2.0 * x, 0), 0.01, 1)
+        for i in range(4):
+            z = 0.62 + i * 0.3
+            k.box(plate, (0.07, 0.36 - i * 0.03, 0.2), (0.165 * x - 0.008 * i * x, 0.04, z), (0, -9 * x, 0), 0.02, 2)
+        # Swept fins at the back
+        k.plate(gun, [(0, 0), (0.24, -0.1), (0.3, 0.3), (0.05, 0.78), (0, 0.8)], 0.04, (0.05 * x, 0.18, 0.5), (0, 0, 90 - 14 * x), 0.012)
+    for i in range(3):
+        k.box(hot, (0.13, 0.03, 0.045), (0, -0.108 + i * 0.006, 1.06 + i * 0.2), r=0.01, seg=1)
+        k.box(plate, (0.24 - i * 0.02, 0.05, 0.08), (0, -0.1 + i * 0.006, 1.16 + i * 0.2), (-12, 0, 0), 0.015)
+    # Emitter: housing, cooling rings, lens, and four claws that hold the beam
+    k.cyl(gun, 0.2, 0.26, (0, -0.16, 0.58), (90, 0, 0), n=28, bev=0.03)
+    k.ring(plate, 0.2, 0.035, (0, -0.2, 0.58), (90, 0, 0), 30, 8)
+    k.ring(hot, 0.165, 0.022, (0, -0.292, 0.58), (90, 0, 0), 30, 8)
+    k.ball(core, (0.115, 0.06, 0.115), (0, -0.285, 0.58), sub=3)
+    for i in range(4):
+        a = math.radians(45 + i * 90)
+        P = [(math.cos(a) * r, y, 0.58 + math.sin(a) * r) for r, y in ((0.2, -0.16), (0.27, -0.28), (0.235, -0.41), (0.13, -0.5))]
+        k.tube(plate, P, [0.045, 0.042, 0.03, 0.004], 7)
+    # Warning light in a cage
+    k.cyl(gun, 0.15, 0.08, (0, 0.04, 1.78), n=20)
+    k.ball(hot, (0.095, 0.095, 0.12), (0, 0.04, 1.88), sub=3)
+    for i in range(4):
+        a = math.radians(i * 90 + 45)
+        k.tube(STEEL, [(math.cos(a) * r, 0.04 + math.sin(a) * r, z) for r, z in ((0.13, 1.8), (0.135, 1.93), (0.08, 2.03), (0.0, 2.05))], 0.013, 6)
+
+
 def crusher(k):
     """A falling block with a grudge. 2 x 2 x 2 meters, hangs with its bottom at 0."""
     b, t = S("#5a6a94", 0.3, 0.6, tex="metal"), S("#ffb42e", 0.35)
@@ -340,4 +384,4 @@ def station(k):
 
 
 MODELS = {f"item_{f.__name__}": f for f in (byte, byte_big, disk, heart, heart_max, shield, energy)}
-MODELS.update({f"object_{f.__name__}": f for f in (checkpoint, checkpoint_top, portal, spring_base, spring_cap, crate, crack, switch_base, switch_cap, terminal, laser_post, crusher, fan_frame, fan_blades, sweeper, zapper, spikes, warp, level_gate, world_gate, boss_gate, station)})
+MODELS.update({f"object_{f.__name__}": f for f in (checkpoint, checkpoint_top, portal, spring_base, spring_cap, crate, crack, switch_base, switch_cap, terminal, laser_post, laser_post_v2, crusher, fan_frame, fan_blades, sweeper, zapper, spikes, warp, level_gate, world_gate, boss_gate, station)})

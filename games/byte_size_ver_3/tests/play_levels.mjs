@@ -94,6 +94,27 @@ export function play(L, { verbose } = {}) {
   }
   if (!L.boss && !L.hub && !L.bonus) { if (L.disks !== 5) problems.push(`${L.disks} disks instead of 5`); if (!L.secrets.length) problems.push("no secret"); if (L.checks < 2) problems.push("too few checkpoints"); }
   if (L.goal < 0 && !L.boss && !L.hub && !L.bonus) problems.push("no goal");
+  // The cable arches: walking into a leg stops, walking along them climbs over the top
+  for (const p of L.props.filter((q) => q.k === "cable_bundle")) for (const [u, v, mu, mv, over] of [[-1.6, 3, 0, -1, 0], [1.4, -3, 0, 1, 0], [-4.4, 0, 1, 0, 1]]) {
+    const c = Math.cos(p.yaw), n = Math.sin(p.yaw), b = new Body(p.x + c * u + n * v, p.y + 0.05, p.z - n * u + c * v); let hi = 0;
+    for (let t = 0; t < 1; t += DT) { w.step(DT); b.step(w, { mx: c * mu + n * mv, mz: -n * mu + c * mv, jump: false, hold: false }, DT); hi = Math.max(hi, b.y - p.y); }
+    const across = (b.x - p.x) * n + (b.z - p.z) * c; if (over ? hi < 1.9 : Math.abs(across) < 1.2 || across * v < 0) problems.push(`Byte walks through the cables at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`);
+  }
+  // The other solid scenery: nobody walks through it, and nothing to collect is stuck inside it. An arch stays open in the middle
+  const SOLID = { hologram: [0, 0.9], easel: [0, 0.4], socket: [0, 3], glitch_shard: [0.1, 0.5], broken_window: [0, 0.4], memory_arch: [2, 0.5] };
+  for (const p of L.props) for (const side of SOLID[p.k] ? [1, -1] : []) {
+    const [u, keep] = SOLID[p.k], c = Math.cos(p.yaw), n = Math.sin(p.yaw), walk = (a) => { const v = side * (keep * p.s + 1.2), b = new Body(p.x + c * a * p.s + n * v, p.y + 0.05, p.z - n * a * p.s + c * v); if (!w.floorBelow(b.x, b.y, b.z)) return null; for (let t = 0; t < 0.8; t += DT) { w.step(DT); b.step(w, { mx: -n * side, mz: -c * side, jump: false, hold: false }, DT); } return ((b.x - p.x) * n + (b.z - p.z) * c) * side; };
+    const at = walk(u); if (at !== null && at < keep * p.s) problems.push(`Byte walks into the ${p.k} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`);
+    if (p.k === "memory_arch" && walk(0) > 0) problems.push(`the arch at (${p.x.toFixed(0)}, ${p.z.toFixed(0)}) is blocked`);
+  }
+  for (const o of L.objs) for (const s of L.solids) if ((SOLID[s.prop] || s.prop === "data_cube") && o.y > s.y0 && o.y < s.y1 && w.topAt(w.solids[s.n], o.x, o.z, 0.2) !== null) problems.push(`${o.k} is stuck inside a ${s.prop}`);
+  for (const h of L.hazards.filter((q) => q.k === "laser")) if (L.solids.filter((s) => s.prop === "laser_post" && (Math.hypot(s.x - h.x, s.z - h.z) < 0.01 || Math.hypot(s.x - h.x - h.bx, s.z - h.z - h.bz) < 0.01)).length < 2) problems.push("a laser post isn't solid");
+  // The big gears are solid too, and still let a rider go all the way around
+  for (const p of L.props.filter((q) => q.k === "gear")) {
+    const W = new World(L), s = W.solids[L.solids.find((q) => q.m?.k === "orbit" && q.m.cx === p.x && q.m.cz === p.z).n], b = new Body(s.x, s.y1 + 0.02, s.z), still = { mx: 0, mz: 0, jump: false, hold: false }; for (let t = 0; t < 6.4 / Math.abs(s.m.speed); t += DT) { W.step(DT); b.step(W, still, DT); }
+    if (Math.hypot(b.x - s.x, b.z - s.z) > 0.6 || Math.abs(b.y - s.y1) > 0.3) problems.push("a wheel's gear knocks its riders off");
+    if (!W.near(p.x, p.z, 0.1).some((q) => q.prop === "gear" && q.y0 < p.y && q.y1 >= p.y)) problems.push("a wheel's gear isn't solid");
+  }
   return { problems, main, secs };
 }
 const t0 = Date.now();

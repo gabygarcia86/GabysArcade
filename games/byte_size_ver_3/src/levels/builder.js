@@ -13,12 +13,18 @@
 import { REACH } from "../game/body.js";
 const D = Math.PI / 180;
 export function random(seed) { let a = typeof seed === "number" ? seed : [...String(seed)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261); return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-// Props a player bumps into: radius and height at scale 1, or half sizes of a box
+// Props a player bumps into: radius and height at scale 1, or half sizes of a box.
+// An arch is a row of ramps along the prop's own x: [x, top, underside] points and a half width
 export const SOLID_PROPS = {
+  cable_bundle: { hw: 0.86, arch: [[-3.05, 0.26, 0], [-2.4, 0.5, 0], [-1.6, 0.86, 0.4], [-0.8, 1.6, 1.28], [-0.25, 2, 1.5], [0.25, 2, 1.28], [0.8, 1.6, 0.4], [1.6, 0.86, 0], [2.4, 0.5, 0], [3.05, 0.26, 0]] },
   capacitor: { r: 0.66, h: 2.45 }, capacitor_gold: { r: 0.48, h: 1.35 }, chip: { hw: 1.35, hd: 1.35, h: 0.62 }, resistor: { hw: 0.75, hd: 0.3, h: 0.85 }, coil: { r: 0.85, h: 0.75 }, led: { r: 0.36, h: 1.2 }, circuit_tree: { r: 0.32, h: 2 }, heatsink: { hw: 1.65, hd: 1.25, h: 2.05 }, usb_port: { hw: 1.55, hd: 0.95, h: 1.65 },
   ram_stick: { hw: 2.25, hd: 0.28, h: 2.25 }, ram_rgb: { hw: 2.25, hd: 0.28, h: 2.4 }, memory_tower: { hw: 1.15, hd: 1.15, h: 6.4 }, crystal: { r: 0.6, h: 2.2 }, crystal_teal: { r: 0.6, h: 2.2 }, poly_tree: { r: 0.3, h: 2 }, rgb_pole: { r: 0.25, h: 3 },
   clock_tower: { hw: 1.6, hd: 1.6, h: 11 }, cooler_tower: { hw: 1.45, hd: 1, h: 5.2 }, furnace: { hw: 1.15, hd: 0.95, h: 3.3 }, piston: { r: 0.85, h: 3.2 }, platter_stack: { r: 2.25, h: 3 }, server_rack: { hw: 1.05, hd: 0.8, h: 4.5 }, ssd: { hw: 1.35, hd: 0.85, h: 0.45 }, recycle_bin: { r: 0.85, h: 2 }, crt: { hw: 1, hd: 0.9, h: 2.1 },
   code_pillar: { hw: 0.75, hd: 0.75, h: 6.4 }, folder: { hw: 1.25, hd: 0.2, h: 1.9 }, primitives: { hw: 1.5, hd: 0.7, h: 1 }, giant_floppy: { hw: 1.95, hd: 0.18, h: 3.9 }, lamp: { r: 0.14, h: 2.6 }, pipe_stack: { hw: 0.95, hd: 0.4, h: 3.9 }, tape_reel: { hw: 1.3, hd: 0.4, h: 2.7 }, gpu_fan: { hw: 1.7, hd: 0.4, h: 3.5 }, cpu_tower: { hw: 5.4, hd: 5.4, h: 26 },
+  // Shapes made of several parts: x and z from the middle of the prop, low = the underside (0 when left out)
+  hologram: [{ r: 1.1, h: 0.26 }, { r: 0.85, h: 2.5 }], memory_arch: [{ x: -2, hw: 0.47, hd: 0.5, h: 3.6 }, { x: 2, hw: 0.47, hd: 0.5, h: 3.6 }, { hw: 2.6, hd: 0.6, low: 3.5, h: 4.3 }],
+  easel: [{ z: 0.05, hw: 1.05, hd: 0.27, h: 2.8 }, { z: -0.5, hw: 0.12, hd: 0.32, h: 1.6 }], socket: [{ hw: 3, hd: 3, h: 0.5 }, { hw: 2.35, hd: 2.35, h: 0.81 }, { hw: 1.75, hd: 1.75, h: 1.11 }],
+  data_cube: [{ hw: 0.58, hd: 0.58, low: -0.58, h: 0.58 }], glitch_shard: [{ x: 0.1, z: -0.2, hw: 0.85, hd: 0.45, h: 2.5 }], broken_window: [{ hw: 1.35, hd: 0.16, h: 2 }, { x: 1.62, z: -0.2, hw: 0.28, hd: 0.28, h: 0.4 }],
 };
 class Plat {
   constructor(b, s, w, l) { this.b = b; this.s = s; this.w = w; this.l = l; this.yaw = s.yaw || 0; this.x = s.x; this.z = s.z; this.y = s.y1; this.prev = b.last; this.side = b.side; this.n = b.plats.length; b.plats.push(this); }
@@ -53,14 +59,18 @@ class Plat {
   wall(u, v, w, d, h = 2.6, o = {}) { this.solid(u, v, w, d, h, o); return this; }
   // ---- trouble
   haz(k, u, v, o) { const [x, z] = this.at(u, v); this.b.hazards.push({ k, x, y: this.top(u, v) + (o.up || 0), z, yaw: this.yaw + (o.yaw || 0) * D, dmg: 1, ...o }); return this; }
-  laser(u, v, u2, v2, o = {}) { const [x, z] = this.at(u, v), [x2, z2] = this.at(u2, v2); this.b.hazards.push({ k: "laser", x, z, y: this.top(u, v), bx: x2 - x, bz: z2 - z, ys: o.ys || [0.55], dmg: 1, ...o }); return this; }
+  laser(u, v, u2, v2, o = {}) { const [x, z] = this.at(u, v), [x2, z2] = this.at(u2, v2); this.b.hazards.push({ k: "laser", x, z, y: this.top(u, v), bx: x2 - x, bz: z2 - z, ys: o.ys || [0.55], dmg: 1, ...o }); for (const [px, pz] of [[x, z], [x2, z2]]) this.b.solids.push({ t: 1, x: px, z: pz, y0: this.top(u, v), y1: this.top(u, v) + 1.9, r: 0.24, look: null, prop: "laser_post", n: this.b.solids.length }); return this; }
   sweeper(u = 0, v = 0, o = {}) { return this.haz("sweeper", u, v, { len: 4.8, speed: 1.2, arms: 1, ...o }).solid(u, v, 0.7, 0.7, 0.9, { look: null }) && this; }
   zap(u, v, w, d, o = {}) { return this.haz("zap", u, v, { hw: w / 2, hd: d / 2, h: 0.7, on: 1.5, off: 1.9, ...o }); }
   spikes(u, v, w, d) { return this.haz("spikes", u, v, { hw: w / 2, hd: d / 2, h: 0.55 }); }
   roller(u, v, mu, mv, o = {}) { const [x, z] = this.at(u, v), [x2, z2] = this.at(u + mu, v + mv); this.b.hazards.push({ k: "roller", x, z, y: this.top(u, v), mx: x2 - x, mz: z2 - z, r: 0.75, period: 3, dmg: 1, ...o }); return this; }
   crusher(u, v, o = {}) { const s = this.solid(u, v, 2.4, 2.4, 2.6, { up: o.drop || 3.4, look: null, m: { k: "press", period: o.period || 3.2, phase: o.phase || 0, drop: (o.drop || 3.4) - 0.02 } }); return this.put("crusher", u, v, { up: o.drop || 3.4, d: { solid: s.n } }); }
   foe(k, u = 0, v = 0, o = {}) { const [x, z] = this.at(u, v); this.b.foes.push({ k, x, y: this.top(u, v), z, home: this.n, ...o }); return this; }
-  prop(k, u, v, o = {}) { const [x, z] = this.at(u, v), s = o.s || 1, y = this.top(u, v) + (o.up || 0), yaw = this.yaw + (o.yaw || 0) * D; this.b.props.push({ k, x, y, z, yaw, s }); const c = SOLID_PROPS[k]; if (c && !o.ghost) this.b.solids.push(c.r ? { t: 1, x, z, y0: y, y1: y + c.h * s, r: c.r * s, look: null, prop: k, n: this.b.solids.length } : { t: 0, x, z, yaw, y0: y, y1: y + c.h * s, hw: c.hw * s, hd: c.hd * s, look: null, prop: k, n: this.b.solids.length }); return this; }
+  prop(k, u, v, o = {}) { const [x, z] = this.at(u, v), s = o.s || 1, y = this.top(u, v) + (o.up || 0), yaw = this.yaw + (o.yaw || 0) * D; this.b.props.push({ k, x, y, z, yaw, s }); const c = SOLID_PROPS[k]; if (!c || o.ghost) return this;
+    const cs = Math.cos(yaw), sn = Math.sin(yaw), add = (q) => this.b.solids.push({ yaw, ...q, look: null, prop: k, n: this.b.solids.length });
+    if (c.arch) for (let i = 1; i < c.arch.length; i++) { const [a, t1, low] = c.arch[i - 1], [e, t2] = c.arch[i], m = ((a + e) / 2) * s; add({ t: 2, x: x + cs * m, z: z - sn * m, yaw: yaw + Math.PI / 2, y0: y + low * s, y1: y + t1 * s, y2: y + t2 * s, hw: c.hw * s, hd: ((e - a) / 2) * s }); }
+    else for (const q of Array.isArray(c) ? c : [c]) { const a = (q.x || 0) * s, e = (q.z || 0) * s, at = { x: x + cs * a + sn * e, z: z - sn * a + cs * e, y0: y + (q.low || 0) * s, y1: y + q.h * s }; add(q.r ? { t: 1, r: q.r * s, ...at } : { t: 0, hw: q.hw * s, hd: q.hd * s, ...at }); }
+    return this; }
   // The same prop at the platform's corners or along both edges
   corners(k, o = {}) { const e = o.in ?? 0.9; for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) if (!o.only || o.only.includes(`${a}${c}`)) this.prop(k, a * (this.w / 2 - e), c * (this.l / 2 - e), { ...o, yaw: (o.yaw || 0) + (a > 0 ? 0 : 180) }); return this; }
   edges(k, n, o = {}) { const e = o.in ?? 0.8; for (let i = 0; i < n; i++) for (const a of o.one ? [o.one] : [-1, 1]) this.prop(k, a * (this.w / 2 - e), (n > 1 ? i / (n - 1) - 0.5 : 0) * (this.l - 2), { ...o, yaw: (o.yaw || 0) + (a > 0 ? -90 : 90) }); return this; }
@@ -90,8 +100,13 @@ export class Builder {
   blink(gap, up, w, l, on = 2.2, off = 1.4, phase = 0, o = {}) { return this.p(gap, up, w, l, { ...o, m: { k: "blink", on, off, phase } }); }
   crumble(gap, up, w, l = w, o = {}) { return this.p(gap, up, w, l, { ...o, m: { k: "crumble", delay: o.delay, back: o.back } }); }
   set(n, gap, up, w, l = w, o = {}) { return this.p(gap, up, w, l, { ...o, tint: n ? "setB" : "setA", m: { k: "set", set: n } }); }
+  // The body of a wheel's big gear, a little smaller than its teeth so nobody riding past underneath gets squeezed
+  gear(x, y, z, yaw, r, flat) {
+    const R = Math.min(r * 0.6, r - 1.65), h = r * 0.114, add = (q) => this.solids.push({ x, z, yaw, ...q, look: null, prop: "gear", n: this.solids.length }); if (flat) return add({ t: 1, r: r * 0.6, y0: y - h, y1: y + h });
+    for (let i = 0; i < 8; i++) { const a = -1.125 + i * 0.28125, m = Math.max(Math.abs(a), Math.abs(a + 0.28125)); add({ t: 0, hw: h, hd: R * Math.sqrt(Math.max(0.03, 1 - m * m)), y0: y + R * Math.max(-1, a), y1: y + R * Math.min(1, a + 0.28125) }); }
+  }
   // Platforms riding on a wheel. The cursor goes on from the far side
-  wheel(gap, up, r, n, speed = 0.45, o = {}) { const w = o.w || 2.6, y = this.yaw, sx = Math.sin(y), sz = Math.cos(y); this.move(gap, up); const cx = this.x + sx * (r + w / 2), cz = this.z + sz * (r + w / 2), cy = this.y, keep = [this.x, this.y, this.z], prev = this.last; let first = null; for (let i = 0; i < n; i++) { const s = this.add({ t: 0, x: cx, z: cz, y0: cy - 0.5, y1: cy, hw: w / 2, hd: w / 2, yaw: y, look: { k: "slab", tint: o.tint }, m: { k: "orbit", cx, cz, cy, ux: sx, uz: sz, r, speed, phase: i / n, flat: o.flat } }); this.last = prev; const P = new Plat(this, s, w, w); P.x = cx; P.z = cz; P.y = cy; P.y = cy; P.wheel = true; if (i) P.skip = true; first ||= P; } if (o.hub !== false) this.props.push({ k: "gear", x: cx, y: cy - 0.2, z: cz, yaw: y, s: r * 0.42, tilt: o.flat ? 0 : 1, spin: speed }); [this.x, this.y, this.z] = keep; this.move(2 * r + w); this.last = first; return first; }
+  wheel(gap, up, r, n, speed = 0.45, o = {}) { const w = o.w || 2.6, y = this.yaw, sx = Math.sin(y), sz = Math.cos(y); this.move(gap, up); const cx = this.x + sx * (r + w / 2), cz = this.z + sz * (r + w / 2), cy = this.y, keep = [this.x, this.y, this.z], prev = this.last; let first = null; for (let i = 0; i < n; i++) { const s = this.add({ t: 0, x: cx, z: cz, y0: cy - 0.5, y1: cy, hw: w / 2, hd: w / 2, yaw: y, look: { k: "slab", tint: o.tint }, m: { k: "orbit", cx, cz, cy, ux: sx, uz: sz, r, speed, phase: i / n, flat: o.flat } }); this.last = prev; const P = new Plat(this, s, w, w); P.x = cx; P.z = cz; P.y = cy; P.y = cy; P.wheel = true; if (i) P.skip = true; first ||= P; } if (o.hub !== false) { const gy = o.flat ? cy - 0.2 : cy + 0.25; this.props.push({ k: "gear", x: cx, y: gy, z: cz, yaw: y, s: r * 0.38, tilt: o.flat ? 0 : 1, spin: speed }); this.gear(cx, gy, cz, y, r, o.flat); } [this.x, this.y, this.z] = keep; this.move(2 * r + w); this.last = first; return first; }
   // Steps that climb. o.turn: degrees per step, for a spiral
   stairs(n, rise = 1.3, run = 1.6, w = 3, l = 2.6, o = {}) { let P; for (let i = 0; i < n; i++) { if (o.turn && i) this.turn(o.turn); P = this.p(run, rise, w, l, { h: o.h || 1.2, noArc: true, ...o, side: 0 }); if (o.bytes) P.byte(0, 0); } return P; }
   branch(P, dir, fn, off = 0) { const keep = [this.x, this.y, this.z, this.yaw, this.last, this.side]; P.go(dir, off); this.side = true; fn(this); [this.x, this.y, this.z, this.yaw, this.last, this.side] = keep; return P; }

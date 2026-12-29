@@ -73,7 +73,7 @@ export function textureTunnels() {
   b.branch(P, "r", (b) => { b.set(1, 2, 0.6, 3.4); b.set(1, 2, 0.6, 3.4); const S = b.p(2, 0.6, 5, 5); S.disk(0, 0).crate(1.5, 1.5, 2).flipper(-1.6, -1.6); });
   P = b.set(0, 2, 0.4, 4); P = b.p(2, 0.4, 5, 5); P.flipper(0, 0); P = b.set(1, 2, 0.8, 3.6); P = b.set(1, 2.2, 0.8, 3.6); P.byte(0, 0); P = b.p(2, 0.8, 9, 9); P.checkpoint(-3, -3).foe("glitch_blob", 0, 2).foe("glitch_blob", 2, 0).corners("rgb_pole", { only: ["-11", "11"] });
   P.go("l"); P = b.p(2.6, 0, 6, 16, { h: 1.4 }); tun(P, 5, 4).crusher(-1.4, -4, { period: 3 }).crusher(1.4, 0, { period: 3, phase: 0.4 }).crusher(-1.4, 4, { period: 3, phase: 0.75 }).bytes(6);
-  P = b.p(2.4, 1, 9, 9); P.checkpoint(0, -3).flipper(-2.8, 1).crack(4.2, 0, 90).foe("virus_float", 1, 2); b.branch(P, "r", (b) => { const S = b.p(0.3, 0, 6, 6); S.secret("The unused texture").disk(0, 0).prop("easel", 1.8, 1.6, { yaw: 210 }).prop("easel", -1.8, 1.6, { yaw: 150 }).bytes(5, { ring: 1.6 }).item("heart", 0, -1.8); });
+  P = b.p(2.4, 1, 9, 9); P.checkpoint(0, -3).flipper(-2.8, 1).crack(4.2, 0, 90).foe("virus_float", 1, 2); b.branch(P, "r", (b) => { const S = b.p(0.3, 0, 6, 6); S.secret("The unused texture").disk(0, 0).prop("easel", 1.8, 1.6, { yaw: 210 }).prop("easel", -1.8, 1.6, { yaw: 150 }).bytes(5, { ring: 1.6, v: -0.4 }).item("heart", 0, -1.8); });
   b.branch(P, "l", (b) => { const S = b.p(6.6, 1.4, 4, 4); S.disk(0, 0); });
   // Swapping by itself, in time with the music
   P = b.set(0, 2, 0.6, 4); P = b.p(2, 0.4, 3.4, 3.4); P.flipper(0, 0); P = b.set(1, 2.2, 0.8, 4); P = b.p(2, 0.4, 3.4, 3.4); P.flipper(0, 0).byte(0, 0); P = b.set(0, 2.2, 0.8, 4); P = b.p(2, 0.6, 8, 8); P.checkpoint(0, -2).foe("ad_walker", 0, 1).fan(2.4, 2.4, 7.6);
@@ -93,7 +93,7 @@ export function renderReactor() {
   // The reactor ring: a turning disc with arms, around the core
   const ring = P.f.p(3, 0, 20, 20, { round: 1 }); ring.prop("crystal", 0, 0, { s: 2 }).sweeper(0, 0, { len: 9, speed: 0.8, arms: 3 }).bytes(12, { ring: 6 }).checkpoint(0, -8.4).foe("virus_float", 6, 2).foe("virus_float", -6, 2).foe("glitch_blob", 0, 6);
   b.branch(ring, "l", (b) => { let S = b.p(2.6, 0.8, 4, 8, { h: 1 }); S.laser(-2, 0, 2, 0, { on: 1.2, off: 1.3 }); S = b.p(2.6, 0.6, 6, 6); S.switch("a", 0, 0).foe("virus_split", 1, 1); S = b.p(4.6, 1.8, 4, 4); S.disk(0, 0); });
-  b.branch(ring, "r", (b) => { let S = b.crumble(2.6, 0.6, 3.4); S = b.crumble(2.6, 0.6, 3.4); S = b.p(2.6, 0.6, 7, 7); S.switch("b", 0, 0).foe("glitch_blob", 1, 1).crack(0, 3.3); S = b.p(0.3, 0, 5, 5); S.secret("The cat picture").disk(0, 0).prop("easel", 0, 1.9, { yaw: 180 }).item("heart", 1.4, 0).bytes(5, { ring: 1.6 }); });
+  b.branch(ring, "r", (b) => { let S = b.crumble(2.6, 0.6, 3.4); S = b.crumble(2.6, 0.6, 3.4); S = b.p(2.6, 0.6, 7, 7); S.switch("b", 0, 0).foe("glitch_blob", 1, 1).crack(0, 3.3); S = b.p(0.3, 0, 5, 5); S.secret("The cat picture").disk(0, 0).prop("easel", 0, 1.9, { yaw: 180 }).item("heart", 1.4, 0).bytes(5, { ring: 1.6, v: -0.4 }); });
   P = b.p(0, 0, 0.1, 0.1, { look: null, h: 0.1 }); b.plats.pop(); b.solids.pop(); b.last = ring; ring.go("f"); // back to the ring's front
   P = b.p(1.4, 0, 6, 6); P.wall(-2.2, 0, 1.5, 1, 3.4).wall(2.2, 0, 1.5, 1, 3.4).gate("a", 0, -0.5, 3).gate("b", 0, 0.5, 3);
   P = b.p(2.6, 0.6, 5, 14, { flow: 4, h: 1, look: { k: "road" } }); P.laser(-2.5, -3, 2.5, -3, { on: 1.1, off: 1.4 }).laser(-2.5, 3, 2.5, 3, { on: 1.1, off: 1.4, phase: 0.5 }).bytes(5);

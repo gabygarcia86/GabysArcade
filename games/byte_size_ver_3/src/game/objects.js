@@ -10,7 +10,8 @@ import { G } from "./state.js";
 import { sound } from "../core/audio.js";
 import { burst, bits, ring, puff, spark, blob } from "./fx.js";
 import { cycle } from "./world.js";
-export const OBJECT_NAMES = ["item_byte", "item_byte_big", "item_disk", "item_heart", "item_heart_max", "item_shield", "item_energy", ...["checkpoint", "checkpoint_top", "portal", "spring_base", "spring_cap", "crate", "crack", "switch_base", "switch_cap", "terminal", "laser_post", "crusher", "fan_frame", "fan_blades", "sweeper", "zapper", "spikes", "warp"].map((n) => `object_${n}`), "prop_gear_steel"];
+import { laserBeam, moveLaser } from "./laser.js";
+export const OBJECT_NAMES = ["item_byte", "item_byte_big", "item_disk", "item_heart", "item_heart_max", "item_shield", "item_energy", ...["checkpoint", "checkpoint_top", "portal", "spring_base", "spring_cap", "crate", "crack", "switch_base", "switch_cap", "terminal", "laser_post_v2", "crusher", "fan_frame", "fan_blades", "sweeper", "zapper", "spikes", "warp"].map((n) => `object_${n}`), "prop_gear_steel"];
 export const HUB_NAMES = ["object_level_gate", "object_world_gate", "object_boss_gate", "object_station"];
 const ITEM = { big: "item_byte_big", disk: "item_disk", heart: "item_heart", heartMax: "item_heart_max", shield: "item_shield", energy: "item_energy" }, SIZE = { big: 1.5, disk: 1.7, heart: 1.5, heartMax: 1.5, shield: 1.4, energy: 1.6 }, COLOR = { big: 0xffe14d, disk: 0x5db4ff, heart: 0xff5d7a, heartMax: 0xff5d7a, shield: 0x5dffb0, energy: 0x7dff5d };
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3();
@@ -65,7 +66,7 @@ export class Objects {
   refresh(only) { for (const e of only ? [only] : this.list) { if (!e.sign) continue; const d = this.hooks.door(e); e.open = d.open; e.p.material.uniforms.uShut.value = d.open ? 0 : 1; e.p.material.uniforms.uColor.value.set(d.open ? (e.k === "bossGate" ? 0xff4d6a : AREAS[e.area].accent) : 0x7f8bb0); e.p.visible = !(e.k === "worldGate" && d.open); e.sign.userData.write(d.lines, d.open ? `#${new T.Color(AREAS[e.area].accent).getHexString()}` : "#7f8bb0"); } }
   hazard(h) {
     const e = { hz: h, was: h.live }; if (h.k === "laser") {
-      const n = Math.hypot(h.bx, h.bz), yaw = Math.atan2(h.bx, h.bz); for (const [x, z, r] of [[h.x, h.z, yaw], [h.x + h.bx, h.z + h.bz, yaw + Math.PI]]) this.put("object_laser_post", { x, y: h.y, z, yaw: r }, 0.95); e.beams = h.ys.map((y) => { const m = new T.Mesh((this.rod ??= this.own(new T.CylinderGeometry(0.055, 0.055, 1, 10).rotateX(Math.PI / 2))), this.own(new T.MeshBasicMaterial({ color: new T.Color(3.2, 0.35, 0.5), transparent: true }))); m.position.set(h.x + h.bx / 2, h.y + y, h.z + h.bz / 2); m.rotation.y = yaw; m.scale.z = n; this.root.add(m); return m; });
+      const yaw = Math.atan2(h.bx, h.bz); for (const [x, z, r] of [[h.x, h.z, yaw], [h.x + h.bx, h.z + h.bz, yaw + Math.PI]]) this.put("object_laser_post_v2", { x, y: h.y, z, yaw: r }, 0.95); e.beams = h.ys.map((y) => { const m = laserBeam(h, y); this.own(m.material); this.root.add(m); return m; });
     } else if (h.k === "sweeper") { e.m = new T.Group(); e.m.position.set(h.x, h.y, h.z); for (let i = 0; i < (h.arms || 1); i++) { const a = make("object_sweeper"); a.scale.x = h.len / 5; const r = new T.Group(); r.add(a); r.rotation.y = (i / (h.arms || 1)) * Math.PI * 2; e.m.add(r); } this.root.add(e.m); }
     else if (h.k === "roller") { e.m = new T.Group(); const g = make("prop_gear_steel"); g.rotation.order = "ZXY"; g.rotation.z = Math.PI / 2; g.scale.setScalar(h.r / 1.2); g.scale.y *= 1.6; const k = new T.Group(); k.add(g); e.m.add(k); e.k = k; e.m.rotation.y = Math.atan2(h.mx, h.mz); this.root.add(e.m); }
     else if (h.k === "spikes") { const nx = Math.max(1, Math.round((h.hw * 2) / 1.1)), nz = Math.max(1, Math.round((h.hd * 2) / 1.1)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const u = ((i + 0.5) / nx - 0.5) * h.hw * 2, v = ((j + 0.5) / nz - 0.5) * h.hd * 2, c = Math.cos(h.yaw), s = Math.sin(h.yaw); this.put("object_spikes", { x: h.x + u * c + v * s, y: h.y, z: h.z - u * s + v * c, yaw: h.yaw + i * 1.7 + j }, 0.62); } }
@@ -77,9 +78,15 @@ export class Objects {
   }
   moveHazard(e, dt, t) {
     const h = e.hz, b = G.body, close = b && Math.abs(h.x - b.x) + Math.abs(h.z - b.z) < 22;
-    if (e.beams) for (const m of e.beams) { m.visible = h.live || h.warn > 0; const k = h.live ? 1 + Math.sin(t * 50) * 0.18 : 0.22 + 0.12 * Math.sin(t * 40); m.scale.x = m.scale.y = k; m.material.opacity = h.live ? 1 : 0.5; } if (h.k === "sweeper") e.m.rotation.y = h.yaw; if (h.k === "roller") { e.m.position.set(h.x, h.y + h.r, h.z); e.px !== undefined && (e.k.rotation.x += ((h.x - e.px) * Math.sin(e.m.rotation.y) + (h.z - e.pz) * Math.cos(e.m.rotation.y)) / h.r); e.px = h.x; e.pz = h.z; blob(h.x, h.y, h.z, 0.7); }
+    if (e.beams) { for (const m of e.beams) moveLaser(m, h, dt); if (close && h.live) this.crackle(h, dt, !e.was); }
+    if (h.k === "sweeper") e.m.rotation.y = h.yaw; if (h.k === "roller") { e.m.position.set(h.x, h.y + h.r, h.z); e.px !== undefined && (e.k.rotation.x += ((h.x - e.px) * Math.sin(e.m.rotation.y) + (h.z - e.pz) * Math.cos(e.m.rotation.y)) / h.r); e.px = h.x; e.pz = h.z; blob(h.x, h.y, h.z, 0.7); }
     if (h.k === "zap") { const u = e.m.material.uniforms; u.uOn.value += ((h.live ? 1 : 0) - u.uOn.value) * Math.min(1, dt * 18); u.uWarn.value = h.warn; if (h.live && close && Math.random() < dt * 14 * gfx.q.particles) spark(h.heat ? "smoke" : "star", h.x + (Math.random() - 0.5) * h.hw * 2 * Math.cos(h.yaw), h.y + 0.1, h.z + (Math.random() - 0.5) * h.hd * 2, 0, 2.4, 0, h.heat ? 0xff7a3a : 0x9ff6ff, 0.4, 0.4, { gravity: h.heat ? 1 : -4 }); }
     if (close && h.live !== e.was) { if (h.live && h.k === "laser") sound("laserOn", h, { vol: 0.5, far: 16 }); if (h.live && h.k === "zap") sound(h.heat ? "vent" : "zap", h, { vol: 0.6, far: 16 }); } e.was = h.live;
+  }
+  // Sparks that spit from a laser's emitters, embers that fall off the beam, and a burst along it when it fires
+  crackle(h, dt, first) {
+    const y = h.y + h.ys[0], R = () => Math.random() - 0.5, at = (k, v, up, size, life) => spark(Math.random() < 0.4 ? "star" : "dot", h.x + h.bx * k, y, h.z + h.bz * k, R() * v, up + R() * v, R() * v, Math.random() < 0.3 ? 0xffb08a : 0xff3a2a, size, life, { gravity: -9, drag: 1 });
+    if (first) for (let i = Math.round(16 * gfx.q.particles); i--; ) at(0.06 + Math.random() * 0.88, 3, 1.4, 0.2, 0.35); const n = Math.hypot(h.bx, h.bz) || 1; if (Math.random() < dt * 26 * gfx.q.particles) at(Math.random() < 0.5 ? 0.4 / n : 1 - 0.4 / n, 5, 1.6, 0.2, 0.4); if (Math.random() < dt * 9 * gfx.q.particles) at(0.1 + Math.random() * 0.8, 1.2, 0.3, 0.16, 0.5);
   }
   drop(x, y, z, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 1.5 + Math.random() * 2.5; let s = this.bytes.find((q) => !q.on && q.free); if (!s) { if (this.bytes.length >= 420) return; s = {}; this.bytes.push(s); } Object.assign(s, { x, y: y + 0.4, z, on: true, free: true, ph: i, vx: Math.cos(a) * v, vy: 5 + Math.random() * 3, vz: Math.sin(a) * v, wait: 0.35, floor: y, life: 14, ride: null }); } }
   update(dt) {
