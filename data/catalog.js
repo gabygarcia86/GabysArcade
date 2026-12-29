@@ -118,6 +118,29 @@ window.ARCADE_CATALOG = {
       added: "2026-12-28",
     },
     {
+      folder: "byte_size_ver_3",
+      title: "Coming Soon - Byte Size Ver. 3.0",
+      description:
+        "The ultimate Byte Size adventure! Explore the inner workings of a computer in this massive 3D platforming adventure. Battle viruses, defeat powerful bosses, collect Bytes, discover secret levels, and evolve from a tiny Byte into a mighty Terabyte!",
+      categories: ["Action", "Adventure", "Platformer"],
+      tags: [
+        "3d",
+        "computer",
+        "virus",
+        "robots",
+        "shooter",
+        "bosses",
+        "upgrades",
+        "evolution",
+        "collectibles",
+        "secrets",
+        "overworld",
+        "leaderboard",
+        "touch",
+      ],
+      added: "2026-12-29",
+    },
+    {
       folder: "droid_factory",
       title: "Coming Soon - Droid Factory",
       description:

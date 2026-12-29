@@ -1,0 +1,6 @@
+/* Checks that every sound and song the code asks for exists. Run: node tests/check_sounds.mjs */
+import { readFileSync, readdirSync } from "node:fs";
+const root = new URL("../src/", import.meta.url), files = ["", "core/", "game/", "ui/", "films/", "levels/"].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith(".js")).map((f) => d + f)), read = (f) => readFileSync(new URL(f, root), "utf8");
+const audio = read("core/audio.js"), body = audio.slice(audio.indexOf("const SFX = {"), audio.indexOf("export const SFX_NAMES")), sfx = new Set([...body.matchAll(/^ {2}(\w+): \(/gm)].map((m) => m[1])), songs = new Set([...read("core/songs.js").matchAll(/^ {2}(\w+): \{/gm)].map((m) => m[1])); let bad = 0, n = 0;
+for (const f of files) { const s = read(f); for (const [, name] of s.matchAll(/\b(?:sfx|sound)\("(\w+)"/g)) { n++; if (!sfx.has(name)) { bad++; console.log(`${f}: there is no sound "${name}"`); } } for (const [, name] of s.matchAll(/(?:playMusic\(|music: )"(\w+)"/g)) { n++; if (!songs.has(name)) { bad++; console.log(`${f}: there is no song "${name}"`); } } }
+console.log(bad ? `${bad} problems` : `All ${n} uses are fine: ${sfx.size} sounds, ${songs.size} songs.`); process.exit(bad ? 1 : 0);

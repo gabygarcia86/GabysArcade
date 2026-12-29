@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Coming Soon - Byte Size Ver. 3.0</title>
+    <script src="../../assets/js/coming-soon-guard.js"></script>
+    <script src="../../assets/js/stats.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="The ultimate Byte Size adventure! Explore the inner workings of a computer in this massive 3D platforming adventure. Battle viruses, defeat powerful bosses, collect Bytes, discover secret levels, and evolve from a tiny Byte into a mighty Terabyte!">
+    <meta name="theme-color" content="#070d24">
+    <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
+    <link rel="icon" type="image/png" sizes="114x114" href="icon/icon-114.png">
+    <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Every module of the game, so they all download at the same time. Add a new file here too -->
+    <link rel="modulepreload" href="src/core/gfx.js">
+    <link rel="modulepreload" href="vendor/three/three.min.js">
+    <link rel="modulepreload" href="src/config.js">
+    <link rel="modulepreload" href="src/core/storage.js">
+    <link rel="modulepreload" href="src/core/shaders.js">
+    <link rel="modulepreload" href="src/core/assets.js">
+    <link rel="modulepreload" href="src/core/input.js">
+    <link rel="modulepreload" href="src/core/audio.js">
+    <link rel="modulepreload" href="src/core/songs.js">
+    <link rel="modulepreload" href="audio/tracks.js">
+    <link rel="modulepreload" href="src/core/fullscreen.js">
+    <link rel="modulepreload" href="src/core/keyboardView.js">
+    <link rel="modulepreload" href="src/game/state.js">
+    <link rel="modulepreload" href="src/game/game.js">
+    <link rel="modulepreload" href="src/game/world.js">
+    <link rel="modulepreload" href="src/game/stage.js">
+    <link rel="modulepreload" href="src/levels/builder.js">
+    <link rel="modulepreload" href="src/game/body.js">
+    <link rel="modulepreload" href="src/game/objects.js">
+    <link rel="modulepreload" href="src/game/fx.js">
+    <link rel="modulepreload" href="src/game/laser.js">
+    <link rel="modulepreload" href="src/game/actor.js">
+    <link rel="modulepreload" href="src/game/player.js">
+    <link rel="modulepreload" href="src/game/camera.js">
+    <link rel="modulepreload" href="src/game/combat.js">
+    <link rel="modulepreload" href="src/game/enemies.js">
+    <link rel="modulepreload" href="src/game/bosses.js">
+    <link rel="modulepreload" href="src/game/danger.js">
+    <link rel="modulepreload" href="src/game/weakpoint.js">
+    <link rel="modulepreload" href="src/levels/index.js">
+    <link rel="modulepreload" href="src/levels/w1.js">
+    <link rel="modulepreload" href="src/levels/w2.js">
+    <link rel="modulepreload" href="src/levels/w3.js">
+    <link rel="modulepreload" href="src/levels/w4.js">
+    <link rel="modulepreload" href="src/levels/w5.js">
+    <link rel="modulepreload" href="src/levels/bonus.js">
+    <link rel="modulepreload" href="src/levels/arenas.js">
+    <link rel="modulepreload" href="src/levels/hub.js">
+    <link rel="modulepreload" href="src/game/preload.js">
+    <link rel="modulepreload" href="src/films/index.js">
+    <link rel="modulepreload" href="src/films/director.js">
+    <link rel="modulepreload" href="src/films/bosses.js">
+    <link rel="modulepreload" href="src/films/evolve.js">
+    <link rel="modulepreload" href="src/films/story.js">
+    <link rel="modulepreload" href="src/ui/gags.js">
+    <link rel="modulepreload" href="src/ui/gag-list.js">
+    <link rel="modulepreload" href="src/ui/hud.js">
+    <link rel="modulepreload" href="src/ui/icons.js">
+    <link rel="modulepreload" href="src/ui/screens.js">
+    <link rel="modulepreload" href="src/ui/leaderboard.js">
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <canvas id="game" aria-label="Byte Size Ver. 3.0 game screen"></canvas>
+    <div id="hud" hidden></div>
+
+    <div id="touch" aria-hidden="true">
+      <div class="ctl stick" id="t-stick" data-touch="stick"><i id="knob"></i></div>
+      <div class="ctl" id="t-jump" data-touch="jump"></div>
+      <div class="ctl" id="t-fire" data-touch="fire"></div>
+      <div class="ctl off" id="t-swap" data-touch="swap"></div>
+      <div class="ctl off" id="t-dash" data-touch="dash"></div>
+    </div>
+
+    <div id="film" hidden>
+      <div class="bar"></div><div class="bar low"></div>
+      <div class="cap" hidden></div><div class="big" hidden></div>
+      <div class="say" hidden><b></b><p></p></div>
+      <button type="button" id="skip" hidden>Skip</button>
+    </div>
+
+    <div id="ui" class="scroller" hidden></div>
+
+    <div id="corner" hidden>
+      <button type="button" data-corner="pause" aria-label="Pause"></button>
+      <button type="button" data-corner="mute" aria-label="Mute sound" aria-pressed="false"></button>
+      <button type="button" data-corner="full" aria-label="Full screen" aria-pressed="false"></button>
+    </div>
+
+    <div id="editbar" class="editbar" hidden>
+      <b id="edit-name">Jump 100%</b>
+      <button type="button" data-edit="minus" aria-label="Smaller">&minus;</button><button type="button" data-edit="plus" aria-label="Larger">+</button>
+      <button type="button" data-edit="defaults">Defaults</button><button type="button" data-edit="cancel">Cancel</button><button type="button" class="hot" data-edit="save">Save</button>
+    </div>
+
+    <div id="fade"></div>
+    <div id="loading" hidden><div><b></b><p></p><div class="load"><i></i></div></div></div>
+
+    <div id="rotate" role="dialog" aria-labelledby="rotate-title" hidden>
+      <div><i class="phone" aria-hidden="true"></i><h2 id="rotate-title">Turn your device</h2><p>Byte's world is wide. Hold your device sideways to play.</p><p class="small">Nothing happens? Switch off the rotation lock in your device's quick settings.</p></div>
+    </div>
+
+    <div id="splash">
+      <div class="art" aria-hidden="true"></div>
+      <div class="card">
+        <h1><img src="assets/ui/logo.webp" alt="Byte Size Ver. 3.0" width="960" height="337"></h1>
+        <div class="load" role="progressbar" aria-label="Loading"><i></i></div>
+        <button type="button" id="start" hidden>Start Game</button>
+        <p id="bootmsg">Waking up the bits...</p>
+      </div>
+      <a href="../../index.html">Back to the arcade</a>
+    </div>
+    <noscript><p class="noscript">Byte Size needs JavaScript. Even the viruses use it.</p></noscript>
+  </body>
+</html>
