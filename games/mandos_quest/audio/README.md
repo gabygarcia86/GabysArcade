@@ -1,10 +1,11 @@
 # Adding your own audio
 
-The menu, the boss battles and the credits play the music files in this folder. The level music and all sound effects are generated live with the Web Audio API. You can replace any of them, one at a time, and everything you don't replace keeps its generated sound.
+The menu, the cinematics, the boss battles and the credits play the music files in this folder. The level music and all sound effects are generated live with the Web Audio API. You can replace any of them, one at a time, and everything you don't replace keeps its generated sound.
 
 | File | Plays |
 | --- | --- |
 | `Music - Main Menu.mp3` | On the main menu and its pages, and between levels, including Customize |
+| `Music - Cinematics.mp3` | During the story scenes before and after each level, except the ending |
 | `Music - Boss 1.mp3` to `Music - Boss 5.mp3` | During boss battles, one picked at random for each battle |
 | `Music - End Credits.mp3` | During the credits, after the story and from the main menu |
 

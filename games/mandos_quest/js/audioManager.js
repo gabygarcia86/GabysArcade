@@ -252,6 +252,7 @@
         this.loadEffects();
         this.timer = setInterval(() => this.schedule(), 50);
         if (this.track) this.startTrack(this.track);
+        if (this.track === "menu") this.preload("cinematic");
       }
       if (!this.ctx) return;
       if (this.ctx.state !== "running") {
@@ -406,11 +407,14 @@
       if (resolved === this.track) return;
       this.track = resolved;
       this.startTrack(resolved);
-      // The boss song loads during the level, so it starts along with the fight.
-      if (this.ctx && name.startsWith("level")) {
-        const boss = this.songFor("boss");
-        if (boss) this.loadSong(boss).catch(() => {});
-      }
+      // The song that usually follows loads ahead, so it starts on time.
+      const following = name.startsWith("level") ? "boss" : name === "menu" ? "cinematic" : null;
+      if (this.ctx && following) this.preload(following);
+    }
+
+    preload(name) {
+      const entry = this.songFor(name);
+      if (entry) this.loadSong(entry).catch(() => {});
     }
 
     // The song to play for a name. From a list, each one is drawn once before any repeats.

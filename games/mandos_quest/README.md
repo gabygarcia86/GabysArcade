@@ -2,7 +2,7 @@
 
 A 2D platform action-adventure in HTML5 Canvas and vanilla JavaScript. A Mandalorian bounty hunter rescues Baby G and crosses ten worlds to stop Moff Gideon from using the Star Map Core. Between the worlds are three side-scrolling space battles, for 13 levels in all.
 
-It has no build step, no dependencies and no image assets apart from the icons. Characters, worlds, sound effects and level music are generated in code. The menu, boss battles and credits play music files from `audio/`.
+It has no build step, no dependencies and no image assets apart from the icons. Characters, worlds, sound effects and level music are generated in code. The menu, cinematics, boss battles and credits play music files from `audio/`.
 
 An unofficial, non-commercial fan game, not affiliated with or endorsed by Lucasfilm or Disney.
 
