@@ -224,11 +224,7 @@
       if (this.state === "intro") this.x = damp(this.x, spec.x, 2.2, dt);
       else this.x = damp(this.x, spec.x + sin(this.time * 0.45) * spec.driftX, 1.5, dt);
       if (!still) this.y = damp(this.y, spec.y + sin(this.time * spec.bob) * spec.driftY, 1.4, dt);
-      spec.place?.(this);
-      for (let i = 0; i < this.parts.length; i++) {
-        this.parts[i].x = this.x + this.parts[i].ox;
-        this.parts[i].y = this.y + this.parts[i].oy;
-      }
+      this.placeParts();
 
       switch (this.state) {
         case "intro":
@@ -267,6 +263,15 @@
           break;
       }
       this.callEscorts(dt);
+    }
+
+    // Keeps the core and the weapons on the hull.
+    placeParts() {
+      this.spec.place?.(this);
+      for (let i = 0; i < this.parts.length; i++) {
+        this.parts[i].x = this.x + this.parts[i].ox;
+        this.parts[i].y = this.y + this.parts[i].oy;
+      }
     }
 
     // Escorts carry capsules, so losing upgrades in the fight isn't the end of it.
@@ -320,6 +325,7 @@
       if (this.stateTime > 3) return;
       this.x += 22 * dt;
       this.y += 30 * dt;
+      this.placeParts();
       if (Math.random() > dt * 12) return;
       const x = this.x + (Math.random() - 0.5) * this.spec.halfWidth * 1.7;
       const y = this.y + (Math.random() - 0.5) * this.spec.halfHeight * 1.7;
