@@ -57,7 +57,7 @@ const hooks = {
     const at = { x: e.x, y: e.y + 0.5, z: e.z };
     if (k === "byte") { G.run.bytes++; G.run.got++; combo = comboT > 0 ? Math.min(24, combo + 1) : 0; comboT = 0.7; sfx("pickup", 0.5, { step: combo }); points(POINTS.byte); if (e.i >= 0) G.run.taken.add(e.i); spark2(at, 0x7df3ff); G.ui.bytes(); return; }
     if (k === "heart") { if (G.hp >= G.maxHp) { if ((e.full || 0) < G.time) { e.full = G.time + 3; G.ui.toast("Hearts are already full. Save it for later!", "heart"); } return false; } heal(2); }
-    if (k === "shield") { if (G.armor >= G.maxArmor) return false; G.armor = G.maxArmor; G.ui.armor(); }
+    if (k === "shield") { if (G.armor >= G.maxArmor) { if ((e.full || 0) < G.time) { e.full = G.time + 3; G.ui.toast("The firewall is already full. Save it for later!", "shield"); } return false; } G.armor = G.maxArmor; G.ui.armor(); }
     if (k === "energy") { if (G.energy > G.maxEnergy - 5) return false; G.energy = G.maxEnergy; }
     if (e.i >= 0) G.run.taken.add(e.i); sfx(PICK[k]);
     if (k === "big") { G.run.bytes += 25; G.run.got += 25; points(POINTS.big, at); G.ui.bytes(); if (G.level.hub) { save.hub.picked.push(e.i); store(); } }

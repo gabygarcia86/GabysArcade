@@ -8,6 +8,7 @@ export const ICONS = {
   half: S(`<path fill="#1a2444" stroke="#fff" stroke-width="1.6" d="${heart}"/><path fill="#ff4d6d" d="M16 27C8 20.8 4 16.3 4 11a5.7 5.7 0 0 1 12-1.2z"/>`),
   empty: S(`<path fill="#1a2444" stroke="#8fa3d8" stroke-width="1.6" d="${heart}"/>`),
   shield: S('<path fill="#5dffb0" stroke="#fff" stroke-width="1.6" d="M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7z"/><path fill="#0d6b45" d="M14.5 20.5l-4.5-4.5 2-2 2.5 2.5 5.5-6 2 2z"/>'),
+  noShield: S('<path fill="#2a1a2e" stroke="#ff8a9a" stroke-width="1.8" d="M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7z"/><path fill="none" stroke="#ff5d7a" stroke-width="3" stroke-linecap="round" d="M11.5 11l9 9M20.5 11l-9 9"/>'),
   byte: S('<rect x="5" y="5" width="22" height="22" rx="6" fill="#35e6ff" stroke="#fff" stroke-width="1.6"/><path fill="#06304a" d="M12 10h3v12h-3zM18 10h3v12h-3z"/>'),
   floppy: S('<path fill="#4d8dff" stroke="#fff" stroke-width="1.6" d="M4 6a2 2 0 0 1 2-2h17l5 5v17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path fill="#dfe8ff" d="M10 4h11v8H10zM8 17h16v11H8z"/><path fill="#4d8dff" d="M17 5.5h2.5v5H17zM11 20h10v1.6H11zM11 23.5h7v1.6h-7z"/>'),
   noFloppy: S('<path fill="#1a2a5acc" stroke="#a9bdf0" stroke-width="1.6" stroke-dasharray="3 2.2" d="M4 6a2 2 0 0 1 2-2h17l5 5v17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>'),

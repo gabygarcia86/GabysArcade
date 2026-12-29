@@ -27,7 +27,7 @@ The game runs straight from its files: no build step and no installation. It's l
 | 4. The Processor Kingdom | H.I.V. (Hacker-Invaded Virus) | Terabyte |
 | 5. The Storage Dimension | The Master Corruptor | The hero of the computer |
 
-- **Health:** you start with 3 hearts. More come from evolving, the upgrade station and the secret levels. The **firewall** (the green bars under the hearts) takes hits first and comes back when you avoid damage.
+- **Health:** you start with 3 hearts. More come from evolving, the upgrade station and the secret levels. The **firewall** (the green bars under the hearts) takes hits first and comes back when you avoid damage. Each hit empties a bar, and a thin line shows how soon the next one is back. A red shield with DOWN beside it means there is no firewall left, so the next hit costs hearts.
 - **Checkpoints** give back one heart and the firewall. Without hearts you restart at the last one and use a backup. When all three backups are gone, the Blue Screen of Death ends the run. Your saved progress stays.
 - **AV Gun:** the AV Blaster never runs out. The Rapid Blaster, Spread Shot, Pulse Cannon (hold to charge) and Firewall Launcher are sold at the upgrade station and use energy, which refills by itself.
 - **Upgrades** cost Bytes: health, firewall, gun power, gun speed, gun energy and movement. Movement adds an Air Dash and a hover.

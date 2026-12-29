@@ -12,7 +12,7 @@ import { cam, shake, resetCam } from "./camera.js";
 import { burst, bits, puff, ring, spark, blob } from "./fx.js";
 import { Body } from "./body.js";
 import { gun, resetGun } from "./combat.js";
-export const ARMOR = [1, 2, 3, 4, 5];
+export const ARMOR = [1, 2, 3, 4, 5], armorWait = () => (save.up.firewall > 1 ? 4.5 : 7); // seconds without damage until a bar comes back
 export function skills() { const b = G.body, m = save.up.move; b.skill.air = m > 0 ? 2 : 0; b.skill.dash = m > 1; b.skill.hover = m > 2; b.haste = m > 3 ? 1.1 : 1; }
 // Reads the upgrades again. fill: also fills hearts, armor and energy
 export function refreshStats(fill) { const hp = maxHearts() * 2, old = G.maxHp; G.maxHp = hp; G.maxArmor = ARMOR[save.up.firewall]; if (fill) { G.hp = hp; G.armor = G.maxArmor; } else if (hp > old) G.hp += hp - old; G.hp = Math.min(G.hp, hp); G.armor = Math.min(G.armor, G.maxArmor); G.hero?.setArmor(save.up.firewall); if (G.body) skills(); }
@@ -20,9 +20,9 @@ export function spawnPlayer(p, fill = true) { G.body = new Body(p.x, p.y + 0.02,
 
 // from: where it comes from (pushes Byte away). Returns true when it did damage
 export function hurt(n, from, o = {}) {
-  const b = G.body; if (G.dead || G.hurtT > 0 || G.god || G.mode !== "play" || (b.dash > 0 && !o.fall && save.up.move > 3)) return false; n = Math.max(1, Math.round(n)); G.calm = 0; G.armorT = 0; if (G.run) G.run.hits = (G.run.hits || 0) + 1;
+  const b = G.body; if (G.dead || G.hurtT > 0 || G.god || G.mode !== "play" || (b.dash > 0 && !o.fall && save.up.move > 3)) return false; n = Math.max(1, Math.round(n)); G.calm = 0; G.armorT = G.armorFrom = 0; if (G.run) G.run.hits = (G.run.hits || 0) + 1;
   if (!o.fall && G.armor > 0) { // the firewall takes it
-    if (save.up.firewall > 3 && (G.half = !G.half)) n = Math.max(0, n - 1); const took = Math.min(G.armor, n); G.armor -= took; n -= took; sfx(G.armor > 0 ? "shield" : "shieldHit"); ring({ x: b.x, y: b.y + 0.6, z: b.z }, 0x5dffb0, 1.9, 0.35, { up: 0 }); burst({ x: b.x, y: b.y + 0.7, z: b.z }, 0x5dffb0, 14, { kind: "square", size: 0.2 }); if (save.up.firewall > 2) for (const f of G.foes) if (f.on && Math.hypot(f.x - b.x, f.z - b.z) < 2.6 && Math.abs(f.y - b.y) < 2) f.hit(18 * FORMS[save.form].power, { x: f.x - b.x, z: f.z - b.z, heavy: true }); if (!G.armor) G.ui.toast("Firewall down! It comes back when you avoid damage.", "shield");
+    if (save.up.firewall > 3 && (G.half = !G.half)) n = Math.max(0, n - 1); const took = Math.min(G.armor, n); G.armor -= took; n -= took; G.ui.armor(); sfx(G.armor > 0 ? "shield" : "shieldHit"); ring({ x: b.x, y: b.y + 0.6, z: b.z }, 0x5dffb0, 1.9, 0.35, { up: 0 }); burst({ x: b.x, y: b.y + 0.7, z: b.z }, 0x5dffb0, 14, { kind: "square", size: 0.2 }); if (save.up.firewall > 2) for (const f of G.foes) if (f.on && Math.hypot(f.x - b.x, f.z - b.z) < 2.6 && Math.abs(f.y - b.y) < 2) f.hit(18 * FORMS[save.form].power, { x: f.x - b.x, z: f.z - b.z, heavy: true }); if (!G.armor) G.ui.toast("Firewall down! It comes back when you avoid damage.", "shield");
   }
   if (n > 0) { G.hp = Math.max(0, G.hp - n); G.ui.hearts(); sfx("hurt"); post.hurt = 1; post.glitch = Math.max(post.glitch, 0.5); G.hero.face.set("hurt", 0.7); burst({ x: b.x, y: b.y + 0.7, z: b.z }, [0xff5d7a, FORMS[save.form].glow], 12); G.stop = Math.max(G.stop, 0.06); }
   G.hurtT = 1.15; G.hero.actor.flash(1, 0.25, 0.35, 0.2); shake(n > 0 ? 0.55 : 0.3); if (navigator.vibrate && input.last === "touch") try { navigator.vibrate(n > 0 ? 60 : 25); } catch { /* not allowed */ }
@@ -55,7 +55,7 @@ export function updatePlayer(dt) {
   G.safe.t += dt; const g = b.ground; if (g && G.safe.t > 0.15 && !g.m && !g.sw && !g.gate && !g.breaks && !g.spring && !g.prop && !g.flow) { G.safe.t = 0; if (!w.hazards.some((q) => Math.abs(q.x - b.x) < 2.4 + (q.hw || q.len || 0) && Math.abs(q.z - b.z) < 2.4 + (q.hd || q.len || 0) && Math.abs(q.y - b.y) < 2) && (w.topAt(g, b.x, b.z, -0.0) !== null)) { G.safe.x = b.x - (g.t === 1 ? 0 : 0); G.safe.y = b.y; G.safe.z = b.z; G.safe.yaw = b.yaw; inside(g, G.safe); } }
   if (b.y < G.level.seaY + 0.4 || (b.vy < -10 && b.y < G.safe.y - 7 && !w.floorBelow(b.x, b.y + 0.2, b.z, 1.2))) fell();
   // Recovery
-  if (G.armor < G.maxArmor && G.armorT > (save.up.firewall > 1 ? 4.5 : 7)) { G.armor++; G.armorT = save.up.firewall > 1 ? 3 : 4.5; sfx("shieldUp", 0.6); G.ui.armor(); }
+  if (G.armor < G.maxArmor && G.armorT > armorWait()) { G.armor++; G.armorT = G.armorFrom = save.up.firewall > 1 ? 3 : 4.5; sfx("shieldUp", 0.6); G.ui.armor(); }
   const slow = save.up.health > 3 ? 8 : save.up.health > 1 ? 14 : 0; if (slow && G.calm > 5 && G.hp < G.maxHp) { G.healT = (G.healT || 0) + dt; if (G.healT > slow) { G.healT = 0; heal(1); } } else G.healT = 0;
   const back = h.aim > 0 && v > 0.5 && b.vx * Math.sin(b.yaw) + b.vz * Math.cos(b.yaw) < -0.2 * v; h.move(dt, b, { back }); h.group.visible = !cam.near && !(G.hurtT > 0 && G.hurtT < 1.05 && Math.sin(G.hurtT * 45) > 0.45); const f = w.floorBelow(b.x, b.y + 0.2, b.z, 0.2); if (f && b.y - f.y < 12) blob(b.x, f.y, b.z, 0.5 * (1 - Math.min(0.6, (b.y - f.y) / 12))); G.floorY = f?.y;
 }

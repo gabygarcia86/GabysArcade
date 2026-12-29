@@ -2,7 +2,7 @@
  * Plays the real game in headless Chrome and checks its rules:
  *   node tests/test_game.mjs                 everything, one part after the other
  *   node tests/test_game.mjs pause touch     only these parts (run a few at the same time to save time)
- * Parts: pause play death goal secret shop saves board splash audio graphics hub touch bosses levels
+ * Parts: pause play armor death goal secret shop saves board splash audio graphics hub touch bosses levels
  * BOSS=12 and LEVELS=1-1,1-2 pick some of them, to run several at the same time.
  * Set BYTE_GPU=1 to use the graphics card. SHOTS=folder also saves pictures.
  */
@@ -34,6 +34,15 @@ const PARTS = {
     const c = await E(`(() => { const e = T.obj("checkpoint")[0]; T.put(e.x, e.y + 0.1, e.z); T.sim(0.3); return [BYTE.run.check?.n, BYTE.hp, BYTE.armor, T.save().bytes, BYTE.run.bytes]; })()`); check("a checkpoint is kept, heals and banks the Bytes", c[0] === 0 && c[1] === 6 && c[2] === 1 && c[3] > 0, c);
     const f = await E(`(() => { BYTE.hurtT = 0; const s = { ...BYTE.safe }; T.put(s.x + 60, s.y - 3, s.z + 60); BYTE.body.vy = -12; T.sim(1.2); return [BYTE.hp, Math.hypot(BYTE.body.x - s.x, BYTE.body.z - s.z)]; })()`); check("falling costs half a heart and puts Byte back", f[0] === 5 && f[1] < 1.5, f); await U("BYTE.dev.gfx.renderer.info.render.calls > 0"); await shot("level");
     const k = await E(`(async () => { const g = BYTE, b = g.body, before = [g.run.kills, g.run.points]; g.god = true; const f = g.dev.spawnFoe("virus_basic", b.x + Math.sin(b.yaw) * 4, b.y, b.z + Math.cos(b.yaw) * 4); for (let i = 0; i < 12 && f.on; i++) f.hit(20, {}); T.sim(0.5); return [g.run.kills - before[0], g.run.points - before[1]]; })()`); check("a beaten enemy counts and gives points", k[0] === 1 && k[1] >= 25, k);
+  },
+  // The firewall bars on screen always show what Byte really has
+  async armor() {
+    await menu(); await level("1-1", { up: { health: 0, firewall: 2, damage: 0, speed: 0, energy: 0, move: 0 } }); await sleep(200);
+    const see = () => E(`(() => { const b = document.querySelector(".h-armor"), i = [...b.querySelectorAll("i")]; return { armor: BYTE.armor, max: BYTE.maxArmor, on: i.filter((d) => d.classList.contains("on")).length, bars: i.length, down: b.classList.contains("down"), word: getComputedStyle(b.querySelector("em")).display !== "none", red: b.querySelector("span").innerHTML.includes("#ff5d7a"), says: b.getAttribute("aria-label"), fill: +(i[BYTE.armor]?.style.getPropertyValue("--r") || 0) }; })()`);
+    const same = async (what, n) => { const s = await see(); check(`${what}: ${n} of 3 bars`, s.armor === n && s.on === n && s.bars === s.max && s.max === 3 && s.down === !n && s.word === !n && s.red === !n, s); return s; }, hit = () => E("BYTE.hurtT = 0; BYTE.dev.hurt(1, null)");
+    await same("at the start", 3); await shot("armor_3"); await hit(); await same("right after a hit", 2); await sleep(650); await shot("armor_2"); await hit(); await same("second hit", 1); await hit(); await same("third hit", 0); await sleep(650); await shot("armor_0"); check("and hearts are still full", await E("BYTE.hp === BYTE.maxHp"));
+    await E("BYTE.god = true; BYTE.armorT = 2.2; T.sim(0.05)"); check("the next bar shows how far it is", (await see()).fill > 0.4 && (await see()).fill < 0.6, await see()); await shot("armor_fill"); await E("T.sim(2.4)"); await same("it came back", 1); await E("BYTE.god = false"); await hit(); await same("gone again", 0);
+    await E("const e = T.obj('checkpoint')[0]; T.put(e.x, e.y + 0.1, e.z); T.sim(0.3)"); await same("a checkpoint", 3); await E("BYTE.armor = 1; T.sim(0.05)"); await same("any other change", 1); await E("BYTE.hurtT = 0; BYTE.armor = 0; BYTE.dev.hurt(99, null); T.sim(0.02)"); await same("without hearts", 0); await U("!BYTE.dead && BYTE.mode === 'play' && BYTE.hp === BYTE.maxHp", 9000); await sleep(200); await same("after coming back", 3); await E("T.save().up.firewall = 0");
   },
   async death() {
     await menu(); await level("1-2"); await E("(() => { const e = T.obj('checkpoint')[0]; T.put(e.x, e.y + 0.1, e.z); T.sim(0.3); })()"); const c = await E("[BYTE.run.check.x, BYTE.run.check.z]"); const kill = () => E("BYTE.hurtT = 0; BYTE.armor = 0; BYTE.dev.hurt(99, null)");
