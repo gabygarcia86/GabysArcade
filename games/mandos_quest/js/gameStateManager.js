@@ -83,12 +83,12 @@
       this.audio.music(this.ui.current.name === "credits" ? "credits" : "menu");
     }
 
-    playCinematic(shots, done, heading, music = "cinematic") {
+    playCinematic(shots, done, heading) {
       this.disposeWorld();
       this.ui.hide();
       this.setState(STATE.CINEMATIC);
       this.cinematic.play(shots, done, heading);
-      this.audio.music(music);
+      this.audio.music("cinematic");
       this.fade = 1;
     }
 
@@ -146,7 +146,6 @@
           if (result.rewards.length) this.audio.sfx("unlock");
         },
         "",
-        last ? "ending" : "cinematic",
       );
     }
 

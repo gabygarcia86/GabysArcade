@@ -1,12 +1,12 @@
 /*
  * Everything drawn in the space stages. All original designs. Enemies face -x, and are
  * painted once into sprites, as dozens can be on screen. Mando's ship is in playerShipArt.js,
- * the rocks are in spaceRockArt.js, the station is in stationArt.js, and the bosses are in
- * bossShipArt.js and miniBossArt.js.
+ * the rocks are in spaceRockArt.js, the stations and wrecks in structureArt.js, the eruptions in
+ * eruptionArt.js, and the bosses in bossShipArt.js and miniBossArt.js.
  */
 (function (MQ) {
-  const { box, poly, oval, line, glow, metal, shade, alpha, makeCanvas, clamp } = MQ.U;
-  const { sin, cos, abs, max, min, floor, PI } = Math;
+  const { box, poly, oval, line, glow, metal, shade, makeCanvas } = MQ.U;
+  const { sin, cos, min, floor, PI } = Math;
   const TAU = MQ.TAU;
   const INK = MQ.INK;
   const RESOLUTION = 1.5;
@@ -165,95 +165,19 @@
     ctx.restore();
   }
 
-  /* ---------- Structures ---------- */
+  /* ---------- Lightning ---------- */
 
-  const BLOCKS = {
-    hull: ["#3f4657", "#b98cff"],
-  };
-
-  function block(ctx, o, time) {
-    const { x, y, w, h, style } = o;
-    if (style === "wreck") {
-      wreck(ctx, o, time);
-      return;
-    }
-    if (MQ.SpaceRocks.isWall(style)) {
-      MQ.SpaceRocks.wall(ctx, o, time);
-      return;
-    }
-    if (style === "station") {
-      MQ.Station.wall(ctx, o, time);
-      return;
-    }
-    const [color, light] = BLOCKS[style];
-    const left = max(-10, x);
-    const right = min(MQ.VW + 10, x + w);
-    if (right <= left) return;
-    ctx.fillStyle = color;
-    ctx.fillRect(left, y, right - left, h);
-    // The face the player flies along.
-    const edge = o.fromTop ? y + h : y;
-    const inward = o.fromTop ? -1 : 1;
-    const step = 56;
-    for (let i = max(0, floor((left - x) / step)); x + i * step < right; i++) {
-      const px = x + i * step;
-      const width = min(step, x + w - px);
-      const n = (i * 37 + o.seed) % 7;
-      ctx.fillStyle = shade(color, n % 2 ? 0.12 : -0.15);
-      ctx.fillRect(px + 2, o.fromTop ? edge - 18 : edge + 3, max(0, width - 4), 15);
-      if (n < 3) {
-        ctx.fillStyle = alpha(light, 0.85);
-        ctx.fillRect(px + 10, edge + inward * 32, min(18, width), 4);
-      }
-    }
-    line(ctx, left, edge, right, edge, alpha(light, 0.85), 3, "butt");
-    for (const side of [x, x + w]) if (side > -10 && side < MQ.VW + 10) line(ctx, side, y, side, y + h, INK, 4, "butt");
-  }
-
-  // A derelict clan ship, broken open.
-  function wreck(ctx, { x, y, w, h }, time) {
-    ctx.save();
-    ctx.translate(x + w / 2, y + h / 2);
-    ctx.scale(w / 300, h / 100);
-    poly(ctx, [-150, -8, -116, -38, -30, -46, 10, -50, 4, -20, 40, -36, 120, -40, 150, -10, 136, 34, 52, 46, 20, 22, -18, 50, -120, 32], metal(ctx, "#57655f", -50, 50), INK, 3);
-    poly(ctx, [-30, -20, 8, -8, -10, 10, 30, 14, 6, 30, -40, 14], "#141a19", INK, 2);
-    poly(ctx, [-104, -22, -88, -22, -80, -8, -96, 14, -112, -8], "#9b7a48", INK, 2);
-    for (let i = 0; i < 4; i++) line(ctx, 54 + i * 22, -26, 48 + i * 22, 28, "#3a4743", 5);
-    if (sin(time * 5) > 0.4) redLight(ctx, 108, -16, 3);
-    ctx.restore();
-  }
-
-  function arm(ctx, { x, y, w, angle }, time) {
-    const ex = cos(angle) * w;
-    const ey = sin(angle) * w;
-    line(ctx, x - ex, y - ey, x + ex, y + ey, INK, 28);
-    line(ctx, x - ex, y - ey, x + ex, y + ey, "#59656c", 21);
-    line(ctx, x - ex * 0.9, y - ey * 0.9, x + ex * 0.9, y + ey * 0.9, "#2c343c", 5);
-    oval(ctx, x, y, 28, 28, "#39434a", INK, 3);
-    oval(ctx, x, y, 10, 10, "#58d6c2");
-    for (const side of [-1, 1]) oval(ctx, x + ex * side, y + ey * side, 6, 6, sin(time * 8) > 0 ? "#ff5348" : "#6b2b2b");
-  }
-
-  function strike(ctx, o, from, time) {
-    const { x, y, w } = o;
+  function lightning(ctx, { x, y, w }, from, time) {
     const length = y - from;
-    if (o.style === "lightning") {
-      for (let bolt = 0; bolt < 3; bolt++) {
-        ctx.beginPath();
-        ctx.moveTo(x, from);
-        for (let i = 1; i <= 8; i++) ctx.lineTo(x + sin(i * 7.3 + bolt * 2 + floor(time * 18)) * w * 0.42, from + (length * i) / 8);
-        ctx.strokeStyle = bolt ? "rgba(130,225,255,0.8)" : "#ffffff";
-        ctx.lineWidth = bolt ? 7 : 4;
-        ctx.stroke();
-      }
-      glow(ctx, x, y, w, "#9fe8ff", 0.8);
-      return;
+    for (let bolt = 0; bolt < 3; bolt++) {
+      ctx.beginPath();
+      ctx.moveTo(x, from);
+      for (let i = 1; i <= 8; i++) ctx.lineTo(x + sin(i * 7.3 + bolt * 2 + floor(time * 18)) * w * 0.42, from + (length * i) / 8);
+      ctx.strokeStyle = bolt ? "rgba(130,225,255,0.8)" : "#ffffff";
+      ctx.lineWidth = bolt ? 7 : 4;
+      ctx.stroke();
     }
-    const half = w / 2;
-    const wave = sin(time * 34) * 6;
-    poly(ctx, [x - half, from, x - half * 0.8 + wave, from + length * 0.6, x - 10, y, x + wave, y - length * 0.05, x + half * 0.7 - wave, from + length * 0.65, x + half, from], "rgba(255,100,40,0.85)");
-    poly(ctx, [x - half * 0.5, from, x - 8 + wave, from + length * 0.75, x + half * 0.5, from], "#ffd36b");
-    glow(ctx, x, from + length * 0.4, w, "#ff8a3d", 0.7);
+    glow(ctx, x, y, w, "#9fe8ff", 0.8);
   }
 
   /* ---------- Upgrade icons, collectibles and the results picture ---------- */
@@ -349,5 +273,5 @@
   register("imperialFighter", "fighter");
   register("eliteInterceptor");
 
-  MQ.SpaceArt = { enemy, block, arm, strike, icon, relic, mission };
+  MQ.SpaceArt = { enemy, lightning, icon, relic, mission };
 })(window.MQ);

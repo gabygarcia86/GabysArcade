@@ -5,7 +5,7 @@ The menu, the cinematics, the boss battles and the credits play the music files 
 | File | Plays |
 | --- | --- |
 | `Music - Main Menu.mp3` | On the main menu and its pages, and between levels, including Customize |
-| `Music - Cinematics.mp3` | During the story scenes before and after each level, except the ending |
+| `Music - Cinematics.mp3` | During the story scenes before and after each level, including the ending |
 | `Music - Boss 1.mp3` to `Music - Boss 5.mp3` | During boss battles, one picked at random for each battle |
 | `Music - End Credits.mp3` | During the credits, after the story and from the main menu |
 
@@ -60,8 +60,8 @@ These work the same way:
 
 | Name | Plays during |
 | --- | --- |
-| `cinematic` | Story introductions and conclusions |
-| `ending` | The ending cinematic and final completion screen |
+| `cinematic` | Story introductions and conclusions, including the ending |
+| `ending` | The final completion screen, between the ending and the credits |
 | `credits` | The credits, after the story and from the main menu |
 
 ## Level music

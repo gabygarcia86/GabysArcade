@@ -142,10 +142,10 @@
           MQ.SpaceRocks.rock(ctx, this.x, this.y, this.rx, this.angle, this.seed, this.style, !this.maxHp, this.flash > 0, this.maxHp ? this.hp / this.maxHp : 1, time);
           break;
         case "block":
-          MQ.SpaceArt.block(ctx, this, time);
+          (MQ.SpaceRocks.isWall(this.style) ? MQ.SpaceRocks : MQ.Structures).wall(ctx, this, time);
           break;
         case "arm":
-          MQ.SpaceArt.arm(ctx, this, time);
+          MQ.Structures.arm(ctx, this, time);
           break;
         case "barrier":
           this.drawBarrier(ctx, time);
@@ -190,18 +190,23 @@
       const half = this.w / 2;
       const top = min(from, this.y);
       const height = abs(from - this.y);
+      const lava = this.style === "eruption";
       if (!this.striking) {
         const k = this.age / this.warn;
-        ctx.fillStyle = `rgba(255,110,70,${0.08 + k * 0.17})`;
-        ctx.fillRect(this.x - half, top, this.w, height);
+        if (lava) MQ.Eruption.warn(ctx, this, from, k, time);
+        else {
+          glow(ctx, this.x, from, 30 + k * 50, "#9fe8ff", 0.8);
+          ctx.fillStyle = `rgba(255,110,70,${0.08 + k * 0.17})`;
+          ctx.fillRect(this.x - half, top, this.w, height);
+        }
         if ((time * 9) % 1 < 0.6) MQ.U.text(ctx, "!", this.x, this.fromTop ? from + 34 : from - 14, 30, "#ffd45c", "center", 800);
-        glow(ctx, this.x, from, 30 + k * 50, this.style === "lightning" ? "#9fe8ff" : "#ff8a3d", 0.8);
         return;
       }
       const fade = max(0, 1 - ((this.age - this.warn) / STRIKE_TIME) ** 3);
       ctx.save();
       ctx.globalAlpha = fade;
-      MQ.SpaceArt.strike(ctx, this, from, time);
+      if (lava) MQ.Eruption.blast(ctx, this, from, time);
+      else MQ.SpaceArt.lightning(ctx, this, from, time);
       ctx.restore();
     }
   }
