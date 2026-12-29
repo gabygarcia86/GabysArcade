@@ -27,7 +27,7 @@ export const hud = {
   armor(quiet) {
     const box = q(".h-armor"), n = G.armor, was = barsOn; if (bars.length !== G.maxArmor) { q(".h-armor div").innerHTML = "<i></i>".repeat(G.maxArmor); bars = [...box.querySelectorAll("i")]; } else if (n === was && !quiet) return;
     bars.forEach((d, i) => { d.className = i < n ? (i >= was && !quiet ? "on got" : "on") : i < was && !quiet ? "lost" : ""; }); barsOn = n;
-    html(".h-armor span", icon(n > 0 ? "shield" : "noShield")); box.classList.toggle("down", n <= 0); box.classList.remove("up", "hit"); if (!quiet && n !== was) { void box.offsetWidth; box.classList.add(n > was ? "up" : "hit"); } box.setAttribute("aria-label", n > 0 ? `Firewall ${n} of ${G.maxArmor}` : "Firewall down");
+    html(".h-armor span", icon(n > 0 ? "shield" : "noShield")); box.classList.toggle("fw-down", n <= 0); box.classList.remove("fw-up", "fw-hit"); if (!quiet && n !== was) { void box.offsetWidth; box.classList.add(n > was ? "fw-up" : "fw-hit"); } box.setAttribute("aria-label", n > 0 ? `Firewall ${n} of ${G.maxArmor}` : "Firewall down");
   },
   weapon(i) { const W = WEAPONS[i]; html(".h-gunicon", icon(W.id)); q(".h-gunbox b").textContent = W.name; H.style.setProperty("--gun", `#${W.color.toString(16).padStart(6, "0")}`); energy = -1; const t = $("t-swap"); if (t) t.classList.toggle("off", save.weapons.length < 2); },
   lowEnergy() { const e = q(".h-energy"); e.classList.remove("no"); void e.offsetWidth; e.classList.add("no"); },
