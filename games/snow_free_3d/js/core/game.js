@@ -2,7 +2,7 @@
 // tells the view, the sound and the pages what happened.
 import * as THREE from 'three';
 import { SCORE, RIDE, PRESET_ORDER, guessQuality } from './config.js';
-import { clamp, damp, lerp, smooth, rng } from './utils.js';
+import { clamp, damp, lerp, smooth, rng, wrapAngle } from './utils.js';
 import { need, later, loaded, holdBackground } from './assets.js';
 import { menuNeeds, rideNeeds } from './needs.js';
 import { View } from './view.js';
@@ -11,6 +11,7 @@ import { Ride, STEP } from '../physics/ride.js';
 import { Tricks, describe } from '../tricks/tricks.js';
 import { Weather } from '../weather/weather.js';
 import { Rider } from '../characters/rider.js';
+import { Antics } from '../characters/antics.js';
 import { Bigfoot } from '../characters/bigfoot.js';
 import { Chaser } from '../characters/chaser.js';
 import { Pickups } from '../effects/pickups.js';
@@ -28,7 +29,7 @@ export class Game {
   // ---------------------------------------------------------------- Loading
   async load(onProgress) { await need(menuNeeds(this.save.gfx), onProgress); this.menuReady(); later(rideNeeds(this.save.gfx)); }
   menuReady() {
-    const v = this.view; this.rider = new Rider(v.scene); this.rider.setDetail(this.save.gfx.textures !== 'low'); this.graphics(); this.dress(); this.display = this._display(); this.menu(true); this.ready = true; this.last = performance.now(); v.renderer.setAnimationLoop((t) => this.frame(t)); this.scatterFor = Object.keys(this.view.scatter.batches).length;
+    const v = this.view; this.rider = new Rider(v.scene); this.rider.setDetail(this.save.gfx.textures !== 'low'); this.graphics(); this.dress(); this.display = this._display(); this.antics = new Antics({ view: v, rider: this.rider, audio: this.audio, ground: (x, z) => this.course.surface(x, v.origin.s - z) - v.origin.y }); this.menu(true); this.ready = true; this.last = performance.now(); v.renderer.setAnimationLoop((t) => this.frame(t)); this.scatterFor = Object.keys(this.view.scatter.batches).length;
   }
   graphics() { const g = this.save.gfx, v = this.view; v.userScale = this.save.settings.resolution; v.cams.calm = !this.save.settings.shake; v.configure(g, this.save.preset); this.rider?.setDetail(g.textures !== 'low'); if (this.ready) { later([...menuNeeds(g), ...rideNeeds(g)]); if (this.course) { v.terrain.update(this.ride?.s ?? 0, 60); v.scatter.tick = 0; } } }
   look(over = {}) { const d = this.save.data; return { board: boardOf(over.board || d.board), helmet: helmetOf(over.helmet || d.helmet), jacket: over.jacket || d.jacket, pants: over.pants || d.pants, gloves: over.gloves || d.gloves }; }
@@ -37,17 +38,23 @@ export class Game {
 
   // ---------------------------------------------------------------- Menu
   menu(first = false) {
-    this.state = 'menu'; this.stats = null; this.scale = this.scaleTo = 1; const v = this.view; v.cams.moved = 0; const pick = ['morning', 'golden', 'golden', 'dusk'][Math.floor(Math.random() * 4)]; v.setMood(query.get('mood') || pick); this.weather.start(query.get('weather') || (Math.random() < 0.7 ? 'light' : 'medium')); this.weather.left = 1e9; this.weather.update(0); v.light(this.weather); this.course = new Course(MENU_SEED); this.ride = new Ride(this.course); this.ride.s = this.ride.ps = MENU_S; this.ride.x = this.ride.px = this.course.center(MENU_S) + 0.4; this.ride.y = this.ride.py = this.course.surface(this.ride.x, MENU_S);
+    this.state = 'menu'; this.antics.stop(); this.stats = null; this.scale = this.scaleTo = 1; const v = this.view; v.cams.moved = 0; const pick = ['morning', 'golden', 'golden', 'dusk'][Math.floor(Math.random() * 4)]; v.setMood(query.get('mood') || pick); this.weather.start(query.get('weather') || (Math.random() < 0.7 ? 'light' : 'medium')); this.weather.left = 1e9; this.weather.update(0); v.light(this.weather); this.course = new Course(MENU_SEED); this.ride = new Ride(this.course); this.ride.s = this.ride.ps = MENU_S; this.ride.x = this.ride.px = this.course.center(MENU_S) + 0.4; this.ride.y = this.ride.py = this.course.surface(this.ride.x, MENU_S);
     v.setCourse(this.course, 0); v.terrain.update(MENU_S, first ? 400 : 1500); if (this.bigfoot) this.bigfoot.root.visible = false; this.pickups?.update(null, v.origin, 0, 0); this.rider.visible = true; this.shot = 'main'; this.turn = this.turnTo = 0; this._shot(0, true); this.audio.setMusic('menu'); this.audio.quiet?.(); holdBackground(false); v.post.speed = 0;
   }
   // which: main, board, helmet, outfit. The camera moves to the thing that is being chosen.
-  show(which) { this.shot = which; this.turnTo = which === 'outfit' ? 0.25 : which === 'helmet' ? 0.35 : which === 'board' ? -0.5 : 0; this.turn = ((this.turn + Math.PI) % (Math.PI * 2)) - Math.PI; if (which === 'board') this.dress(); }
+  show(which) { if (which !== 'main') this.antics.stop(); this.shot = which; this.turnTo = which === 'outfit' ? 0.25 : which === 'helmet' ? 0.35 : which === 'board' ? -0.5 : 0; this.turn = ((this.turn + Math.PI) % (Math.PI * 2)) - Math.PI; if (which === 'board') this.dress(); }
+  // Is this place on the page on the rider? He can be tapped in the main menu, and then he does something silly.
+  over(x, y) {
+    if (this.state !== 'menu' || this.shot !== 'main' || !this.rider.visible) return false; const c = this.view.camera, at = (v) => { v.project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, p = this.pos, [fx, fy] = at(V(p.x, p.y, p.z)), [, hy] = at(V(p.x, p.y + 1.9, p.z)), tall = Math.max(60, fy - hy), [bx, by] = at(this.rider.spot('chest', 0, 0, 0, V()));
+    return (Math.abs(x - fx) < tall * 0.30 && y > hy - tall * 0.05 && y < fy + tall * 0.08) || Math.hypot(x - bx, y - by) < tall * 0.42;
+  }
+  poke(x, y) { if (!this.over(x, y)) return false; this.turnTo = 0; this.turn = wrapAngle(this.turn); this.antics.tap(); return true; }
   drag(dx) { this.turnTo += dx * 0.009; this.turned = 2.5; }
   _shot(dt, snap = false) {
     const v = this.view, r = this.ride, p = v.toScene(this.pos, r.x, r.y, r.s), up = innerHeight > innerWidth, wide = !up; this.turned = Math.max(0, (this.turned || 0) - dt); if (!this.turned && this.shot !== 'main') this.turnTo += dt * (this.shot === 'board' ? 0.55 : 0.22); this.turn = damp(this.turn, this.turnTo, 8, dt);
     const S = { main: [V(p.x - 1.5, p.y + 1.55, p.z + 4.7), V(p.x + 0.1, p.y + 1.02, p.z), 40, 0.20, 0.02], outfit: [V(p.x - 0.5, p.y + 1.25, p.z + 4.0), V(p.x, p.y + 0.93, p.z), 38, 0.23, -0.22], helmet: [V(p.x - 0.25, p.y + 1.72, p.z + 1.75), V(p.x, p.y + 1.62, p.z), 30, 0.23, -0.22], board: [V(p.x - 0.3, p.y + 1.15, p.z + 3.3), V(p.x, p.y + 0.93, p.z), 37, 0.23, -0.22] }[this.shot];
-    const t = v.time, sway = this.shot === 'main' ? 1 : 0.3; S[0].x += Math.sin(t * 0.17) * 0.35 * sway; S[0].y += Math.sin(t * 0.23) * 0.10 * sway; if (snap) v.cams.set(S[0], S[1], S[2]); v.cams.hold(dt || 0.001, S[0], S[1], S[2], 3.2, v.course.height(r.x, r.s - 4) - v.origin.y + 0.5); v.offset(wide ? S[3] : 0, wide ? 0 : S[4]); const board = this.shot === 'board'; this.rider.visible = !board; this.display.visible = board; if (board) { this.display.position.set(p.x, p.y + 0.90, p.z); this.display.rotation.set(0, this.turn + Math.PI / 2, 0); this.display.children.forEach((m) => { m.rotation.z = Math.PI / 2; m.rotation.y = 0; }); this.display.rotation.x = 0.05; }
-    this.rider.pose(dt, { state: 'stand', lookYaw: -0.12 + Math.sin(t * 0.31) * 0.18, lookDown: -0.03 }); const n = this._normal(r.x, r.s); this.rider.place(p, n.lerp(_up, 0.75), Math.PI / 2 - this.turn, 0); v.fill.position.set(p.x - 3, p.y + 3.2, p.z + 6); v.fill.target.position.copy(p); v.fill.target.updateMatrixWorld(); v.fill.intensity = this.view.sky.now.night ? 0.9 : 1.35; v.post.focus = this.view.fx.dof ? 4.4 - (this.shot === 'helmet' ? 2.7 : 0) : 0; v.post.aperture = 0.22; return p;
+    const t = v.time, sway = this.shot === 'main' ? 1 : 0.3; S[0].x += Math.sin(t * 0.17) * 0.35 * sway; S[0].y += Math.sin(t * 0.23) * 0.10 * sway; const gag = this.shot === 'main' ? this.antics.update(dt) : null, calm = v.cams.calm, tilt = calm ? 0 : this.antics.cam; if (gag && !calm) S[0].lerp(S[1], 0.22 * this.antics.near); S[1].y += tilt; S[0].y -= tilt * 0.12; if (snap) v.cams.set(S[0], S[1], S[2]); v.cams.hold(dt || 0.001, S[0], S[1], S[2], 3.2, v.course.height(r.x, r.s - 4) - v.origin.y + 0.5); v.offset(wide ? S[3] + (this.shot === 'main' && innerHeight <= 480 ? 0.08 : 0) : 0, wide ? 0 : S[4]); const board = this.shot === 'board'; this.rider.visible = !board; this.display.visible = board; if (board) { this.display.position.set(p.x, p.y + 0.90, p.z); this.display.rotation.set(0, this.turn + Math.PI / 2, 0); this.display.children.forEach((m) => { m.rotation.z = Math.PI / 2; m.rotation.y = 0; }); this.display.rotation.x = 0.05; }
+    this.rider.pose(dt, gag || { state: 'stand', lookYaw: -0.12 + Math.sin(t * 0.31) * 0.18, lookDown: -0.03 }); const n = this._normal(r.x, r.s); this.rider.place(p, n.lerp(_up, 0.75), Math.PI / 2 - this.turn, 0); if (gag) this.antics.after(dt, p); v.fill.position.set(p.x - 3, p.y + 3.2, p.z + 6); v.fill.target.position.copy(p); v.fill.target.updateMatrixWorld(); v.fill.intensity = this.view.sky.now.night ? 0.9 : 1.35; v.post.focus = this.view.fx.dof ? 4.4 - (this.shot === 'helmet' ? 2.7 : 0) : 0; v.post.aperture = 0.22; return p;
   }
   _normal(x, s) { const c = this.course, e = 0.6; return V(-(c.surface(x + e, s) - c.surface(x - e, s)) / (2 * e), 1, (c.surface(x, s + e) - c.surface(x, s - e)) / (2 * e)).normalize(); }
 
@@ -59,6 +66,7 @@ export class Game {
   }
   _people() { const v = this.view; v.scatter.configure(this.save.gfx); if (!this.pickups) this.pickups = new Pickups(v.scene); if (!this.bigfoot) this.bigfoot = new Bigfoot(v.scene, this.save.gfx.textures !== 'low'); if (!this.warm) { this.warm = true; const b = this.bigfoot.root; b.visible = true; v.renderer.compile(v.scene, v.camera); b.visible = false; } }
   begin(quick) {
+    this.antics.stop();
     const v = this.view, seed = query.has('seed') ? Number(query.get('seed')) >>> 0 : (Math.random() * 2 ** 32) >>> 0; this.seed = seed; const r = rng(seed, 3); this.random = r; this.course = new Course(seed); this.ride = new Ride(this.course, (e, d) => this.event(e, d)); this.chaser = new Chaser(this.course, r, (e, d) => this.beast(e, d)); this.weather = new Weather(r); if (query.get('weather')) this.weather.start(query.get('weather'));
     this.moodAt = Math.floor(r() * MOOD_ORDER.length); const m = query.get('mood') || MOOD_ORDER[this.moodAt]; this.moodAt = MOOD_ORDER.indexOf(m); this.moodStart = 2200; v.setMood(m); this.weather.update(0); v.light(this.weather); if (query.has('from')) this.ride.reset(Number(query.get('from')));
     v.setCourse(this.course, this.ride.s); v.terrain.update(this.ride.s, 2500); this.tricks.reset(); this.stats = { score: 0, bonus: 0, tokens: 0, distance: 0, streak: 0, escapes: 0, near: 0 }; this.acc = 0; this.scale = this.scaleTo = 1; this.slow = 0; this.roll = 0; this.resSpin = 0; this.resFlip = 0; this.input.clear(); this.view.fill.intensity = 0; v.post.focus = 0; v.offset(0, this._raise()); v.off.x = v.off.y = 0.0001; v._offset(); this.display.visible = false; this.rider.visible = true; this.bigfoot.root.visible = false; this.held = false; this.dress(); holdBackground(true); this.endAt = 0; this.mile = 0; this.zone = '';

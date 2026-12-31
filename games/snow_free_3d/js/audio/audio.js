@@ -31,8 +31,9 @@ export class AudioEngine {
     this.music = new Music(this); this._beds(); this.volumes(); if (this.wanted) this.music.play(this.wanted); this.release();
     for (const [name, file] of Object.entries(SOUNDS)) if (file) this.music._file(file).then((b) => { this.samples[name] = b; }).catch((error) => console.warn(`Sound file missing, so the built-in sound plays: ${file}`, error));
   }
-  volumes() { if (!this.ctx) return; const s = this.save.settings, m = s.muted ? 0 : 1, t = this.ctx.currentTime; this.musicBus.gain.setTargetAtTime(s.music * 0.6 * m, t, 0.05); this.sfxBus.gain.setTargetAtTime(s.sfx * m, t, 0.05); }
+  volumes() { if (!this.ctx) return; const s = this.save.settings, m = s.muted ? 0 : 1, t = this.ctx.currentTime; this.musicBus.gain.setTargetAtTime(s.music * 0.6 * m * (this.ducked ?? 1), t, 0.05); this.sfxBus.gain.setTargetAtTime(s.sfx * m, t, 0.05); }
   toggleMute() { const s = this.save.settings; s.muted = !s.muted; this.save.write(); this.volumes(); return s.muted; }
+  duck(v) { if (v === this.ducked) return; this.ducked = v; this.volumes(); } // softer music, so that the rider's gags in the menu can be heard
   setMusic(name) { this.wanted = name; this.music?.play(name); }
 
   // ---------------------------------------------------------------- Sounds that go on: wind, board, ice
@@ -57,6 +58,22 @@ export class AudioEngine {
     const c = this.ctx, g = c.createGain(), shake = c.createOscillator(), sg = c.createGain(); shake.type = 'sawtooth'; shake.frequency.setValueAtTime(23, t); shake.frequency.linearRampToValueAtTime(15, t + d); sg.gain.value = 0.42; const am = c.createGain(); am.gain.value = 0.62; shake.connect(sg).connect(am.gain); shake.start(t); shake.stop(t + d + 0.3);
     for (const [k, v] of [[1, 1], [1.505, 0.5], [0.5, 0.8]]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * k * 0.8, t); o.frequency.linearRampToValueAtTime(f * k * 1.25, t + d * 0.25); o.frequency.exponentialRampToValueAtTime(f * k * 0.6, t + d); const og = c.createGain(); og.gain.value = v * 0.4; o.connect(og).connect(am); o.start(t); o.stop(t + d + 0.1); } const n = c.createBufferSource(); n.buffer = this.noise; const ng = c.createGain(); ng.gain.value = 0.5; n.connect(ng).connect(am); n.start(t); n.stop(t + d + 0.1);
     for (const [f0, f1, q, v] of [[340, 760, 3.5, 1.2], [900, 1500, 5, 0.7], [160, 220, 2, 1]]) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.linearRampToValueAtTime(lerp(f0, f1, open), t + d * 0.3); b.frequency.linearRampToValueAtTime(f0, t + d); const bg = c.createGain(); bg.gain.value = v; am.connect(b).connect(bg).connect(g); } this._env(g, t, 0.06, peak, d); g.connect(this.sfxBus); g.connect(this.echo);
+  }
+  // A voice without words: buzz through two mouth filters. f and mouth: lists of values that it glides through.
+  voice(t, d, f, mouth, peak, vibrato = 0) {
+    const c = this.ctx, g = c.createGain(), o = c.createOscillator(), n = f.length - 1; o.type = 'sawtooth'; f.forEach((v, i) => (i ? o.frequency.linearRampToValueAtTime(v, t + d * i / n) : o.frequency.setValueAtTime(v, t))); if (vibrato) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 7; lg.gain.value = vibrato; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d + 0.1); }
+    for (const [k, q, v] of [[1, 5, 1], [2.4, 7, 0.55]]) { const b = c.createBiquadFilter(), bg = c.createGain(), m = mouth.length - 1; b.type = 'bandpass'; b.Q.value = q; mouth.forEach((v2, i) => (i ? b.frequency.linearRampToValueAtTime(v2 * k, t + d * i / Math.max(1, m)) : b.frequency.setValueAtTime(v2 * k, t))); bg.gain.value = v; o.connect(b).connect(bg).connect(g); } g.connect(this.sfxBus); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + Math.min(0.05, d * 0.25)); g.gain.setValueAtTime(peak, t + d * 0.65); g.gain.linearRampToValueAtTime(0.0001, t + d); o.start(t); o.stop(t + d + 0.05);
+  }
+  // A fart, worked out sample by sample: air pushes two soft edges open again and again, a little unevenly,
+  // and what's behind them rings. o: { len, f0, f1, wet (0 to 1), tuned (keeps its pitch), bend (up and down), vol }
+  fart(t, o) {
+    const c = this.ctx, sr = c.sampleRate, len = o.len || 0.5, n = Math.floor(sr * (len + 0.08)), b = c.createBuffer(1, n, sr), d = b.getChannelData(0), wet = o.wet || 0, R = [[190, 130, 1], [430, 190, 0.8], [980, 320, 0.60], [2300, 900, 0.28]].map(([f, w, g]) => { const r = Math.exp(-Math.PI * w / sr); return { a: 2 * r * Math.cos(2 * Math.PI * f * (0.9 + Math.random() * 0.2) / sr), b: -r * r, g: g * (1 - r) * 3, y1: 0, y2: 0 }; }), loose = o.tuned ? 0.012 : 0.07 + wet * 0.12;
+    let ph = 0, amp = 1, off = 1, drift = 0, gate = 1, peak = 0.001; for (let i = 0; i < n; i++) {
+      const u = i / (sr * len), k = o.bend ? Math.sin(Math.min(1, u) * Math.PI) : Math.min(1, u), f = (o.f0 + (o.f1 - o.f0) * k) * off * (1 + drift) * (o.tuned ? 1 : 1 + 0.05 * Math.sin(i / sr * 31)); ph += f / sr;
+      if (ph >= 1) { ph -= 1; off = 1 + (Math.random() - 0.5) * 2 * loose; amp = 1 - Math.random() * (0.15 + wet * 0.45); drift = drift * 0.9 + (Math.random() - 0.5) * loose * 0.3; gate = u > 0.78 && !o.tuned && Math.random() < 0.35 || Math.random() < wet * 0.14 ? 0.12 : 1; } // sputters towards the end
+      const open = 0.42, x = (ph < open ? Math.sin(ph / open * Math.PI) ** 2 - 0.32 : -0.10) * amp * gate + (Math.random() - 0.5) * (ph < open ? 0.32 + wet * 0.5 : 0.04) * gate; let y = x * 0.10; for (const q of R) { const v = x * q.g + q.a * q.y1 + q.b * q.y2; q.y2 = q.y1; q.y1 = v; y += v; }
+      const e = Math.min(1, i / (sr * 0.012)) * (u < 0.82 ? 1 : Math.max(0, 1 - (u - 0.82) / 0.2)); d[i] = Math.tanh(y * 1.6) * e; peak = Math.max(peak, Math.abs(d[i]));
+    } for (let i = 0; i < n; i++) d[i] *= 0.85 / peak; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0.36 * (o.vol ?? 1); s.connect(g).connect(this.sfxBus); const far = c.createGain(); far.gain.value = 0.10; g.connect(far).connect(this.echo); s.start(t);
   }
   play(name, o = {}) {
     const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + (o.delay || 0), v = o.vol ?? 1, p = o.pitch || 1; if (t - (this.last.get(name) ?? -1) < 0.03) return; this.last.set(name, t); const E = this.echo, own = this.samples[name];
@@ -94,6 +111,33 @@ export class AudioEngine {
       case 'over': for (let i = 0; i < 4; i++) { this.tone(t + i * 0.2, 'triangle', [523, 466, 392, 311][i], null, 0.6, 0.16 * v, 0.01, E); this.tone(t + i * 0.2, 'sine', [131, 117, 98, 78][i], null, 0.5, 0.24 * v); } break;
       case 'record': for (let i = 0; i < 9; i++) this.tone(t + i * 0.085, 'triangle', 523 * 2 ** ([0, 4, 7, 12, 7, 12, 16, 19, 24][i] / 12), null, 0.5, 0.15 * v, 0.004, i > 4 ? E : undefined); break;
       case 'count': this.tone(t, 'square', 1400 * p, null, 0.025, 0.035 * v); break;
+      // The rider's gags in the main menu (characters/antics.js)
+      case 'fart': this.fart(t, o); break;
+      case 'poke': this.tone(t, 'sine', 520 * p, 900 * p, 0.09, 0.16 * v); this.tone(t + 0.07, 'sine', 900 * p, 640 * p, 0.10, 0.10 * v); break;
+      case 'hush': this.hiss(t, 1.3, 'bandpass', 3800, 1.1, 0.17 * v, 0.25, 2100); break;
+      case 'whistle': [[0, 1175], [0.24, 1319], [0.48, 1480], [0.72, 1175], [1.06, 988], [1.30, 1175]].forEach(([a, f], i) => { this.tone(t + a, 'sine', f * 0.97, f, 0.24, 0.10 * v, 0.03, i > 3 ? E : undefined); this.hiss(t + a, 0.16, 'bandpass', f, 9, 0.05 * v, 0.03); }); break;
+      case 'strain': { const L = o.len || 1; this.voice(t, L, [105 * p, 128 * p, 150 * p, 176 * p], [310, 330, 420], 0.42 * v, 9); break; }
+      case 'slidedown': { const L = o.len || 1, a = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); a.frequency.setValueAtTime(1900, t); a.frequency.exponentialRampToValueAtTime(330, t + L); l.frequency.value = 9; lg.gain.value = 26; l.connect(lg).connect(a.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09 * v, t + 0.04); g.gain.setValueAtTime(0.09 * v, t + L * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + L); a.connect(g).connect(this.sfxBus); for (const q of [a, l]) { q.start(t); q.stop(t + L + 0.05); } break; }
+      case 'dizzy': for (let i = 0; i < 7; i++) this.tone(t + i * 0.16, 'sine', 1500 + (i % 3) * 330, 1900 + (i % 3) * 330, 0.12, 0.055 * v, 0.01, i > 3 ? E : undefined); break;
+      case 'sniff': for (const a of [0, 0.24]) this.hiss(t + a, 0.16, 'bandpass', 1700, 1.3, 0.22 * v, 0.05, 3400); break;
+      case 'gasp': this.hiss(t, 0.32, 'bandpass', 1100, 1.5, 0.24 * v, 0.12, 2600); this.voice(t + 0.05, 0.25, [240, 420], [620, 900], 0.16 * v); break;
+      case 'ah': this.hiss(t, o.len || 0.4, 'bandpass', 1300, 1.2, 0.10 * v, 0.2, 2200); this.voice(t, o.len || 0.4, [150 * p, 175 * p, 215 * p], [640, 760, 860], 0.40 * v); break;
+      case 'choo': this.hiss(t, 0.45, 'bandpass', 3400, 0.7, 0.75 * v, 0.006, 900); this.voice(t, 0.40, [330, 240, 130], [900, 420, 320], 0.60 * v); this.hiss(t + 0.02, 0.5, 'highpass', 4200, 0.6, 0.20 * v, 0.02, undefined, E); break;
+      case 'giggle': for (let i = 0; i < 6; i++) this.voice(t + i * 0.13, 0.09, [330 - i * 12, 290 - i * 12], [560, 480], 0.30 * v); break;
+      case 'cluck': { const L = o.len || 0.12; this.voice(t, L, L > 0.2 ? [420 * p, 640 * p, 760 * p, 520 * p] : [400 * p, 620 * p, 330 * p], [900, 1250, 800], 0.50 * v); break; }
+      case 'crack': for (let i = 0; i < 3; i++) this.hiss(t + i * 0.035, 0.03, 'bandpass', 2900 * p, 2.4, 0.38 * v); this.tone(t, 'triangle', 900 * p, 420, 0.04, 0.12 * v); break;
+      case 'peep': for (const a of [0, 0.15]) this.tone(t + a, 'sine', 2700 * p, 3700 * p, 0.09, 0.12 * v, 0.012); break;
+      case 'beep': { const f = [440, 660, 550, 880, 440, 740, 330, 990][(o.n || 0) % 8]; this.tone(t, 'square', f, f, 0.09, 0.055 * v); this.tone(t + 0.10, 'square', f * 1.5, null, 0.05, 0.035 * v); this.hiss(t, 0.09, 'bandpass', 1300, 5, 0.12 * v, 0.02, 2300); this.tone(t, 'sine', o.n % 2 ? 190 : 120, 45, 0.12, 0.30 * v); break; }
+      case 'powerdown': this.tone(t, 'sawtooth', 520, 38, 1.15, 0.13 * v, 0.02); this.tone(t, 'square', 262, 24, 1.15, 0.06 * v, 0.02); break;
+      case 'boot': for (let i = 0; i < 5; i++) this.tone(t + i * 0.055, 'square', 330 * 2 ** (i * 5 / 12), null, 0.08, 0.05 * v); this.tone(t + 0.28, 'triangle', 1760, null, 0.4, 0.10 * v, 0.004, E); break;
+      case 'hello': this.voice(t, 0.20, [190, 250], [430, 640], 0.36 * v); this.voice(t + 0.24, 0.32, [260, 230, 170], [480, 420], 0.40 * v); break;
+      case 'shake': for (let i = 0; i < 9; i++) this.hiss(t + i * 0.1, 0.08, 'bandpass', i % 2 ? 1500 : 2100, 1.2, 0.20 * v, 0.02); this.voice(t, 0.95, [180, 230, 170, 220, 160], [420, 700, 420, 700, 420], 0.22 * v, 22); break;
+      case 'mutter': for (let i = 0; i < 6; i++) this.voice(t + i * 0.14, 0.12, [150 + (i * 53) % 70, 120 + (i * 37) % 60], [360 + (i * 170) % 420, 620 - (i * 90) % 260], 0.34 * v); break;
+      case 'drum': { const i = o.n || 0; this.tone(t, 'sine', 150, 46, 0.16, 0.50 * v); if (i % 2) { this.hiss(t, 0.10, 'bandpass', 1700, 0.9, 0.36 * v); } for (const a of [0, 0.23]) this.hiss(t + a, 0.03, 'highpass', 7500, 0.7, 0.10 * v); const f = [110, 110, 131, 147, 110, 110, 165, 147][i % 8]; this.tone(t, 'sawtooth', f, null, 0.16, 0.09 * v); this.tone(t + 0.23, 'sawtooth', f * 2, null, 0.09, 0.05 * v); break; }
+      case 'tada': for (const [a, l] of [[0, 0.12], [0.16, 0.7]]) for (const f of [523, 659, 784, 1047]) this.tone(t + a, 'sawtooth', f, null, l, 0.045 * v, 0.01, a ? E : undefined); for (const [a, l] of [[0, 0.12], [0.16, 0.5]]) this.tone(t + a, 'triangle', 262, null, l, 0.16 * v); break;
+      case 'ding': this.tone(t, 'sine', 2093, null, 0.5, 0.12 * v, 0.003); this.tone(t, 'sine', 3136, null, 0.35, 0.07 * v, 0.003, E); break;
+      case 'yawn': this.voice(t, 0.95, [210, 290, 230, 130], [420, 820, 640, 330], 0.30 * v); this.hiss(t, 0.9, 'bandpass', 900, 1, 0.07 * v, 0.3, 600); break;
+      case 'snore': for (let i = 0; i < 16; i++) this.hiss(t + i * 0.05, 0.035, 'bandpass', 300 + i * 10, 2.2, (0.16 + i * 0.022) * v, 0.006); this.voice(t, 0.8, [62, 74, 82], [260, 330], 0.34 * v); this.tone(t + 1.0, 'sine', 1250, 720, 0.6, 0.045 * v, 0.12); this.hiss(t + 1.0, 0.6, 'bandpass', 1400, 2, 0.07 * v, 0.15, 800); break;
       default: console.warn('Unknown sound', name);
     }
   }

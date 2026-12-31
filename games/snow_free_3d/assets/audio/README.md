@@ -47,7 +47,10 @@ export const SOUNDS = {
 | Riding | `jump`, `pop` (perfect jump off a ramp), `launch`, `spin`, `land`, `rough` (bad landing), `whoosh` (close call) |
 | Hits | `crash`, `wood`, `rock`, `smash` (snowmen and gates) |
 | Points | `token`, `crystal`, `trick`, `combo`, `heart` |
+| Gags in the main menu | `fart`, `poke` (the tap itself), `hush`, `strain`, `whistle`, `slidedown`, `dizzy`, `sniff`, `gasp`, `ah`, `choo`, `giggle`, `cluck`, `crack`, `peep`, `beep`, `powerdown`, `boot`, `hello`, `shake`, `mutter`, `drum`, `tada`, `ding`, `yawn`, `snore` |
 | Bigfoot | `warn`, `roar`, `grunt`, `lunge`, `step`, `pant`, `caught`, `escape` |
+
+One file for `fart` replaces every fart, also the ones that play a tune.
 
 Short files work best. The game raises the pitch of some of them, such as `token` when the player
 picks up several in a row. The wind and the sound of the board follow the rider's speed, so they're

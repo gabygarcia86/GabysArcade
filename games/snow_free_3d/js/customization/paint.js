@@ -59,11 +59,8 @@ const asTexture = (cv, aniso = 8) => { const t = new THREE.CanvasTexture(cv); t.
 // Top sheet in the upper half, base in the lower half.
 export function boardCanvas(d) {
   const W = 1024, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H * 2; const g = cv.getContext('2d'); g.drawImage(tile(d.style, d.colors, d.seed, W, H), 0, 0);
-  // Base: a big version of the drawing with the name across it
-  g.save(); g.translate(0, H); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.fillStyle = d.colors[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 0.8; g.drawImage(tile(d.style, d.colors, d.seed + 50, W, H), -W * 0.25, -H * 0.25, W * 1.5, H * 1.5); g.globalAlpha = 1;
-  g.translate(W / 2, H / 2); g.scale(1, -1); g.font = '800 italic 118px "Barlow Condensed", Arial Narrow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const text = d.name.toUpperCase(); const k = Math.min(1, 760 / g.measureText(text).width); g.scale(k, k * 1.15); g.lineJoin = 'round'; g.lineWidth = 22; g.strokeStyle = 'rgba(8,10,16,0.88)'; g.strokeText(text, 0, 6); g.fillStyle = '#ffffff'; g.fillText(text, 0, 6); g.restore();
-  // The maker's mark on the top sheet
-  g.save(); g.font = '800 italic 44px "Barlow Condensed", Arial Narrow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = 'rgba(8,10,16,0.75)'; g.fillStyle = '#fff'; g.strokeText('SNOW FREE', W / 2, H / 2); g.fillText('SNOW FREE', W / 2, H / 2); g.restore();
+  // Base: a big version of the same drawing. No words on either side.
+  g.save(); g.translate(0, H); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.drawImage(tile(d.style, d.colors, d.seed + 50, W, H), -W * 0.25, -H * 0.25, W * 1.5, H * 1.5); g.restore();
   return cv;
 }
 export const boardTexture = (d) => asTexture(boardCanvas(d));

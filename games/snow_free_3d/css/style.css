@@ -63,7 +63,8 @@ body[data-state="paused"] .page, .p-settings, .p-help, .p-credits, .p-leaderboar
 .menu .pair { gap: clamp(7px, 1.7vh, 13px); }
 .menu-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; font-size: 18px; }
 .best { color: var(--mist); } .best b { color: var(--snow); font-weight: 700; margin-left: 7px; }
-.arcade { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--snow); text-decoration: none; } .arcade:hover { text-decoration: underline; }
+.btn.arcade { text-decoration: none; } .arcade svg { width: 17px; height: 17px; margin-left: -6px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.p-main > *, .menu { pointer-events: none; } .menu-list { pointer-events: auto; } /* taps next to the buttons reach the rider */
 
 /* Shops and outfit: panel on the left, the item on the right */
 .p-boards, .p-helmets, .p-outfit { align-items: flex-start; }
@@ -165,7 +166,7 @@ input[type="range"] { flex: 1 1 120px; min-width: 90px; max-width: 190px; height
 /* Phones on their side */
 @media (max-height: 480px) {
   body { font-size: 17px; } .btn { min-height: 44px; font-size: 18px; } .btn.big { min-height: 48px; font-size: 24px; } .menu .logo-img { width: min(74%, 46vh * 2.38 / 1.5); }
-  .menu { width: min(420px, 56vw); } .menu .pair { display: contents; } .menu-list { grid-template-columns: repeat(6, 1fr); gap: 6px; } .menu-list .btn { grid-column: span 2; padding-left: 4px; padding-right: 4px; } .menu-list > .big { grid-column: 1 / -1; } .menu-list > .btn:not(.big) { grid-column: span 4; } .p-main { gap: 4px; padding-top: calc(var(--st) + 6px); padding-bottom: calc(var(--sb) + 2px); }
+  .menu { width: min(420px, 56vw); } .menu .pair { display: contents; } .menu-list { grid-template-columns: repeat(6, 1fr); gap: 6px; } .menu-list .btn { grid-column: span 2; padding-left: 4px; padding-right: 4px; } .menu-list > .big { grid-column: 1 / -1; } .menu-list > .btn:not(.big) { grid-column: span 4; } .menu-list > .btn.arcade { grid-column: 1 / -1; } .p-main { gap: 4px; padding-top: calc(var(--st) + 6px); padding-bottom: calc(var(--sb) + 2px); }
   .page:has(.panel.wide), .page:has(.panel.over) { padding-top: calc(var(--st) + 8px); padding-right: calc(var(--sr) + 84px); padding-left: calc(var(--sl) + 24px); }
   .page:has(.panel) ~ #corner { flex-direction: column; } .info { min-height: 48px; } .final b { font-size: 46px; } .final { display: flex; align-items: baseline; justify-content: center; gap: 14px; } .solo { font-size: 28px; margin-bottom: 4px; } .panel.slim .stack { grid-template-columns: 1fr 1fr; } .panel.slim .stack > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } .panel.slim { max-width: 460px; }
   #touch-bar { max-width: calc(100vw - 150px); padding: 5px 12px; } #touch-bar p { font-size: 16px; margin-bottom: 2px; } #touch-bar div { flex-wrap: nowrap; } .te-name { min-width: 5.6em; }

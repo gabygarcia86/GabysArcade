@@ -16,11 +16,11 @@ class Clouds {
       vertexShader: `attribute vec4 a0, a1; varying vec3 vP; varying vec3 vW; varying vec2 vK; uniform float uTime, uGrade; uniform vec3 uWind;
         void main(){ float size = abs(a1.z), life = 0.75 + size * 0.16, age = uTime - a0.w, k = age / life; vW = vec3(0.0); vP = vec3(0.0); vK = vec2(0.0); if (k < 0.0 || k > 1.0 || size < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
           float go = (1.0 - exp(-2.4 * age)) / 2.4; vec3 p = a0.xyz + vec3(a1.x, 0.0, a1.y) * go + uWind * age * age * 0.25; p.y += a1.y * go * uGrade; vec3 r = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0])); size *= 1.0 + k * 0.22;
-          vP = vec3(a1.z < 0.0 ? 0.5 - position.x : position.x + 0.5, position.y, sign(a1.z)); p += r * position.x * size + vec3(0.0, (position.y * 0.667 - 0.05) * size, 0.0); vW = p; vec4 mv = viewMatrix * vec4(p, 1.0); vK = vec2(pow(k, 0.72) * 28.99, a1.w * (1.0 - k * k) * smoothstep(3.0, 6.8, -mv.z)); gl_Position = projectionMatrix * mv; }`,
+          vP = vec3(a1.z < 0.0 ? 0.5 - position.x : position.x + 0.5, position.y, sign(a1.z)); p += r * position.x * size + vec3(0.0, (position.y * 0.667 - 0.05) * size, 0.0); vW = p; vec4 mv = viewMatrix * vec4(p, 1.0); float gas = step(1.5, a1.w); vK = vec2(pow(k, 0.72) * 28.99, (a1.w - gas * 2.0) * (1.0 - k * k) * smoothstep(mix(3.0, 1.6, gas), mix(6.8, 3.8, gas), -mv.z) + gas * 2.0); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying vec3 vP; varying vec3 vW; varying vec2 vK; uniform sampler2D uMap; uniform vec3 uSunCol, uAmb; ${FOG}
         vec4 cell(float f){ return texture2D(uMap, (vec2(mod(f, 6.0), floor(f / 6.0)) + vec2(vP.x, 1.0 - vP.y)) / vec2(6.0, 5.0)); }
-        void main(){ float f = floor(vK.x); vec4 t = mix(cell(f), cell(f + 1.0), vK.x - f); float a = t.a * vK.y; if (a < 0.004) discard; vec3 n = vec3((t.rg * 2.0 - 1.0) * vec2(vP.z, 1.0), 0.0); n.z = sqrt(max(1.0 - dot(n.xy, n.xy), 0.0)); vec3 L = (viewMatrix * vec4(uSunDir, 0.0)).xyz; float bk = pow(max(dot(normalize(vW - cameraPosition), uSunDir), 0.0), 4.0);
-          vec3 col = vec3(0.90, 0.94, 0.99) * (uAmb * (1.12 + 0.38 * n.y) + uSunCol * (pow(max(dot(n, L) * 0.55 + 0.45, 0.0), 2.0) * 0.95 + 0.06 + bk * (1.0 - t.b) * (1.0 - t.b) * 1.3)); gl_FragColor = vec4(haze(col, vW), a);
+        void main(){ float gas = step(1.5, vK.y), f = floor(vK.x); vec4 t = mix(cell(f), cell(f + 1.0), vK.x - f); float a = t.a * (vK.y - gas * 2.0); if (a < 0.004) discard; vec3 n = vec3((t.rg * 2.0 - 1.0) * vec2(vP.z, 1.0), 0.0); n.z = sqrt(max(1.0 - dot(n.xy, n.xy), 0.0)); vec3 L = (viewMatrix * vec4(uSunDir, 0.0)).xyz; float bk = pow(max(dot(normalize(vW - cameraPosition), uSunDir), 0.0), 4.0);
+          vec3 col = mix(vec3(0.90, 0.94, 0.99), vec3(0.50, 0.72, 0.16), gas) * (uAmb * (1.12 + 0.38 * n.y) + uSunCol * (pow(max(dot(n, L) * 0.55 + 0.45, 0.0), 2.0) * 0.95 + 0.06 + bk * (1.0 - t.b) * (1.0 - t.b) * 1.3)); gl_FragColor = vec4(haze(col, vW), a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` });
@@ -48,16 +48,16 @@ export class Powder {
           float drag = a3.w; vec3 p = a0.xyz + a1.xyz * (1.0 - exp(-drag * age)) / drag + uWind * age * age * 0.10 * drag; p.y -= a3.z * age * age * 0.5;
           float s = mix(a2.x, a2.y, sqrt(k)); vec4 mv = viewMatrix * vec4(p, 1.0); float c = cos(vR), n = sin(vR); vec2 q = mat2(c, n, -n, c) * position.xy * s; mv.xy += q; vW = p; vC = vec4(a3.x, a3.y * (1.0 - k) * smoothstep(0.0, 0.06, k) * smoothstep(0.7, 2.6, -mv.z), k, 0.0); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying vec2 vUv2; varying vec4 vC; varying vec3 vW; varying float vR; uniform sampler2D uMap; uniform vec3 uSunCol, uAmb; ${FOG}
-        void main(){ float cell = floor(vC.x), a, th; vec3 n; if (cell > 3.5) { vec2 d = vUv2 * 2.0 - 1.0; float r = dot(d, d); a = smoothstep(1.0, 0.55, r); th = 0.5; n = vec3(d, sqrt(max(1.0 - r, 0.0))); }
+        void main(){ float cell = floor(vC.x + 0.1), gas = step(7.5, cell), a, th; cell -= gas * 8.0; vec3 n; if (cell > 3.5) { vec2 d = vUv2 * 2.0 - 1.0; float r = dot(d, d); a = smoothstep(1.0, 0.55, r); th = 0.5; n = vec3(d, sqrt(max(1.0 - r, 0.0))); }
           else { vec4 t = texture2D(uMap, (vUv2 + vec2(mod(cell, 2.0), floor(cell * 0.5))) * 0.5); a = t.a; th = t.b; n = vec3(t.rg * 2.0 - 1.0, 0.0); n.z = sqrt(max(1.0 - dot(n.xy, n.xy), 0.0)); }
           a *= vC.y; if (a < 0.004) discard; float c = cos(vR), s = sin(vR); n.xy = mat2(c, s, -s, c) * n.xy; vec3 L = (viewMatrix * vec4(uSunDir, 0.0)).xyz; float bk = pow(max(dot(normalize(vW - cameraPosition), uSunDir), 0.0), 4.0);
-          vec3 col = vec3(0.90, 0.94, 0.99) * (uAmb + uSunCol * (max(dot(n, L), 0.0) * 0.55 + 0.26 + bk * (1.0 - th) * 0.9)); gl_FragColor = vec4(haze(col, vW), a);
+          vec3 col = mix(vec3(0.90, 0.94, 0.99), vec3(0.52, 0.74, 0.17), gas) * (uAmb + uSunCol * (max(dot(n, L), 0.0) * 0.55 + 0.26 + bk * (1.0 - th) * 0.9)); gl_FragColor = vec4(haze(col, vW), a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.scene.add(this.mesh); this.head = 0; this.from = 0; this.count = 0;
   }
-  // One particle. cell: 0 to 3 a soft puff, 4 a small lump of snow.
+  // One particle. cell: 0 to 3 a soft puff, 4 a small lump of snow, 8 to 11 a green puff (the gags in the menu).
   add(x, y, z, vx, vy, vz, life, s0, s1, alpha, cell = (Math.random() * 4) | 0, gravity = 2.2, drag = 2.4) {
     const i = this.head * 4, [p, v, m, k] = this.a; p.array[i] = x; p.array[i + 1] = y; p.array[i + 2] = z; p.array[i + 3] = G.uTime.value; v.array[i] = vx; v.array[i + 1] = vy; v.array[i + 2] = vz; v.array[i + 3] = life; m.array[i] = s0; m.array[i + 1] = s1; m.array[i + 2] = Math.random() * 6.28; m.array[i + 3] = (Math.random() - 0.5) * 1.6; k.array[i] = cell; k.array[i + 1] = alpha; k.array[i + 2] = gravity; k.array[i + 3] = drag;
     this.head = (this.head + 1) % this.cap; this.count++;

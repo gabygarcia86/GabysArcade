@@ -53,6 +53,10 @@ layout.
 - **Bigfoot** turns up after a while. Keep your speed, and steer or jump away when he lifts his arms.
   If he grabs the rider, the run is over. After about 20 seconds he gives up.
 
+**In the main menu, click or tap the snowboarder.** He does one of twelve silly gags, such as a chicken
+dance, a headspin or a fart that sends him into the sky. They come from a shuffled bag, so none
+repeats before all of them have been seen. A tap while he's busy lines up one more.
+
 The mountain changes as you go: groomed runs, forests, passes, rock fields, frozen lakes, bowls and
 more. Snowfall changes between light, medium and heavy, and the time of day moves on.
 
@@ -216,7 +220,8 @@ snow_free_3d/
 │   ├── physics/            How the board rides, flies, lands and crashes
 │   ├── gameplay/           Ramp shapes
 │   ├── tricks/             Trick names, points, combo multiplier
-│   ├── characters/         Rider, Bigfoot, his behavior, and the skeleton code that moves both
+│   ├── characters/         Rider, his gags in the main menu (antics.js, props.js), Bigfoot, his behavior,
+│   │                       and the skeleton code that moves both
 │   ├── effects/            Materials, soft shadows, post-processing, ice reflections, powder, trail, tokens
 │   ├── weather/            Sky, clouds, time of day, snowfall
 │   ├── customization/      Boards, helmets, colors and the painter that draws the designs
@@ -238,6 +243,7 @@ snow_free_3d/
 | Points | `SCORE` in `js/core/config.js`. If points go up a lot, raise the limit in the SQL file too |
 | When Bigfoot comes, how fast he is, how long he stays | `BIGFOOT` in `js/core/config.js` |
 | Kinds of terrain, and what grows and stands there | `js/generation/zones.js` |
+| The gags in the main menu | `GAGS` in `js/characters/antics.js`. A new one joins the bag by itself. Comic drawings and goggle eyes are in `js/effects/doodles.js` |
 | Snowboards, helmets, colors and prices | `js/customization/` |
 | Weather and time of day | `js/weather/` |
 
