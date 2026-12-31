@@ -10,5 +10,5 @@ export const menuNeeds = (gfx) => [
 ];
 export const rideNeeds = (gfx) => [
   'ramps', 'props', 'puffs', 'planks_color', 'ice_color', 'bigfoot', 'bigfoot_color', 'bigfoot_arm', 'bigfoot_fur',
-  ...(gfx.textures === 'low' ? [] : RIDE_DETAIL),
+  ...(gfx.textures === 'low' ? [] : RIDE_DETAIL), ...(gfx.effects === 'low' ? [] : ['burst']),
 ];

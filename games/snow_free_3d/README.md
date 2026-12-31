@@ -149,34 +149,54 @@ All music and sounds are made in code. To play your own files instead, see
 ## Graphics settings
 
 **Settings > Graphics** has Auto, Low, Medium, High and Ultra, and a separate setting for each costly
-effect: shadows, ambient occlusion, bloom, god rays, post-processing, powder particles, snowfall
-density, view distance, terrain detail, texture quality, anti-aliasing and effects quality.
+effect: shadows, ambient occlusion, bloom, god rays, ice reflections, motion blur, post-processing,
+powder particles, snowfall density, clouds, view distance, terrain detail, grass and bushes, texture
+quality, anti-aliasing and effects quality.
 
 - Auto starts phones and tablets on Low or Medium and computers on High. It never picks Ultra.
 - When frames stay slow, the picture gets less sharp step by step. In Auto, the game then moves to
   the next lower preset. It never changes a preset the player chose.
 - Quality never changes the mountain, the obstacles or the points.
+- Motion blur starts switched off on devices that ask for less movement. The rider, Bigfoot and the
+  tokens always stay sharp.
 
 All presets are in one table, `PRESETS` in `js/core/config.js`.
 
-Measured at 900 × 506 in a forest scene:
+The heaviest places found, and the time for one frame at 1920 × 1080 on a GeForce RTX 3060 (60 frames
+per second leave 16.7 ms):
 
-| Preset | Draw calls | Triangles |
+| Preset | Draw calls | Triangles | Slowest frame time |
+| --- | --- | --- | --- |
+| Low | 75 | 344,000 | 3.4 ms |
+| Medium | 131 | 672,000 | 6.4 ms |
+| High | 197 | 854,000 | 7.7 ms |
+| Ultra | 272 | 1,512,000 | 10.9 ms |
+
+How the look is made, and what the lower presets use instead:
+
+| Technique | Where | Low and Medium |
 | --- | --- | --- |
-| Low | 63 | 186,000 |
-| Medium | 115 | 456,000 |
-| High | 136 | 684,000 |
-| Ultra | 150 | 1,023,000 |
+| Light scattering in the air: sky color, blue distance | `weather/atmosphere.js` | Medium the same, Low a color gradient |
+| Clouds with real depth, lit by the sun | `weather/clouds.js` | Painted clouds |
+| Sea of clouds in the valley | `weather/cloudsea.js` | Low: fog only |
+| Fractal hills, cliffs with ledges, frozen waterfalls | `generation/course.js`, `terrain.js` | The same shapes with a coarser mesh |
+| Trees that branch again and again, bushes, grass | `generation/plants.js` | Fewer bushes and less grass |
+| Soft shadows (PCSS) | `effects/softshadows.js` | Medium: a small, plain shadow map. Low: baked shade |
+| Ambient occlusion (GTAO), light between the trees, god rays, motion blur, bloom, color grading | `effects/postfx.js` | Medium: bloom and grading. Low: none |
+| The world mirrored in the ice | `effects/mirror.js` | A plain sky reflection |
+| Powder clouds from a smoke simulation | `effects/powder.js` | Low: soft puffs |
+| Bigfoot's feet follow the ground (inverse kinematics) | `characters/bigfoot.js` | The same |
+| Things hidden behind a hill aren't drawn | `generation/scatter.js` | The same |
 
 ## Loading and download size
 
 | Step | Size | When |
 | --- | --- | --- |
 | Main menu: rider, board, trees, rocks, mountains | 2.5 MB (2.2 MB on Low) | Before the Start Game button |
-| A run: ramps, props, Bigfoot and their textures | 1.4 MB (1.2 MB on Low) | In the background once the menu is ready |
+| A run: ramps, props, Bigfoot and their textures | 1.5 MB (1.2 MB on Low) | In the background once the menu is ready |
 | The game's own code, fonts and logo | 0.5 MB | With the page |
 
-The whole game is about 4.4 MB, plus three.js from jsDelivr.
+The whole game is about 4.6 MB, plus three.js from jsDelivr.
 
 A failed download is tried up to five times. If it still fails, the player gets a **Try again** button
 and a way back to the menu. The lists of files for each step are in `js/core/needs.js`. Put a new
@@ -192,13 +212,13 @@ snow_free_3d/
 │   ├── main.js             Connects everything
 │   ├── splash.js           Splash screen, full screen, landscape
 │   ├── core/               Game loop, view, cameras, input, downloads, presets (config.js)
-│   ├── generation/         The endless mountain: zones, course, terrain, trees and rocks
+│   ├── generation/         The endless mountain: zones, course, terrain, trees, rocks and plants
 │   ├── physics/            How the board rides, flies, lands and crashes
 │   ├── gameplay/           Ramp shapes
 │   ├── tricks/             Trick names, points, combo multiplier
 │   ├── characters/         Rider, Bigfoot, his behavior, and the skeleton code that moves both
-│   ├── effects/            Materials, soft shadows, post-processing, powder, trail, tokens
-│   ├── weather/            Sky, time of day, snowfall
+│   ├── effects/            Materials, soft shadows, post-processing, ice reflections, powder, trail, tokens
+│   ├── weather/            Sky, clouds, time of day, snowfall
 │   ├── customization/      Boards, helmets, colors and the painter that draws the designs
 │   ├── audio/              Sounds and music
 │   ├── leaderboard/        Supabase address and requests
@@ -238,6 +258,7 @@ blender -b --factory-startup --python env_build.py -- trees <folder for check pi
 | `board_build.py` | The snowboard and bindings |
 | `env_build.py` | `trees`, `rocks`, `ramps` or `props` |
 | `logo_build.py` | The logo |
+| `powder_sim.py` | The simulated powder cloud, as `blender/exports/powder_burst.png` |
 | `textures.py` | Textures and smaller copies of the baked maps |
 | `pack_models.mjs` | The compressed models in `assets/models/` |
 
@@ -251,6 +272,9 @@ node pack_models.mjs
 For pictures: `textures.py maps . .` for the rider and Bigfoot, `textures.py impostors . .` for distant
 trees and `textures.py logo . .` for the logo. `textures.py surfaces` also needs the ambientCG
 materials listed at the top of the script.
+
+The powder cloud: `blender -b --factory-startup --python powder_sim.py -- ../exports <folder for the
+simulation>` (about a minute), then save the PNG as `assets/effects/powder_burst.webp` at 50% quality.
 
 The surface textures (snow, rock, bark, ice, planks) come from [ambientCG](https://ambientcg.com),
 CC0. Everything else was made for this game. The font is Barlow Condensed (SIL Open Font License).

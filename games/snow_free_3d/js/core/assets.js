@@ -23,7 +23,7 @@ const IMAGES = {
   rider_color: ['textures/characters/rider_color', 'color', [200, 200, 200, 255]], rider_normal: ['textures/characters/rider_normal', 'data', [128, 128, 255, 255]], rider_arm: ['textures/characters/rider_arm', 'data', [255, 180, 0, 255]],
   bigfoot_color: ['textures/characters/bigfoot_color', 'color', [110, 74, 48, 255]], bigfoot_normal: ['textures/characters/bigfoot_normal', 'data', [128, 128, 255, 255]], bigfoot_arm: ['textures/characters/bigfoot_arm', 'data', [255, 220, 0, 255]],
   bigfoot_fur: ['textures/characters/bigfoot_fur', 'color', [110, 74, 48, 0]],
-  puffs: ['effects/powder_puffs', 'data', [128, 128, 200, 0]],
+  puffs: ['effects/powder_puffs', 'data', [128, 128, 200, 0]], burst: ['effects/powder_burst', 'data', [128, 128, 128, 0]],
 };
 
 export const models = {}; // name -> { parts: { node: { material: BufferGeometry } }, scene }

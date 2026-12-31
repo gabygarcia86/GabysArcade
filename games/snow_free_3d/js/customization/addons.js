@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { shade } from '../effects/shading.js';
 
-const mat = (color, o = {}) => shade(new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o }), { id: 'addon' });
+const mat = (color, o = {}) => shade(new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o }), { still: true, id: 'addon' });
 const place = (m, x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.setScalar(s); return m; };
 // A tapered, bent tube, such as a horn. pts: points it runs through, r: radius along it.
 function horn(pts, r, material, sides = 14, rings = 22, twist = 0) {

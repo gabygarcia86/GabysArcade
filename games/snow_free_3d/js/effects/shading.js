@@ -9,6 +9,8 @@ export const G = {
   uFogColor: { value: new THREE.Color(0.7, 0.8, 0.9) }, uFogSun: { value: new THREE.Color(1, 0.9, 0.7) }, uFog: { value: new THREE.Vector4(0.0016, -200, 0.01, 0) }, // density, level of the cloud sea, how soft its surface is
   uSunDir: { value: new THREE.Vector3(-0.4, 0.5, -0.7).normalize() }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uShadeFar: { value: new THREE.Vector2(0, 1) }, // where the baked shade takes over from the real shadows
+  uBase: { value: 0 }, // where this kilometer starts, so that patterns stay in place when the view moves its zero point
+  uPlain: { value: 0 }, // 1 without post-processing, when glowing things are added to finished colors
   uGlint: { value: 1 }, uDetail: { value: 1 }, uSnowTint: { value: new THREE.Color(1, 1, 1) },
 };
 
@@ -16,8 +18,8 @@ export const FOG = `
   uniform vec3 uFogColor, uFogSun, uSunDir; uniform vec4 uFog;
   vec3 haze(vec3 c, vec3 wp){
     vec3 d = wp - cameraPosition; float L = length(d);
-    float f = 1.0 - exp(-pow(L * uFog.x, 1.6));
-    f = max(f, clamp((uFog.y - wp.y) * uFog.z, 0.0, 1.0) * smoothstep(120.0, 420.0, L));
+    vec3 f = 1.0 - exp(-pow(L * uFog.x, 1.6) * vec3(0.80, 0.98, 1.22)); // blue light gets lost first, so distance turns blue before it turns white
+    f = max(f, vec3(clamp((uFog.y - wp.y) * uFog.z, 0.0, 1.0) * smoothstep(120.0, 420.0, L)));
     float s = pow(max(dot(d / max(L, 0.01), uSunDir), 0.0), 5.0);
     return mix(c, mix(uFogColor, uFogSun, s), f);
   }`;
@@ -30,7 +32,7 @@ export const DITHER = 'float dith(vec2 p){ return fract(52.9829189 * fract(dot(p
 export function swap(src, find, put) { if (!src.includes(find)) { console.warn('Shader text not found:', find.slice(0, 60)); return src; } return src.replace(find, () => put); }
 
 // o: { lod: Vector4, wind, thin (light passing through), capped (snow on top), packed (normal map with
-//      roughness in blue), noFlip (both sides of a leaf use the same normal), glow, pars, color, normal, light, id }
+//      roughness in blue), noFlip (both sides of a leaf use the same normal), still (left out of the motion blur), pars, color, normal, light, id }
 export function shade(mat, o = {}) {
   const lod = { value: o.lod || new THREE.Vector4(-2, -1, 1e6, 1e6 + 1) };
   mat.userData.lod = lod;
@@ -70,10 +72,11 @@ export function shade(mat, o = {}) {
       ${o.thin ? `{ float bk = pow(max(dot(normalize(vW - cameraPosition), uSunDir), 0.0), 3.0), sd = max(-dot(normal, (viewMatrix * vec4(uSunDir, 0.0)).xyz), 0.0); outgoingLight += diffuseColor.rgb * uSunCol * (bk * 0.55 + sd * 0.22) * ${o.thin.toFixed(2)}; }` : ''}
       ${o.light || ''}
       outgoingLight = haze(outgoingLight, vW);
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>
+      ${o.still ? 'gl_FragColor.a = 0.0;' : ''}`);
     s.vertexShader = v; s.fragmentShader = f; mat.userData.shader = s;
   };
-  mat.customProgramCacheKey = () => `sf|${o.id || ''}|${!!o.lod}${!!o.wind}${o.thin || 0}${!!o.capped}${o.capFrom || 0}${!!o.packed && !!mat.normalMap}${!!o.noFlip}`;
+  mat.customProgramCacheKey = () => `sf|${o.id || ''}|${!!o.lod}${!!o.wind}${o.thin || 0}${!!o.capped}${o.capFrom || 0}${!!o.packed && !!mat.normalMap}${!!o.noFlip}${!!o.still}`;
   return mat;
 }
 
@@ -86,6 +89,8 @@ export function worldMaterial(name, lod = null, detail = true) {
   const make = {
     foliage: () => shade(S({ map: texture('foliage'), vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.86 }), { lod, wind: true, thin: 0.8, noFlip: true, id: 'fol', color: 'diffuseColor.rgb *= mix(vec3(0.82, 0.9, 0.84), vec3(1.12, 1.06, 0.98), vTint);' + KEEP(1024, 1024) }),
     bark: () => shade(S({ map: texture('bark_color'), normalMap: nr('bark_nr'), normalScale: one, vertexColors: true, roughness: 1 }), { lod, packed: true, wind: true, capped: true, capFrom: 0.5, id: 'bark' }),
+    twig: () => shade(S({ vertexColors: true, roughness: 0.9 }), { lod, wind: true, capped: true, capFrom: 0.62, id: 'twig' }),
+    grass: () => shade(S({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }), { lod, wind: true, thin: 0.9, noFlip: true, id: 'grass' }),
     rock: () => shade(S({ map: texture('rock_color'), normalMap: nr('rock_nr'), normalScale: one, vertexColors: true, roughness: 1.05 }), { lod, packed: true, capped: true, id: 'rock' }),
     wood_cut: () => shade(S({ color: 0xc79a63, vertexColors: true, roughness: 0.85 }), { lod, id: 'cut' }),
     planks: () => shade(S({ map: texture('planks_color'), normalMap: nr('planks_nr'), normalScale: one, vertexColors: true, roughness: 1 }), { packed: true, capped: true, capFrom: 0.86, id: 'pl' }),

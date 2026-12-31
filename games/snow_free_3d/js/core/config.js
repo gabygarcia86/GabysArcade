@@ -51,27 +51,31 @@ export const BIGFOOT = {
 // ---------------------------------------------------------------- Graphics
 // Everything a preset sets. The player can change the ones in SWITCHES one by one.
 export const PRESETS = {
-  low: { shadows: 'off', ao: false, bloom: false, particles: 0.4, snowfall: 0.35, view: 0.55, terrain: 0.6, textures: 'low', aa: 'off', post: false, rays: false, effects: 'low' },
-  medium: { shadows: 'low', ao: false, bloom: true, particles: 0.7, snowfall: 0.6, view: 0.75, terrain: 0.8, textures: 'medium', aa: 'off', post: true, rays: false, effects: 'medium' },
-  high: { shadows: 'high', ao: true, bloom: true, particles: 1, snowfall: 1, view: 1, terrain: 1, textures: 'high', aa: 'msaa', post: true, rays: true, effects: 'high' },
-  ultra: { shadows: 'ultra', ao: true, bloom: true, particles: 1.5, snowfall: 1.6, view: 1.35, terrain: 1.25, textures: 'high', aa: 'msaa', post: true, rays: true, effects: 'ultra' },
+  low: { shadows: 'off', ao: false, bloom: false, particles: 0.4, snowfall: 0.35, view: 0.55, terrain: 0.6, foliage: 0.5, textures: 'low', aa: 'off', post: false, rays: false, blur: false, mirror: false, clouds: 'painted', effects: 'low' },
+  medium: { shadows: 'low', ao: false, bloom: true, particles: 0.7, snowfall: 0.6, view: 0.75, terrain: 0.8, foliage: 0.75, textures: 'medium', aa: 'off', post: true, rays: false, blur: false, mirror: false, clouds: 'painted', effects: 'medium' },
+  high: { shadows: 'high', ao: true, bloom: true, particles: 1, snowfall: 1, view: 1, terrain: 1, foliage: 1, textures: 'high', aa: 'msaa', post: true, rays: true, blur: true, mirror: true, clouds: 'high', effects: 'high' },
+  ultra: { shadows: 'ultra', ao: true, bloom: true, particles: 1.5, snowfall: 1.6, view: 1.35, terrain: 1.25, foliage: 1.5, textures: 'high', aa: 'msaa', post: true, rays: true, blur: true, mirror: true, clouds: 'ultra', effects: 'ultra' },
 };
+// Motion blur starts switched off for players whose device asks for less movement.
+if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) for (const p of Object.values(PRESETS)) p.blur = false;
 export const PRESET_ORDER = ['low', 'medium', 'high', 'ultra'];
 export const SWITCHES = [
   ['shadows', 'Shadows', [['off', 'Off'], ['low', 'Low'], ['high', 'High'], ['ultra', 'Ultra']]],
-  ['ao', 'Ambient occlusion', 'bool'], ['bloom', 'Bloom', 'bool'], ['rays', 'God rays', 'bool'], ['post', 'Post-processing', 'bool'],
+  ['ao', 'Ambient occlusion', 'bool'], ['bloom', 'Bloom', 'bool'], ['rays', 'God rays', 'bool'], ['mirror', 'Ice reflections', 'bool'], ['blur', 'Motion blur', 'bool'], ['post', 'Post-processing', 'bool'],
   ['particles', 'Powder particles', [[0.4, 'Low'], [0.7, 'Medium'], [1, 'High'], [1.5, 'Ultra']]],
   ['snowfall', 'Snowfall density', [[0.35, 'Low'], [0.6, 'Medium'], [1, 'High'], [1.6, 'Ultra']]],
+  ['clouds', 'Clouds', [['painted', 'Painted'], ['high', 'Volumetric'], ['ultra', 'Volumetric, fine']]],
   ['view', 'View distance', [[0.55, 'Near'], [0.75, 'Medium'], [1, 'Far'], [1.35, 'Very far']]],
   ['terrain', 'Terrain detail', [[0.6, 'Low'], [0.8, 'Medium'], [1, 'High'], [1.25, 'Ultra']]],
+  ['foliage', 'Grass and bushes', [[0, 'Off'], [0.5, 'Low'], [0.75, 'Medium'], [1, 'High'], [1.5, 'Ultra']]],
   ['textures', 'Texture quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']]],
   ['aa', 'Anti-aliasing', [['off', 'Off'], ['msaa', 'On']]],
   ['effects', 'Effects quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']]],
 ];
 export const SHADOWS = { off: { size: 0 }, low: { size: 1024, half: 34 }, high: { size: 2048, half: 46, soft: true }, ultra: { size: 4096, half: 58, soft: true } };
 export const TEXTURES = { low: { detail: false, anisotropy: 1 }, medium: { detail: true, anisotropy: 4 }, high: { detail: true, anisotropy: 12 } };
-// Speed blur, focus blur in the menus and slow motion scenes, sparkling snow, extra fur
-export const EFFECTS = { low: { blur: false, dof: false, glints: false, drift: 0 }, medium: { blur: false, dof: false, glints: true, drift: 0.5 }, high: { blur: true, dof: true, glints: true, drift: 1 }, ultra: { blur: true, dof: true, glints: true, drift: 1.5 } };
+// Focus blur in the menus and slow motion scenes, sparkling snow, extra fur
+export const EFFECTS = { low: { dof: false, glints: false, drift: 0 }, medium: { dof: false, glints: true, drift: 0.5 }, high: { dof: true, glints: true, drift: 1 }, ultra: { dof: true, glints: true, drift: 1.5 } };
 export const VIEW_METRES = 760; // times the view setting
 export const PIXEL_RATIO = { low: 1, medium: 1.35, high: 1.75, ultra: 2 };
 

@@ -108,7 +108,12 @@ export class Course {
       y += p.bank * out * out / (out + 20) + n(x / 15, s / 17 + 90) * 1.1 * smooth(0, 14, out);
       if (p.cliff > 0.5) { // rock walls in uneven steps
         const wob = n(s / 38, Math.sign(u) * 13) * 9 + n(s / 11, Math.sign(u) * 31) * 2.5, e = out - 9 - wob, tall = p.cliff * (0.75 + 0.45 * n(s / 90, Math.sign(u) * 57));
-        y += tall * (0.62 * smooth(0, 7, e) + 0.38 * smooth(11, 19, e)) + smooth(0, 7, e) * n(x / 6, s / 6) * 1.5;
+        const rib = (1 - Math.abs(n(s / 13, x / 60 + 11))) ** 2 * 3.2 + (1 - Math.abs(n(s / 5.2, x / 30 + 23))) ** 2 * 1.1, f = e + rib - 2.2; // buttresses and gullies running down the wall
+        y += tall * (0.30 * smooth(0, 3.2, f) + 0.27 * smooth(4.6, 7.8, f + n(s / 21, 17) * 1.6) + 0.20 * smooth(9.5, 12.5, f) + 0.23 * smooth(14, 19, f)) + smooth(0, 7, e) * n(x / 6, s / 6) * 1.5;
+      }
+      if (out > 12) { // fractal hills: ridges with smaller ridges on them, growing with the distance to the course
+        const k = smooth(12, 58, out), a = 1 - Math.abs(n(x / 58 + 31, s / 64)), b = 1 - Math.abs(n(x / 25 + 57, s / 28 + a)), c = 1 - Math.abs(n(x / 10.5 + 83, s / 11.5 + b));
+        y += k * ((a * a - 0.55) * 10.5 + (b * b - 0.55) * 4.4 * a + (c * c - 0.55) * 1.5 * b);
       }
       y += smooth(70, 170, out) * (16 + 26 * n(s / 160, u > 0 ? 71 : 83));
     }
@@ -215,7 +220,7 @@ export class Course {
       const s = s0 + r() * SECTION, side = r.chance(0.5) ? 1 : -1, hw = this.params(s).width / 2, o = 1.5 + r() ** 1.7 * 112, x = this.center(s) + side * (hw + o); if (this.noise(x / 26, s / 26 + 500) * 0.8 + r() < 0.22 + o * 0.0022) continue;
       if (z.lift && side < 0 && Math.abs(o - LIFT_SIDE) < 5.5) continue;
       const g = Math.abs(this.height(x + 1, s) - this.height(x - 1, s)) / 2; if (g > 1.0 || !free(x, s, 0.7, 1)) continue;
-      add(r.weighted({ ...BIG_TREES, tree_young: 1 }), x, s, { k: r.range(0.75, 1.35) });
+      add(r.weighted({ ...BIG_TREES, tree_dead: 1, tree_young: 1 }), x, s, { k: r.range(0.75, 1.35) });
     }
     if (p.cliff > 5 || p.rocks > 1) for (let k = 0; k < 5; k++) { const s = s0 + r() * SECTION, side = r.chance(0.5) ? 1 : -1, x = this.center(s) + side * (this.params(s).width / 2 + r.range(4, 46)), type = p.icy > 0.2 ? r.pick(['ice_serac', 'ice_blades', 'rock_spire']) : r.pick(['rock_spire', 'rock_boulder_b', 'rock_boulder_b', 'rock_slab']); if (free(x, s, 2.5, 2)) add(type, x, s, { k: r.range(0.8, 1.5), tilt: r.range(-0.12, 0.12) }); }
     this._tokens(a, r, s0, d, free);

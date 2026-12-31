@@ -5,43 +5,57 @@ import { clamp } from '../core/utils.js';
 import { SECTION, EDGE } from './course.js';
 import { VIEW_METRES } from '../core/config.js';
 import { G, shade } from '../effects/shading.js';
+import { MIRROR } from '../effects/mirror.js';
 import { texture } from '../core/assets.js';
 
-const LEVELS = [{ step: 1, until: 36 }, { step: 2, until: 40 }, { step: 4, until: 48 }]; // metres between points near the middle
+const LEVELS = [{ step: 1, until: 34, grow: 1.13 }, { step: 2, until: 40, grow: 1.17 }, { step: 4, until: 48, grow: 1.24 }]; // metres between points near the middle, up to where, and how fast they spread out beyond it
 const NEAR = [2, 5]; // sections ahead that use the first and the second level
 const SKIRT = 2.2; // the edges hang down this far, which hides the seams between levels
 
 // Distances from the middle line: even near the course, wider and wider beyond it.
-function columns(step, until) { const out = [0]; let x = 0, d = step; while (x < EDGE) { if (x >= until) d *= 1.28; x = Math.min(EDGE, x + d); out.push(x); } return [...out.slice(1).reverse().map((v) => -v), ...out]; }
+function columns(step, until, grow) { const out = [0]; let x = 0, d = step; while (x < EDGE) { if (x >= until) d *= grow; x = Math.min(EDGE, x + d); out.push(x); } return [...out.slice(1).reverse().map((v) => -v), ...out]; }
 
 function snowMaterial(detail) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 });
-  const u = { uFine: { value: texture('snow_fine') }, uRipple: { value: texture(detail ? 'snow_ripple' : 'snow_fine') }, uRockC: { value: texture('rock_color') }, uIceC: { value: texture('ice_color') } };
+  const u = { ...MIRROR, uFine: { value: texture('snow_fine') }, uRipple: { value: texture(detail ? 'snow_ripple' : 'snow_fine') }, uRockC: { value: texture('rock_color') }, uIceC: { value: texture('ice_color') }, uRockN: { value: texture(detail ? 'rock_nr' : 'snow_fine') } };
   return shade(m, {
     id: `snow${detail}`, uniforms: u,
     vpars: 'attribute vec4 aA; attribute vec4 aB; varying vec4 vA; varying vec4 vB; varying vec3 vN2;', vmain: 'vA = aA; vB = aB; vN2 = normal;',
-    pars: `uniform sampler2D uFine, uRipple, uRockC, uIceC; varying vec4 vA, vB; varying vec3 vN2; float gRock, gIce, gDist; vec3 gN;
+    pars: `uniform sampler2D uFine, uRipple, uRockC, uIceC, uRockN; uniform float uBase; uniform sampler2D tMirror; uniform vec2 uMirror; uniform mat4 uMirrorM; uniform vec4 uPlane; varying vec4 vA, vB; varying vec3 vN2; float gRock, gIce, gDist, gRough; vec3 gN;
       vec3 hash3(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }`,
-    color: `gDist = distance(vW, cameraPosition); vec2 P = vW.xz; vec3 wn = normalize(vN2);
+    color: `if (uMirror.x > 1.5 && (vA.x > 0.08 || dot(uPlane, vec4(vW, 1.0)) < 1.1)) discard; // the ice doesn't reflect itself
+      gDist = distance(vW, cameraPosition); vec2 P = vec2(vW.x, vW.z + uBase); vec3 wn = normalize(vN2);
       vec3 q3 = texture2D(uRipple, P * 0.015625 + 0.37).xyz, q1 = texture2D(uFine, P * 0.5).xyz, q2 = texture2D(uRipple, P * 0.125).xyz;
       ${detail ? 'vec2 P2 = mat2(0.8, -0.6, 0.6, 0.8) * P; float mx = smoothstep(0.38, 0.62, q3.z); q1 = mix(q1, texture2D(uFine, P2 * 0.37).xyz, mx); q2 = mix(q2, texture2D(uRipple, P2 * 0.083).xyz, mx);' : ''} // turned copies hide the repeats
       float near = smoothstep(30.0, 4.0, gDist), mid = smoothstep(190.0, 30.0, gDist), ice = vA.x, groom = vA.y * (1.0 - ice);
-      vec2 rel = (q1.xy * 2.0 - 1.0) * 0.55 * near + (q2.xy * 2.0 - 1.0) * 0.75 * mid * (1.0 - groom * 0.7) + (q3.xy * 2.0 - 1.0) * 0.32;
+      vec2 rel = (q1.xy * 2.0 - 1.0) * 0.55 * near + (q2.xy * 2.0 - 1.0) * 0.75 * mid * (1.0 - groom * 0.7) + (q3.xy * 2.0 - 1.0) * 0.46;
       rel.x += cos(P.x * 25.13) * 0.42 * groom * smoothstep(17.0, 5.0, gDist); // the ribs a snow groomer leaves
       float pass = abs(fract(P.x / 5.0) - 0.5); rel.x += (smoothstep(0.47, 0.49, pass) - smoothstep(0.485, 0.5, pass)) * 0.5 * groom * mid;
+      ${detail ? `if (mid > 0.01) { // ridges carved by the wind, and the tracks of other riders
+        vec2 w = vec2(P.x * 0.075 + P.y * 0.02, P.y * 0.021 - P.x * 0.006); vec3 sa = texture2D(uRipple, w + (q3.xy - 0.5) * 0.10).xyz; float open = (1.0 - groom) * smoothstep(0.35, 0.68, q3.z); rel += (sa.xy * 2.0 - 1.0) * vec2(1.15, 0.45) * open * mid;
+        for (int i = 0; i < 2; i++) { float fi = float(i), cell = floor(P.x / 13.0 + fi * 0.5), run = floor(P.y / 256.0 + fi * 0.37); vec3 h = hash3(vec2(cell, run) + fi * 31.0); if (h.x < 0.42) { float mx2 = (cell + 0.5 - fi * 0.5) * 13.0 + (h.y - 0.5) * 5.0, u = P.x - mx2 - sin(P.y * (0.09 + h.z * 0.11) + h.y * 6.28) * (1.4 + h.x * 3.0), fw = fwidth(P.x) * 1.5 + 0.02; float in1 = smoothstep(0.17 + fw, 0.03, abs(u)), rim = smoothstep(0.36 + fw, 0.12, abs(u)) - in1, k = mid * smoothstep(80.0, 35.0, gDist) * (1.0 - ice) * smoothstep(0.30, 0.55, q3.z + 0.12); rel.x += (in1 * 0.42 + sign(u) * rim * 0.30) * k; q1.z *= 1.0 - in1 * 0.4 * k; } } }` : ''}
       rel *= 1.0 - ice * 0.85;
       float steep = smoothstep(0.86, 0.62, wn.y); vec2 side = abs(wn.x) > abs(wn.z) ? vW.zy : vW.xy; if (steep > 0.01) { q2 = mix(q2, texture2D(uRipple, side * 0.11).xyz, steep); rel = mix(rel, q2.xy * 1.2 - 0.6, steep * 0.6 * mid); } // cliffs and banks are textured from the side
       vec3 snow = mix(vec3(0.80, 0.86, 0.95), vec3(0.93, 0.945, 0.96), clamp(q3.z * 0.75 + q2.z * 0.45 - 0.1, 0.0, 1.0)); // blue hollows, white crests
       snow *= 0.94 + 0.12 * q1.z * near; snow = mix(snow, vec3(0.70, 0.84, 0.95), vB.x * 0.35 * (1.0 - q2.z)) * uSnowTint;
       vec3 iceC = texture2D(uIceC, P * 0.09).rgb; iceC = mix(iceC, vec3(0.42, 0.66, 0.80), 0.35); gIce = clamp(ice * 1.35 - q2.z * 0.45 * (1.0 - ice), 0.0, 1.0);
-      gRock = smoothstep(0.70, 0.52, wn.y + (q2.z - 0.5) * 0.30 + (q3.z - 0.5) * 0.2);
+      gRock = smoothstep(0.72, 0.56, wn.y + (q2.z - 0.5) * 0.30 + (q3.z - 0.5) * 0.2); gRough = 0.92;
       vec3 col = mix(snow, iceC, gIce);
-      if (gRock > 0.01) { vec3 w = abs(wn); vec2 uvr = w.x > w.z ? vW.zy : vW.xy; vec3 r = texture2D(uRockC, uvr * 0.16).rgb * (0.6 + 0.8 * texture2D(uRockC, uvr * 0.035).g); col = mix(col, r * mix(vec3(1.0), vec3(0.75, 0.95, 1.12), vB.x), gRock); rel *= 1.0 + gRock; }
-      diffuseColor.rgb = col; gN = normalize(wn + vec3(rel.x, 0.0, rel.y) * uDetail * 0.62);`,
-    normal: `normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz); roughnessFactor = mix(mix(0.72 - 0.10 * vA.y, 0.13, gIce), 0.92, gRock);`,
+      if (gRock > 0.01) { // rock from the side, with its layers, its cracks, snow on the ledges and frozen waterfalls
+        vec3 w = abs(wn); float wx = smoothstep(0.40, 0.60, w.x / (w.x + w.z)), hy = vW.y - uFog.y; vec2 ua = vec2(P.y, hy), ub = vec2(P.x, hy); vec3 r = mix(texture2D(uRockC, ub * 0.13).rgb, texture2D(uRockC, ua * 0.13).rgb, wx); float big = mix(texture2D(uRockC, ub * 0.029).g, texture2D(uRockC, ua * 0.029).g, wx), lay = texture2D(uRockC, vec2(0.31, hy * 0.021 + big * 0.10)).g;
+        r *= (0.55 + 1.2 * big) * (0.62 + 1.05 * lay); r = mix(r, r * vec3(1.16, 1.0, 0.86), smoothstep(0.3, 0.6, lay)) * mix(vec3(1.0), vec3(0.80, 0.95, 1.10), vB.x); vec3 rn = wn;
+        ${detail ? `{ vec3 a = texture2D(uRockN, ua * 0.13).xyz, b = texture2D(uRockN, ub * 0.13).xyz, a2 = texture2D(uRockN, ua * 0.031 + 0.2).xyz, b2 = texture2D(uRockN, ub * 0.031 + 0.2).xyz; vec2 na = (a.xy * 2.0 - 1.0) * smoothstep(150.0, 30.0, gDist) + (a2.xy * 2.0 - 1.0) * 1.35, nb = (b.xy * 2.0 - 1.0) * smoothstep(150.0, 30.0, gDist) + (b2.xy * 2.0 - 1.0) * 1.35; rn = normalize(wn + (vec3(0.0, na.y, na.x) * wx + vec3(nb.x, nb.y, 0.0) * (1.0 - wx)) * 0.95); gRough = clamp(0.62 + mix(b.z, a.z, wx) * 0.4, 0.5, 1.0); }` : ''}
+        float fall = vB.x * smoothstep(0.60, 0.68, mix(texture2D(uRipple, vec2(P.x * 0.017, hy * 0.0021)).z, texture2D(uRipple, vec2(P.y * 0.017, hy * 0.0021)).z, wx) + (q2.z - 0.5) * 0.22); vec3 ic = mix(vec3(0.40, 0.66, 0.82), vec3(0.80, 0.92, 0.98), mix(texture2D(uRipple, vec2(P.x * 0.10, hy * 0.012)).z, texture2D(uRipple, vec2(P.y * 0.10, hy * 0.012)).z, wx)); r = mix(r, ic, fall); gRough = mix(gRough, 0.22, fall); rn = normalize(mix(rn, wn, fall * 0.5));
+        float ledge = smoothstep(0.60, 0.80, rn.y + (q2.z - 0.5) * 0.45); gRock *= 1.0 - ledge * (1.0 - fall); col = mix(snow, r, gRock); gN = rn; }
+      diffuseColor.rgb = col; { vec3 sn = normalize(wn + vec3(rel.x, 0.0, rel.y) * uDetail * 0.62); gN = gRock > 0.01 ? normalize(mix(sn, gN, gRock)) : sn; }`,
+    normal: `normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz); roughnessFactor = mix(mix(0.72 - 0.10 * vA.y, 0.13, gIce), gRough, gRock);`,
     occl: `{ float base = mix(vA.w, 1.0, 0.0), far = smoothstep(uShadeFar.x, uShadeFar.y, gDist), sun = 1.0 - base * far, ao = vA.z;
       reflectedLight.directDiffuse *= sun; reflectedLight.directSpecular *= sun; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao; }`,
-    light: `{ float ndl = dot(gN, uSunDir), sun = 1.0 - vA.w * 0.8;
+    light: `if (uMirror.y > 0.0 && gIce > 0.02 && gDist < 260.0) { // what the ice reflects, blurred by its scratches
+        vec4 mp = uMirrorM * vec4(vW, 1.0); vec2 mu = mp.xy / mp.w + (gN.xz - uPlane.xz) * vec2(0.20, 0.32) / (1.0 + gDist * 0.05); float fr = 0.07 + 0.93 * pow(1.0 - clamp(dot(normalize(cameraPosition - vW), normalize(mix(uPlane.xyz, gN, 0.4))), 0.0, 1.0), 3.6);
+        vec3 rc = min(textureLod(tMirror, clamp(mu, 0.002, 0.998), 0.6 + 2.6 * q2.z * q2.z).rgb, vec3(5.0)) * vec3(0.74, 0.86, 0.98); outgoingLight = mix(outgoingLight, rc, min(fr, 0.62) * gIce * uMirror.y * mix(1.0, 0.42, smoothstep(22.0, 95.0, gDist))); // less of it far away, so ice never looks like snow
+        }
+      { float ndl = dot(gN, uSunDir), sun = 1.0 - vA.w * 0.8;
       outgoingLight += diffuseColor.rgb * uSunCol * vec3(0.24, 0.42, 0.62) * max(smoothstep(-0.45, 0.6, ndl) * 0.55 - max(ndl, 0.0), 0.0) * (1.0 - gRock) * sun; // light that travels through the snow
       if (uGlint > 0.0 && gDist < 90.0) { // single crystals catching the sun
         float cell = exp2(floor(log2(max(gDist, 1.5) * 0.0052))); vec2 q = vW.xz / cell, id = floor(q); vec3 r = hash3(id), gn = normalize(gN + (r - 0.5) * 1.25);
@@ -71,7 +85,7 @@ export class Terrain {
     const key = `${gfx.terrain}`; this.ahead = Math.ceil(VIEW_METRES * gfx.view / SECTION); this.material?.dispose(); this.material = snowMaterial(gfx.textures !== 'low');
     for (const s of this.live.values()) s.mesh.material = this.material;
     if (key === this.key) return; this.key = key; this.clear(); for (const list of this.free) { for (const s of list) { s.geo.dispose(); this.group.remove(s.mesh); } list.length = 0; }
-    this.shape = LEVELS.map((l) => { const rows = Math.max(8, Math.round(SECTION / l.step * gfx.terrain)); return { rows, cols: columns(SECTION / rows, l.until) }; });
+    this.shape = LEVELS.map((l) => { const rows = Math.max(8, Math.round(SECTION / l.step * gfx.terrain)); return { rows, cols: columns(SECTION / rows, l.until, l.grow) }; });
   }
   setCourse(course, sunDir) { this.clear(); this.course = course; const e = Math.max(0.25, sunDir.y); this.shadow = { x: -sunDir.x / e, s: sunDir.z / e }; } // where a shadow falls, for each metre of height
   clear() { for (const s of this.live.values()) this._free(s); this.live.clear(); this.gen = null; if (this.job) { this._free(this.job.strip); this.job = null; } }
