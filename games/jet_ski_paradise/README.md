@@ -57,7 +57,7 @@ The leaderboard ranks **Stunt Showdown** scores (2 minutes of freestyle in the S
 | Accelerate | W / ↑ | GAS |
 | Brake / reverse | S / ↓ | BRAKE |
 | Steer | A D / ← → | ◀ ▶ (or tilt steering) |
-| Boost | Shift | BOOST |
+| Boost | Shift | BOOST (also accelerates, no need to hold GAS) |
 | Jump / Pro trick modifier | Space | JUMP (hold in the air) |
 | Backflip / Frontflip | Q / E | BACK FLIP / FRONT FLIP |
 | Barrel roll left / right | Z / X | ROLL buttons |
@@ -65,6 +65,11 @@ The leaderboard ranks **Stunt Showdown** scores (2 minutes of freestyle in the S
 | No-Hander / One-Hander | C / V | NO HAND / ONE HAND |
 | Camera | T | |
 | Pause | Esc / P | Pause button |
+| Mute, full screen | Click the corner buttons | Corner buttons |
+
+The **pause**, **mute** and **full screen** buttons are always in the top-right corner during a ride, also above the pause menu. Mute silences everything, is remembered, and can also be changed in **Settings → Volume**. Only the pause screen itself resumes the ride. While one of its pages is open (Settings, How to play, the touch layout editor), the pause button is dimmed.
+
+On a touch screen you can slide your thumb from one button to another, such as GAS to BOOST, without lifting it. **Settings → Touch controls** has the size and transparency of all buttons, **Edit touch layout** and **Restore default layout**. In the editor, drag any button where you want it, or tap one and use **−** and **+** to resize just that one (60–180%). **Defaults** puts everything back, **Cancel** drops your changes and **Save** keeps them on this device. Buttons can't be placed under the corner buttons and never get smaller than 44 pixels.
 
 Keys can be remapped in **Settings**. In the air, accelerate tilts the nose down and brake tilts it up. Holding Space (or JUMP) while starting a backflip, barrel roll or Superman turns it into a Double Backflip, Double Barrel Roll or Superman Backflip.
 
@@ -138,7 +143,8 @@ Paradise Bay, Coral Island and Sunset Coast start unlocked. The other three unlo
 | `js/customization.js` | 3D showroom, Character and Garage screens |
 | `js/effects.js` | Pooled particles, wake trails, blob shadows, rain and lightning |
 | `js/audio.js` | Synthesized engine, sound effects and music (Web Audio API) |
-| `js/input.js` | Rebindable keyboard, multitouch buttons and tilt steering |
+| `js/input.js` | Rebindable keyboard, touch button presses and tilt steering |
+| `js/touchControls.js` | Place and size of the touch buttons, and the touch layout editor |
 | `js/ui.js` | Menus, setup screens, HUD updates, results, settings |
 | `js/saveData.js` | Saved progress in `localStorage` |
 | `js/leaderboard.js` | Supabase REST client for the online top 10 |
@@ -150,7 +156,3 @@ Paradise Bay, Coral Island and Sunset Coast start unlocked. The other three unlo
 ## Sound on iPhone and iPad
 
 Sound starts on the first tap and plays even with the silent switch on (iOS 16.4 or later), like a video would. To silence it, use the game's own sound settings. After a call or a locked screen, it comes back on the next tap at the latest.
-
-## TODO
-
-- On mobile, fix it so when you hit the boost, its like hitting the accelration and boost at the same time, cause its impossible to hit 2 buttons at the same time with 1 thumb

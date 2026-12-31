@@ -28,7 +28,8 @@ function defaults() {
     stats: { races: 0, wins: 0, podiums: 0, tricks: 0, bestCombo: 0, bestAir: 0, distance: 0, crashes: 0, playSeconds: 0 },
     settings: {
       quality: 'auto', music: 0.6, sfx: 0.8, fullscreen: true, tilt: false, autoThrottle: false,
-      shake: true, fps: false, camera: 'near', keys: null, lastName: '',
+      shake: true, fps: false, camera: 'near', keys: null, lastName: '', muted: false,
+      touch: { size: 1, fade: 0, layout: {}, scales: {} }, // js/touchControls.js
     },
     last: { mode: 'quick', env: 'paradise', laps: 3, difficulty: 'medium', weather: 'default' },
   };

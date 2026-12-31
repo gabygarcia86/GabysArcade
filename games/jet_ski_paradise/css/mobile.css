@@ -1,6 +1,11 @@
 /* Jet Ski Paradise: touch controls and small-screen layouts. */
-#touch { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
+/* The padding only tells js/touchControls.js how big the safe areas are. That file also sets
+   the place and size of every button. */
+#touch { position: absolute; inset: 0; z-index: 15; pointer-events: none; padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
 .t-btn {
+  position: absolute;
+  padding: 0;
+  transform: translate(-50%, -50%);
   pointer-events: auto;
   touch-action: none;
   border-radius: 50%;
@@ -22,45 +27,48 @@
   -webkit-touch-callout: none;
   transition: background 0.08s, transform 0.08s;
 }
-.t-btn.on { background: rgba(46, 242, 255, 0.45); transform: scale(0.94); }
-.t-left {
+.t-btn.on { background: rgba(46, 242, 255, 0.45); transform: translate(-50%, -50%) scale(0.94); }
+#touch.tilt:not(.editing) .t-steer { display: none; }
+.t-gas { background: rgba(20, 199, 120, 0.4); }
+.t-brake { background: rgba(255, 77, 46, 0.35); }
+.t-boost { background: rgba(255, 63, 164, 0.4); }
+.t-jump { background: rgba(255, 210, 63, 0.35); }
+.t-jump small { max-width: 80%; font-size: max(8px, 0.53em); font-weight: 600; margin-top: 3px; opacity: 0.85; }
+.t-trick { border-radius: 12px; background: rgba(6, 36, 56, 0.4); }
+
+/* ---------------------------------------------------------------- Touch layout editor */
+#touch.editing .t-btn { cursor: move; border-style: dashed; transition: none; }
+#touch.editing .t-btn.selected { border: 3px solid var(--sun); box-shadow: 0 0 16px rgba(255, 210, 63, 0.7); z-index: 1; }
+.screen-touchedit { background: none; pointer-events: none; overflow: hidden; }
+.touch-bar {
   position: absolute;
-  left: calc(14px + var(--safe-l));
-  bottom: calc(18px + var(--safe-b));
+  margin: 0;
+  max-width: calc(100vw - 200px - var(--safe-l) - var(--safe-r));
+  pointer-events: auto;
   display: flex;
-  gap: 14px;
-}
-.t-steer { width: 92px; height: 92px; font-size: 38px; }
-#touch.tilt .t-left { display: none; }
-.t-right {
-  position: absolute;
-  right: calc(14px + var(--safe-r));
-  bottom: calc(16px + var(--safe-b));
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 10px;
-  align-items: end;
-  justify-items: center;
-}
-.t-gas { width: 96px; height: 96px; font-size: 20px; background: rgba(20, 199, 120, 0.4); }
-.t-brake { width: 70px; height: 70px; font-size: 13px; background: rgba(255, 77, 46, 0.35); }
-.t-boost { width: 70px; height: 70px; font-size: 13px; background: rgba(255, 63, 164, 0.4); }
-.t-jump { width: 82px; height: 82px; font-size: 15px; background: rgba(255, 210, 63, 0.35); }
-.t-jump small { font-size: 8px; font-weight: 600; margin-top: 3px; opacity: 0.85; }
-.t-tricks {
-  position: absolute;
-  right: calc(12px + var(--safe-r));
-  bottom: calc(206px + var(--safe-b));
-  display: grid;
-  grid-template-columns: repeat(4, 56px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(6, 36, 56, 0.92);
+  border: 1px solid var(--line);
+  font-family: var(--head);
 }
-.t-trick { width: 56px; height: 42px; border-radius: 12px; font-size: 10.5px; background: rgba(6, 36, 56, 0.4); }
+.screen > .touch-bar { margin: 0; }
+.touch-bar.away { opacity: 0.25; pointer-events: none; }
+.touch-bar .btn { min-width: 44px; min-height: 44px; padding: 6px 12px; font-size: 14px; border-radius: 10px; }
+.touch-bar .step { font-size: 22px; }
+.touch-pick { width: 92px; text-align: center; line-height: 1.2; font-size: 14px; font-weight: 700; }
+.touch-pick small { display: block; color: var(--sun); font-variant-numeric: tabular-nums; }
+.touch-size { display: flex; align-items: center; gap: 6px; }
 
 /* With touch controls on screen, the speedometer moves to the bottom centre. */
 #touch:not(.hidden) ~ #hud .hud-br { right: auto; left: 50%; bottom: calc(4px + var(--safe-b)); transform: translateX(-50%) scale(0.6); transform-origin: bottom center; }
+/* The mini-map goes beside the corner buttons, because the trick buttons are below them. */
+#touch:not(.hidden) ~ #hud .hud-tr { top: calc(12px + var(--safe-t)); right: calc(176px + var(--safe-r)); }
 #touch:not(.hidden) ~ #hud .hud-tr #minimap { width: 120px; height: 120px; }
-#touch:not(.hidden) ~ #hud .pause-btn { margin-left: 0; left: auto; right: calc(140px + var(--safe-r)); transform: none; }
 
 @media (max-height: 520px) {
   .hud-pos { font-size: 38px; }
@@ -74,14 +82,8 @@
   .combo-points { font-size: 28px; }
   .combo-mult { font-size: 24px; }
   .hud-trick { font-size: 22px; }
-  .t-steer { width: 78px; height: 78px; }
-  .t-gas { width: 82px; height: 82px; }
-  .t-jump { width: 70px; height: 70px; }
-  .t-brake, .t-boost { width: 60px; height: 60px; }
-  .t-tricks { grid-template-columns: repeat(4, 50px); bottom: calc(176px + var(--safe-b)); }
-  .t-trick { width: 50px; height: 36px; font-size: 9.5px; }
-  .t-right { gap: 8px; }
   .hud-tr #minimap { width: 110px; height: 110px; }
+  #touch:not(.hidden) ~ #hud .hud-tr #minimap { width: clamp(72px, 100vh - 284px, 110px); height: clamp(72px, 100vh - 284px, 110px); }
   .logo { font-size: 40px; }
   .logo.small { font-size: 34px; }
   .main-nav { gap: 6px; margin-top: 6px; grid-template-columns: repeat(3, minmax(130px, 1fr)); width: min(640px, 94vw); }
@@ -96,6 +98,10 @@
 }
 
 @media (max-width: 760px) {
+  .touch-bar { gap: 5px; padding: 6px; }
+  .touch-bar .btn { padding: 6px 7px; font-size: 12px; }
+  .touch-bar .step { font-size: 22px; }
+  .touch-pick { width: 62px; font-size: 12px; }
   .showroom-screen { justify-content: stretch; align-items: flex-end; }
   .side-panel { width: 100%; height: 58%; border-left: none; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; padding-left: var(--safe-l); }
   .main-nav { grid-template-columns: 1fr 1fr; }

@@ -8,6 +8,7 @@ import { Particles, Rain, Lightning } from './effects.js';
 import { Environment, ENVIRONMENTS, LIGHTING } from './environments.js';
 import { AudioEngine } from './audio.js';
 import { Input } from './input.js';
+import { TouchControls } from './touchControls.js';
 import { UI } from './ui.js';
 import { Showroom } from './customization.js';
 import { GameSession, AttractMode } from './game.js';
@@ -20,6 +21,7 @@ class App {
     this.quality = this.resolveQuality(this.save.settings.quality);
     this.audio = new AudioEngine(this.save);
     this.input = new Input(this.save);
+    this.touch = new TouchControls(this.save);
     this.input.onPause = () => {
       if (!this.session || this.session.over) return;
       if (!this.session.paused) return this.pause();
@@ -71,8 +73,10 @@ class App {
     this.showroomKind = null;
 
     window.addEventListener('resize', () => this.resize());
-    document.addEventListener('fullscreenchange', () => this.resize());
-    document.addEventListener('webkitfullscreenchange', () => this.resize());
+    for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
+      document.addEventListener(type, () => { this.resize(); this.syncCorner(); });
+    }
+    this.bindCorner();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.session && !this.session.over && !this.session.paused) this.pause();
     });
@@ -260,18 +264,20 @@ class App {
     this.lastConfig = cfg;
     this.session = new GameSession(this, cfg);
     this.updateTouchLayout();
+    this.syncCorner();
     this.save.save();
   }
 
   pause() {
     if (!this.session || this.session.over || this.session.paused) return;
     this.session.setPaused(true);
+    this.pausedAt = performance.now();
     this.ui.showPause();
     this.updateTouchLayout();
   }
 
   resume(silent = false) {
-    if (!this.session) return;
+    if (!this.session || this.touch.editing) return; // Never from the touch layout editor.
     this.session.setPaused(false);
     this.ui.clear();
     if (!silent) this.updateTouchLayout();
@@ -300,10 +306,68 @@ class App {
   updateTouchLayout() {
     const touch = document.getElementById('touch');
     const playing = this.session && !this.session.over && !this.session.paused;
-    const show = playing && (isTouch() || this.input.usingTouch);
+    const show = (playing && (isTouch() || this.input.usingTouch)) || this.touch.editing;
     touch.classList.toggle('hidden', !show);
     touch.classList.toggle('tilt', !!this.save.settings.tilt);
+    if (!playing) this.input.releaseTouch();
+    if (show) this.touch.apply();
     this.input.gameActive = !!playing;
+  }
+
+  // ---------------------------------------------------------------- Pause, mute and full screen buttons
+  bindCorner() {
+    const on = (id, fn) => {
+      const btn = document.getElementById(id);
+      // Keeps the focus where it was, or Space (jump) would press the button again.
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => {
+        fn();
+        if (this.input.gameActive) btn.blur();
+      });
+    };
+    on('pause-btn', () => {
+      if (!this.session || this.session.over) return;
+      if (!this.session.paused) this.pause();
+      // Not on the second half of a double tap.
+      else if (this.ui.current === 'pause' && performance.now() - this.pausedAt > 400) this.resume();
+    });
+    on('mute-btn', () => this.setMuted(!this.save.settings.muted));
+    on('full-btn', () => {
+      const el = document.documentElement;
+      if (el.requestFullscreen || el.webkitRequestFullscreen) this.toggleFullscreen();
+      // iPhones can't. The game already fills the page there.
+      else if (!navigator.standalone) this.ui.toast('To hide the browser bar: Share, then Add to Home Screen');
+    });
+  }
+
+  setMuted(muted) {
+    this.save.settings.muted = muted;
+    this.save.save();
+    this.audio.applyVolumes();
+    this.syncCorner();
+    if (this.ui.handlers && this.ui.handlers.refresh) this.ui.handlers.refresh();
+  }
+
+  // Shows the corner buttons during a ride, with their current state. Runs on every screen change.
+  syncCorner() {
+    const s = this.session;
+    const riding = !!s && !s.over;
+    const paused = riding && s.paused;
+    const set = (id, on, label) => {
+      const btn = document.getElementById(id);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      return btn;
+    };
+    document.getElementById('corner').classList.toggle('hidden', !riding);
+    document.getElementById('app').classList.toggle('in-game', riding);
+    // Only the pause screen itself can resume, not the pages opened from it.
+    set('pause-btn', paused, paused ? 'Resume' : 'Pause').disabled = paused && this.ui.current !== 'pause';
+    const muted = !!this.save.settings.muted;
+    set('mute-btn', muted, muted ? 'Turn sound on' : 'Mute sound').setAttribute('aria-pressed', muted);
+    const full = this.isFullscreen();
+    set('full-btn', full, full ? 'Exit full screen' : 'Full screen');
   }
 
   // ---------------------------------------------------------------- Full screen

@@ -64,7 +64,7 @@ export class Input {
       const act = this.codeMap.get(e.code);
       if (act) this.down.delete(act);
     });
-    window.addEventListener('blur', () => { this.down.clear(); this.touch.clear(); });
+    window.addEventListener('blur', () => { this.down.clear(); this.releaseTouch(); });
     this.bindTouch();
   }
 
@@ -95,7 +95,8 @@ export class Input {
 
   bindTouch() {
     const root = document.getElementById('touch');
-    const active = new Map(); // pointerId -> action
+    this.fingers = new Map(); // pointerId -> action
+    const active = this.fingers;
     const press = (btn, id) => {
       const act = btn.dataset.key;
       active.set(id, act);
@@ -114,25 +115,32 @@ export class Input {
     };
     root.addEventListener('pointerdown', (e) => {
       const btn = e.target.closest('[data-key]');
-      if (!btn) return;
+      if (!btn || root.classList.contains('editing')) return;
       e.preventDefault();
       this.usingTouch = true;
       try { btn.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       press(btn, e.pointerId);
     });
-    // Sliding a finger between buttons (e.g. left to right steering) switches the action.
-    root.addEventListener('pointermove', (e) => {
+    // Sliding a finger to another button (left to right, GAS to BOOST) switches to it. In the
+    // gap between them the first one stays pressed, until the finger lifts. That is why these
+    // listen on the window: the gaps aren't part of #touch.
+    window.addEventListener('pointermove', (e) => {
       if (!active.has(e.pointerId)) return;
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const btn = el && el.closest && el.closest('#touch [data-key]');
       const cur = active.get(e.pointerId);
       if (btn && btn.dataset.key !== cur) { release(e.pointerId); press(btn, e.pointerId); }
     });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
-      root.addEventListener(ev, (e) => { if (ev !== 'pointerleave' || e.pointerType !== 'mouse') release(e.pointerId); });
-    }
+    for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, (e) => release(e.pointerId));
     root.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('touchstart', () => { this.usingTouch = true; }, { passive: true });
+  }
+
+  // Lets go of every on-screen button, for example when pausing with a finger still on GAS.
+  releaseTouch() {
+    this.fingers.clear();
+    this.touch.clear();
+    document.querySelectorAll('#touch .on').forEach((b) => b.classList.remove('on'));
   }
 
   async enableTilt(on) {
@@ -168,7 +176,9 @@ export class Input {
     let steer = (this.is('right') ? 1 : 0) - (this.is('left') ? 1 : 0);
     if (this.tiltEnabled && steer === 0) steer = Math.abs(this.tilt) > 0.08 ? this.tilt : 0;
     const brake = this.is('brake') ? 1 : 0;
-    const throttle = this.is('accel') || (autoThrottle && !brake) ? 1 : 0;
+    // One thumb can't hold GAS and BOOST together, so the touch BOOST button does both.
+    const autoGas = autoThrottle || this.touch.has('boost');
+    const throttle = this.is('accel') || (autoGas && !brake) ? 1 : 0;
     return { steer, throttle, brake, boost: this.is('boost'), jump: this.is('jump') };
   }
 

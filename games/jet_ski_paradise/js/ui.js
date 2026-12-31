@@ -6,6 +6,7 @@ import {
 import { ENVIRONMENTS, RACE_ENVS, ALL_ENVS } from './environments.js';
 import { formatTime, ordinal } from './racing.js';
 import { ACTIONS, keyLabel } from './input.js';
+import { TOUCH_SIZE, TOUCH_FADE_MAX } from './touchControls.js';
 import { showCharacter, showGarage, statBars } from './customization.js';
 import { fetchTop, submitScore, explain, cleanName, loadName, saveName, NAME_MAX } from './leaderboard.js';
 
@@ -61,7 +62,6 @@ export class UI {
       e.preventDefault();
       if (this.handlers && this.handlers.onSubmit) this.handlers.onSubmit(e.target);
     });
-    document.getElementById('pause-btn').addEventListener('click', () => app.pause());
     // Esc / Backspace go back in menus.
     window.addEventListener('keydown', (e) => {
       if (app.session && !app.session.over && !app.session.paused) return;
@@ -77,7 +77,7 @@ export class UI {
     return `<span class="coins" title="Paradise Coins">🪙 <b>${fmt(this.app.save.coins)}</b></span>`;
   }
 
-  // Renders a screen. opts: { onAction, onInput, onChange, onSubmit, back, showroom: 'ski'|'rider', cls }
+  // Renders a screen. opts: { onAction, onInput, onChange, onSubmit, back, refresh, showroom: 'ski'|'rider', cls }
   screen(name, html, opts = {}) {
     // Redrawing the same screen (after picking a colour, a tab, a part...) keeps each
     // scrolling area where it was, instead of jumping back to the top.
@@ -95,6 +95,7 @@ export class UI {
       });
     }
     this.app.setShowroom(opts.showroom || null);
+    this.app.syncCorner();
     const first = this.root.querySelector('[autofocus]');
     if (first) first.focus();
   }
@@ -104,6 +105,7 @@ export class UI {
     this.handlers = null;
     this.current = null;
     this.app.setShowroom(null);
+    this.app.syncCorner();
   }
 
   toast(text) {
@@ -465,6 +467,7 @@ export class UI {
         <div class="opt-group"><h4>Graphics</h4><div class="chips">${q.map((k) => `<button type="button" class="chip${s.quality === k ? ' on' : ''}" data-action="quality" data-value="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
           <p class="tiny">Now using ${app.quality.toUpperCase()}. Low: simple water, no shadows, fewer particles. High: full water detail, shadows and particles.</p></div>
         <div class="opt-group"><h4>Volume</h4>
+          <label class="check"><input type="checkbox" data-change="muted" ${s.muted ? 'checked' : ''}> Mute all sound</label>
           <label class="slider">Music <input type="range" min="0" max="1" step="0.05" value="${s.music}" data-input="music"></label>
           <label class="slider">Sound effects <input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-input="sfx"></label></div>
         <div class="opt-group"><h4>Display</h4>
@@ -475,12 +478,16 @@ export class UI {
           <div class="chips small">${[['near', 'Close camera'], ['far', 'Far camera'], ['low', 'Low camera']].map(([k, n]) => `<button type="button" class="chip${s.camera === k ? ' on' : ''}" data-action="camera" data-value="${k}">${n}</button>`).join('')}</div></div>
         <div class="opt-group"><h4>Touch controls</h4>
           <label class="check"><input type="checkbox" data-change="tilt" ${s.tilt ? 'checked' : ''}> Tilt to steer (motion sensor)</label>
-          <label class="check"><input type="checkbox" data-change="autoThrottle" ${s.autoThrottle ? 'checked' : ''}> Auto-accelerate on touch screens</label></div>
+          <label class="check"><input type="checkbox" data-change="autoThrottle" ${s.autoThrottle ? 'checked' : ''}> Auto-accelerate on touch screens</label>
+          <label class="slider">Button size <input type="range" min="${TOUCH_SIZE.min}" max="${TOUCH_SIZE.max}" step="0.05" value="${app.touch.size}" data-input="touchSize"></label>
+          <label class="slider">Button transparency <input type="range" min="0" max="${TOUCH_FADE_MAX}" step="0.05" value="${app.touch.fade}" data-input="touchFade"></label>
+          <div class="btn-row start"><button type="button" class="btn small" data-action="touchedit">Edit touch layout</button><button type="button" class="btn small ghost" data-action="touchreset">Restore default layout</button></div></div>
         <div class="opt-group"><h4>Keyboard controls</h4><div class="keys">${keys}</div><button type="button" class="btn small ghost" data-action="resetkeys">Reset keys</button></div>
         ${fromPause ? '' : '<div class="opt-group"><h4>Progress</h4><button type="button" class="btn small danger" data-action="reset">Reset all progress</button><p class="tiny">Clears coins, unlocks, records and customization on this device. Settings are kept. The online leaderboard is not affected.</p></div>'}
         <button type="button" class="btn ghost" data-action="help">How to play</button>`;
       this.screen('settings', this.panel('Settings', body, { wide: true }), {
         back: () => { app.input.capture = null; back(); },
+        refresh: render,
         onAction: async (a, v) => {
           if (a === 'quality') { s.quality = v; save.save(); app.setQuality(app.resolveQuality(v)); render(); }
           if (a === 'fs') { await app.toggleFullscreen(); setTimeout(() => { if (this.current === 'settings') render(); }, 300); }
@@ -497,6 +504,12 @@ export class UI {
           }
           if (a === 'resetkeys') { app.input.resetKeys(); render(); }
           if (a === 'help') this.showHelp(() => render());
+          if (a === 'touchedit') {
+            app.input.capture = null;
+            rebinding = null;
+            this.showTouchEditor(() => { render(); this.root.querySelector('[data-action="touchedit"]').focus(); });
+          }
+          if (a === 'touchreset') { app.touch.restore(); this.toast('Touch layout restored'); render(); }
           if (a === 'reset') {
             if (this.pendingBuy !== 'reset') { this.pendingBuy = 'reset'; this.toast('Tap Reset again to erase all progress'); return; }
             this.pendingBuy = null;
@@ -508,8 +521,11 @@ export class UI {
         },
         onInput: (name, value) => {
           if (name === 'music' || name === 'sfx') { s[name] = Number(value); app.audio.applyVolumes(); save.save(); }
+          if (name === 'touchSize') { app.touch.settings.size = Number(value); save.save(); }
+          if (name === 'touchFade') { app.touch.settings.fade = Number(value); save.save(); }
         },
         onChange: async (name, value) => {
+          if (name === 'muted') { app.setMuted(value); return; }
           if (name === 'tilt') {
             const ok = await app.input.enableTilt(value);
             s.tilt = value && ok;
@@ -525,6 +541,41 @@ export class UI {
       });
     };
     render();
+  }
+
+  // Drag the touch buttons anywhere and resize them one by one. A ride stays paused behind it.
+  // done: opens the page the player came from.
+  showTouchEditor(done) {
+    const app = this.app;
+    const touch = app.touch;
+    const finish = (save) => {
+      touch.endEdit(save);
+      app.updateTouchLayout();
+      done();
+      if (save) this.toast('Touch layout saved');
+    };
+    touch.startEdit(() => {
+      const pick = this.root.querySelector('.touch-pick');
+      if (pick) pick.innerHTML = `${esc(touch.selectedName)}<small>${Math.round(touch.scale(touch.selected) * 100)}%</small>`;
+    });
+    this.screen('touchedit', `<div class="touch-bar" role="toolbar" aria-label="Touch layout editor">
+      <span class="touch-size"><button type="button" class="btn step" data-action="smaller" aria-label="Smaller">&minus;</button>
+      <span class="touch-pick" aria-live="polite"></span>
+      <button type="button" class="btn step" data-action="bigger" aria-label="Bigger">+</button></span>
+      <button type="button" class="btn ghost" data-action="defaults">Defaults</button>
+      <button type="button" class="btn ghost" data-action="back">Cancel</button>
+      <button type="button" class="btn gold" data-action="save">Save</button></div>`, {
+      back: () => finish(false),
+      onAction: (a) => {
+        if (a === 'smaller') touch.resizeSelected(-0.1);
+        if (a === 'bigger') touch.resizeSelected(0.1);
+        if (a === 'defaults') touch.clearEdit();
+        if (a === 'save') finish(true);
+      },
+    });
+    touch.bar = this.root.querySelector('.touch-bar');
+    app.updateTouchLayout();
+    touch.select(touch.selected);
   }
 
   showHelp(back) {
@@ -545,7 +596,7 @@ export class UI {
         <li><b>${k('camera')}</b> change camera · <b>${k('pause')}</b> pause</li></ul></div>
       <div class="opt-group"><h4>Tricks (in the air)</h4><table class="board"><thead><tr><th>Trick</th><th>Keys</th><th>Points</th></tr></thead><tbody>${tricks}</tbody></table>
         <p class="tiny">Chain tricks in one jump or land and take off again within 2.5 seconds to build a combo: 2 tricks = x2 up to x5. Points count when you land. Landing mid-flip wipes out the combo. Pink rings double the next landing.</p></div>
-      <div class="opt-group"><h4>Touch screens</h4><p class="tiny">Steer with the arrows on the left, GAS / BRAKE / BOOST / JUMP on the right, and tap the trick buttons in the air. Hold JUMP in the air for PRO tricks (double flips and rolls). Use several fingers at once. Tilt steering and auto-accelerate are in Settings.</p></div>`;
+      <div class="opt-group"><h4>Touch screens</h4><p class="tiny">Steer with the arrows on the left, GAS / BRAKE / BOOST / JUMP on the right, and tap the trick buttons in the air. Hold JUMP in the air for PRO tricks (double flips and rolls). BOOST also accelerates, so there's no need to hold GAS with it. Use several fingers at once. Slide your thumb from GAS to BOOST without lifting it. Tilt steering, auto-accelerate, button size and transparency, and an editor to move every button are in Settings.</p></div>`;
     this.screen('help', this.panel('How to Play', body, { wide: true }), { back });
   }
 

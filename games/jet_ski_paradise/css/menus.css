@@ -21,6 +21,12 @@
 .showroom-screen { background: none; pointer-events: none; justify-content: flex-end; align-items: stretch; padding: 0; }
 .showroom-screen .side-panel { pointer-events: auto; }
 
+/* Pages opened during a ride leave room for the pause, mute and full screen buttons. */
+.in-game .panel-head { padding-right: calc(176px + var(--safe-r)); }
+@media (max-width: 720px) {
+  .in-game .screen-pause { padding-right: calc(176px + var(--safe-r)); }
+}
+
 /* ---------------------------------------------------------------- Logo and buttons */
 .logo {
   margin: 0;
@@ -64,6 +70,7 @@
 .btn.gold { background: linear-gradient(180deg, #ffd23f, #f0a500); color: #3a2200; box-shadow: 0 4px 0 #9a6400, 0 8px 18px rgba(0, 0, 0, 0.3); }
 .btn.ghost { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
 .btn.danger { background: linear-gradient(180deg, #ff6a4a, #c9301a); box-shadow: 0 4px 0 #7a1a0a; }
+.btn-row.start { justify-content: flex-start; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 
 /* ---------------------------------------------------------------- Main menu */
