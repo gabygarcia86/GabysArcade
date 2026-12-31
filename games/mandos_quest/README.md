@@ -58,6 +58,8 @@ Scores can be submitted on Game Over and after the credits. A finished run that 
 
 During play, the top-right corner has **pause**, **sound mute** and **full screen** buttons. Mute and full screen keep working while the game is paused. Only the pause screen itself can resume the game: on the pages behind it, such as Options, the pause button is dimmed, and Back and Escape go back one page at a time.
 
+On the ground, any part of the display along the top of the screen dims while the Mandalorian is behind it, and returns to normal once he's clear: the status panel, the mission panel, the boss bar, messages and the corner buttons. The amount is `BEHIND` in `js/hud.js`, and `#corner.is-behind` in `style.css` for the buttons.
+
 ### Touch controls
 
 **Options > Touch** has a **Button size** slider and a **Button transparency** slider for all the on-screen controls. **Edit touch layout** opens an editor over the game:

@@ -9,8 +9,6 @@
 
   const MIN_ROOM = 80; // CSS pixels needed below the picture.
   const EDGE = 12; // Also leaves room for a toast to slide in.
-  const STATUS_RIGHT = 306; // The status panel and a gap.
-  const MISSION_WIDTH = 278; // The mission panel and a gap.
   const BOSS_BAR = 66;
   const MAX_HEIGHT = 130; // Short enough that the top and bottom places can't both reach the player.
   const PAD_X = 20; // Around the player, for the cape and weapon.
@@ -103,7 +101,8 @@
       };
       const top = () => {
         // With no room between the two panels, the mission panel steps aside.
-        const place = fit(STATUS_RIGHT * s, MQ.VW - hud.rightInset - (crowded ? 0 : MISSION_WIDTH * s));
+        const { gap } = hud;
+        const place = fit(gap.left, gap.right);
         place.y = (fighting && !crowded ? BOSS_BAR + 4 : EDGE) * s;
         place.coversMission = crowded;
         return place;

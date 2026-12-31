@@ -209,6 +209,18 @@ A game whose models, textures and sounds add up to more than 3 MB never download
 - Write the size of the menu step and of the whole game in the README, and report both when they change.
 - Working examples: `games/jet_ski_paradise/` (`js/assets.js` for the queue and retries, `js/needs.js` for the lists) and `games/the_office_escape/` (`MENU_PACKS` and `GAME_PACKS` in `src/core/assets.js`, `leaveMenu()` in `src/game.js`).
 
+### 5.10 The player stays visible behind the UI
+
+In every game where the main character can move behind the UI, the UI dims so the player can still see themself.
+
+- **Dim only the part the character is behind:** health, score or mission panels, boss bars, messages, and the pause, mute and full screen buttons. The rest stays solid. It applies wherever that part sits on the screen, not only along the top.
+- **Fade it to about 20%** (about 40% for buttons), so the character is clear and health is still readable. Bring it back as soon as the character is out of the area.
+- **No flicker:** fade over about 0.2 seconds, and let the character get slightly clear of the panel before it returns.
+- Compare positions on the screen, not in the world, so that it stays right with camera zoom, screen shake and every screen size. Count the whole character, with some room for a cape or weapon.
+- Dimmed buttons still work at their full size. They are solid again while the game is paused, so they don't look disabled (see 5.3).
+- Leave it out when the character can't get behind the UI, for example in first person or when the UI has its own band outside the playfield.
+- `games/mandos_quest/` is a working example: `solid()`, `isBehind()` and `dimCorner()` in `js/hud.js`, and `#corner.is-behind` in `style.css`.
+
 ---
 
 ## 6. Online multiplayer games
@@ -520,6 +532,7 @@ A convincing material is usually several techniques together. Work in this order
 - For every text field, test at 320 and 360 px wide and in phone landscape: focus the field and check that it's in the top part of the screen and that nothing overflows its box. Headless Chrome has no on-screen keyboard, so check the position both with no keyboard reported and with a simulated smaller `visualViewport`, and ask the user to confirm on a real phone.
 - For the touch layout editor (5.7), drag and resize a control, save, reload the page and rotate the screen: the layout must come back the same, and Cancel and Restore default layout must work.
 - For pausing (5.3), tap the pause button and press Esc in the settings and in the touch layout editor: the game clock must not move. Then resume, and check that the game runs and can be paused again.
+- For the UI dimming (5.10), move the character behind each part of the UI and out again, on desktop and at phone size: only that part dims, it returns to normal without flickering, and the buttons are solid while paused.
 - For loading in steps (5.9), check which files arrive before the Start Game button, start a level at once with slowed downloads, and make downloads fail: the menu must stay usable, and Try again must work once they succeed.
 - For sound (5.5), headless Chrome can't show that Safari works. Check the code against the Safari list, simulate an `"interrupted"` context and a `navigator.audioSession`, and ask the user to confirm on a real iPhone: with the silent switch on, and after locking and unlocking the phone.
 - Report test results honestly. If something couldn't be tested (real touch devices, audio, fullscreen, the live Supabase database), say so.
