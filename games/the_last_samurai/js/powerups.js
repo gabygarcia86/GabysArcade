@@ -24,15 +24,14 @@ export const ITEMS = {
 const DROP_TABLE = [['health', 28], ['coin', 34], ['ki', 18], ['damage', 5], ['speed', 5], ['defense', 5], ['double', 4], ['special', 2], ['steel', 4]];
 
 let _haloTex = null;
-function haloTexture() {
+export function haloTexture() {
   if (_haloTex) return _haloTex;
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d');
   const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.3, 'rgba(255,255,255,0.45)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  // Fades out softly, so that no edge shows in the dark levels.
+  for (const [at, a] of [[0, 1], [0.15, 0.68], [0.3, 0.34], [0.45, 0.14], [0.6, 0.05], [0.8, 0.01], [1, 0]]) grd.addColorStop(at, `rgba(255,255,255,${a})`);
   g.fillStyle = grd;
   g.fillRect(0, 0, 64, 64);
   _haloTex = new THREE.CanvasTexture(c);
@@ -133,8 +132,13 @@ export class Powerups {
     if (id && this.game.save.isFound(this.game.levelIndex, id)) return null;
     const pos = new THREE.Vector3(x, (y ?? this.game.world.height(x, z)), z);
     const it = this._make(type, pos, { id });
-    if (y != null) it.baseY = y + 1;
+    if (y != null) { it.baseY = y + 1; it.fixed = true; }
     return it;
+  }
+
+  // Puts what the level placed on the finished ground, except where it gave a height.
+  settle() {
+    for (const it of this.items) if (!it.fixed) it.pos.y = it.baseY = this.game.world.height(it.pos.x, it.pos.z) + (it.info.collectible ? 1.0 : 0.7);
   }
 
   collect(it) {

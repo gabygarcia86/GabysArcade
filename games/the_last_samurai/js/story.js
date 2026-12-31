@@ -90,7 +90,8 @@ export const SCROLLS = {
 export const CREDITS = [
   ['Game design, code and art', 'Built for Gaby\'s Arcade'],
   ['Engine', 'Three.js (MIT licence)'],
-  ['Models and animation', 'Procedural low-poly models and skeletal animation, authored in code'],
+  ['Models and effects', 'Made in Blender and Art Motion Studio'],
+  ['People and surfaces', 'Built on free CC0 work by MakeHuman and Poly Haven'],
   ['Music', 'Procedural Japanese-inspired score, generated live with the Web Audio API'],
   ['Sound', 'Synthesized in the browser, no samples'],
   ['Story', 'Hiroshi Kage and every character in this game are original'],

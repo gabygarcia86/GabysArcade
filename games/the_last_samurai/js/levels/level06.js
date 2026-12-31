@@ -22,25 +22,31 @@ export default {
   atmosphere: {
     wet: true,
     glowBoost: 1.6,
-    sky: { top: 0x05070e, horizon: 0x1a2232, bottom: 0x0a0e16, sunDir: [-0.4, 0.5, 0.6], sunColor: 0xb8c8ff, sunSize: 0.015, moon: true, stars: 0.2, clouds: 0.8, cloudColor: 0x2a3040 },
-    fog: { color: 0x1a2432, density: 0.03 },
-    hemi: { sky: 0x6a7a9a, ground: 0x1a2028, intensity: 1.05 },
-    sun: { color: 0xa8bcf0, intensity: 1.3 },
+    sky: { top: 0x0a1020, horizon: 0x2c3c58, bottom: 0x0e1420, sunDir: [-0.4, 0.5, 0.6], sunColor: 0xb8c8ff, sunSize: 0.015, moon: true, stars: 0.2, clouds: 0.8, cloudColor: 0x3a4660 },
+    haze: { sun: 0.18, falloff: 0.35, density: 0.012 },
+    rays: 0.3,
+    fog: { color: 0x24344c, density: 0.021 },
+    hemi: { sky: 0x8aa0d0, ground: 0x2c3440, intensity: 1.9 },
+    sun: { color: 0xb4c8ff, intensity: 2.2 },
     ambient: 0.15,
-    exposure: 1.3,
+    exposure: 1.6, rim: 1.5,
     envIntensity: 0.9,
     bloom: { strength: 0.75, threshold: 0.8, radius: 0.55 },
-    grade: { tint: [0.92, 0.98, 1.08], saturation: 0.95, contrast: 1.1, vignette: 0.45 },
+    grade: { tint: [0.96, 1.0, 1.05], saturation: 1.05, contrast: 1.08, vignette: 0.4, shadows: [-0.002, 0.01, 0.026], lights: [0.02, 0.008, -0.01] },
     mountains: { tint: 0x0c1018, layers: [{ r: 360, h: [50, 110], color: 0x0a0e14, mix: 0.3 }, { r: 540, h: [80, 170], color: 0x0e121a, mix: 0.45 }] },
     weather: { rain: 1, mist: { color: 0x2a3446, opacity: 0.2, size: 12, count: 70 }, lightning: true, lightningGap: 10, wind: [0.6, 0.2], gusts: 0.5, fogBreath: 0.25 },
   },
   groundColor: palette({ path: 0x2a2a2e, path2: 0x222226, edge: 0x1e2420, far: 0x1a201c, spread: 8, tiles: true }),
+  ground: { path: 'pave', ground: 'gravel', cliffColor: 0x33363c, puddles: 0.8 },
+  tufts: [{ cell: 'tuft', color: 0x26301f, tip: 0x44543a, h: 0.4, n: 700 }],
+  pebbles: { n: 140, color: 0x3c3e44 },
 
   build(L) {
     const { world, r } = L;
     L.path(MAIN, 4.8, { surface: 'puddle' });
     L.area(4, 116, 12, 0);
     L.area(-10, 190, 17, 0);
+    L.path([[0, 14, 0], [-14, 16, 0]], 3, { blend: 3 });
     L.path([[16, 62, 0], [30, 62, 0]], 3, { blend: 3 });
     L.path([[-5, 96, 0], [-22, 100, 0]], 3, { blend: 3 });
     L.path([[5, 140, 0], [20, 144, 0]], 3, { blend: 3 });
@@ -87,7 +93,7 @@ export default {
     L.collectible('scroll', -22, 100, 2);
     L.collectible('scroll', 20, 144, 3);
     L.chest(29, 64, { treasureId: 1, rot: -Math.PI / 2 });
-    L.collectible('emblem', -1, 205, 1);
+    L.collectible('emblem', -13, 15.9, 1); // not past the boss, whose arena is walled off
     L.item('health', 4, 120);
 
     // Stealth patrols: they don't see well in the rain. Strike from behind.

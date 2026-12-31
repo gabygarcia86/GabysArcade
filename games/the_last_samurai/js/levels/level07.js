@@ -22,18 +22,24 @@ export default {
   menuFocus: [12, 0, 96],
   atmosphere: {
     sky: { top: 0x6aa0d8, horizon: 0xf4dce0, bottom: 0xe8c8d0, sunDir: [0.4, 0.7, 0.4], sunColor: 0xfff4e0, sunSize: 0.022, clouds: 0.3, cloudColor: 0xffffff },
-    fog: { color: 0xf0d8e0, density: 0.011 },
-    hemi: { sky: 0xfff0f4, ground: 0x6a5a50, intensity: 1.15 },
-    sun: { color: 0xfff0e0, intensity: 2.6 },
+    haze: { sun: 0.3, falloff: 0.3, density: 0.005 },
+    rays: 0.45,
+    fog: { color: 0xe6cfda, density: 0.008 },
+    hemi: { sky: 0xc8d4f4, ground: 0x7a6a58, intensity: 0.95 },
+    sun: { color: 0xfff0dc, intensity: 3.0 },
     ambient: 0.12,
-    exposure: 1.0,
+    exposure: 0.8,
     envIntensity: 0.8,
     bloom: { strength: 0.45, threshold: 0.9, radius: 0.55 },
-    grade: { tint: [1.04, 0.99, 1.02], saturation: 1.12, contrast: 1.04, vignette: 0.28 },
+    grade: { tint: [1.02, 1.0, 1.01], saturation: 1.1, contrast: 1.12, vignette: 0.3, shadows: [0.0, 0.0, 0.02], lights: [0.014, 0.006, -0.004] },
     mountains: { layers: [{ r: 360, h: [60, 130], color: 0x8aa0b8, mix: 0.6, snow: 0xffffff }, { r: 540, h: [100, 220], color: 0x9ab0c8, mix: 0.72, snow: 0xffffff }] },
     weather: { petals: 1.3, motes: 0.4, wind: [0.6, 0.25], gusts: 0.6 },
   },
   groundColor: palette({ path: 0xc8bca8, path2: 0xb0a890, edge: 0x6a8a3a, far: 0x5a7a32, spread: 8 }),
+  ground: { path: 'gravel', ground: 'grass', cliffColor: 0x77716a },
+  cover: { color: 0x5a7a3a, amount: 0.35, from: 0.8, layer: 'grass' },
+  tufts: [{ cell: 'tuft', color: 0x86ac4e, tip: 0xc8e07c, h: 0.42, n: 2400 }, { cell: 'flower', color: 0xf0c4d8, tip: 0xffe4f0, h: 0.5, n: 420 }, { cell: 'fern', color: 0x74a04a, tip: 0xb0d470, h: 0.6, n: 300 }],
+  pebbles: { n: 120, color: 0x9a948a },
 
   build(L) {
     const { world, r } = L;
@@ -95,7 +101,7 @@ export default {
 
     L.breakables([['pot', 4, 20], ['pot', 4.8, 21], ['crate', -3, 68], ['barrel', 18, 100], ['pot', 4, 88], ['pot', -12, 150], ['rack', 6, 196, 0], ['pot', -6, 202], ['pot', 6, 202]]);
     L.collectible('scroll', -26, 148, 1);
-    L.collectible('scroll', 12, 92, 3, { y: 0.4 });
+    L.collectible('scroll', 12, 89.1, 3, { y: 0.4 }); // at the edge of the raked garden, which can't be walked on
     L.collectible('emblem', 0, 40, 1, { y: 1.6 });
     L.item('health', 12, 72);
     L.item('damage', -8, 136);

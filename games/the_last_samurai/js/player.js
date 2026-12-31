@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { Character } from './character.js';
 import { SwordTrail } from './combat.js';
 import { angleDiff, clamp, damp, dampAngle, rng } from './utils.js';
+import { GAITS } from './animations.js';
 import { FX_COLORS } from './particles.js';
+import { CELL } from './fx.js';
 
 // Hit windows are in clip seconds (see animations.js).
 const ATTACKS = {
@@ -120,7 +122,7 @@ export class Player extends Character {
       case 'air': this._stateAir(dt, input, wish, mag); break;
       case 'attack': this._stateAttack(dt, input, wish, mag); break;
       case 'block': this._stateBlock(dt, input, wish, mag); break;
-      case 'dodge': this._stateDodge(dt, input); break;
+      case 'dodge': this._stateDodge(dt, input, wish, mag); break;
       case 'special': this._stateSpecial(dt); break;
       case 'hit': case 'stagger': case 'land': case 'parry': case 'blockHit':
         this.vel.multiplyScalar(Math.exp(-dt * 10));
@@ -169,9 +171,9 @@ export class Player extends Character {
     else if (mag > 0.05) this.yaw = dampAngle(this.yaw, Math.atan2(wish.x, wish.z), 13, dt);
 
     let clip = 'idle', sp = 1;
-    if (this.speed > 7.8) { clip = 'sprint'; sp = this.speed / 9.4; }
-    else if (this.speed > 3.4) { clip = 'run'; sp = this.speed / 6.2; }
-    else if (this.speed > 0.4) { clip = 'walk'; sp = Math.max(0.6, this.speed / 2.4); }
+    if (this.speed > 7.8) { clip = 'sprint'; sp = this.speed / GAITS.sprint; }
+    else if (this.speed > 3.4) { clip = 'run'; sp = this.speed / GAITS.run; }
+    else if (this.speed > 0.4) { clip = 'walk'; sp = this.speed / GAITS.walk; }
     this.play(clip, { fade: 0.18, speed: sp });
     if (this.state !== 'move') this.setState('move');
   }
@@ -283,7 +285,7 @@ export class Player extends Character {
     this.attack.swung = false;
     if (name === 'heavy') {
       this.game.audio.sfx('charge');
-      this.game.particles.glow.spawn(this.pos.x, this.pos.y + 1.4, this.pos.z, 0, 0, 0, { life: 0.35, size: 160, endSize: 20, color: new THREE.Color(0xffe6a0), fadeIn: 0.3 });
+      this.game.particles.glow.spawn(this.pos.x, this.pos.y + 1.4, this.pos.z, 0, 0, 0, { cell: CELL.glint, rot: 0, life: 0.35, size: 220, endSize: 30, color: new THREE.Color(0xffe6a0), fadeIn: 0.3, spin: 3 });
     }
   }
 
@@ -437,11 +439,13 @@ export class Player extends Character {
     this.perfectDodgeIds.clear();
   }
   get dodgeInvuln() { return this.state === 'dodge' && this.stateTime > 0.02 && this.stateTime < 0.36; }
-  _stateDodge(dt, input) {
+  _stateDodge(dt, input, wish, mag) {
     const dur = 0.46;
     const dist = 4.6 * this.stats.dodgeDist;
     const k = clamp(this.stateTime / dur, 0, 1);
-    const v = (dist / dur) * 1.6 * (1 - k * k);
+    // Keeps running speed at the end while a direction is held, so he rolls straight into a run.
+    const on = mag > 0.3 ? Math.max(0, wish.x * this.dodgeDir.x + wish.z * this.dodgeDir.z) * 5.4 * this.moveMult : 0;
+    const v = Math.max((dist / dur) * 1.6 * (1 - k * k), on);
     this.vel.set(this.dodgeDir.x * v, 0, this.dodgeDir.z * v);
     this.speed = v;
     if (this.stateTime >= dur) {
@@ -627,14 +631,15 @@ export class Player extends Character {
     if (!this.onGround || this.state === 'dodge' || this.state === 'knockdown' || this.state === 'dead') return;
     const sp = Math.hypot(this.vel.x, this.vel.z);
     if (sp < 0.5) return;
+    // A step sounds when the foot lands. In other moves (guarding, slashing on the go) it goes by distance.
     this.stepAcc += sp * dt;
-    const stride = sp > 7.5 ? 1.55 : sp > 3.4 ? 1.15 : 0.72;
-    if (this.stepAcc >= stride) {
+    const foot = this.model.footfall;
+    if (foot < 0 ? this.stepAcc >= 0.72 : foot !== this.stepSide) {
       this.stepAcc = 0;
-      this.stepSide ^= 1;
+      this.stepSide = foot < 0 ? this.stepSide ^ 1 : foot;
       const surface = this.game.world.surfaceAt(this.pos.x, this.pos.z);
       this.game.audio.sfx('step', { surface, vol: sp > 7.5 ? 1.1 : sp > 3.4 ? 0.8 : 0.5 });
-      const side = this.stepSide ? 0.13 : -0.13;
+      const side = this.stepSide ? -0.08 : 0.08;
       const fx = this.pos.x + Math.cos(this.yaw) * side, fz = this.pos.z - Math.sin(this.yaw) * side;
       this.game.particles.footstep(_v.set(fx, this.pos.y + 0.05, fz), surface);
       if (surface === 'snow' && this.game.level) this.game.level.footprint(fx, fz, this.yaw);
@@ -662,7 +667,7 @@ export class Player extends Character {
     this.vel.set((dx / d) * s.speed, 0, (dz / d) * s.speed);
     this.speed = s.speed;
     this.yaw = dampAngle(this.yaw, Math.atan2(dx, dz), 8, dt);
-    this.play(s.speed > 5 ? 'run' : 'walk', { fade: 0.25, speed: s.speed > 5 ? s.speed / 6.2 : s.speed / 2.4 });
+    this.play(s.speed > 5 ? 'run' : 'walk', { fade: 0.25, speed: s.speed / (s.speed > 5 ? GAITS.run : GAITS.walk) });
   }
 
   dispose() {

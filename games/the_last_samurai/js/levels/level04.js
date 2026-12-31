@@ -20,18 +20,24 @@ export default {
   menuFocus: [2, 6, 118],
   atmosphere: {
     sky: { top: 0x8a98ac, horizon: 0xd8e0e8, bottom: 0xc8d0d8, sunDir: [0.2, 0.45, 0.6], sunColor: 0xf0f4ff, sunSize: 0.03, clouds: 0.8, cloudColor: 0xe8ecf2 },
-    fog: { color: 0xc8d2de, density: 0.03 },
-    hemi: { sky: 0xe8f0ff, ground: 0x8a96a8, intensity: 1.25 },
-    sun: { color: 0xe8f0ff, intensity: 1.5 },
+    haze: { sun: 0.4, falloff: 0.25, density: 0.008 },
+    rays: 0.5,
+    fog: { color: 0xa6b6cc, density: 0.019 },
+    hemi: { sky: 0xa8c0ec, ground: 0x76849c, intensity: 0.85 },
+    sun: { color: 0xffeeda, intensity: 2.3 },
     ambient: 0.18,
-    exposure: 0.95,
+    exposure: 0.82,
     envIntensity: 0.9,
     bloom: { strength: 0.4, threshold: 0.92, radius: 0.5 },
-    grade: { tint: [0.95, 0.99, 1.06], saturation: 0.85, contrast: 1.05, vignette: 0.36 },
+    grade: { tint: [0.97, 1.0, 1.05], saturation: 0.98, contrast: 1.14, vignette: 0.38, shadows: [-0.006, 0.004, 0.026], lights: [0.014, 0.006, -0.006] },
     mountains: { layers: [{ r: 320, h: [90, 180], color: 0x7a8494, mix: 0.45, snow: 0xf4f8ff }, { r: 500, h: [140, 280], color: 0x8a94a4, mix: 0.62, snow: 0xf8fbff }] },
     weather: { snow: 1.2, snowOpts: { fall: 2.4 }, mist: { color: 0xf0f4fa, opacity: 0.22, size: 14, count: 70 }, wind: [2.2, 0.6], gusts: 1.4, fogBreath: 0.35 },
   },
   groundColor: palette({ path: 0xdfe6ee, path2: 0xc8d2de, edge: 0xeef3f8, far: 0xf4f7fb, spread: 10 }),
+  ground: { path: 'snow', ground: 'snow', cliffColor: 0x5e6670 },
+  cover: { color: 0xeef3f9, amount: 1, from: 0.42, layer: 'snow', leaves: 0.95 },
+  tufts: [{ cell: 'twig', color: 0x5a4c44, tip: 0x7a6a5e, h: 0.7, n: 260 }, { cell: 'tuft', color: 0x8a8260, tip: 0xc8c0a0, h: 0.4, n: 420 }],
+  pebbles: { n: 160, color: 0x6e747c },
 
   build(L) {
     const { world, r } = L;
@@ -73,7 +79,7 @@ export default {
 
     // Supplies and secrets.
     L.breakables([['crate', 7, 20], ['barrel', 8, 21.5], ['crate', -2, 44], ['barrel', -1, 76], ['crate', -6, 86], ['explosive', 7, 112], ['crate', 6, 125], ['barrel', 11, 146], ['rack', -2, 150, 0.4]]);
-    L.chest(-27, 103, { treasureId: 1, rot: Math.PI / 2 });
+    L.chest(-24.6, 103.8, { treasureId: 1, rot: Math.PI / 2 });
     L.collectible('scroll', -24, 100, 3);
     L.collectible('scroll', 22, 136, 1);
     L.collectible('scroll', 9, 118, 2);

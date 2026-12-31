@@ -151,10 +151,19 @@ export class Controls {
 
   _bindTouch() {
     this.touchUI = new TouchControls(this);
-    document.getElementById('pause-btn').addEventListener('click', () => this.game.pause());
+    document.getElementById('pause-btn').addEventListener('click', (e) => {
+      e.currentTarget.blur(); // so Space and Enter go back to the game
+      // On the pause screen it resumes. pause() and resume() refuse everywhere else.
+      if (this.game.state === 'paused') this.game.resume();
+      else this.game.pause();
+    });
+    document.getElementById('mute-btn').addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      this.game.toggleMute();
+    });
     // Full screen toggle; hidden where the browser can't do it (for example iPhone Safari).
     const fs = document.getElementById('fs-btn');
-    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) fs.style.display = 'none';
+    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) document.body.classList.add('no-fs');
     fs.addEventListener('click', async () => {
       this.game.audio.sfx('ui');
       await this.game.toggleFullscreen();

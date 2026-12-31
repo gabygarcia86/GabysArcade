@@ -3,137 +3,72 @@
 // Bamboo stalks are instanced; a cut hides the instance and spawns a stump plus a top section
 // that topples away from the blade.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { G, xf, taper } from './models.js';
-import { bambooGeometry } from './environments.js';
-import { angleDiff, clamp, rng } from './utils.js';
+import { bambooGeometry, dress, BAMBOO_CUT } from './environments.js';
+import { kitParts, mergeParts } from './kit.js';
+import { angleDiff, rng } from './utils.js';
 import { FX_COLORS } from './particles.js';
-
-function paint(g, hex) {
-  const n = g.attributes.position.count;
-  const c = new THREE.Color(hex);
-  const a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i += 3) {
-    const f = 0.92 + Math.random() * 0.16;
-    for (let k = 0; k < 3 && i + k < n; k++) { a[(i + k) * 3] = c.r * f; a[(i + k) * 3 + 1] = c.g * f; a[(i + k) * 3 + 2] = c.b * f; }
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-  return g;
-}
 
 const WOOD = [0x8a6440, 0x6a4a2c, 0x9a7650];
 const DEFS = {
   crate: {
     hp: 18, points: 15, r: 0.55, h: 1.0, sound: 'woodBreak', drop: 0.35, debris: { n: 10, colors: WOOD, size: [0.55, 0.06, 0.16] },
-    build: () => {
-      const parts = [paint(xf(G.box(0.95, 0.95, 0.95), [0, 0.475, 0]), 0x8a6440)];
-      for (const y of [0.08, 0.87]) for (const r of [0, 90]) parts.push(paint(xf(G.box(1.0, 0.12, 0.1), [0, y, 0.46], [0, r, 0]), 0x5a3e24), paint(xf(G.box(1.0, 0.12, 0.1), [0, y, -0.46], [0, r, 0]), 0x5a3e24));
-      parts.push(paint(xf(G.box(0.12, 1.22, 0.1), [0, 0.48, 0.48], [0, 0, 45]), 0x5a3e24));
-      return { solid: parts };
-    },
+    parts: [['crate']],
   },
   barrel: {
     hp: 22, points: 20, r: 0.45, h: 1.1, sound: 'woodBreak', drop: 0.35, debris: { n: 10, colors: [0x7a5432, 0x5a3a22], size: [0.14, 0.6, 0.05] },
-    build: () => ({ solid: [
-      paint(xf(G.lathe([[0, 0], [0.36, 0], [0.43, 0.3], [0.45, 0.55], [0.43, 0.8], [0.36, 1.1], [0, 1.1]], 12), [0, 0, 0]), 0x7a5432),
-      paint(xf(G.cyl(0.442, 0.442, 0.06, 12), [0, 0.3, 0]), 0x2e2a28), paint(xf(G.cyl(0.442, 0.442, 0.06, 12), [0, 0.82, 0]), 0x2e2a28),
-    ] }),
+    parts: [['barrel', { tints: { wood: 0x8a6240 } }]],
   },
   explosive: {
     hp: 8, points: 30, r: 0.45, h: 1.1, sound: 'explosion', drop: 0.1, explode: { radius: 5, dmg: 70 }, debris: { n: 14, colors: [0x8a2a1a, 0x3a2a20], size: [0.14, 0.5, 0.05] },
-    build: () => ({
-      solid: [
-        paint(xf(G.lathe([[0, 0], [0.36, 0], [0.43, 0.3], [0.45, 0.55], [0.43, 0.8], [0.36, 1.1], [0, 1.1]], 12), [0, 0, 0]), 0x8a2a1a),
-        paint(xf(G.cyl(0.442, 0.442, 0.06, 12), [0, 0.3, 0]), 0x1e1a18), paint(xf(G.cyl(0.442, 0.442, 0.06, 12), [0, 0.82, 0]), 0x1e1a18),
-        paint(xf(G.cyl(0.03, 0.03, 0.3, 5), [0.1, 1.2, 0], [0, 0, 20]), 0xd8c890),
-      ],
-      glow: [paint(xf(G.box(0.3, 0.3, 0.02), [0, 0.6, 0.445]), 0xffc040)],
-    }),
+    parts: [['barrel_powder', { tints: { red: 0x9a2e1c, mark: { color: 0xffc040, glow: 1.6 } } }]],
   },
   pot: {
     hp: 6, points: 10, r: 0.35, h: 0.8, sound: 'potBreak', drop: 0.45, debris: { n: 9, colors: [0xa86a44, 0x8a5434, 0x6a3a22], size: [0.18, 0.04, 0.16] },
-    build: () => ({ solid: [paint(xf(G.lathe([[0, 0], [0.2, 0], [0.34, 0.25], [0.32, 0.55], [0.16, 0.72], [0.18, 0.8], [0.14, 0.8]], 10), [0, 0, 0]), 0xa86a44), paint(xf(G.cyl(0.335, 0.335, 0.05, 10), [0, 0.42, 0]), 0x3a2418)] }),
+    parts: [['pot', { tints: { clay: 0xb07450 } }]],
   },
   lantern: {
     hp: 5, points: 10, r: 0.3, h: 2.6, sound: 'paperBreak', drop: 0.2, embers: true, debris: { n: 6, colors: [0xd8361e, 0x2e1f16], size: [0.2, 0.02, 0.2] },
-    build: () => ({
-      solid: [paint(xf(G.box(0.1, 2.4, 0.1), [0, 1.2, 0]), 0x2e1f16), paint(xf(G.cyl(0.14, 0.14, 0.06, 8), [0, 2.08, 0]), 0x111111), paint(xf(G.cyl(0.14, 0.14, 0.06, 8), [0, 1.52, 0]), 0x111111)],
-      glow: [paint(xf(G.sph(0.24, 8, 6), [0, 1.8, 0], [0, 0, 0], [1, 1.3, 1]), 0xd8361e)],
-    }),
+    parts: [['lantern_stand', { tints: { dark: 0x3a2a1e } }], ['paper_lantern', { tints: { lantern: { color: 0xe0481e, glow: 1.6 }, dark: 0x161210 } }, [0, 2.12, 0.17]]],
   },
   fence: {
     hp: 14, points: 15, box: [1.1, 0.15], h: 1.1, sound: 'woodBreak', drop: 0.15, debris: { n: 8, colors: [0x6a5038, 0x5a4030], size: [0.9, 0.08, 0.06] },
-    build: () => ({ solid: [
-      paint(xf(G.box(0.12, 1.1, 0.12), [-1, 0.55, 0]), 0x5a4030), paint(xf(G.box(0.12, 1.1, 0.12), [1, 0.55, 0]), 0x5a4030),
-      paint(xf(G.box(2.2, 0.09, 0.06), [0, 0.8, 0]), 0x6a5038), paint(xf(G.box(2.2, 0.09, 0.06), [0, 0.42, 0]), 0x6a5038),
-      ...[-0.6, -0.2, 0.2, 0.6].map((x) => paint(xf(G.box(0.08, 0.95, 0.05), [x, 0.5, 0.04]), 0x7a5a40)),
-    ] }),
+    parts: [['fence_rail', { tints: { wood: 0x7a5e44 } }, [0, 0, 0], [1.1, 1, 1]], ['fence_post', { tints: { wood: 0x5e4834 } }, [-1, 0, 0]], ['fence_post', { tints: { wood: 0x5e4834 } }, [1, 0, 0]]],
   },
   dummy: {
     hp: 26, points: 25, r: 0.4, h: 1.8, sound: 'strawHit', drop: 0.4, debris: { n: 12, colors: [0xc8a860, 0xa88848], size: [0.05, 0.4, 0.05] },
-    build: () => ({ solid: [
-      paint(xf(G.cyl(0.06, 0.07, 1.8, 6), [0, 0.9, 0]), 0x5a4030),
-      paint(xf(taper(G.cyl(0.2, 0.24, 0.8, 8), 1, 0.85), [0, 1.15, 0]), 0xc8a860),
-      paint(xf(G.box(1.0, 0.08, 0.08), [0, 1.35, 0]), 0x5a4030),
-      paint(xf(G.sph(0.17, 7, 5), [0, 1.72, 0]), 0xc8a860),
-      paint(xf(G.cyl(0.21, 0.21, 0.04, 8), [0, 1.0, 0]), 0x8a2a1a), paint(xf(G.cyl(0.25, 0.25, 0.04, 8), [0, 1.3, 0]), 0x8a2a1a),
-    ] }),
+    parts: [['dummy']],
   },
   cart: {
     hp: 40, points: 40, box: [0.8, 1.2], h: 1.2, sound: 'woodBreak', drop: 0.5, debris: { n: 14, colors: WOOD, size: [0.8, 0.08, 0.2] },
-    build: () => ({ solid: [
-      paint(xf(G.box(1.4, 0.12, 2.2), [0, 0.7, 0]), 0x6a4a30),
-      paint(xf(G.box(0.08, 0.35, 2.2), [0.66, 0.9, 0]), 0x6a4a30), paint(xf(G.box(0.08, 0.35, 2.2), [-0.66, 0.9, 0]), 0x6a4a30),
-      paint(xf(G.cyl(0.5, 0.5, 0.1, 10), [0.78, 0.5, 0], [0, 0, 90]), 0x5a3a24), paint(xf(G.cyl(0.5, 0.5, 0.1, 10), [-0.78, 0.5, 0], [0, 0, 90]), 0x5a3a24),
-      paint(xf(G.box(0.45, 0.35, 0.5), [-0.3, 1.0, -0.4]), 0x9a7650), paint(xf(G.box(0.45, 0.35, 0.5), [0.25, 1.0, 0.3], [0, 20, 0]), 0x9a7650),
-      paint(xf(G.box(0.07, 0.07, 1.6), [0.4, 0.62, 1.8], [8, 0, 0]), 0x6a4a30), paint(xf(G.box(0.07, 0.07, 1.6), [-0.4, 0.62, 1.8], [8, 0, 0]), 0x6a4a30),
-    ] }),
+    parts: [['cart'], ['wheel', {}, [-0.78, 0.5, 0]], ['wheel', {}, [0.78, 0.5, 0]], ['sacks']],
   },
   chest: {
     hp: 20, points: 50, r: 0.55, h: 0.8, sound: 'chestOpen', drop: 1, treasure: true, debris: { n: 8, colors: [0x5a2a1a, 0xb8913a], size: [0.5, 0.06, 0.14] },
-    build: () => ({ solid: [
-      paint(xf(G.box(1.0, 0.55, 0.65), [0, 0.28, 0]), 0x5a2a1a),
-      paint(xf(G.box(1.04, 0.24, 0.69), [0, 0.65, 0]), 0x6a3220),
-      ...[-0.4, 0, 0.4].map((x) => paint(xf(G.box(0.06, 0.82, 0.7), [x, 0.4, 0]), 0xb8913a)),
-      paint(xf(G.box(0.16, 0.18, 0.04), [0, 0.5, 0.34]), 0xd8b050),
-    ] }),
+    parts: [['chest', { tints: { lacquer: 0x7a2c1c } }]],
   },
   shack: {
     hp: 60, points: 50, box: [1.4, 1.2], h: 2.6, sound: 'bigBreak', drop: 0.7, debris: { n: 22, colors: WOOD, size: [1.0, 0.08, 0.22] },
-    build: () => ({ solid: [
-      paint(xf(G.box(2.6, 1.9, 2.2), [0, 0.95, 0]), 0x7a5a3a),
-      ...[-1.2, 1.2].map((x) => paint(xf(G.box(0.16, 2.1, 0.16), [x, 1.05, 1.1]), 0x3a2a1a)),
-      paint(xf(G.box(3.1, 0.12, 1.6), [0, 2.25, 0.6], [-30, 0, 0]), 0x5a4a38), paint(xf(G.box(3.1, 0.12, 1.6), [0, 2.25, -0.6], [30, 0, 0]), 0x5a4a38),
-      paint(xf(G.box(0.9, 1.4, 0.06), [0, 0.7, 1.11]), 0x3a2a1a),
-    ] }),
+    parts: [['shack', { tints: { wood: 0x7c6044, roof: 0x66543e } }]],
   },
   barricade: {
     hp: 55, points: 40, box: [2.2, 0.6], h: 2.0, sound: 'bigBreak', drop: 0.4, debris: { n: 22, colors: WOOD, size: [1.4, 0.12, 0.12] },
-    build: () => {
-      const parts = [];
-      for (let i = 0; i < 7; i++) parts.push(paint(xf(taper(G.cyl(0.08, 0.1, 2.4, 6), 1, 0.1), [-1.8 + i * 0.6, 1.0, (i % 2) * 0.3 - 0.15], [i % 2 ? 30 : -30, 0, 0]), 0x6a4a30));
-      parts.push(paint(xf(G.box(4.4, 0.14, 0.14), [0, 0.6, 0]), 0x4a3420), paint(xf(G.box(4.4, 0.14, 0.14), [0, 1.2, 0]), 0x4a3420));
-      return { solid: parts };
-    },
+    parts: [['barricade', { tints: { wood: 0x7a5e44 } }]],
   },
   rack: {
     hp: 16, points: 20, box: [0.9, 0.3], h: 1.6, sound: 'woodBreak', drop: 0.3, metal: true, debris: { n: 8, colors: [0x5a4030, 0x9aa0a6], size: [0.8, 0.06, 0.06] },
-    build: () => ({ solid: [
-      paint(xf(G.box(0.1, 1.5, 0.1), [-0.8, 0.75, 0]), 0x4a3424), paint(xf(G.box(0.1, 1.5, 0.1), [0.8, 0.75, 0]), 0x4a3424),
-      paint(xf(G.box(1.7, 0.08, 0.1), [0, 1.3, 0]), 0x4a3424), paint(xf(G.box(1.7, 0.08, 0.1), [0, 0.5, 0]), 0x4a3424),
-      ...[-0.5, -0.1, 0.3, 0.6].map((x) => paint(xf(G.box(0.03, 1.3, 0.02), [x, 0.85, 0.08], [0, 0, 8]), 0x9aa0a6)),
-    ] }),
+    parts: [['rack']],
   },
 };
 
+// Each type is one merged geometry, in full and light detail.
 const cacheGeo = new Map();
-function geometryFor(type) {
-  if (cacheGeo.has(type)) return cacheGeo.get(type);
-  const b = DEFS[type].build();
-  const out = {};
-  for (const k of Object.keys(b)) out[k] = mergeGeometries(b[k]);
-  cacheGeo.set(type, out);
-  return out;
+function geometryFor(type, full) {
+  const key = `${type}|${full}`;
+  if (!cacheGeo.has(key)) {
+    cacheGeo.set(key, mergeParts(DEFS[type].parts.flatMap(([piece, o = {}, at = [0, 0, 0], scl = [1, 1, 1]]) =>
+      kitParts(piece, full, (p) => dress(p, o), new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion(), new THREE.Vector3(...scl))))));
+  }
+  return cacheGeo.get(key);
 }
 
 const _v = new THREE.Vector3();
@@ -146,27 +81,22 @@ export class Destructibles {
     this.bamboo = [];
     this.falling = [];
     this.r = rng(321);
-    this.solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
-    this.glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-    this.glowMat.color.setScalar(2);
   }
 
-  setFoliageMaterial(mat) { this.foliageMat = mat; }
+  // The level's own materials, so breakables get its rain, snow and light.
+  setMaterials(mats, full) { this.mats = mats; this.full = full; this.foliageMat = mats.foliage; }
 
   add(type, x, z, opts = {}) {
     const def = DEFS[type];
     if (!def) return null;
-    const geo = geometryFor(type);
+    const geo = geometryFor(type, this.full);
     const group = new THREE.Group();
     const y = this.game.world.height(x, z);
     group.position.set(x, y, z);
     group.rotation.y = opts.rot || 0;
-    for (const k of Object.keys(geo)) {
-      const m = new THREE.Mesh(geo[k], k === 'glow' ? this.glowMat : this.solidMat);
-      m.castShadow = k !== 'glow';
-      m.receiveShadow = true;
-      group.add(m);
-    }
+    const body = new THREE.Mesh(geo, this.mats.solid);
+    body.castShadow = body.receiveShadow = true;
+    group.add(body);
     this.game.levelGroup.add(group);
     const col = def.box ? this.game.world.addBox(x, z, def.box[0], def.box[1], opts.rot || 0, 'prop', def.h) : this.game.world.addCircle(x, z, def.r, 'prop', def.h);
     const item = { type, def, group, x, z, y, hp: def.hp * (opts.hpMult || 1), alive: true, col, wobble: 0, reach: def.box ? Math.max(def.box[0], def.box[1]) : def.r, drop: opts.drop, id: opts.id, onBreak: opts.onBreak };
@@ -174,24 +104,19 @@ export class Destructibles {
     return item;
   }
 
+  // Puts every prop on the finished ground (levels.js, after a level is laid out).
+  settle() {
+    for (const it of this.items) it.group.position.y = it.y = this.game.world.height(it.x, it.z);
+  }
+
   // ---------------------------------------------------------------- bamboo
   addBamboo(stalks) {
     // stalks: [{x, z, h}]
     if (!stalks.length) return;
     const heights = [7, 8.5, 10];
-    this.bambooGeos = this.bambooGeos || heights.map((h, i) => bambooGeometry(h, i + 3));
-    this.bambooTops = this.bambooTops || heights.map((h, i) => this._topGeometry(this.bambooGeos[i], 1.15));
-    if (!this.stumpGeo) {
-      const g = G.cyl(0.07, 0.075, 1.15, 7);
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, p.getY(i) + p.getX(i) * 0.5);
-      g.translate(0, 0.575, 0);
-      g.computeVertexNormals();
-      paint(g, 0x6f8f3c);
-      const n = g.attributes.position.count;
-      g.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(n), 1));
-      this.stumpGeo = g;
-    }
+    this.bambooGeos = heights.map((h, i) => bambooGeometry(h, i + 3, { full: this.full }));
+    this.bambooTops = heights.map((h, i) => bambooGeometry(h, i + 3, { full: this.full, part: 'top' }));
+    this.stumpGeo = bambooGeometry(8, 3, { part: 'stump' });
     const groups = heights.map(() => []);
     stalks.forEach((s) => { const v = s.v ?? Math.floor(this.r() * 3); groups[v].push({ ...s, v }); });
     groups.forEach((list, v) => {
@@ -199,6 +124,7 @@ export class Destructibles {
       const mesh = new THREE.InstancedMesh(this.bambooGeos[v], this.foliageMat, list.length);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      mesh.customDepthMaterial = this.foliageMat.userData.depth;
       const m = new THREE.Matrix4();
       list.forEach((s, i) => {
         s.y = this.game.world.height(s.x, s.z) - 0.1;
@@ -212,32 +138,6 @@ export class Destructibles {
       mesh.computeBoundingSphere();
       this.game.levelGroup.add(mesh);
     });
-  }
-
-  _topGeometry(full, cutY) {
-    // Keep only the triangles above the cut, shifted so the cut sits at y = 0.
-    const pos = full.attributes.position, col = full.attributes.color, sw = full.attributes.aSway, nor = full.attributes.normal;
-    const keep = [];
-    for (let i = 0; i < pos.count; i += 3) {
-      const y = Math.min(pos.getY(i), pos.getY(i + 1), pos.getY(i + 2));
-      if (y >= cutY - 0.01) keep.push(i);
-    }
-    const g = new THREE.BufferGeometry();
-    const P = new Float32Array(keep.length * 9), N = new Float32Array(keep.length * 9), C = new Float32Array(keep.length * 9), S = new Float32Array(keep.length * 3);
-    keep.forEach((i, k) => {
-      for (let j = 0; j < 3; j++) {
-        P.set([pos.getX(i + j), pos.getY(i + j) - cutY, pos.getZ(i + j)], (k * 3 + j) * 3);
-        N.set([nor.getX(i + j), nor.getY(i + j), nor.getZ(i + j)], (k * 3 + j) * 3);
-        C.set([col.getX(i + j), col.getY(i + j), col.getZ(i + j)], (k * 3 + j) * 3);
-        S[k * 3 + j] = sw.getX(i + j) * 0.3;
-      }
-    });
-    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
-    g.setAttribute('aSway', new THREE.BufferAttribute(S, 1));
-    g.computeBoundingSphere();
-    return g;
   }
 
   cutBamboo(s, fromPos) {
@@ -254,7 +154,7 @@ export class Destructibles {
     this.game.levelGroup.add(stump);
     // The top topples away from the player.
     const pivot = new THREE.Group();
-    pivot.position.set(s.x, s.y + 1.15, s.z);
+    pivot.position.set(s.x, s.y + BAMBOO_CUT, s.z);
     const top = new THREE.Mesh(this.bambooTops[s.v], this.foliageMat);
     top.rotation.y = s.rot;
     top.castShadow = true;
@@ -262,8 +162,8 @@ export class Destructibles {
     this.game.levelGroup.add(pivot);
     const away = new THREE.Vector3(s.x - fromPos.x, 0, s.z - fromPos.z).normalize();
     const axis = new THREE.Vector3(away.z, 0, -away.x);
-    this.falling.push({ pivot, axis, angle: 0, w: 0.6, life: 9, settled: false, len: [7, 8.5, 10][s.v] - 1.15 });
-    const cut = _v.set(s.x, s.y + 1.15, s.z);
+    this.falling.push({ pivot, axis, angle: 0, w: 0.6, life: 9, settled: false, len: [7, 8.5, 10][s.v] - BAMBOO_CUT });
+    const cut = _v.set(s.x, s.y + BAMBOO_CUT, s.z);
     this.game.particles.leaves(cut.clone().setY(cut.y + 4), 14);
     this.game.particles.sparks(cut, away, 6, new THREE.Color(0xd8f0a0), 4);
     this.game.audio.sfx('bambooCut');

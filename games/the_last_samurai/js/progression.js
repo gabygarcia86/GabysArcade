@@ -46,8 +46,8 @@ function defaults() {
     totalScore: 0,
     campaign: null, // { level, score, time, defeats, kills, startedAt, runId, submitted }
     settings: {
-      quality: 'auto', shadows: 'medium', particles: 1, drawDistance: 1, resolution: 1, post: true,
-      music: 0.6, sfx: 0.85, sensitivity: 1, invertY: false, fullscreen: true, showFps: false, shake: 1,
+      quality: 'auto', // the rest is filled in by the preset, see config.js
+      music: 0.6, sfx: 0.85, muted: false, sensitivity: 1, invertY: false, fullscreen: true, showFps: false, shake: 1,
       // On-screen controls: global size and transparency, plus per-control positions and sizes.
       touch: { size: 1, opacity: 0.85, forceShow: false, layout: {}, scales: {} },
     },

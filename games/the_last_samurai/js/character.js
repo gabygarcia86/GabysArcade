@@ -11,7 +11,7 @@ export class Character {
   constructor(game, type, opts = {}) {
     this.game = game;
     this.type = type;
-    this.model = new CharacterModel(type, opts);
+    this.model = new CharacterModel(type, { full: game.level.detail[type === 'hiroshi' ? 'hero' : 'models'] === 'high', ...opts });
     this.root = this.model.root;
     const info = CHARACTER_INFO[type] || {};
     this.radius = info.radius || 0.45;
@@ -125,6 +125,8 @@ export class Character {
       const t = clamp(this.flashT / (this.flashTime || 0.12), 0, 1);
       this.model.flash(_flash.copy(this.flashColor), t * t * this.flashPower);
     } else this.model.flash(_flash.setRGB(0, 0, 0), 0);
+    const pace = Math.hypot(this.vel.x, this.vel.z);
+    this.model.gait(dt, pace / this.scale, pace > 0.3 ? angleDiff(this.yaw, Math.atan2(this.vel.x, this.vel.z)) : 0);
     this.model.update(dt * this.animScale, this.speed, this.turnRate);
   }
 

@@ -6,7 +6,6 @@ export class AudioEngine {
   constructor(game) {
     this.game = game;
     this.ctx = null;
-    this.muted = false;
     this.ambient = [];
     this.pendingMusic = null;
     this.lastPlayed = new Map();
@@ -69,6 +68,8 @@ export class AudioEngine {
       this.musicGain = c.createGain();
       this.sfxGain = c.createGain();
       this.ambGain = c.createGain();
+      // From silence: a muted game must not let the first moment of sound through.
+      for (const g of [this.musicGain, this.sfxGain, this.ambGain]) g.gain.value = 0;
       this.musicGain.connect(this.master); this.sfxGain.connect(this.master); this.ambGain.connect(this.master);
       // Noise buffer shared by everything.
       const len = c.sampleRate * 2;
@@ -109,8 +110,11 @@ export class AudioEngine {
     this.sfxGain.gain.setTargetAtTime(s.sfx * m, this.ctx.currentTime, 0.05);
     this.ambGain.gain.setTargetAtTime(s.sfx * 0.8 * m, this.ctx.currentTime, 0.05);
   }
+  // Kept with the settings, so the game stays muted after a reload.
+  get muted() { return !!this.game.save.settings.muted; }
   toggleMute() {
-    this.muted = !this.muted;
+    this.game.save.settings.muted = !this.muted;
+    this.game.save.save();
     this.applyVolumes();
     return this.muted;
   }

@@ -20,18 +20,24 @@ export default {
   menuFocus: [-12, 1, 124],
   atmosphere: {
     sky: { top: 0x6a9ab8, horizon: 0xcfe0c8, bottom: 0x8aa58a, sunDir: [0.3, 0.75, 0.35], sunColor: 0xfff2d0, sunSize: 0.02, clouds: 0.35, cloudColor: 0xf4f4ea },
-    fog: { color: 0x9ab49a, density: 0.022 },
-    hemi: { sky: 0xd8ecd0, ground: 0x3a4a2a, intensity: 1.1 },
-    sun: { color: 0xfff0c8, intensity: 2.4 },
+    haze: { sun: 0.4, falloff: 0.35, density: 0.008 },
+    rays: 0.6,
+    fog: { color: 0xa2b8a0, density: 0.015 },
+    hemi: { sky: 0xc4dce4, ground: 0x4a5630, intensity: 1.0 },
+    sun: { color: 0xfff0c8, intensity: 3.1 },
     ambient: 0.12,
-    exposure: 1.0,
+    exposure: 0.95,
     envIntensity: 0.7,
     bloom: { strength: 0.45, threshold: 0.9, radius: 0.5 },
-    grade: { tint: [0.98, 1.04, 0.96], saturation: 1.08, contrast: 1.05, vignette: 0.32 },
+    grade: { tint: [1.0, 1.02, 0.96], saturation: 1.0, contrast: 1.12, vignette: 0.34, shadows: [-0.006, 0.006, 0.012], lights: [0.02, 0.014, -0.014] },
     mountains: { layers: [{ r: 360, h: [50, 120], color: 0x5a7a5a, mix: 0.55 }, { r: 540, h: [90, 200], color: 0x6a8a7a, mix: 0.7 }] },
     weather: { leaves: 1, motes: 0.6, mist: { color: 0xdfeedd, opacity: 0.2, size: 12, count: 70 }, wind: [0.5, 0.2], gusts: 0.5 },
   },
   groundColor: palette({ path: 0x8a7a5a, path2: 0x6e6450, edge: 0x4a6a32, far: 0x3a5a2a, spread: 10 }),
+  ground: { path: 'dirt', ground: 'litter', cliffColor: 0x5e6350 },
+  cover: { color: 0x4d6a30, amount: 0.55, from: 0.72, layer: 'grass' },
+  tufts: [{ cell: 'fern', color: 0x3e5e2a, tip: 0x7aa048, h: 0.7, n: 1300 }, { cell: 'tuft', color: 0x465f2c, tip: 0x86a24c, h: 0.45, n: 1500 }],
+  pebbles: { n: 200, color: 0x7a766a },
 
   build(L) {
     const { world, r } = L;
@@ -41,6 +47,7 @@ export default {
     L.path([[6, 28, 0.5], [24, 34, 0.5]], 3, { blend: 4 });
     L.path([[-10, 98, 0.5], [-28, 92, 0.5]], 3, { blend: 4 });
     L.path([[0, 152, 1], [-18, 160, 1]], 3, { blend: 4 });
+    L.path([[0, 62, 0], [-17, 59, 0.2]], 3, { blend: 4 });
     const stream = channel(-60, 75, 60, 75, 3, 2.6);
     L.terrain(valley(world, { rise: 5, start: 5, width: 30, noise: 1.6, carve: [stream] }));
     L.start(0, -2, 0);
@@ -55,11 +62,11 @@ export default {
     for (let s = 0; s < pl.length; s += 1.6) {
       const p = pl.at(s, r.range(-0.6, 0.6));
       if (Math.abs(p.z - 75) < 5) continue;
-      L.prop('rock', p.x, p.z, { size: 0.32, sink: 0.05, detail: 0, color: 0x8a867a, noCollide: true });
+      L.prop('rock', p.x, p.z, { size: 0.32, sink: 0.12, detail: 0, color: 0xa39c8c, noCollide: true });
     }
 
     // Bamboo: dense groves beyond the path, cuttable stalks at its edges.
-    L.bambooGrove([-60, 70, -10, 250], Math.round(1500 * Math.max(0.5, L.game.save.settings.particles || 1)), { clear: 0.6 });
+    L.bambooGrove([-60, 70, -10, 250], Math.round(1500 * Math.max(0.5, L.game.save.settings.foliage ?? 1)), { clear: 0.6 });
     const cut = [];
     for (let s = 6; s < pl.length - 20; s += 2.2) {
       for (const side of [-1, 1]) {
@@ -100,9 +107,9 @@ export default {
     L.collectible('scroll', -18, 160, 2);
     // Tucked behind the cuttable bamboo ring around the shrine clearing.
     L.collectible('scroll', -2.5, 121, 3);
-    L.collectible('emblem', 22, 236, 1);
-    // Overlaps the end of the main path enough to walk in (it used to touch it by a hair).
-    L.area(20.5, 236, 3, 1.2);
+    // Off the path before the stream. Never past the boss: his arena is walled off, and the level
+    // ends when he falls.
+    L.collectible('emblem', -16, 59.2, 1);
     L.item('health', -12, 118);
     L.item('ki', 12, 172);
 
