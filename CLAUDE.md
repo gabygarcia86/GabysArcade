@@ -438,16 +438,21 @@ Build 3D models and worlds with the techniques below. Use each one wherever the 
 | 6 | **Roughness and metalness maps** | Deciding what shines and what doesn't: dull sand, cloth and stone, polished chrome, worn edges, wet patches, fingerprints | Keep them, at a smaller size |
 | 7 | **Subsurface scattering** | Light passing through thin or soft things: flags, sails, curtains, leaves, paper lanterns, ears and skin, wax, ice, snow, slime | Medium: a simple backlight glow with no thickness map. Low: a warmer, brighter color on the lit side |
 | 8 | **Soft shadows (PCSS)** | Shadows that are sharp at the contact point and softer farther away, such as a railing shading a deck | Medium: a small, plain soft shadow map. Low: blob or baked shadows |
-| 9 | **Ambient occlusion** | Subtle darkening where things meet | Baked into the models only |
+| 9 | **Ambient occlusion (GTAO)** | Subtle darkening where things meet | Baked into the models only |
 | 10 | **Planar reflection** | Still water, polished floors and mirrors that reflect the real scene | Environment map |
 | 11 | **Flow map** | Ripples and foam that follow the current around rocks and banks | Keep it, with fewer texture layers |
 | 12 | **Particle systems** | Mist and spray under waterfalls, dust, sparks, embers, falling leaves | Fewer, larger particles |
-| 13 | **Volumetric lighting** | Light catching haze: sun shafts, lamp cones, fog | Medium: simple see-through light cones. Low: fog only |
+| 13 | **Volumetric lighting (god rays)** | Light catching haze: sun shafts, lamp cones, fog | Medium: simple see-through light cones. Low: fog only |
 | 14 | **Bloom** | Lanterns, neon, fire and magic that really glow | Off. Use glow sprites |
 
 **Cinematic techniques, when the user asks for high quality**
 
-When the user asks for high-quality, cinematic or realistic 3D, also use the techniques below, under the same rules. Two from the first table become a must: every material gets a full set of **PBR textures** (4 to 6), and **volumetric lighting** (13) adds depth and leads the eye.
+When the user asks for high-quality, cinematic or realistic 3D, also use the techniques below, under the same rules. These from the first table become a must wherever the scene has something they suit:
+
+- **PBR materials** (4 to 6): every material gets a full texture set.
+- **God rays** (13), to add depth and lead the eye.
+- **Displacement mapping** (1), **fractal trees** (2), **alpha masking** (3) and **procedural textures** (4).
+- **Soft shadows (PCSS)** (8) and **ambient occlusion (GTAO)** (9).
 
 | # | Technique | Use it for | Low and Medium (phones) |
 | --- | --- | --- | --- |
@@ -459,12 +464,22 @@ When the user asks for high-quality, cinematic or realistic 3D, also use the tec
 | 20 | **FX simulation** | Smoke, fire, explosions, water, cloth and breaking objects that move believably | Shorter, smaller or fewer baked effects |
 | 21 | **Day-for-night relighting** | A night, dusk or dawn version of a scene without building it twice | Keep it. It costs almost nothing |
 | 22 | **Cinematic color grading** | One consistent mood per level: contrast, tint, warm and cool balance | Medium: keep it if the frame rate allows. Low: tone mapping, light and fog colors only |
+| 23 | **Occlusion culling** | Better performance: not drawing what is hidden behind hills, walls and buildings | Keep it. Phones gain the most from it |
+| 24 | **Atmospheric scattering** | A sky colored by the sun's height, and distant hills that fade into its haze | Medium: a sky image made once per time of day. Low: gradient sky and matching fog |
+| 25 | **Volumetric clouds** | Clouds with real depth that the sun lights from the side and behind | Painted cloud layers that drift slowly |
+| 26 | **Procedural foliage** | Bushes, ferns, grass and flowers grown from rules and a seed, so they don't all look alike | Fewer variants, simpler shapes |
+| 27 | **Fractal terrain** | Mountains, valleys, dunes and coastlines with believable shapes from large to small | Same terrain with a coarser mesh in the distance |
+| 28 | **Inverse kinematics** | Feet that stand on slopes and stairs, hands that hold weapons and ledges, heads that look at things | Medium: player and bosses only. Low: player's feet only, or off |
+| 29 | **Motion blur** | A feeling of speed in races, dashes, falls and cutscenes | Off. Use speed lines or a wider camera angle |
 
 **How to build them: shape and placement**
 
 - **High-poly models** are the source, not what the game loads. Keep them in `blender/`, build a lighter game mesh with the same outline, and bake the detail into its normal and occlusion maps. Spend the game mesh's polygons on the outline and on what the player sees up close.
 - **Displacement** needs enough geometry to move. Bake it into the model in Blender, or displace a finely divided mesh once at load, not every frame. Collisions must match the shape the player sees.
+- **Fractal terrain** adds layers of noise, each one smaller and weaker than the last. Use ridged noise for sharp peaks, and bend the noise (domain warping) or add simple erosion so it doesn't look like even bumps. Build it from a fixed seed, in chunks with a coarser mesh farther away and no gaps between them. Collisions use the same height function at every quality setting. Flatten it where the player has to walk, drive or land.
 - **Trees, foliage and scattering:** draw repeated objects with `InstancedMesh`, use level of detail for distant ones, and add gentle wind to plants in the vertex shader. Use a fixed seed, so a world looks the same on every visit. Place things by rules for slope, height, spacing and clusters, with varied size, rotation and color. Keep paths, spawn points, items and doors clear, and give anything solid a matching collision.
+- **Procedural foliage:** make a handful of variants per plant from its own growth rules (stems, leaf angles, size, droop), at load or in Blender, then scatter those. Don't generate every plant separately.
+- **Occlusion culling:** three.js skips what is outside the camera's view, but still draws what is hidden behind something else. Divide the world into chunks or rooms, and hide the ones that a hill, wall or closed door covers, using simple shapes for the test. Split large `InstancedMesh` groups by chunk, because each group is drawn as a whole. Leave a margin so nothing pops in when the camera turns, keep hidden objects that still cast a visible shadow, and never stop the game logic of a hidden enemy. Compare draw calls with it on and off, and leave it out of open scenes where it saves nothing.
 - **Alpha cards** use `alphaTest`, not ordinary transparency, so they sort correctly and cast leaf-shaped shadows. Cross or bend the cards so they don't look flat. Only these cards and the far layers of a set extension are exceptions to the "no flat images" rule in 8.4.
 - **Set extension** goes from real models nearby, to simple ones farther away, to painted or rendered layers at the horizon. Match the fog, light direction and color where they meet. The player must never reach the flat layers, get close to them or see behind the edge.
 
@@ -483,9 +498,12 @@ When the user asks for high-quality, cinematic or realistic 3D, also use the tec
 
 - **Three-point lighting:** the key light sets the direction and is the only one that casts shadows, the fill is softer and dimmer, and the rim separates the subject from the background. In a playable world, the sun or main lamp is the key, the environment light is the fill, and a subtle rim helps the player and enemies stand out.
 - **Image-based lighting** goes through `PMREMGenerator` into `scene.environment`. Render the image from the scene in Blender or make it in code, and use a downloaded one only if its license allows it. Its sun must match the key light in direction and color. Keep it small, because it's seen only as light and blurry reflections.
-- **Shadows and occlusion** stay subtle: no black corners, no dark halos around objects and no shimmering edges. three.js has no built-in PCSS setting, so it needs a custom shadow shader.
+- **Shadows and occlusion** stay subtle: no black corners, no dark halos around objects and no shimmering edges. three.js has no built-in PCSS setting, so it needs a custom shadow shader. For ambient occlusion use GTAO (`GTAOPass` in the three.js add-ons), at half resolution when it is slow.
 - **Planar reflections** draw the scene a second time. Use at most one at a time, at reduced resolution, only while it's in view, and leave out small details.
 - **Volumetric light** is rendered at reduced resolution and only for the few lights that matter.
+- **God rays** start at the sun or lamp and are blocked by whatever stands in front of it. Fade them out when the light leaves the screen, and keep them faint enough to see the path through.
+- **Atmospheric scattering:** the `Sky` add-on in three.js is a good start. Take the fog color, sun color and environment image from the same sky, so the horizon has no visible seam. Redraw the sky only when the sun moves.
+- **Volumetric clouds** are among the most expensive effects here. Render them at a quarter of the resolution or less with a limited number of steps, spread the work over several frames, and make their noise once at load. Only High and Ultra use them, and only when the sky is a real part of the view.
 - **Day-for-night** changes the light, not just the brightness: a cool, dim moon as the key, a darker sky and environment image, denser fog, and warm lamps and windows switched on.
 
 **How to build them: effects and finish**
@@ -495,6 +513,8 @@ When the user asks for high-quality, cinematic or realistic 3D, also use the tec
 - **FX simulations** run in Blender, never live in the browser. Bake smoke, fire and explosions to sprite sheets, and cloth or breaking objects to animations in the GLB. Match the effect's timing to the moment it hits or does damage in the game.
 - **Bloom** applies only to things that give off light. White walls, bright sky and shiny floors must not glow.
 - **Color grading** is one pass at the end, after tone mapping. Fix the lighting and materials first, because grading can't rescue them. Keep detail in the darkest and brightest areas, and keep the colors that mean something in the game (health, danger, teams) easy to tell apart.
+- **Inverse kinematics** runs after the animation and only corrects it: cast a ray down from each foot, move the foot to the ground, lower the hips and bend the knee the right way. Blend it in and out, limit how far joints turn, and switch it off in the air. Two-bone math is enough for arms and legs. It never moves the character's collision or changes where an attack hits.
+- **Motion blur** stays short and follows real movement, so a still camera gives a sharp picture. Keep the player, enemies ahead and the path readable, and never blur the HUD, menus or text. It always has its own switch in Settings → Graphics, and is off by default when the device asks for reduced motion.
 
 **Combining them on one surface**
 
@@ -514,7 +534,7 @@ A convincing material is usually several techniques together. Work in this order
 - Every material is recognizable by its surface alone. Nothing looks like plastic unless it's meant to be plastic. Check under a bright and a dim light, and by moving a light or the camera around it: highlights should break up differently on each material.
 - Give each scene a clear focal point, one main light direction, a consistent palette, and detail at three sizes: large shapes, medium forms and small surface detail.
 - No plain gray boxes, stretched textures, visible texture repeats, floating objects or empty horizons in finished work.
-- Effects support the game: the player can always read the path, enemies, items and controls, at night too. Bloom and color grading never touch the HUD, menus or text.
+- Effects support the game: the player can always read the path, enemies, items and controls, at night too. Bloom, motion blur and color grading never touch the HUD, menus or text.
 - Compare screenshots at Low, Medium, High and Ultra, on desktop and at phone size, and fix what looks wrong before showing the user.
 - Report draw calls, triangles and download size for the heaviest scene.
 
