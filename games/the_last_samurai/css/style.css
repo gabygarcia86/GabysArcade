@@ -157,6 +157,8 @@ select { font: inherit; color: var(--paper); background: #0d0b0a; border: 1px so
 .credits dt { font-family: var(--serif); color: var(--gold); margin-top: 10px; }
 .credits dd { margin: 2px 0 0; color: var(--paper-dim); }
 
+[hidden] { display: none !important; }
+
 /* ---------- results ---------- */
 .results-body { display: flex; gap: 26px; align-items: center; }
 .results-body.single { display: block; }
@@ -272,15 +274,37 @@ select { font: inherit; color: var(--paper); background: #0d0b0a; border: 1px so
 .scroll-note.out { opacity: 0; }
 .damage-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(170, 10, 10, .75)); opacity: 0; transition: opacity .35s; }
 .hud-fps { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-family: var(--sans); font-size: 11px; color: #9f9; }
-/* Full screen and pause buttons, left of the score. */
-.hud-top { display: flex; align-items: flex-start; gap: 14px; }
-.hud-btns { display: flex; gap: 8px; margin-top: 4px; }
-.hud-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(0, 0, 0, .5); border: 1px solid rgba(210, 169, 78, .45); display: flex; gap: 5px; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; padding: 0; color: var(--paper); transition: background .2s, border-color .2s; }
-.hud-btn:hover, .hud-btn:focus-visible { background: rgba(142, 20, 32, .8); border-color: var(--gold); outline: none; }
-.pause-btn i { width: 4px; height: 14px; background: var(--paper); }
-.fs-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.fs-btn .fs-exit, .fs-btn.on .fs-enter { display: none; }
-.fs-btn.on .fs-exit { display: block; }
+/* The corner buttons have the corner to themselves; the score sits to their left. */
+body { --corner-w: 148px; }
+body.no-fs { --corner-w: 96px; }
+.hud-top { min-height: 46px; padding-right: calc(var(--corner-w) + 16px); }
+#corner { position: fixed; right: max(18px, var(--safe-r)); top: max(14px, var(--safe-t)); z-index: 37; display: flex; gap: 8px; transition: opacity .2s; }
+.no-fs .fs-btn { display: none; }
+.hud-btn { width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, .5); border: 1px solid rgba(210, 169, 78, .45); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: var(--paper); transition: background .2s, border-color .2s, opacity .2s; }
+.hud-btn:focus-visible { background: rgba(142, 20, 32, .8); border-color: var(--gold); outline: none; }
+/* Not on touch screens, where the last button tapped would stay red. */
+@media (hover: hover) { .hud-btn:hover:enabled { background: rgba(142, 20, 32, .8); border-color: var(--gold); } }
+.hud-btn:disabled { opacity: .35; cursor: default; background: rgba(0, 0, 0, .5); border-color: rgba(210, 169, 78, .45); }
+.hud-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pause-btn .p-pause { stroke-width: 3.4; stroke-linecap: butt; }
+.fs-btn .fs-exit, .fs-btn.on .fs-enter, .pause-btn .p-play, .pause-btn.on .p-pause, .mute-btn .snd-off, .mute-btn.on .snd-on { display: none; }
+.fs-btn.on .fs-exit, .pause-btn.on .p-play, .mute-btn.on .snd-off { display: inline; }
+.mute-btn.on { color: #ff9a8a; border-color: rgba(255, 120, 100, .7); }
+/* Pages opened from the pause screen leave room for the corner buttons. */
+@media (max-width: 1000px) {
+  .corner-on .screen { padding-right: calc(max(18px, var(--safe-r)) + var(--corner-w) + 10px); }
+}
+@media (max-width: 1440px) {
+  .corner-on .screen:has(> .panel.wide) { padding-right: calc(max(18px, var(--safe-r)) + var(--corner-w) + 10px); }
+}
+@media (max-width: 1120px) {
+  .corner-on .touch-edit-bar { left: max(8px, var(--safe-l)); right: calc(max(18px, var(--safe-r)) + var(--corner-w) + 10px); width: auto; transform: none; }
+}
+/* A part of the HUD that Hiroshi is behind fades, so he stays visible. ui.js _fadePanels() */
+.fades { transition: opacity .2s; }
+#hud .fades.is-behind { opacity: .2; }
+#hud .hud-combo.fades:not(.active) { opacity: 0; }
+#corner.is-behind { opacity: .4; }
 #toasts { position: fixed; left: 50%; bottom: 18%; transform: translateX(-50%); z-index: 26; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .toast { font-family: var(--serif); background: rgba(10, 8, 8, .78); border: 1px solid var(--tc, rgba(210, 169, 78, .5)); color: var(--paper); padding: 7px 16px; border-radius: 3px; font-size: 15px; max-width: 86vw; text-align: center; animation: msgIn .35s ease-out both; transition: opacity .5s; }
 .toast.out { opacity: 0; }
@@ -324,7 +348,7 @@ body.touch-on #toasts { bottom: auto; top: calc(max(14px, var(--safe-t)) + 52px)
 .te-actions { display: inline-flex; gap: 6px; }
 .te-row .btn.small { padding: 6px 12px; }
 .te-row .btn.save { background: linear-gradient(180deg, #8e1420, #5e0e16); border-color: var(--gold); }
-.settings-grid .touch-row { grid-column: 1 / -1; }
+.settings-grid .touch-row, .settings-grid .wide { grid-column: 1 / -1; }
 .settings-grid .val { float: right; color: var(--paper); font-size: 12px; }
 .settings-grid .hint-text { margin: 0; font-size: 12.5px; color: var(--paper-dim); }
 
@@ -346,9 +370,24 @@ body.touch-on #toasts { bottom: auto; top: calc(max(14px, var(--safe-t)) + 52px)
   .menu-list .btn { padding: 7px 16px; font-size: 15px; min-width: 220px; }
   .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .game-title { font-size: 34px; }
-  .hud-score b { font-size: 22px; }
+  .hud-score b { font-size: 18px; }
   .hud-level-name { font-size: 14px; }
   .hud-tl { width: 34vw; }
+  /* The score and counts go under the corner buttons, clear of the Special button, and the
+     mission gets the space between the health panel and the corner. */
+  .hud-top { padding: 0; min-height: 0; margin-top: 47px; }
+  .hud-tr { gap: 2px; }
+  .hud-score { display: flex; align-items: baseline; gap: 8px; }
+  .hud-label { font-size: 10px; letter-spacing: .2em; }
+  .hud-combo { order: 2; }
+  .hud-combo b { font-size: 20px; }
+  .hud-objective { left: calc((134vw - var(--corner-w)) / 2); max-width: calc(66vw - var(--corner-w) - 2 * max(18px, var(--safe-l), var(--safe-r)) - 14px); width: max-content; box-sizing: border-box; font-size: 13px; line-height: 1.2; white-space: normal; padding: 4px 12px 4px 7px; }
+  .hud-objective i { flex: none; width: 17px; height: 17px; }
+  /* Story notes sit beside Hiroshi instead of over him, or they would be faded all the time. */
+  .hud-messages { width: calc(100vw - 2 * max(18px, var(--safe-l), var(--safe-r))); }
+  .scroll-note { align-self: flex-start; margin-top: 54px; max-width: calc(50vw - 66px); padding: 8px 12px; }
+  .scroll-note b { font-size: 14px; }
+  .scroll-note p { font-size: 13px; line-height: 1.35; margin-top: 3px; }
   .rating { width: 90px; height: 90px; }
   .rating span { font-size: 48px; }
   .level-card { min-height: 110px; }

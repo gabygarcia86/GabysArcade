@@ -3,30 +3,39 @@
 // projectiles) that can hurt the player.
 import * as THREE from 'three';
 import { clamp, rng } from './utils.js';
+import { FxUniforms, warningCircle, shockRing, flyingSlash } from './fx.js';
 
-// ------------------------------------------------------------------ sword trail ribbon
+// ------------------------------------------------------------------ sword trail
+// A brush stroke in the air. The blade's path is recorded every frame and drawn as a smooth curve,
+// with the painted stroke along it and a hot line where the tip passed.
+const SMOOTH = 4; // curve points between two frames
 export class SwordTrail {
   constructor(scene, color = 0xdfeaff, segments = 14) {
     this.n = segments;
     this.hist = [];
     this.active = false;
     this.fade = 0;
-    const pos = new Float32Array(segments * 2 * 3);
-    const alpha = new Float32Array(segments * 2);
-    const idx = [];
-    for (let i = 0; i < segments - 1; i++) {
-      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-      idx.push(a, b, c, b, d, c);
+    const rows = this.rows = (segments - 1) * SMOOTH + 1, uv = new Float32Array(rows * 4), idx = [];
+    for (let i = 0; i < rows; i++) {
+      uv.set([i / (rows - 1), 0, i / (rows - 1), 1], i * 4);
+      if (i < rows - 1) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rows * 6), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setIndex(idx);
     this.geometry = g;
     this.material = new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color(color) }, uFade: { value: 1 } },
-      vertexShader: 'attribute float aAlpha; varying float vA; void main(){ vA = aAlpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform vec3 uColor; uniform float uFade; varying float vA; void main(){ float a = vA * uFade; gl_FragColor = vec4(uColor * (0.55 + a * 0.6), a * 0.7); }',
+      uniforms: { ...FxUniforms, uColor: { value: new THREE.Color(color) }, uFade: { value: 1 }, uEnd: { value: 1 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D uPaint; uniform vec3 uColor; uniform float uFade, uEnd; varying vec2 vUv;
+        void main(){
+          float t = clamp(vUv.x / uEnd, 0.0, 1.0), k = 1.0 - t;
+          float s = texture2D(uPaint, vec2(0.52 + t * 0.46, 0.55 + (1.0 - vUv.y) * 0.155)).a;
+          float body = s * smoothstep(0.1, 0.9, vUv.y) * k * 0.5, edge = smoothstep(0.80, 0.97, vUv.y) * smoothstep(1.0, 0.985, vUv.y) * k * k * 1.6;
+          float a = (body + edge) * uFade * smoothstep(0.0, 0.04, t);
+          gl_FragColor = vec4(mix(uColor, vec3(1.0), edge * 0.5) * a * 1.5, a);
+        }`,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     this.mesh = new THREE.Mesh(g, this.material);
@@ -34,39 +43,35 @@ export class SwordTrail {
     this.mesh.renderOrder = 12;
     this.mesh.visible = false;
     scene.add(this.mesh);
-    this._a = new THREE.Vector3();
-    this._b = new THREE.Vector3();
   }
   setColor(hex) { this.material.uniforms.uColor.value.set(hex); }
   start() { this.active = true; this.fade = 1; this.hist.length = 0; }
   stop() { this.active = false; }
   update(dt, base, tip) {
     if (this.active) {
-      base.getWorldPosition(this._a);
-      tip.getWorldPosition(this._b);
-      this.hist.unshift([this._a.clone(), this._b.clone()]);
-      if (this.hist.length > this.n) this.hist.length = this.n;
+      const h = this.hist.length >= this.n ? this.hist.pop() : [new THREE.Vector3(), new THREE.Vector3()];
+      base.getWorldPosition(h[0]); tip.getWorldPosition(h[1]);
+      this.hist.unshift(h);
     } else if (this.fade > 0) {
-      this.fade = Math.max(0, this.fade - dt * 6);
+      this.fade = Math.max(0, this.fade - dt * 5);
       if (this.hist.length > 1) this.hist.pop();
     }
-    const visible = this.hist.length > 1 && (this.active || this.fade > 0);
+    const L = this.hist.length, visible = L > 1 && (this.active || this.fade > 0);
     this.mesh.visible = visible;
     if (!visible) return;
-    const pos = this.geometry.attributes.position.array;
-    const al = this.geometry.attributes.aAlpha.array;
-    const L = this.hist.length;
-    for (let i = 0; i < this.n; i++) {
-      const h = this.hist[Math.min(i, L - 1)];
-      pos.set([h[0].x, h[0].y, h[0].z], i * 6);
-      pos.set([h[1].x, h[1].y, h[1].z], i * 6 + 3);
-      const t = 1 - i / (L - 1 || 1);
-      al[i * 2] = i < L ? t * t * 0.08 : 0;
-      al[i * 2 + 1] = i < L ? t * t * 0.6 : 0;
+    const pos = this.geometry.attributes.position.array, at = (i, k) => this.hist[Math.max(0, Math.min(L - 1, i))][k];
+    const last = (L - 1) * SMOOTH;
+    for (let i = 0; i < this.rows; i++) {
+      const j = Math.min(i, last), s = Math.min(L - 2, Math.floor(j / SMOOTH)), t = (j - s * SMOOTH) / SMOOTH, t2 = t * t, t3 = t2 * t;
+      const w0 = -0.5 * t3 + t2 - 0.5 * t, w1 = 1.5 * t3 - 2.5 * t2 + 1, w2 = -1.5 * t3 + 2 * t2 + 0.5 * t, w3 = 0.5 * t3 - 0.5 * t2;
+      for (let k = 0; k < 2; k++) {
+        const a = at(s - 1, k), b = at(s, k), c = at(s + 1, k), d = at(s + 2, k), o = i * 6 + k * 3;
+        pos[o] = a.x * w0 + b.x * w1 + c.x * w2 + d.x * w3; pos[o + 1] = a.y * w0 + b.y * w1 + c.y * w2 + d.y * w3; pos[o + 2] = a.z * w0 + b.z * w1 + c.z * w2 + d.z * w3;
+      }
     }
+    this.material.uniforms.uEnd.value = Math.max(0.02, last / (this.rows - 1));
     this.material.uniforms.uFade.value = this.active ? 1 : this.fade;
     this.geometry.attributes.position.needsUpdate = true;
-    this.geometry.attributes.aAlpha.needsUpdate = true;
   }
   dispose() {
     this.geometry.dispose();
@@ -76,27 +81,6 @@ export class SwordTrail {
 }
 
 // ------------------------------------------------------------------ hazards
-const TELEGRAPH_MAT = () => new THREE.MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
-
-function crescentGeometry(radius, width, arc = 2.2) {
-  const shape = new THREE.Shape();
-  const n = 16;
-  for (let i = 0; i <= n; i++) {
-    const a = -arc / 2 + (arc * i) / n;
-    const x = Math.sin(a) * radius, y = Math.cos(a) * radius;
-    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-  }
-  for (let i = n; i >= 0; i--) {
-    const a = -arc / 2 + (arc * i) / n;
-    const r = radius - width * Math.cos(a * 1.2);
-    shape.lineTo(Math.sin(a) * r, Math.cos(a) * r);
-  }
-  const g = new THREE.ShapeGeometry(shape);
-  g.rotateX(-Math.PI / 2);
-  g.translate(0, 0, -radius + width * 0.5);
-  return g;
-}
-
 export class Combat {
   constructor(game) {
     this.game = game;
@@ -141,34 +125,23 @@ export class Combat {
   // ---------------------------------------------------------------- hazard spawning
   // Telegraphed circle: warning for `delay` seconds, then damages anyone inside.
   circle(x, z, radius, delay, hit, opts = {}) {
-    const y = this.game.world.height(x, z) + 0.06;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(radius * 0.92, radius, 40), TELEGRAPH_MAT());
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(x, y, z);
-    const fill = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), TELEGRAPH_MAT());
-    fill.material.opacity = 0.22;
-    fill.rotation.x = -Math.PI / 2;
-    fill.position.set(x, y + 0.01, z);
-    fill.scale.setScalar(0.01);
-    if (opts.color) { ring.material.color.set(opts.color); fill.material.color.set(opts.color); }
-    this.group.add(ring, fill);
-    this.hazards.push({ type: 'circle', x, z, y, radius, delay, t: 0, hit, meshes: [ring, fill], fill, onFire: opts.onFire });
+    const y = this.game.world.height(x, z) + 0.07;
+    const mesh = warningCircle(radius, opts.color);
+    mesh.position.set(x, y, z);
+    this.group.add(mesh);
+    this.hazards.push({ type: 'circle', x, z, y, radius, delay, t: 0, hit, meshes: [mesh], onFire: opts.onFire });
   }
   // Expanding ground shockwave; jump or dodge through it.
   shockwave(x, z, maxRadius, speed, hit, color = 0xffc070) {
-    const y = this.game.world.height(x, z) + 0.15;
-    const mesh = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 4, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false }));
-    mesh.material.color.multiplyScalar(2);
-    mesh.rotation.x = -Math.PI / 2;
+    const y = this.game.world.height(x, z) + 0.05;
+    const mesh = shockRing(color);
     mesh.position.set(x, y, z);
     this.group.add(mesh);
     this.hazards.push({ type: 'ring', x, z, y, r: 0.5, maxRadius, speed, hit, meshes: [mesh], hitDone: false, width: 0.7 });
   }
   // Travelling crescent slash.
   wave(x, y, z, dir, speed, range, hit, color = 0xff3a3a, size = 2.2) {
-    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-    mat.color.multiplyScalar(2.2);
-    const mesh = new THREE.Mesh(crescentGeometry(size, size * 0.35), mat);
+    const mesh = flyingSlash(size, color);
     mesh.position.set(x, y, z);
     mesh.rotation.y = Math.atan2(dir.x, dir.z);
     this.group.add(mesh);
@@ -208,8 +181,7 @@ export class Combat {
       if (h.type === 'circle') {
         h.t += dt;
         const k = clamp(h.t / h.delay, 0, 1);
-        h.fill.scale.setScalar(Math.max(0.01, k));
-        h.meshes[0].material.opacity = 0.4 + 0.4 * Math.sin(h.t * 20);
+        h.meshes[0].material.uniforms.uK.value = k;
         if (h.t >= h.delay) {
           if (h.onFire) h.onFire(h);
           if (pp && player.alive) {
@@ -221,8 +193,8 @@ export class Combat {
       } else if (h.type === 'ring') {
         h.r += h.speed * dt;
         const m = h.meshes[0];
-        m.scale.setScalar(h.r);
-        m.material.opacity = clamp(1 - h.r / h.maxRadius, 0, 1);
+        m.scale.set(h.r, 0.55, h.r);
+        m.material.uniforms.uA.value = clamp(1.15 - h.r / h.maxRadius, 0, 1);
         if (pp && player.alive && !h.hitDone) {
           const d = Math.hypot(pp.x - h.x, pp.z - h.z);
           const airborne = pp.y - this.game.world.height(pp.x, pp.z) > 0.45;
@@ -238,7 +210,7 @@ export class Combat {
         h.travelled += step;
         const m = h.meshes[0];
         m.position.copy(h.p);
-        m.material.opacity = clamp(1 - h.travelled / h.range, 0, 1) * 0.9;
+        m.material.uniforms.uA.value = clamp((1 - h.travelled / h.range) * 2, 0, 1);
         if (pp && player.alive && !h.hitDone) {
           const dx = pp.x - h.p.x, dz = pp.z - h.p.z;
           const along = dx * h.dir.x + dz * h.dir.z;

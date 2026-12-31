@@ -18,19 +18,24 @@ export default {
   menuFocus: [6, 0.5, 70],
   atmosphere: {
     sky: { top: 0x4a5a8a, horizon: 0xf0905a, bottom: 0xc87a4a, sunDir: [-0.2, 0.12, 0.98], sunColor: 0xffa860, sunSize: 0.04, clouds: 0.5, cloudColor: 0xffb888 },
-    fog: { color: 0xd8946a, density: 0.011 },
-    hemi: { sky: 0xffd0a0, ground: 0x6a5030, intensity: 0.95 },
-    sun: { color: 0xffa060, intensity: 2.8 },
+    haze: { sun: 0.42, falloff: 0.28, density: 0.006 },
+    rays: 0.55,
+    fog: { color: 0xc08a72, density: 0.0085 },
+    hemi: { sky: 0x96a8dc, ground: 0x6a5030, intensity: 1.0 },
+    sun: { color: 0xffa868, intensity: 3.4 },
     ambient: 0.1,
-    exposure: 1.0,
+    exposure: 0.92,
     envIntensity: 0.7,
     bloom: { strength: 0.55, threshold: 0.86, radius: 0.6 },
-    grade: { tint: [1.08, 0.98, 0.88], saturation: 1.1, contrast: 1.08, vignette: 0.34 },
+    grade: { tint: [1.03, 0.99, 0.95], saturation: 1.02, contrast: 1.12, vignette: 0.34, shadows: [-0.004, 0.002, 0.028], lights: [0.024, 0.006, -0.02] },
     mountains: { layers: [{ r: 380, h: [40, 90], color: 0x6a4a5a, mix: 0.5 }, { r: 560, h: [70, 150], color: 0x7a5a6a, mix: 0.68 }] },
     weather: { petals: 0.35, embers: 0.4, ash: 0.3, motes: 0.4, wind: [1.4, 0.4], gusts: 0.8 },
     smokeColor: 0x2a2220,
   },
   groundColor: palette({ path: 0x9a7a52, path2: 0x7e6644, edge: 0x8a8a3a, far: 0x9a8a3a, spread: 6 }),
+  ground: { path: 'dirt', ground: 'grass', cliffColor: 0x86765c },
+  tufts: [{ cell: 'susuki', color: 0x8c7a34, tip: 0xf0d890, h: 1.5, n: 1100 }, { cell: 'flower', color: 0xd86a4a, tip: 0xf0a070, h: 0.6, n: 260 }],
+  pebbles: { n: 200, color: 0x8a7a62 },
 
   build(L) {
     const { world, r } = L;
@@ -42,10 +47,6 @@ export default {
     L.path([[10, 170, 0.5], [-14, 164, 0.5]], 3.5, { blend: 5 });
     L.terrain(valley(world, { rise: 3, start: 10, width: 50, noise: 1.6, freq: 0.02 }));
     L.start(0, -4, 0);
-
-    // Golden grass fields everywhere off the path.
-    L.grass([[-70, 80, -20, 260]], 26000, { base: 0x6a6a24, tip: 0xd8c060, height: 1.0, clear: 0.2 });
-    L.grass([[-25, 40, 50, 230]], 4000, { base: 0x5a6a2a, tip: 0xb8c060, height: 0.55, onPath: true });
 
     // Farms.
     L.prop('house', 38, 128, { rot: -Math.PI / 2, w: 7, d: 5.5, roof: 'thatch', seed: 51 });
@@ -61,6 +62,10 @@ export default {
       L.prop('house', x, z, { rot: r.range(0, 6), w: 7, d: 5, roof: 'thatch', burning: true, seed: r.int(1, 99) });
       L.smoke(x, z, { height: 40, size: 6, count: 14, alpha: 0.5 });
     }
+    // Golden grass fields everywhere off the path.
+    L.grass([[-70, 80, -20, 260]], 26000, { base: 0x6a6a24, tip: 0xd8c060, height: 1.0, clear: 0.2 });
+    L.grass([[-25, 40, 50, 230]], 4000, { base: 0x5a6a2a, tip: 0xb8c060, height: 0.55, onPath: true });
+
     // Cherry trees and fences.
     for (const [x, z] of [[-12, 30], [14, 52], [-10, 100], [36, 160], [-14, 196], [16, 216]]) L.prop('blossomTree', x, z, { seed: r.int(1, 99), size: 1.1 });
     const pl = polyline(MAIN.map((p) => [p[0], p[1]]));

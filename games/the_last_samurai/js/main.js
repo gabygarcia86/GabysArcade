@@ -1,18 +1,23 @@
-// Entry point: boots the game, shows loading progress, then waits for the first tap or key press on
-// the splash screen (splash.js starts full screen, landscape and audio with it) before the main menu.
+// Entry point: loads what the main menu needs, then waits for the first tap or key press on the
+// splash screen (splash.js starts full screen, landscape and audio with it) before the menu opens.
+// Everything else is fetched after that, in the background (needs.js has the lists).
 import { Game } from './game.js';
-import { loadModelManifest, warmModels } from './models.js';
 
 const progress = SplashScreen.progress;
 
 async function boot() {
   if (!window.WebGLRenderingContext) throw new Error('This browser does not support WebGL, which The Last Samurai needs.');
-  progress(0.05, 'Sharpening the blade...');
-  await loadModelManifest((p) => progress(0.05 + p * 0.1));
-  warmModels(['hiroshi', 'samurai', 'ninja', 'heavy', 'sumo', 'elite']);
+  progress(0.02, 'Sharpening the blade...');
   const game = new Game();
   window.__game = game;
   await game.init(progress);
+  for (;;) {
+    try { await game.openMenu(progress); break; } catch (e) {
+      if (!e.download) throw e;
+      await SplashScreen.askAgain("The game couldn't be downloaded. Check your internet connection.");
+      progress(0.1, 'Trying again...');
+    }
+  }
   progress(1, 'Ready');
   SplashScreen.setup({
     fullscreen: () => game.save.settings.fullscreen,
@@ -24,6 +29,7 @@ async function boot() {
     onTurned: () => game.pause(),
   });
   SplashScreen.ready();
+  game.fetchRest();
 }
 
 boot().catch((err) => {

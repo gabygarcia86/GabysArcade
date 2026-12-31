@@ -2,19 +2,20 @@
 // that wrap around the camera, so thousands of particles cost almost nothing on the CPU.
 // Lightning, wind gusts, fog breathing and rain splashes are driven from here as well.
 import * as THREE from 'three';
-import { Shared } from './environments.js';
+import { Shared } from './shared.js';
 import { rng, lerp, clamp } from './utils.js';
+import { FX_PARS, FxUniforms } from './fx.js';
 
 const FIELD_VERT = `
   #include <fog_pars_vertex>
   uniform float uTime; uniform vec2 uWind; uniform vec3 uCam; uniform vec3 uBox; uniform float uFall; uniform float uKind; uniform float uSize; uniform float uGust;
   attribute vec4 aSeed; // xyz offset 0..1, w random
   attribute vec3 aColor;
-  varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+  varying vec2 vUv; varying vec3 vColor; varying float vAlpha; varying float vCell; uniform vec2 uCells;
   mat3 rotXYZ(vec3 a){ vec3 c=cos(a), s=sin(a);
     return mat3(c.y*c.z, c.y*s.z, -s.y, s.x*s.y*c.z-c.x*s.z, s.x*s.y*s.z+c.x*c.z, s.x*c.y, c.x*s.y*c.z+s.x*s.z, c.x*s.y*s.z-s.x*c.z, c.x*c.y); }
   void main(){
-    vUv = uv; vColor = aColor;
+    vUv = uv; vColor = aColor; vCell = aSeed.w > 0.5 ? uCells.x : uCells.y;
     float r = aSeed.w;
     float speed = uFall * (0.7 + r * 0.6);
     vec3 drift = vec3(uWind.x, 0.0, uWind.y) * (1.0 + uGust) * uTime * (uKind > 0.5 && uKind < 1.5 ? 1.6 : 2.4);
@@ -38,7 +39,7 @@ const FIELD_VERT = `
     } else if (uKind > 1.5 && uKind < 2.5) {
       // Leaves and petals: tumbling quads in world space.
       vec3 ang = vec3(uTime * (1.2 + r * 2.0) + r * 10.0, uTime * (0.7 + r) + r * 5.0, r * 6.28);
-      vec3 q = rotXYZ(ang) * vec3(position.x * 0.6, position.y, 0.0) * uSize;
+      vec3 q = rotXYZ(ang) * vec3(position.xy, 0.0) * uSize * 1.7;
       mvPosition = modelViewMatrix * vec4(p + q, 1.0);
     } else {
       mvPosition = modelViewMatrix * vec4(p, 1.0);
@@ -48,23 +49,24 @@ const FIELD_VERT = `
     }
     // Fade near the edges of the wrap box and very close to the camera.
     vec3 rel = (p - uCam) / (uBox * 0.5);
-    vAlpha = clamp(1.0 - max(abs(rel.x), abs(rel.z)), 0.0, 1.0) * smoothstep(0.6, 2.0, -mvPosition.z);
+    vAlpha = clamp(1.0 - max(abs(rel.x), abs(rel.z)), 0.0, 1.0) * (uKind < 0.5 ? smoothstep(2.5, 7.0, -mvPosition.z) : smoothstep(0.6, 2.0, -mvPosition.z));
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
   }`;
 const FIELD_FRAG = `
   #include <fog_pars_fragment>
-  uniform float uKind; uniform float uOpacity;
-  varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+  ${FX_PARS}
+  uniform float uKind; uniform float uOpacity; uniform vec3 uLight;
+  varying vec2 vUv; varying vec3 vColor; varying float vAlpha; varying float vCell;
   void main(){
     vec2 p = vUv - 0.5;
-    float a;
+    float a; vec3 c = vColor;
     if (uKind < 0.5) a = (1.0 - abs(p.x) * 2.0) * smoothstep(0.5, 0.2, abs(p.y));
-    else if (uKind > 1.5 && uKind < 2.5) a = smoothstep(0.5, 0.42, length(vec2(p.x * 1.0, p.y * 1.6)) + abs(p.x) * 0.3);
+    else if (uKind > 1.5 && uKind < 2.5) { vec4 t = fxPaint(vCell, vUv); a = smoothstep(0.25, 0.6, t.a); c *= t.rgb * uLight; }
     else a = smoothstep(0.5, 0.0, length(p));
     a *= vAlpha * uOpacity;
     if (a < 0.01) discard;
-    gl_FragColor = vec4(vColor, a);
+    gl_FragColor = vec4(c, a);
     #include <fog_fragment>
   }`;
 
@@ -91,14 +93,13 @@ function makeField(type, count, o) {
   const mat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
       uCam: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(...(o.box || [40, 22, 40])) },
-      uFall: { value: o.fall ?? 1 }, uKind: { value: KIND[type] }, uSize: { value: o.size ?? 0.1 }, uOpacity: { value: o.opacity ?? 1 }, uGust: { value: 0 },
+      uFall: { value: o.fall ?? 1 }, uKind: { value: KIND[type] }, uSize: { value: o.size ?? 0.1 }, uOpacity: { value: o.opacity ?? 1 }, uGust: { value: 0 }, uCells: { value: new THREE.Vector2(...(o.cells || [0, 1])) },
     }]),
     vertexShader: FIELD_VERT, fragmentShader: FIELD_FRAG,
     transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
   });
-  mat.uniforms.uTime = Shared.time;
-  mat.uniforms.uWind = Shared.wind;
+  Object.assign(mat.uniforms, FxUniforms, { uTime: Shared.time, uWind: Shared.wind });
   const mesh = new THREE.Mesh(g, mat);
   mesh.frustumCulled = false;
   mesh.renderOrder = 11;
@@ -109,8 +110,8 @@ function makeField(type, count, o) {
 const DEFAULTS = {
   rain: { count: 3600, fall: 20, size: 1.0, colors: [0x9fb4c8], opacity: 0.5, box: [36, 22, 36] },
   snow: { count: 2600, fall: 1.6, size: 0.07, colors: [0xffffff, 0xeef4ff], opacity: 0.95, box: [40, 22, 40] },
-  leaves: { count: 260, fall: 0.9, size: 0.16, colors: [0x7a9a3a, 0x9aae4a, 0x6a8a30, 0xb0a040], opacity: 1, box: [44, 18, 44] },
-  autumn: { count: 260, fall: 0.9, size: 0.16, colors: [0xd8602a, 0xc0392b, 0xe0a030, 0x9a3a20], opacity: 1, box: [44, 18, 44] },
+  leaves: { count: 260, fall: 0.9, size: 0.16, colors: [0x7a9a3a, 0x9aae4a, 0x6a8a30, 0xb0a040], cells: [3, 3], opacity: 1, box: [44, 18, 44] },
+  autumn: { count: 260, fall: 0.9, size: 0.16, colors: [0xd8602a, 0xc0392b, 0xe0a030, 0x9a3a20], cells: [2, 2], opacity: 1, box: [44, 18, 44] },
   petals: { count: 500, fall: 0.7, size: 0.1, colors: [0xf6b8cc, 0xf9cfdc, 0xee98b4, 0xffffff], opacity: 1, box: [44, 18, 44] },
   embers: { count: 420, fall: 0.8, size: 0.06, colors: [0xff8a2a, 0xffb040, 0xff5a1a], opacity: 1, box: [40, 18, 40] },
   ash: { count: 700, fall: 0.5, size: 0.05, colors: [0x8a8580, 0x5a5652, 0xb0aaa0], opacity: 0.8, box: [40, 20, 40] },
@@ -118,25 +119,22 @@ const DEFAULTS = {
   fireflies: { count: 140, fall: -0.05, size: 0.07, colors: [0xd8ff8a, 0xfff08a], opacity: 1, box: [40, 6, 40] },
 };
 
-// Ground mist: big soft billboards hugging the ground around the camera.
+// Ground mist: wide, upright veils that stand on the ground around the camera. They fade out toward
+// their foot and against the camera, so they never cut a line into the terrain.
+const MIST_BOX = 70;
 const MIST_VERT = `
   #include <fog_pars_vertex>
-  uniform float uTime; uniform vec3 uCam; uniform float uSize; uniform vec2 uWind;
-  attribute vec4 aSeed;
+  uniform vec3 uCam; uniform float uSize;
+  attribute vec4 aSeed; attribute vec3 aPos;
   varying vec2 vUv; varying float vA; varying float vSeed;
-  uniform float uHeight;
   void main(){
     vUv = uv; vSeed = aSeed.w;
-    vec3 box = vec3(70.0, 1.0, 70.0);
-    vec3 p = vec3(aSeed.x * box.x, 0.0, aSeed.z * box.z) + vec3(uWind.x, 0.0, uWind.y) * uTime * 0.6;
-    vec3 base = uCam - box * 0.5;
-    p = mod(p - base, box) + base;
-    p.y = uHeight + aSeed.y * 1.2;
-    vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+    vec4 mvPosition = modelViewMatrix * vec4(aPos, 1.0);
     float s = uSize * (0.7 + aSeed.w * 0.8);
-    mvPosition.xy += position.xy * vec2(s * 1.6, s * 0.55);
-    vec3 rel = (p - uCam) / (box * 0.5);
-    vA = clamp(1.0 - max(abs(rel.x), abs(rel.z)), 0.0, 1.0) * smoothstep(2.0, 8.0, -mvPosition.z);
+    mvPosition.x += position.x * s * 1.7;
+    mvPosition.xyz += (viewMatrix * vec4(0.0, (position.y + 0.5) * s * 0.34, 0.0, 0.0)).xyz;
+    vec3 rel = (aPos - uCam) / ${(MIST_BOX / 2).toFixed(1)};
+    vA = clamp((1.0 - max(abs(rel.x), abs(rel.z))) * 2.0, 0.0, 1.0) * smoothstep(5.0, 16.0, -mvPosition.z);
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
   }`;
@@ -144,9 +142,15 @@ const MIST_FRAG = `
   #include <fog_pars_fragment>
   uniform vec3 uColor; uniform float uOpacity; uniform float uTime;
   varying vec2 vUv; varying float vA; varying float vSeed;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
   void main(){
-    vec2 p = vUv - 0.5;
-    float a = smoothstep(0.5, 0.0, length(p)) * vA * uOpacity * (0.75 + 0.25 * sin(uTime * 0.3 + vSeed * 20.0));
+    float x = (vUv.x - 0.5) * 2.0, y = vUv.y;
+    vec2 q = vec2(vUv.x * 5.0 + vSeed * 31.0 + uTime * 0.05, y * 2.0 - uTime * 0.03);
+    float n = n2(q) * 0.65 + n2(q * 2.3 + 5.0) * 0.35;
+    float a = (1.0 - x * x) * (1.0 - x * x) * smoothstep(0.0, 0.5, y) * smoothstep(1.0, 0.35, y + (n - 0.5) * 0.5);
+    a *= smoothstep(0.2, 0.75, n) * vA * uOpacity * 1.7;
+    if (a < 0.004) discard;
     gl_FragColor = vec4(uColor, a);
     #include <fog_fragment>
   }`;
@@ -197,16 +201,17 @@ export class Weather {
       const r = rng(13);
       for (let i = 0; i < count * 4; i++) seed[i] = r();
       g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 4));
+      g.setAttribute('aPos', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
       g.instanceCount = count;
+      this.mistAt = 0;
       const mat = new THREE.ShaderMaterial({
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
           uCam: { value: new THREE.Vector3() }, uSize: { value: m.size || 12 }, uColor: { value: new THREE.Color(m.color || 0xcfd6dc) },
-          uOpacity: { value: m.opacity ?? 0.18 }, uHeight: { value: 0 },
+          uOpacity: { value: m.opacity ?? 0.18 },
         }]),
         vertexShader: MIST_VERT, fragmentShader: MIST_FRAG, transparent: true, depthWrite: false, fog: true,
       });
       mat.uniforms.uTime = Shared.time;
-      mat.uniforms.uWind = Shared.wind;
       this.mist = new THREE.Mesh(g, mat);
       this.mist.frustumCulled = false;
       this.mist.renderOrder = 4;
@@ -250,6 +255,22 @@ export class Weather {
     L.thunderNear = near;
   }
 
+  // The veils drift with the wind and wrap around the camera. Only a few look up the ground again per
+  // frame, except for the ones that just wrapped.
+  _moveMist(cam) {
+    const g = this.mist.geometry, P = g.attributes.aPos, S = g.attributes.aSeed.array, n = g.instanceCount, w = this.game.world;
+    const ox = Shared.wind.value.x * this.time * 0.35, oz = Shared.wind.value.y * this.time * 0.35;
+    this.mistAt = (this.mistAt + 6) % n;
+    for (let i = 0; i < n; i++) {
+      const bx = cam.x - MIST_BOX / 2, bz = cam.z - MIST_BOX / 2;
+      const x = bx + (((S[i * 4] * MIST_BOX + ox - bx) % MIST_BOX) + MIST_BOX) % MIST_BOX, z = bz + (((S[i * 4 + 2] * MIST_BOX + oz - bz) % MIST_BOX) + MIST_BOX) % MIST_BOX;
+      const jump = Math.abs(x - P.array[i * 3]) + Math.abs(z - P.array[i * 3 + 2]) > 2;
+      P.array[i * 3] = x; P.array[i * 3 + 2] = z;
+      if (jump || (i >= this.mistAt && i < this.mistAt + 6)) P.array[i * 3 + 1] = w.height(x, z) - 0.15 + S[i * 4 + 1] * 0.4;
+    }
+    P.needsUpdate = true;
+  }
+
   update(dt, camPos) {
     this.time += dt;
     // Wind gusts.
@@ -266,7 +287,7 @@ export class Weather {
     }
     if (this.mist) {
       this.mist.material.uniforms.uCam.value.copy(camPos);
-      this.mist.material.uniforms.uHeight.value = this.game.world.height(camPos.x, camPos.z) - 0.2;
+      this._moveMist(camPos);
     }
     // Fog that slowly breathes.
     const fog = this.game.scene.fog;

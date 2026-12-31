@@ -124,13 +124,107 @@ export function bakeClip(name, duration, keys, sub = 4) {
   for (const s of samples) {
     const ya = s.a.hipsY || 0, yb = s.b.hipsY || 0;
     const za = s.a.hipsZ || 0, zb = s.b.hipsZ || 0;
-    pos.push(0, HIP_HEIGHT + ya + (yb - ya) * s.w, za + (zb - za) * s.w);
+    pos.push(s.a.hipsX || 0, HIP_HEIGHT + ya + (yb - ya) * s.w, za + (zb - za) * s.w);
   }
   tracks.push(new THREE.VectorKeyframeTrack('hips.position', times, pos));
   return new THREE.AnimationClip(name, duration, tracks);
 }
 
-// Locomotion cycles are generated from a gait description rather than hand keys.
+// ---------------------------------------------------------------- walking and running
+// Ground speed in m/s at which each cycle was made, for a character of scale 1. character.js plays a
+// cycle at (real speed / this speed), so that the feet never slide.
+export const GAITS = { walk: 2.4, walkGuard: 2, run: 6.2, sprint: 9.4, runVillager: 5.6 };
+
+const THIGH = 0.42, SHIN = 0.41, REACH = 0.826;
+const ANKLE = 0.06, HEEL = 0.075, BALL = 0.17; // ankle above the sole, heel behind it, ball of the foot ahead of it
+const curve = (pts, u) => { // smooth curve through [u, value] points
+  let i = 0;
+  while (i < pts.length - 2 && u > pts[i + 1][0]) i++;
+  const slope = (j) => { const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)]; return (b[1] - a[1]) / (b[0] - a[0]); };
+  const [u0, a] = pts[i], [u1, b] = pts[i + 1], w = u1 - u0, t = (u - u0) / w, t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * a + (t3 - 2 * t2 + t) * w * slope(i) + (3 * t2 - 2 * t3) * b + (t3 - t2) * w * slope(i + 1);
+};
+
+// Where the ankle is at phase p of its step (0 = the foot lands), and how far the toes point down.
+function footPath(g, p) {
+  const T = g.period, D = g.duty;
+  const planted = (u) => { // u: 0..1 from landing to leaving the ground
+    const z = g.land - g.speed * D * T * u;
+    const pitch = curve([[0, g.strike], [0.18, 0], [g.heelOff, 0], [1, g.push]], u);
+    const a = pitch * DEG, s = Math.sin(a), c = Math.cos(a);
+    // Toes up: the foot turns over its heel. Toes down: over the ball of the foot.
+    return pitch < 0 ? { z: z - HEEL + ANKLE * s + HEEL * c, y: ANKLE * c - HEEL * s, pitch } : { z: z + BALL + ANKLE * s - BALL * c, y: ANKLE * c + BALL * s, pitch };
+  };
+  if (p <= D) return planted(p / D);
+  const u = (p - D) / (1 - D), a = planted(1), b = planted(0), u2 = u * u, u3 = u2 * u;
+  const back = -g.speed * (1 - D) * T;
+  return {
+    z: (2 * u3 - 3 * u2 + 1) * a.z + (u3 - 2 * u2 + u) * back * g.follow + (3 * u2 - 2 * u3) * b.z + (u3 - u2) * back * g.reach,
+    y: a.y + (b.y - a.y) * ease.smooth(u) + g.lift * Math.sin(Math.PI * Math.pow(u, g.liftAt)),
+    pitch: curve([[0, g.push], ...g.swing, [1, g.strike]], u),
+  };
+}
+
+const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _d = new THREE.Vector3();
+const X = new THREE.Vector3(1, 0, 0);
+const toEuler = (q) => { _e.setFromQuaternion(q, 'YXZ'); return [_e.x / DEG, _e.y / DEG, _e.z / DEG]; };
+
+/**
+ * A walk or run made from where the feet go: they stay where they land, roll from heel to toe and
+ * push off, and the legs are bent to follow them (inverse kinematics). Angles in degrees, metres.
+ *   duty: part of the cycle that a foot is on the ground    land: how far ahead of the hips it lands
+ *   strike, push: toe angle when landing and leaving        heelOff: when the heel comes up (0..1)
+ *   swing: toe angle while the foot is in the air           lift, liftAt: how high it goes, and when
+ *   follow, reach: how much it trails and pulls back        bob: rise (+) or dip (-) over the planted foot
+ */
+function stride(name, g) {
+  g = { speed: GAITS[name], heelOff: 0.55, follow: 0.3, reach: 0.3, width: 0.08, toeOut: 5, roll: 3, sway: 0.012, liftAt: 0.7, elbow: 14, swordArm: 0.4, base: {}, ...g };
+  const n = 24, keys = [], arm = g.arms;
+  for (let i = 0; i <= n; i++) {
+    const p = i / n, fwd = Math.cos(TAU * p), over = Math.cos(TAU * (p - g.duty / 2)), twice = Math.cos(2 * TAU * (p - g.duty / 2));
+    const pose = { ...g.base }, base = (k) => g.base[k] || [0, 0, 0];
+    // Hips turn with the leading leg and tip over the planted one; the chest turns against them.
+    pose.hips = [g.lean * 0.3, -g.twist * fwd, g.roll * over];
+    pose.hipsX = g.sway * over;
+    pose.hipsY = -g.crouch + g.bob * twice;
+    pose.spine = [g.lean * 0.7 + g.lean * 0.08 * twice, g.twist * 0.9 * fwd, -g.roll * 0.7 * over];
+    const c = base('chest'), h = base('head'), turn = g.chest ?? g.twist;
+    pose.chest = [c[0], c[1] + turn * fwd, c[2] - g.roll * 0.4 * over];
+    pose.head = [h[0], h[1] - turn * 0.9 * fwd, h[2]];
+    // Arms swing against the legs, and the elbow closes as the arm comes forward.
+    const s = Math.cos(TAU * (p - 0.03)) * g.arm;
+    pose.upperArmL = [arm.upperArmL[0] + s, arm.upperArmL[1], arm.upperArmL[2]];
+    pose.lowerArmL = [arm.lowerArmL[0] + (s / (g.arm || 1)) * g.elbow, 0, 0];
+    pose.upperArmR = [arm.upperArmR[0] - s * g.swordArm, arm.upperArmR[1], arm.upperArmR[2]];
+    pose.lowerArmR = [arm.lowerArmR[0] - (s / (g.arm || 1)) * g.elbow * g.swordArm, 0, 0];
+    pose.weapon = arm.weapon;
+    const hips = new THREE.Quaternion().setFromEuler(_e.set(pose.hips[0] * DEG, pose.hips[1] * DEG, pose.hips[2] * DEG, 'YXZ'));
+    for (const [side, sx, ph] of [['L', 1, p % 1], ['R', -1, (p + 0.5) % 1]]) {
+      const f = footPath(g, ph);
+      const foot = new THREE.Quaternion().setFromEuler(_e.set(f.pitch * DEG, sx * g.toeOut * DEG, 0, 'YXZ'));
+      // From the hip joint to the ankle.
+      _y.set(sx * 0.1, -0.06, 0).applyQuaternion(hips).add(_x.set(pose.hipsX, HIP_HEIGHT + pose.hipsY, 0));
+      _d.set(sx * g.width, f.y, f.z).sub(_y);
+      const len = clamp(_d.length(), 0.2, REACH);
+      _d.normalize();
+      const thighIn = Math.acos(clamp((THIGH * THIGH + len * len - SHIN * SHIN) / (2 * THIGH * len), -1, 1));
+      const knee = Math.PI - Math.acos(clamp((THIGH * THIGH + SHIN * SHIN - len * len) / (2 * THIGH * SHIN), -1, 1));
+      _z.set(Math.sin(sx * g.toeOut * DEG), 0, Math.cos(sx * g.toeOut * DEG));
+      // A leg stretched far forward or back still needs a clear "sideways" axis for its knee.
+      _x.crossVectors(_z, _d).normalize();
+      _y.copy(_d).negate();
+      _z.crossVectors(_x, _y);
+      const thigh = new THREE.Quaternion().setFromRotationMatrix(_m.makeBasis(_x, _y, _z)).multiply(_q.setFromAxisAngle(X, -thighIn));
+      pose[`upperLeg${side}`] = toEuler(hips.clone().invert().multiply(thigh));
+      pose[`lowerLeg${side}`] = [knee / DEG, 0, 0];
+      pose[`foot${side}`] = toEuler(thigh.multiply(_q.setFromAxisAngle(X, knee)).invert().multiply(foot));
+    }
+    keys.push([p * g.period, pose, 'linear']);
+  }
+  return bakeClip(name, g.period, keys, 1);
+}
+
+// Sidestepping: a simple swing of the legs.
 function gait(name, { period, stride, knee, lean, bob, armSwing, base, armBase = {}, hipsTwist = 6, crouch = 0 }) {
   const keys = [];
   const n = 8;
@@ -182,16 +276,32 @@ export function clipLibrary() {
   ]));
 
   // Locomotion
+  // Walking and running are made here and not in the Blender file: they need exact foot placement.
+  const guardArms = { upperArmR: [-70, -20, 18], lowerArmR: [-80, 0, 0], weapon: [20, 0, 0], upperArmL: [-55, -40, 0], lowerArmL: [-80, 0, 0] };
   const runArms = { upperArmR: [-30, 20, 10], lowerArmR: [-60, 0, 0], weapon: [50, 0, 0], upperArmL: [0, 0, -10], lowerArmL: [-40, 0, 0] };
-  add(gait('walk', { period: 1.05, stride: 24, knee: 34, lean: 6, bob: 0.03, armSwing: 18, base: { chest: [2, 8, 0], head: [-2, -4, 0] }, armBase: runArms, crouch: 0.02 }));
-  add(gait('run', { period: 0.66, stride: 40, knee: 70, lean: 14, bob: 0.06, armSwing: 34, base: { chest: [4, 6, 0], head: [-8, -2, 0] }, armBase: runArms, crouch: 0.05, hipsTwist: 10 }));
-  add(gait('sprint', {
-    period: 0.52, stride: 50, knee: 90, lean: 26, bob: 0.07, armSwing: 46, base: { chest: [6, 0, 0], head: [-16, 0, 0] },
-    armBase: { upperArmR: [38, 0, -16], lowerArmR: [-30, 0, 0], weapon: [120, 0, 0], upperArmL: [0, 0, -10], lowerArmL: [-70, 0, 0] }, crouch: 0.07, hipsTwist: 12,
+  add(stride('walk', {
+    period: 0.72, duty: 0.52, land: 0.37, strike: -20, push: 46, swing: [[0.3, 32], [0.7, -10]], lift: 0.08, crouch: 0.03, bob: 0.014,
+    lean: 4, twist: 7, arm: 22, base: { chest: [2, 6, 0], head: [-4, -4, 0] }, arms: runArms,
   }));
-  add(gait('walkGuard', { period: 1.1, stride: 18, knee: 30, lean: 6, bob: 0.025, armSwing: 4, base: { chest: [2, 10, 0], head: [0, -8, 0] }, armBase: { upperArmR: [-70, -20, 18], lowerArmR: [-80, 0, 0], weapon: [20, 0, 0], upperArmL: [-55, -40, 0], lowerArmL: [-80, 0, 0] }, crouch: 0.05 }));
-  add(gait('strafe', { period: 0.9, stride: 14, knee: 26, lean: 4, bob: 0.02, armSwing: 4, base: { chest: [2, 10, 0], hips: [0, 40, 0], head: [0, -40, 0] }, armBase: { upperArmR: [-70, -20, 18], lowerArmR: [-80, 0, 0], weapon: [20, 0, 0], upperArmL: [-55, -40, 0], lowerArmL: [-80, 0, 0] }, crouch: 0.06 }));
-  add(gait('runVillager', { period: 0.62, stride: 36, knee: 60, lean: 10, bob: 0.05, armSwing: 40, base: { head: [-6, 0, 0] }, armBase: { upperArmR: [0, 0, 10], lowerArmR: [-50, 0, 0], weapon: [0, 0, 0], lowerArmL: [-50, 0, 0] }, crouch: 0.03 }));
+  add(stride('run', {
+    period: 0.6, duty: 0.23, land: 0.29, strike: -7, push: 58, swing: [[0.3, 74], [0.7, 16]], lift: 0.36, liftAt: 0.62, crouch: 0.055, bob: -0.028, heelOff: 0.4,
+    lean: 15, twist: 11, arm: 40, elbow: 22, width: 0.06, base: { chest: [4, 4, 0], head: [-13, -2, 0] }, arms: { ...runArms, lowerArmL: [-68, 0, 0] },
+  }));
+  add(stride('sprint', {
+    period: 0.5, duty: 0.17, land: 0.27, strike: 4, push: 64, swing: [[0.3, 84], [0.7, 24]], lift: 0.47, liftAt: 0.62, crouch: 0.09, bob: -0.03, heelOff: 0.3,
+    lean: 27, twist: 13, arm: 54, elbow: 20, swordArm: 0.22, width: 0.045, base: { chest: [6, 0, 0], head: [-24, 0, 0] },
+    arms: { upperArmR: [38, 0, -16], lowerArmR: [-30, 0, 0], weapon: [120, 0, 0], upperArmL: [0, 0, -10], lowerArmL: [-82, 0, 0] },
+  }));
+  add(stride('walkGuard', {
+    period: 0.78, duty: 0.55, land: 0.38, strike: -14, push: 38, swing: [[0.3, 24], [0.7, -8]], lift: 0.08, crouch: 0.055, bob: 0.01,
+    lean: 7, twist: 5, chest: 3, arm: 4, elbow: 3, base: { chest: [2, 10, 0], head: [-3, -8, 0] }, arms: guardArms,
+  }));
+  add(gait('strafe', { period: 0.9, stride: 14, knee: 26, lean: 4, bob: 0.02, armSwing: 4, base: { chest: [2, 10, 0], hips: [0, 40, 0], head: [0, -40, 0] }, armBase: guardArms, crouch: 0.06 }));
+  add(stride('runVillager', {
+    period: 0.58, duty: 0.25, land: 0.29, strike: -6, push: 56, swing: [[0.3, 68], [0.7, 14]], lift: 0.3, liftAt: 0.62, crouch: 0.065, bob: -0.026, heelOff: 0.4,
+    lean: 12, twist: 11, arm: 44, elbow: 16, swordArm: 1, width: 0.06, base: { head: [-9, 0, 0] },
+    arms: { upperArmR: [0, 0, 10], lowerArmR: [-62, 0, 0], weapon: [0, 0, 0], upperArmL: [0, 0, -8], lowerArmL: [-62, 0, 0] },
+  }));
 
   // Airborne
   add(bakeClip('jump', 0.45, [

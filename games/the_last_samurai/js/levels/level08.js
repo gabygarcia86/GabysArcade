@@ -21,20 +21,25 @@ export default {
   menuFocus: [0, 0, 56],
   atmosphere: {
     glowBoost: 1.4,
-    sky: { top: 0x1a1418, horizon: 0x8a3a22, bottom: 0x2a1814, sunDir: [0.6, 0.12, 0.7], sunColor: 0xff8a4a, sunSize: 0.03, clouds: 0.85, cloudColor: 0x3a2a2a },
-    fog: { color: 0x3a2620, density: 0.02 },
-    hemi: { sky: 0x8a5a4a, ground: 0x221612, intensity: 0.85 },
-    sun: { color: 0xff8a50, intensity: 1.8 },
+    sky: { top: 0x1e1e2e, horizon: 0xb4522c, bottom: 0x2a1814, sunDir: [0.6, 0.16, 0.7], sunColor: 0xff9a58, sunSize: 0.03, clouds: 0.85, cloudColor: 0x5a464a },
+    haze: { sun: 0.35, falloff: 0.28, density: 0.007 },
+    rays: 0.5,
+    fog: { color: 0x5a3a34, density: 0.0125 },
+    hemi: { sky: 0x7c84ac, ground: 0x4c3026, intensity: 1.9 },
+    sun: { color: 0xffa876, intensity: 2.3 },
     ambient: 0.14,
-    exposure: 1.0,
+    exposure: 1.3, rim: 1.4,
     envIntensity: 0.6,
     bloom: { strength: 0.65, threshold: 0.85, radius: 0.55 },
-    grade: { tint: [1.08, 0.95, 0.88], saturation: 1.0, contrast: 1.1, vignette: 0.42 },
+    grade: { tint: [1.03, 0.98, 0.95], saturation: 1.0, contrast: 1.1, vignette: 0.38, shadows: [-0.002, 0.004, 0.024], lights: [0.022, 0.006, -0.016] },
     mountains: { tint: 0x2a1a18, layers: [{ r: 380, h: [60, 130], color: 0x1a1214, mix: 0.4 }, { r: 560, h: [90, 190], color: 0x22181a, mix: 0.55 }] },
     weather: { embers: 1, ash: 0.9, mist: { color: 0x4a3a32, opacity: 0.14, size: 14, count: 50 }, lightning: true, lightningGap: 14, wind: [0.9, 0.4], gusts: 0.7 },
     smokeColor: 0x1a1614,
   },
   groundColor: palette({ path: 0x6a645a, path2: 0x5a554c, edge: 0x3a342c, far: 0x2e2a24, spread: 8, tiles: true }),
+  ground: { path: 'pave', ground: 'ash', cliffColor: 0x4a443c },
+  tufts: [{ cell: 'twig', color: 0x241c18, tip: 0x3a2c24, h: 0.6, n: 200 }, { cell: 'tuft', color: 0x3a3426, tip: 0x5c5038, h: 0.4, n: 500 }],
+  pebbles: { n: 320, color: 0x4c463e },
 
   build(L) {
     const { world, r } = L;
@@ -44,6 +49,7 @@ export default {
     L.area(0, 196, 18, 4);
     L.path([[0, 56, 0], [24, 50, 0]], 3.4, { blend: 3 });
     L.path([[-16, 118, 0], [-36, 124, 0]], 3.4, { blend: 3 });
+    L.path([[0, 151, 0], [14, 147, 0]], 3.4, { blend: 3 }); // the last scroll, before the keep
     L.terrain(valley(world, { rise: 6, start: 6, width: 26, noise: 1.8 }));
     L.start(0, -4, 0);
 
@@ -101,7 +107,7 @@ export default {
     L.chest(24, 50, { treasureId: 1, rot: -Math.PI / 2 });
     L.collectible('scroll', 22, 52, 1);
     L.collectible('scroll', -36, 124, 2);
-    L.collectible('scroll', 0, 210, 3, { y: 4 });
+    L.collectible('scroll', 13, 147.3, 3);
     L.collectible('emblem', -26, 128, 1);
     L.item('health', -16, 100);
     L.item('health', 0, 154);

@@ -13,7 +13,8 @@ the `<title>` in `index.html` and from `title` in `data/catalog.js`.
 - [Features](#features)
 - [Online leaderboard (Supabase)](#online-leaderboard-supabase)
 - [Music](#music)
-- [Models and Blender](#models-and-blender)
+- [Models, textures and effects](#models-textures-and-effects)
+- [Loading](#loading)
 - [Project structure](#project-structure)
 - [Adding or changing a level](#adding-or-changing-a-level)
 - [Save data](#save-data)
@@ -26,7 +27,7 @@ The game uses ES modules and loads Three.js 0.186.1 from jsDelivr, so it needs a
 an internet connection. From the repository root:
 
 ```bash
-python -m http.server 8000
+npx http-server -p 8000
 ```
 
 Then open <http://localhost:8000/games/the_last_samurai/>. While the game is Coming Soon, the
@@ -52,9 +53,15 @@ held upright, and a fight pauses.
 | Special | Q | Special | RT |
 | Lock on | R or middle click | Lock | LB |
 | Interact | E | Use | D-pad up |
-| Pause | Tab / Esc / P, or the ❚❚ button by the score | Pause button | Start |
-| Full screen | ⛶ button by the score, or Full Screen in the pause menu | ⛶ button | |
-| Mute, FPS | M, \` | | |
+| Pause | Tab / Esc / P, or the ❚❚ button in the top-right corner | ❚❚ button | Start |
+| Full screen | ⛶ button in the top-right corner, or Full Screen in the pause menu | ⛶ button | |
+| Mute | M, the speaker button in the top-right corner, or Settings > Audio | Speaker button | |
+| Show FPS | \` | | |
+
+**Mute, full screen and pause** sit in the top-right corner during play. Mute silences music and
+effects and is remembered for the next visit. On the pause screen the pause button turns into a play
+button; on the pages opened from it (settings, controls, touch layout editor) it's dimmed and can't
+resume the game, while mute and full screen keep working.
 
 **Touch controls** appear automatically on phones and tablets (and on any touch screen as soon
 as it's touched). The move stick floats: a thumb anywhere on the left half of the screen (or on
@@ -68,6 +75,8 @@ puts everything back.
 
 ## Features
 
+- **Hiroshi stays visible**: any part of the HUD he's behind (health, score, mission, boss bar,
+  messages, corner buttons) fades until he's clear of it (`_fadePanels()` in `js/ui.js`).
 - **Ten chapters** with distinct environments, weather and music: The Fallen Village (night
   fire), Bamboo Forest, Forgotten Temple, Frozen Pass (snowstorm), Burning Fields (sunset grass),
   Village of Shadows (rain and lightning), Cherry Blossom Garden, Fortress of Ashes, Path of
@@ -100,7 +109,7 @@ puts everything back.
 - **Puzzles and traps**: temple bells that open the sanctum (Chapter 3), spike traps and a hidden
   treasure room (Chapter 7), barricades and staged gates (Chapter 8).
 - **Atmosphere**: shader-animated rain, snow, leaves, petals, embers and ash; ground mist;
-  lightning; fire and smoke fields; water, waterfalls and koi; wind that moves grass, trees and
+  lightning; fire and smoke from fluid simulations; water, waterfalls and koi; wind that moves grass, trees and
   cloth, and grass that parts around the player.
 - **Audio**: every effect, ambience and the soundtrack are synthesized live (Web Audio API).
   Music is a procedural Japanese-inspired score (koto, shamisen, shakuhachi, taiko, strings)
@@ -147,27 +156,53 @@ See [`assets/audio/README.md`](assets/audio/README.md). In short: put a file in
 `assets/audio/music/` and add its path to `assets/audio/music-config.js`. Any track you leave
 empty uses the built-in procedural music.
 
-## Models and Blender
+## Models, textures and effects
 
-Every character (Hiroshi and his three battle-worn stages, the five enemy types and the five
-bosses) has a Blender source in `blender/` and plays from a GLB exported from it:
+Everything the player sees comes from editable sources in `blender/` and `art_source/`. Neither
+folder is published. [`blender/README.md`](blender/README.md) covers every step in detail.
 
-- `assets/models/{player,enemies,bosses}/*.glb`: Draco-compressed meshes with skin and baked
-  vertex colours (70-170 KB each), loaded per level for the characters that level uses.
-- `assets/animations/player/samurai_rig_actions.glb`: the shared 22-bone rig with all 53
-  actions, played on every character.
-- `assets/models/manifest.json` switches each model on. Anything missing falls back to the
-  built-in code models (`js/models.js`) and clips (`js/animations.js`), which use the same bone
-  and clip names.
+| What | Loaded by the game | Made with |
+| --- | --- | --- |
+| 13 characters, each in a detailed and a light version | `assets/models/{player,enemies,bosses,npc}/*_v2.glb` and `*_v2_low.glb` | Blender: `characters.py` and `designs.py` over people from MakeHuman |
+| Faces | `assets/textures/characters/faces.webp` | `face_atlas.py` |
+| Skeleton with 53 animations, shared by everyone (walking and running are made in `js/animations.js`) | `assets/animations/player/samurai_rig_actions.glb` | Blender |
+| Buildings, temples, fortress, trees, rocks and props, in six packs | `assets/models/environment/kit_*.glb` and `kit_*_low.glb` | Blender: `environment_kit.py` |
+| Leaves, needles, grass and flowers | `assets/textures/foliage.webp` | Blender: `foliage_atlas.py` |
+| 26 surfaces (wood, stone, snow, silk, lacquer...), each with color, relief, roughness and depth | `assets/textures/surfaces/{512,1k}/` | `surfaces.py`, from Poly Haven photo scans and patterns made in the script |
+| Fire, explosion and smoke | `assets/textures/effects/fx_sim.webp` | Fluid simulations in Blender: `fx_sim.py`, then `fx_sheet.py` |
+| Petals, leaves, ink, sword strokes, the ensō ring | `assets/textures/effects/fx_painted.webp` | Art Motion Studio: `art_source/art_motion/effects/effect_painted.artdraw` |
 
-The Blender pass on each character: welded geometry with angle-based smoothing, PBR materials
-(cloth, lacquered metal, emissive eyes and blade edges), Cycles ambient occlusion baked into the
-vertex colours with worn highlights on metal edges, and a narrow bevel on hard edges.
-[`blender/README.md`](blender/README.md) covers editing a model or an animation, export
-settings, and the pipeline script that rebuilds them all.
+A character is one mesh and one draw call: 11,000-35,000 triangles in detail, 3,400-9,100 in the
+light version. Which character looks like what, and where its blade is, stands in `CAST` in
+`js/models.js`.
 
-`tools/model-viewer.html` previews the built-in code models and animations and exports them as
-GLB.
+To see every character and animation the way the game draws them, serve the repository and open
+`tools/model-viewer.html` (`?lineup` shows the whole cast).
+
+### Making the compressed pictures again
+
+From this folder, in Python with Pillow (and numpy for `fx_sheet.py`):
+
+```bash
+python blender/pipeline/to_webp.py cutout art_source/art_motion/exports/effect_painted.png assets/textures/effects/fx_painted.webp 1024 50
+python blender/pipeline/fx_sheet.py <folder with the simulated frames> blender/exports/effect_sim.png assets/textures/effects/fx_sim.webp 50
+```
+
+## Loading
+
+The game loads in steps, and `js/needs.js` holds the lists.
+
+1. **Before Start Game:** the scene behind the menu and nothing else, about **2.9 MB** of models
+   and pictures (3.7 MB with the code).
+2. **In the background, once the menu is open:** the rest, the next chapters first. It waits
+   during a fight. A phone on Medium downloads about **9 MB** in all, a computer on High about
+   **16 MB**. Three.js comes on top of that, from jsDelivr.
+3. **Starting a chapter** waits only for its own files, which jump the queue. After a second or so
+   the loading screen offers a way back to the menu. If a download keeps failing, it says so and
+   shows **Try again**.
+
+A new model or texture goes into the chapter that uses it in `js/needs.js`, not into the menu's
+list. `js/assets.js` does the downloading: four files at a time, each one once, with retries.
 
 ## Project structure
 
@@ -186,8 +221,14 @@ the_last_samurai/
 │   ├── camera.js           Third-person camera and cinematic shots
 │   ├── levels.js           Level loading and the level builder API
 │   ├── levels/             One file per chapter, plus common.js helpers
-│   ├── environments.js     Props, terrain, sky, mountains, water, fire, smoke, grass
+│   ├── environments.js     Props, terrain, plants and how they are merged into few draw calls
+│   ├── kit.js              Reads the Blender kit
+│   ├── surfaces.js         The shared surface library: relief, wetness, snow and moss, light through cloth
+│   ├── atmosphere.js       Sky, mountains, layered fog and light shafts
+│   ├── water.js            Flowing water, reflections and waterfalls
+│   ├── fire.js             Fire and smoke in the scenery
 │   ├── world.js            Walkable space, ground height and colliders
+│   ├── fx.js               The two effect sheets, warning circles, shockwaves, the exit gate
 │   ├── particles.js        Pooled particle effects and debris
 │   ├── weather.js          Rain, snow, leaves, petals, embers, mist, lightning, wind
 │   ├── destructibles.js    Breakable props and cuttable bamboo
@@ -199,15 +240,21 @@ the_last_samurai/
 │   ├── ui.js               Menus, HUD and screens
 │   ├── controls.js         Keyboard, mouse, touch and gamepad input
 │   ├── touchControls.js    On-screen joystick and buttons, and the touch layout editor
-│   ├── models.js           Character models and GLB loading
+│   ├── models.js           Character models and their material
+│   ├── assets.js           Downloads: queue, retries, progress
+│   ├── needs.js            What the menu and each chapter have to download
+│   ├── config.js           The graphics presets
 │   ├── animations.js       Skeleton and animation clips
-│   ├── postfx.js           Bloom, colour grading and vignette
+│   ├── postfx.js           Glow, contact shading, light rays, depth of field, colour grading
+│   ├── softshadows.js      Shadows that get softer with distance
+│   ├── shared.js           Time, wind and player position, shared by all shaders
 │   ├── story.js            Chapter text, scrolls and the ending
 │   └── utils.js            Maths helpers
 ├── assets/                 models (GLB), animations (GLB), audio, textures and ui
-├── blender/                Blender sources and the character pipeline (see blender/README.md)
+├── art_source/             Art Motion Studio projects and their exports
+├── blender/                Blender sources and the scripts that build them (see blender/README.md)
 ├── config/                 Supabase connection settings
-├── tools/model-viewer.html Character and animation viewer with GLB export
+├── tools/model-viewer.html Character and animation viewer
 ├── leaderboard.sql         Supabase setup script
 └── manifest.json           Web app manifest (full screen, landscape)
 ```
@@ -219,10 +266,13 @@ weather, colour grade), then lays itself out with the builder API in `build(L)`:
 
 - `L.path(points, width)` and `L.area(x, z, r, y)` define where you can walk. Ground height,
   terrain colour and collision follow from them.
+- Buildings level the ground under themselves, and walls and cliffs start at the lowest ground along
+  their length (`LEVEL_GROUND` and `LOWEST_GROUND` in `levels.js`). Place buildings before the plants
+  and scenery around them.
 - `L.prop(name, x, z, opts)`, `L.edges(name, opts)` and `L.scatter(name, region, count)` place
   scenery from the prop library in `environments.js`.
 - `L.destructible(type, x, z)`, `L.bamboo(list)`, `L.chest(x, z, { treasureId })` and
-  `L.collectible(type, x, z, id)` add interactive items.
+  `L.collectible(type, x, z, id)` add interactive items. `L.bell(x, z, rot)` hangs a bell in a bell tower.
 - `L.encounter({ x, z, r, lock, waves })` places enemies; `L.boss(type, { x, z, r })` sets up a
   boss arena; `L.exit(x, z)` marks the end of the level.
 
@@ -237,21 +287,39 @@ current chapter. Settings > Reset progress clears it.
 
 ## Performance and settings
 
-- Static props are merged into a few meshes per 40 m area. Bamboo, grass and debris are
-  instanced. Weather is shader-animated around the camera. Particles and debris are pooled.
-  Point lights are limited to the four nearest fires.
-- Each character is a single skinned mesh. Distant enemies stop animating.
-- Settings offer Low, Medium and High presets, plus shadow quality, particle density, draw
-  distance, resolution scale and post-processing. On **Auto**, the resolution drops when the
-  frame rate stays low.
-- Shaders are compiled while each level loads, and everything is disposed when a level unloads.
+**Settings > Graphics** has Auto, Low, Medium, High and Ultra. Auto is the default: it starts phones
+and tablets on Low or Medium and computers on High. Below it, each costly effect has a control of its
+own: shadows, light shafts, particles, grass and bamboo, draw distance, resolution, reflections, glow,
+contact shading and film colours. Changes show at once. The detail of models and textures, and extra
+grass, follow in the next chapter.
+
+- Every preset is a row in `js/config.js`, and each effect reads its value from there. Presets
+  never change collisions, enemies, items or scores.
+- When frames stay slow, the resolution drops step by step. On Auto, the next lower preset follows.
+  A preset the player picked stays, and so do switches they changed themselves.
+- An effect that is off costs nothing: its render pass is skipped.
+- Scenery is merged into a few meshes per area. Bamboo, grass and debris are instanced. Particles
+  come from fixed pools.
+
+Measured at the start and first fight of each chapter:
+
+| Preset | Draw calls | Triangles, shadows included |
+| --- | --- | --- |
+| Low | 120-270 | 115,000-230,000 |
+| Medium | 180-330 | 280,000-430,000 |
+| High | 180-340 | 690,000-1,310,000 |
+| Ultra | 180-345 | 730,000-1,330,000 |
 
 ## Known limits
 
-- Scenery and breakable props are still built in code (`js/environments.js`,
-  `js/destructibles.js`); only the characters come from Blender so far.
 - Heat distortion around fires was left out to keep the game fast on phones.
 - Scores are computed in the browser (see the leaderboard note above).
+
+## Credits
+
+- People under the armour: MakeHuman / MPFB system assets (CC0).
+- Photo scans behind some surfaces: Poly Haven (CC0). The ids are in `blender/pipeline/surfaces.py`.
+- Everything else is original.
 
 ## Sound on iPhone and iPad
 

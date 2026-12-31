@@ -255,11 +255,19 @@ export class TouchControls {
     this.root.querySelectorAll('.t-ctl').forEach((el) => {
       const k = el.dataset.ctl;
       const p = lay[k];
-      if (p) { el.style.left = `${p.x * 100}%`; el.style.top = `${p.y * 100}%`; }
       el.style.setProperty('--t-scale', sc[k] || 1);
+      if (p) { el.style.left = `${p.x * 100}%`; el.style.top = `${this._clear(el, p) * 100}%`; }
       el.classList.toggle('selected', this.editing && this.selected === k);
     });
     this.root.classList.toggle('editing', this.editing);
+  }
+
+  // How far down the control has to be to stay clear of the mute, full screen and pause buttons.
+  _clear(el, { x, y }) {
+    const half = el.offsetWidth / 2; // 0 while the controls are hidden; apply() runs again when they show
+    const c = document.getElementById('corner').getBoundingClientRect();
+    if (!half || !c.width || x * innerWidth + half < c.left - 6) return y;
+    return Math.max(y, (c.bottom + 6 + half) / innerHeight);
   }
 
   // Shown during play on touch screens, or always when the player asks for it.
@@ -278,7 +286,7 @@ export class TouchControls {
         try { el.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
         const move = (ev) => {
           const x = clamp(ev.clientX / innerWidth, 0.04, 0.96);
-          const y = clamp(ev.clientY / innerHeight, 0.14, 0.96);
+          const y = this._clear(el, { x, y: clamp(ev.clientY / innerHeight, 0.14, 0.96) });
           this.editLayout[el.dataset.ctl] = { x, y };
           el.style.left = `${x * 100}%`;
           el.style.top = `${y * 100}%`;
@@ -327,6 +335,7 @@ export class TouchControls {
     this.controls.releaseAll();
     this.root.classList.remove('hidden');
     this.bar.classList.remove('hidden');
+    this.game.ui.corner();
     this.apply();
     this._renderBar();
   }

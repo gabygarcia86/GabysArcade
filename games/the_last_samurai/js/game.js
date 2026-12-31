@@ -17,15 +17,14 @@ import { UI } from './ui.js';
 import { LevelManager } from './levels.js';
 import { PostFX } from './postfx.js';
 import { Player } from './player.js';
-import { Shared } from './environments.js';
+import { Shared } from './shared.js';
+import { SHADOW_BOX } from './softshadows.js';
+import { WaterMirror } from './water.js';
+import { later, holdBackground } from './assets.js';
+import { restOf } from './needs.js';
+import { PRESETS, PRESET_ORDER, SHADOW_SIZE, activePreset, detail, guessQuality } from './config.js';
 import { CHAPTERS, ENDING } from './story.js';
 import { clamp, lerp, isTouchDevice } from './utils.js';
-
-const PRESETS = {
-  low: { shadows: 'off', particles: 0.45, drawDistance: 0.55, resolution: 0.7, post: false },
-  medium: { shadows: 'low', particles: 0.8, drawDistance: 0.85, resolution: 0.85, post: true },
-  high: { shadows: 'high', particles: 1.1, drawDistance: 1.2, resolution: 1, post: true },
-};
 
 export class Game {
   constructor() {
@@ -42,13 +41,11 @@ export class Game {
   async init(onProgress = () => {}) {
     this.save = new Progression();
     const s = this.save.settings;
-    if (s.quality === 'auto' && !this.save.data.presetApplied) {
-      this.applyPreset(isTouchDevice() ? 'low' : 'high', true);
-      s.quality = 'auto';
-      this.save.data.presetApplied = true;
-      this.save.save();
-    }
-    onProgress(0.1, 'Forging the blade...');
+    // Auto measures nothing up front: it starts from a safe guess and steps down when frames stay slow.
+    // Saves from before the separate switches get the switches of their preset.
+    if (s.quality === 'auto' && !s.auto) this.applyPreset('auto', true);
+    else if (typeof s.volumetric !== 'string') this.applyPreset(s.quality, true);
+    onProgress(0.04, 'Forging the blade...');
 
     // Renderer.
     const host = document.getElementById('canvas-host');
@@ -57,9 +54,11 @@ export class Game {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.info.autoReset = false;
     host.appendChild(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+    this.camera.layers.enable(1); // small things that the water's mirror leaves out
     this.scene.add(this.camera);
 
     // Lights.
@@ -69,15 +68,11 @@ export class Game {
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.03;
     const sc = sun.shadow.camera;
-    sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 160;
+    const B = SHADOW_BOX;
+    sc.left = -B.half; sc.right = B.half; sc.top = B.half; sc.bottom = -B.half; sc.near = B.near; sc.far = B.far;
     const ambient = new THREE.AmbientLight(0xffffff, 0.15);
     this.scene.add(hemi, sun, sun.target, ambient);
     const points = [];
-    for (let i = 0; i < 4; i++) {
-      const p = new THREE.PointLight(0xff8a3a, 0, 18, 1.6);
-      this.scene.add(p);
-      points.push(p);
-    }
     this.lights = { hemi, sun, ambient, points, sunDir: new THREE.Vector3(0.4, 0.8, 0.3) };
 
     // Systems.
@@ -96,8 +91,9 @@ export class Game {
     this.ui = new UI(this);
     this.level = new LevelManager(this);
     this.post = new PostFX(this.renderer, this.scene, this.camera);
+    this.mirror = new WaterMirror(this.renderer, this.scene);
     if (this.controls.isTouch) document.body.classList.add('touch');
-    onProgress(0.35, 'Raising the banners...');
+    onProgress(0.1, 'Raising the banners...');
 
     this.applySettings();
     addEventListener('resize', () => this.resize());
@@ -106,46 +102,88 @@ export class Game {
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'playing' && !this.cinematic) this.pause(); });
     this.resize();
 
-    // Menu diorama.
-    await this.level.load(Math.min(this.save.data.unlocked, this.level.count), { menu: true });
-    onProgress(0.95, 'Lighting the lanterns...');
+  }
+
+  // The scene behind the main menu. Rejects when a download fails; it can simply be called again.
+  get menuLevel() { return Math.min(this.save.data.unlocked, this.level.count); }
+  async openMenu(onProgress = () => {}) {
+    await this.level.fetch(this.menuLevel, { menu: true }, (v) => onProgress(0.1 + v * 0.85));
+    onProgress(0.96, 'Lighting the lanterns...');
+    await this.level.load(this.menuLevel, { menu: true });
     this.state = 'menu';
     this._menuCamera();
     this.last = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
+  // Everything the menu didn't need, most useful first.
+  fetchRest() { later(restOf(this.state === 'menu' ? this.menuLevel : this.levelIndex, this.save.settings)); }
+
+  // Downloads what a chapter needs behind the loading screen. Most of it is usually here already.
+  // Resolves to false when the player chose to go back to the menu instead.
+  async fetchFor(index, opts, title, canLeave = true) {
+    for (;;) {
+      this.ui.loading(title);
+      let waiting = true;
+      const left = new Promise((r) => setTimeout(() => { if (waiting) this.ui.loadingAsk({ canLeave }).then(() => r('leave')); }, 1200));
+      try {
+        const how = await Promise.race([this.level.fetch(index, opts, (v) => { if (waiting) this.ui.loadingShare(v * 0.95); }), left]);
+        waiting = false;
+        if (how === 'leave') return false;
+        await new Promise((r) => setTimeout(r, 30)); // lets the full bar show before the level is built
+        return true;
+      } catch (e) {
+        waiting = false;
+        if (!e.download) throw e;
+        const how = await this.ui.loadingAsk({ text: "This chapter couldn't be downloaded. Check your internet connection.", canLeave });
+        if (how === 'leave') return false;
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- settings
+  // q: a preset, or 'auto' for the one that suits this device.
   applyPreset(q, silent) {
-    const p = PRESETS[q];
-    if (!p) return;
-    Object.assign(this.save.settings, p);
-    this.save.settings.quality = q;
+    const s = this.save.settings;
+    if (q !== 'auto' && !PRESETS[q]) return;
+    if (q === 'auto') s.auto = guessQuality();
+    s.quality = q;
+    s.own = {}; // switches the player changed since: they outlast a step down in Auto
+    Object.assign(s, PRESETS[activePreset(s)]);
+    this.dynRes = 1;
+    this.slow = this.fast = 0;
     if (!silent) this.applySettings();
   }
   applySettings(key) {
     const s = this.save.settings;
     if (!this.renderer) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, isTouchDevice() ? 2 : 2);
+    const D = detail(s);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.renderer.setPixelRatio(dpr * s.resolution * this.dynRes);
-    const sh = s.shadows;
-    this.renderer.shadowMap.enabled = sh !== 'off';
-    const size = sh === 'high' ? 2048 : sh === 'medium' ? 1536 : 1024;
-    const sun = this.lights.sun;
-    if (sun.shadow.mapSize.x !== size) {
+    // Shadows: a small plain map on Low and Medium, soft edges that widen with distance above that.
+    const on = s.shadows !== 'off', size = SHADOW_SIZE[s.shadows] || 1024, sun = this.lights.sun;
+    const type = s.shadows === 'high' || s.shadows === 'ultra' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+    const sm = this.renderer.shadowMap;
+    const dirty = sm.enabled !== on || sm.type !== type;
+    if (sun.shadow.mapSize.x !== size || sm.type !== type) {
       sun.shadow.mapSize.set(size, size);
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     }
-    sun.castShadow = sh !== 'off';
+    sm.enabled = on; sm.type = type;
+    sun.castShadow = on;
+    if (this.levelGroup) this.levelGroup.traverse((o) => { if (o.isMesh && o.userData.shadow !== undefined) o.castShadow = on && o.userData.shadow; });
+    if (dirty) this.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+    // Lamps and fires that really light the scene.
+    const pts = this.lights.points;
+    while (pts.length < D.lights) { const p = new THREE.PointLight(0xff8a3a, 0, 18, 1.6); this.scene.add(p); pts.push(p); }
+    while (pts.length > D.lights) { const p = pts.pop(); p.removeFromParent(); p.dispose(); }
     this.particles.density = s.particles;
-    this.post.setEnabled(!!s.post);
-    this.post.setQuality(s.quality === 'auto' ? (s.post ? 'medium' : 'low') : s.quality);
+    this.post.configure({ post: !!s.post, bloom: !!s.bloom, ao: !!s.ao, rays: s.volumetric === 'full', samples: D.samples });
+    this.mirror.setEnabled(!!s.reflections);
+    if (this.level && this.level.shafts) this.level.shafts.visible = s.volumetric !== 'off';
+    if (this.level) this.level.applyFoliage();
     if (this.audio) this.audio.applyVolumes();
-    if (key === 'drawDistance' && this.levelDef) {
-      const A = this.levelDef.atmosphere;
-      this.scene.fog.density = A.fog.density * (1.15 - 0.15 * s.drawDistance);
-      this.baseFogDensity = this.scene.fog.density;
-    }
+    if (key === 'drawDistance' && this.levelDef) this.level.applyDrawDistance();
     this.resize();
   }
   resize() {
@@ -153,16 +191,22 @@ export class Game {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.post.setSize(w, h);
+    this.post.setSize();
     this.particles.setScale(h * this.renderer.getPixelRatio());
   }
-  // Dynamic resolution when "Auto" quality struggles.
+  // Slow frames: first the picture gets a little coarser, step by step. If that isn't enough and the
+  // player left the choice to the game, the next preset down takes over. A preset the player picked stays.
   reportFps(fps) {
-    if (this.save.settings.quality !== 'auto' || this.state !== 'playing') return;
-    if (fps < 42) this.fpsLow++;
-    else if (fps > 57) this.fpsLow--;
-    if (this.fpsLow > 4 && this.dynRes > 0.6) { this.dynRes = Math.max(0.6, this.dynRes - 0.1); this.fpsLow = 0; this.applySettings(); }
-    if (this.fpsLow < -10 && this.dynRes < 1) { this.dynRes = Math.min(1, this.dynRes + 0.1); this.fpsLow = 0; this.applySettings(); }
+    if (this.state !== 'playing' || document.hidden) return;
+    const s = this.save.settings, goal = isTouchDevice() ? 28 : 45;
+    this.slow = fps < goal ? (this.slow || 0) + 1 : Math.max(0, (this.slow || 0) - 1);
+    this.fast = fps > 57 ? (this.fast || 0) + 1 : 0;
+    if (this.slow >= 5) {
+      this.slow = 0;
+      if (this.dynRes > 0.65) { this.dynRes = Math.max(0.6, this.dynRes - 0.1); this.applySettings(); return; }
+      const i = PRESET_ORDER.indexOf(activePreset(s));
+      if (s.quality === 'auto' && i > 0) { s.auto = PRESET_ORDER[i - 1]; Object.assign(s, PRESETS[s.auto], s.own); this.dynRes = 0.8; this.save.save(); this.applySettings(); }
+    } else if (this.fast >= 14 && this.dynRes < 1) { this.fast = 0; this.dynRes = Math.min(1, this.dynRes + 0.1); this.applySettings(); }
   }
 
   isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
@@ -204,8 +248,11 @@ export class Game {
     this.controls.exitLock();
     this.ui.fade(true, 0.3);
     await new Promise((r) => setTimeout(r, 320));
-    await this.level.load(Math.min(this.save.data.unlocked, this.level.count), { menu: true });
+    await this.fetchFor(this.menuLevel, { menu: true }, 'Returning home...', false);
+    await this.level.load(this.menuLevel, { menu: true });
+    this.ui.loadingDone();
     this.state = 'menu';
+    this.fetchRest();
     this._menuCamera();
     this.audio.setMusic('menu');
     this.audio.setAmbience([]);
@@ -241,13 +288,10 @@ export class Game {
     this.cam.stopOrbit();
     this.runOpts = opts;
     await new Promise((r) => setTimeout(r, 380));
-    const loading = document.getElementById('loading');
-    loading.classList.remove('hidden');
-    document.getElementById('load-text').textContent = `Chapter ${index}: ${this.level.getDef(index).name}`;
-    document.getElementById('load-fill').style.width = '60%';
-    await new Promise((r) => setTimeout(r, 30));
+    if (!(await this.fetchFor(index, {}, `Chapter ${index}: ${this.level.getDef(index).name}`))) return this.toMenu();
     await this.level.load(index);
-    loading.classList.add('hidden');
+    this.ui.loadingDone();
+    this.fetchRest();
     const camp = this.save.campaign;
     this.scoring.reset(opts.campaign && camp ? camp.score : 0);
     this.levelDefeats = opts.retryDefeats || 0;
@@ -262,6 +306,10 @@ export class Game {
     this.startLevel(this.levelIndex, { ...this.runOpts, retryDefeats: this.levelDefeats });
   }
 
+  toggleMute() {
+    this.ui.toast(this.audio.toggleMute() ? 'Sound off' : 'Sound on');
+  }
+
   pause() {
     if (this.state !== 'playing' || this.cinematic) return;
     this.state = 'paused';
@@ -272,7 +320,8 @@ export class Game {
     this.audio.suspend();
   }
   resume() {
-    if (this.state !== 'paused') return;
+    // Only the pause screen itself resumes, never a page opened from it or the touch layout editor.
+    if (this.state !== 'paused' || this.ui.current !== 'pause' || this.controls.touchUI.editing) return;
     this.audio.resume();
     this.ui.hide();
     this.ui.setHud(true);
@@ -655,13 +704,15 @@ export class Game {
     const dt = Math.min(0.05, rawDt);
     this.last = now;
     if (SplashScreen.turned) return; // "Turn your device" covers the game, cutscenes included
+    holdBackground(this.state === 'playing' && !this.cinematic); // unpacking a file would show as a hiccup
     const c = this.controls;
     c.poll(dt);
-    if (c.pressed('mute')) this.ui.toast(this.audio.toggleMute() ? 'Sound off' : 'Sound on');
+    if (c.pressed('mute')) this.toggleMute();
     if (c.pressed('fps')) { this.save.settings.showFps = !this.save.settings.showFps; this.save.save(); }
     if (c.pressed('pause')) {
       if (this.state === 'playing' && !this.cinematic) this.pause();
       else if (this.state === 'paused' && this.ui.current === 'pause') this.resume();
+      else if (this.state === 'paused' || this.state === 'menu') this.ui.back();
     }
 
     const active = this.state === 'playing' || this.state === 'gameover' || this.state === 'results';
@@ -709,7 +760,10 @@ export class Game {
     if (this.clearing) this._clearStorm(dt);
 
     this.ui.update(dt);
-    this.post.render();
+    this.renderer.info.reset();
+    this.post.sunDir.copy(this.lights.sunDir);
+    this.mirror.render(this.camera, this.level.waters);
+    this.post.render(dt);
     c.endFrame();
   }
 

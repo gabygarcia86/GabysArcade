@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <base href="../">
   <title>The Last Samurai - Model Viewer</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
@@ -22,17 +23,17 @@
     <label>Character <select id="type"></select></label>
     <label>Animation <select id="anim"></select></label>
     <label><input type="checkbox" id="lineup"> Show every character</label>
-    <button id="export" type="button">Export selected as GLB (for Blender)</button>
-    <p>Exports the built-in model with its skeleton and every animation clip. Import it in Blender
-      (File &gt; Import &gt; glTF), refine it, keep the bone and action names, then export to
-      assets/models/ and list it in assets/models/manifest.json.</p>
+    <label><input type="checkbox" id="light"> Light models (Low and Medium)</label>
+    <p id="note">Shows the characters exactly as the game draws them.</p>
   </div>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-    import { CharacterModel, CHARACTER_INFO } from '../js/models.js';
-    import { clipLibrary } from '../js/animations.js';
+    import { CharacterModel, CHARACTER_INFO } from './js/models.js';
+    import { clipLibrary } from './js/animations.js';
+    import { need, useSurfaceSize } from './js/assets.js';
+    import { castOf } from './js/needs.js';
+    import { buildSky } from './js/atmosphere.js';
 
     const params = new URLSearchParams(location.search);
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -55,6 +56,10 @@
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
     scene.add(ground);
 
+    // Something for armour and blades to reflect.
+    const sky = new THREE.Scene(); sky.add(buildSky({ top: 0x6a86b0, horizon: 0xe8d8c0, bottom: 0x4a4038, sunDir: [0.4, 0.6, 0.5], sunColor: 0xffe2c0, clouds: 0.4 }, 3));
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(sky, 0.04).texture;
+
     const types = Object.keys(CHARACTER_INFO);
     const clips = Object.keys(clipLibrary());
     const typeSel = document.getElementById('type'), animSel = document.getElementById('anim');
@@ -65,12 +70,16 @@
     document.getElementById('lineup').checked = params.has('lineup');
 
     let models = [];
-    function rebuild() {
+    async function rebuild() {
+      const low = document.getElementById('light').checked, note = document.getElementById('note');
+      useSurfaceSize(512, 8);
+      try { await need(castOf(types, low), (v) => { note.textContent = `Loading ${Math.round(v * 100)}%`; }); note.textContent = 'Shows the characters exactly as the game draws them.'; }
+      catch (e) { note.textContent = `Could not load: ${e.message}`; return; }
       models.forEach((m) => m.dispose());
       models = [];
       const list = document.getElementById('lineup').checked ? types : [typeSel.value];
       list.forEach((t, i) => {
-        const m = new CharacterModel(t, { wear: Number(params.get('wear') || 0) });
+        const m = new CharacterModel(t, { full: !low, wear: Number(params.get('wear') || 0) });
         m.root.position.x = (i - (list.length - 1) / 2) * 1.5;
         scene.add(m.root);
         m.play(animSel.value, { fade: 0 });
@@ -79,7 +88,7 @@
       });
       if (list.length > 1) { camera.position.set(0, 2.4, 14); controls.target.set(0, 1, 0); }
     }
-    typeSel.onchange = animSel.onchange = document.getElementById('lineup').onchange = rebuild;
+    typeSel.onchange = animSel.onchange = document.getElementById('lineup').onchange = document.getElementById('light').onchange = rebuild;
     rebuild();
     if (params.has('cam')) {
       const [x, y, z, tx, ty, tz] = params.get('cam').split(',').map(Number);
@@ -98,21 +107,8 @@
     requestAnimationFrame(frame);
     addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
-    document.getElementById('export').onclick = async () => {
-      const wear = Number(params.get('wear') || 0);
-      const m = new CharacterModel(typeSel.value, { wear });
-      m.showOffhand(true);
-      m.root.name = wear ? `${typeSel.value}_w${wear}` : typeSel.value;
-      const anims = Object.values(clipLibrary());
-      const exporter = new GLTFExporter();
-      const result = await exporter.parseAsync(m.root, { binary: true, animations: anims });
-      const blob = new Blob([result], { type: 'model/gltf-binary' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${m.root.name}.glb`;
-      a.click();
-    };
     if (params.has('hideui')) document.getElementById('ui').style.display = 'none';
+    window.__viewer = { get models() { return models; }, scene, camera, controls };
     window.__ready = true;
   </script>
 </body>

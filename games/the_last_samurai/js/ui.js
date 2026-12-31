@@ -5,9 +5,21 @@ import { UPGRADES, CATEGORIES, upgradeCost, LEVEL_COUNT } from './progression.js
 import { fetchTop, submitScore, fetchRank, explain, cleanName, NAME_MAX, leaderboardConfigured } from './leaderboard.js';
 import { CREDITS } from './story.js';
 import { fmtNum, fmtTime, escapeHtml, clamp } from './utils.js';
+import { PRESETS, activePreset } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const _p = new THREE.Vector3();
+// The box around several elements. The message area is much wider than what it shows.
+function bounds(els) {
+  let b = null;
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    if (!b) b = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    else { b.left = Math.min(b.left, r.left); b.right = Math.max(b.right, r.right); b.top = Math.min(b.top, r.top); b.bottom = Math.max(b.bottom, r.bottom); }
+  }
+  return b;
+}
+const GRAPHICS = Object.keys(PRESETS.low); // the settings that belong to a preset
 
 export class UI {
   constructor(game) {
@@ -15,6 +27,9 @@ export class UI {
     this.screens = $('screens');
     this.hud = $('hud');
     this.floaterHost = $('hud-floaters');
+    this.fades = ['.hud-tl', '.hud-score', '.hud-combo', '.hud-counts', '.hud-objective', '.target-bar', '.boss-bar', '.hud-messages', '#corner']
+      .map((q) => ({ el: document.querySelector(q), rect: null, on: false }));
+    for (const f of this.fades) if (f.el.id !== 'corner') f.el.classList.add('fades');
     this.barHost = $('hud-enemy-bars');
     this.floaters = [];
     this.bars = new Map();
@@ -42,6 +57,33 @@ export class UI {
     this.screens.innerHTML = '';
     this.screens.classList.remove('open');
   }
+  // Esc, Tab or Start on a page: one page back, never straight into the game.
+  back() {
+    const t = this.game.controls.touchUI;
+    if (t && t.editing) return t.endEdit(false);
+    const b = this.screens.querySelector('[data-a="back"], [data-a="no"]');
+    if (b) b.click();
+  }
+  // The loading screen. ask: a question for the player with Try again and, if canLeave, a way back.
+  // Resolves to 'retry' or 'leave'. Without a question it resolves only when the player leaves.
+  loading(title) {
+    $('loading').classList.remove('hidden');
+    $('load-text').textContent = title;
+    $('load-fill').style.width = '0%';
+    $('load-retry').hidden = $('load-leave').hidden = true;
+  }
+  loadingShare(v) { $('load-fill').style.width = `${Math.round(v * 100)}%`; }
+  loadingDone() { $('loading').classList.add('hidden'); }
+  loadingAsk({ text = null, canLeave = true } = {}) {
+    if (text) $('load-text').textContent = text;
+    $('load-retry').hidden = !text;
+    $('load-leave').hidden = !canLeave;
+    if (text && !this.game.controls.usingTouch) $('load-retry').focus({ preventScroll: true });
+    return new Promise((done) => {
+      $('load-retry').onclick = () => { this.game.audio.sfx('ui'); done('retry'); };
+      $('load-leave').onclick = () => { this.game.audio.sfx('uiBack'); done('leave'); };
+    });
+  }
   bind(root, actions) {
     root.querySelectorAll('[data-a]').forEach((el) => {
       el.addEventListener('click', (e) => {
@@ -56,6 +98,7 @@ export class UI {
   setHud(on) {
     this.hudOn = on;
     this.hud.classList.toggle('hidden', !on);
+    this.corner();
     this.refreshTouch();
   }
   // Touch controls show during play on touch screens, or always if the player chose that.
@@ -296,16 +339,23 @@ export class UI {
         <h2><span class="kanji">設</span> Settings</h2>
         <div class="settings-grid">
           <h3>Graphics</h3>
-          <label>Quality preset <select data-k="quality">${opt('auto', s.quality, 'Auto')}${opt('low', s.quality, 'Low')}${opt('medium', s.quality, 'Medium')}${opt('high', s.quality, 'High')}</select></label>
-          <label>Shadows <select data-k="shadows">${opt('off', s.shadows, 'Off')}${opt('low', s.shadows, 'Low')}${opt('medium', s.shadows, 'Medium')}${opt('high', s.shadows, 'High')}</select></label>
-          <label>Particle density <input type="range" min="0.25" max="1.5" step="0.05" data-k="particles" value="${s.particles}"></label>
+          <label>Quality <select data-k="quality">${opt('auto', s.quality, 'Auto')}${opt('low', s.quality, 'Low')}${opt('medium', s.quality, 'Medium')}${opt('high', s.quality, 'High')}${opt('ultra', s.quality, 'Ultra')}</select></label>
+          <label>Shadows <select data-k="shadows">${opt('off', s.shadows, 'Off')}${opt('low', s.shadows, 'Low')}${opt('medium', s.shadows, 'Medium')}${opt('high', s.shadows, 'High (soft)')}${opt('ultra', s.shadows, 'Ultra (soft)')}</select></label>
+          <label>Light shafts <select data-k="volumetric">${opt('off', s.volumetric, 'Off')}${opt('simple', s.volumetric, 'Simple')}${opt('full', s.volumetric, 'Full')}</select></label>
+          <label>Particles <input type="range" min="0.25" max="1.5" step="0.05" data-k="particles" value="${s.particles}"></label>
+          <label>Grass and bamboo <input type="range" min="0.2" max="1.4" step="0.05" data-k="foliage" value="${s.foliage}"></label>
           <label>Draw distance <input type="range" min="0.4" max="1.5" step="0.05" data-k="drawDistance" value="${s.drawDistance}"></label>
-          <label>Resolution scale <input type="range" min="0.5" max="1" step="0.05" data-k="resolution" value="${s.resolution}"></label>
-          <label class="check"><input type="checkbox" data-k="post" ${s.post ? 'checked' : ''}> Post-processing (bloom, colour grading)</label>
+          <label>Resolution <input type="range" min="0.5" max="1" step="0.05" data-k="resolution" value="${s.resolution}"></label>
+          <label class="check"><input type="checkbox" data-k="reflections" ${s.reflections ? 'checked' : ''}> Reflections in the water</label>
+          <label class="check"><input type="checkbox" data-k="bloom" ${s.bloom ? 'checked' : ''}> Glow around fire and light</label>
+          <label class="check"><input type="checkbox" data-k="ao" ${s.ao ? 'checked' : ''}> Soft contact shading</label>
+          <label class="check"><input type="checkbox" data-k="post" ${s.post ? 'checked' : ''}> Film colours</label>
+          <p class="hint-text wide" id="gfx-note"></p>
           <label class="check"><input type="checkbox" data-k="showFps" ${s.showFps ? 'checked' : ''}> Show FPS</label>
           <h3>Audio</h3>
           <label>Music <input type="range" min="0" max="1" step="0.05" data-k="music" value="${s.music}"></label>
           <label>Effects <input type="range" min="0" max="1" step="0.05" data-k="sfx" value="${s.sfx}"></label>
+          <label class="check"><input type="checkbox" data-k="muted" ${s.muted ? 'checked' : ''}> Mute all sound</label>
           <h3>Controls</h3>
           <label>Camera sensitivity <input type="range" min="0.3" max="2.5" step="0.05" data-k="sensitivity" value="${s.sensitivity}"></label>
           <label>Camera shake <input type="range" min="0" max="1.5" step="0.05" data-k="shake" value="${s.shake}"></label>
@@ -336,13 +386,28 @@ export class UI {
       el.addEventListener('input', () => {
         const k = el.dataset.k;
         const v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
-        s[k] = v;
-        if (k === 'quality' && v !== 'auto') g.applyPreset(v);
-        if (k === 'quality') { g.save.save(); this.settings(onBack); g.applySettings(); return; }
-        g.applySettings(k);
+        if (k === 'quality') g.applyPreset(v);
+        else {
+          s[k] = v;
+          // Glow, contact shading and full light shafts are part of the film pass.
+          const set = { [k]: v };
+          if (!s.post && ((k === 'bloom' || k === 'ao') && v || k === 'volumetric' && v === 'full')) set.post = true;
+          if (k === 'post' && !v) { set.bloom = set.ao = false; if (s.volumetric === 'full') set.volumetric = 'simple'; }
+          Object.assign(s, set);
+          if (GRAPHICS.includes(k)) s.own = { ...s.own, ...set };
+          g.applySettings(k);
+        }
         g.save.save();
+        sync();
       });
     });
+    // Shows what a preset or another switch changed, without building the page again.
+    const sync = () => {
+      root.querySelectorAll('[data-k]').forEach((el) => { const v = s[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+      const name = activePreset(s), auto = s.quality === 'auto' ? `Auto is using ${name[0].toUpperCase()}${name.slice(1)}. ` : '';
+      $('gfx-note').textContent = `${auto}Changes show at once. The detail of models and textures, and extra grass, follow in the next chapter.`;
+    };
+    sync();
     this.bind(root, {
       back: () => { g.save.save(); onBack(); },
       fs: async () => { await g.toggleFullscreen(); setTimeout(() => { if (this.current === 'settings') this.settings(onBack); }, 250); },
@@ -620,6 +685,7 @@ export class UI {
   }
 
   update(dt) {
+    this.corner();
     const g = this.game, p = g.player;
     if (!p || this.hud.classList.contains('hidden')) return;
     const s = g.scoring;
@@ -689,6 +755,7 @@ export class UI {
     } else oe.classList.add('hidden');
     this._updateFloaters(dt);
     this._updateBars();
+    this._fadePanels(dt);
     // FPS.
     this.fpsT += dt; this.fpsN++;
     if (this.fpsT > 0.5) {
@@ -698,6 +765,62 @@ export class UI {
       g.reportFps(this.fpsN / this.fpsT);
       this.fpsT = 0; this.fpsN = 0;
     }
+  }
+
+  // Mute, full screen and pause. They stay up on the pause pages, where only the pause screen
+  // itself can resume: on the pages behind it the pause button is dimmed.
+  corner() {
+    const g = this.game;
+    const paused = g.state === 'paused', editing = g.controls.touchUI.editing;
+    const show = !!this.hudOn || paused || editing;
+    const resume = paused && this.current === 'pause' && !editing;
+    const off = !(resume || (g.state === 'playing' && !g.cinematic));
+    const muted = g.audio.muted;
+    const key = `${show}${resume}${off}${muted}`;
+    if (key === this._cornerKey) return;
+    this._cornerKey = key;
+    const corner = $('corner'), pause = $('pause-btn'), mute = $('mute-btn');
+    corner.classList.toggle('hidden', !show);
+    if (!this.hudOn) corner.classList.remove('is-behind'); // solid while paused
+    document.body.classList.toggle('corner-on', show);
+    pause.disabled = off;
+    pause.classList.toggle('on', paused);
+    pause.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+    pause.title = paused ? 'Resume' : 'Pause';
+    mute.classList.toggle('on', muted);
+    mute.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+    const box = this.screens.querySelector('[data-k="muted"]');
+    if (box) box.checked = muted;
+  }
+
+  // Fades the parts of the HUD that Hiroshi is behind. Where the parts are is read ten times a
+  // second, because asking the browser every frame is slow; where he is, every frame.
+  _fadePanels(dt) {
+    if ((this._rectT = (this._rectT || 0) - dt) <= 0) {
+      this._rectT = 0.1;
+      for (const f of this.fades) f.rect = f.el.id === 'hud-messages' ? bounds(f.el.children) : f.el.getBoundingClientRect();
+    }
+    const b = this._playerBox();
+    for (const f of this.fades) {
+      const r = f.rect;
+      const gap = f.on ? 14 : 0; // he has to get a little clear of it first, so it can't flicker
+      const on = !!(b && r && r.right > r.left && r.bottom > r.top && b.x1 > r.left - gap && b.x0 < r.right + gap && b.y1 > r.top - gap && b.y0 < r.bottom + gap);
+      f.on = on;
+      f.el.classList.toggle('is-behind', on);
+    }
+  }
+
+  // Hiroshi on the screen, with some room for his sword and clothes.
+  _playerBox() {
+    const p = this.game.player.pos;
+    let b = null;
+    for (let i = 0; i < 8; i++) {
+      const s = this._project(_p.set(p.x + (i & 1 ? 0.5 : -0.5), p.y + (i & 2 ? 2 : 0), p.z + (i & 4 ? 0.5 : -0.5)));
+      if (!s) continue;
+      if (!b) b = { x0: s.x, x1: s.x, y0: s.y, y1: s.y };
+      else { b.x0 = Math.min(b.x0, s.x); b.x1 = Math.max(b.x1, s.x); b.y0 = Math.min(b.y0, s.y); b.y1 = Math.max(b.y1, s.y); }
+    }
+    return b;
   }
 
   _project(pos) {

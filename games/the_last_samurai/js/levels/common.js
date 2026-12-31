@@ -29,21 +29,17 @@ export function channel(ax, az, bx, bz, halfWidth, depth) {
   };
 }
 
-// Ground colours: path, edge, far, with optional high-altitude cap colour.
+// Ground colours: path, edge, far, with optional high-altitude cap colour. Fills out.path and
+// out.ground; the terrain material blends the two along the path's edge.
 export function palette(c) {
   const P = new THREE.Color(c.path), P2 = new THREE.Color(c.path2 || c.path);
   const E = new THREE.Color(c.edge), F = new THREE.Color(c.far);
   const H = c.high ? new THREE.Color(c.high) : null;
-  const out = new THREE.Color();
-  return (x, z, y, f) => {
+  return (x, z, y, f, out) => {
     const n = fbm2(x * 0.13, z * 0.13, 2);
-    if (f.e < -0.6 + n * 0.8) {
-      out.copy(P).lerp(P2, clamp(n * 0.8 + 0.5, 0, 1));
-      if (c.tiles && (Math.floor(x * 0.9) + Math.floor(z * 0.9)) % 2 === 0) out.multiplyScalar(0.92);
-      return out;
-    }
-    out.copy(E).lerp(F, smoothstep(0, c.spread || 12, f.e + n * 4));
-    if (H && c.highAt != null) out.lerp(H, smoothstep(c.highAt, c.highAt + (c.highBlend || 4), y - f.y));
+    out.path.copy(P).lerp(P2, clamp(n * 0.8 + 0.5, 0, 1));
+    out.ground.copy(E).lerp(F, smoothstep(0, c.spread || 12, f.e + n * 4));
+    if (H && c.highAt != null) out.ground.lerp(H, smoothstep(c.highAt, c.highAt + (c.highBlend || 4), y - f.y));
     return out;
   };
 }

@@ -10,6 +10,7 @@ import { SwordTrail } from './combat.js';
 import { POINTS } from './scoring.js';
 import { angleDiff, clamp, damp, dampAngle, rng } from './utils.js';
 import { FX_COLORS } from './particles.js';
+import { CELL } from './fx.js';
 
 export const TYPES = {
   samurai: {
@@ -393,7 +394,7 @@ export class Enemy extends Character {
       a.telegraphed = true;
       const tip = this.model.weaponTip.getWorldPosition(_v);
       if (this.def.unarmed) tip.copy(this.chestPos);
-      this.game.particles.glow.spawn(tip.x, tip.y, tip.z, 0, 0, 0, { life: 0.3, size: A.unblockable ? 380 : 240, endSize: 40, color: A.unblockable ? PERIL : GLINT, fadeIn: 0.25 });
+      this.game.particles.glow.spawn(tip.x, tip.y, tip.z, 0, 0, 0, { cell: CELL.glint, rot: 0.3, spin: 2, life: 0.3, size: A.unblockable ? 420 : 280, endSize: 60, color: A.unblockable ? PERIL : GLINT, fadeIn: 0.25 });
       this.game.audio.sfx(A.unblockable ? 'peril' : 'glint');
       if (A.unblockable) this.flash(0xff2010, 0.5, 0.8);
       if (this.trail) this.trail.start();

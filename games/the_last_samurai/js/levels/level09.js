@@ -18,18 +18,23 @@ export default {
   menuFocus: [5, 12, 160],
   atmosphere: {
     sky: { top: 0x5a6470, horizon: 0xb8bcbe, bottom: 0x9aa0a4, sunDir: [-0.3, 0.5, 0.7], sunColor: 0xe8e4dc, sunSize: 0.035, clouds: 0.9, cloudColor: 0xc8c8c8 },
-    fog: { color: 0x8e959a, density: 0.021 },
-    hemi: { sky: 0xd8dce0, ground: 0x4a4a44, intensity: 1.0 },
-    sun: { color: 0xe8e0d0, intensity: 1.5 },
+    haze: { sun: 0.4, falloff: 0.25, density: 0.008 },
+    rays: 0.5,
+    fog: { color: 0x8b949c, density: 0.0155 },
+    hemi: { sky: 0xb8c6da, ground: 0x54524a, intensity: 0.95 },
+    sun: { color: 0xffe6c4, intensity: 2.4 },
     ambient: 0.16,
-    exposure: 1.0,
+    exposure: 0.95,
     envIntensity: 0.6,
     bloom: { strength: 0.4, threshold: 0.9, radius: 0.5 },
-    grade: { tint: [1.0, 1.0, 1.02], saturation: 0.72, contrast: 1.1, vignette: 0.4 },
+    grade: { tint: [1.0, 1.0, 1.02], saturation: 0.86, contrast: 1.15, vignette: 0.4, shadows: [-0.006, 0.002, 0.02], lights: [0.018, 0.01, -0.008] },
     mountains: { layers: [{ r: 300, h: [90, 180], color: 0x5a5e66, mix: 0.45 }, { r: 480, h: [140, 260], color: 0x6a6e76, mix: 0.6 }] },
     weather: { autumn: 0.9, mist: { color: 0xd0d4d8, opacity: 0.15, size: 16, count: 70 }, wind: [1.6, 0.8], gusts: 1.1, fogBreath: 0.4 },
   },
   groundColor: palette({ path: 0x7a705e, path2: 0x6a6252, edge: 0x5a5a40, far: 0x4a4c3a, spread: 10, high: 0x7a7a74, highAt: 6, highBlend: 8 }),
+  ground: { path: 'dirt', ground: 'litter', cliffColor: 0x7c766c },
+  tufts: [{ cell: 'tuft', color: 0x5a5836, tip: 0x92885a, h: 0.45, n: 1500 }, { cell: 'twig', color: 0x5c5044, tip: 0x7a6c5c, h: 0.6, n: 220 }],
+  pebbles: { n: 420, color: 0x77716a },
 
   build(L) {
     const { world, r } = L;
@@ -37,6 +42,7 @@ export default {
     L.area(-10, 100, 10, 8);
     L.area(5, 160, 18, 12);
     L.area(0, 214, 10, 14);
+    L.area(22, 170, 3, 12);
     L.path([[-10, 100, 8], [-30, 108, 8]], 3.2, { blend: 3 });
     L.path([[5, 130, 12], [24, 128, 12]], 3.2, { blend: 3 });
     L.terrain(valley(world, { rise: 18, start: 3, width: 20, noise: 5, cliff: [8, 20, 16] }));
@@ -75,7 +81,6 @@ export default {
     L.collectible('scroll', -12, 108, 2);
     L.collectible('scroll', 6, 222, 3);
     L.collectible('emblem', 22, 170, 1);
-    L.area(22, 170, 3, 12);
     L.item('health', -10, 96);
     L.item('health', 5, 140);
     L.item('ki', -4, 196);

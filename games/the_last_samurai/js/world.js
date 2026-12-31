@@ -8,6 +8,7 @@ export class World {
   constructor() {
     this.segments = []; // {ax,az,ay,bx,bz,by,hw,blend,surface}
     this.areas = []; // {x,z,r,y,blend,surface}
+    this.pads = []; // level ground under buildings, see addPad()
     this.terrain = () => 0;
     this.cell = 6;
     this.grid = new Map();
@@ -69,8 +70,41 @@ export class World {
     const f = this.feature(x, z, this._f || (this._f = {}));
     const t = smoothstep(0, f.blend, f.e);
     if (t <= 0) return f.y;
-    const h = this.terrain(x, z);
-    return lerp(f.y, h, t);
+    const h = lerp(f.y, this.terrain(x, z), t);
+    return this.pads.length ? this._levelled(x, z, h, f.e) : h;
+  }
+
+  // Level ground for a building: flat inside the turned box, then back to the hillside over
+  // `blend` metres. Walkable paths and arenas always keep their own height.
+  addPad(x, z, hw, hd, rot, y, blend = 4.5) {
+    this.pads.push({ x, z, hw, hd, y, blend, c: Math.cos(rot), s: -Math.sin(rot), r: Math.hypot(hw, hd) + blend });
+  }
+
+  // Where pads overlap, the nearest one counts most, so neighbours meet without a step.
+  _levelled(x, z, h, edge) {
+    let sum = 0, ys = 0, most = 0;
+    for (const p of this.pads) {
+      const rx = x - p.x, rz = z - p.z;
+      if (rx * rx + rz * rz > p.r * p.r) continue;
+      const dx = Math.max(0, Math.abs(rx * p.c + rz * p.s) - p.hw), dz = Math.max(0, Math.abs(-rx * p.s + rz * p.c) - p.hd);
+      const w = 1 - smoothstep(0, p.blend, Math.sqrt(dx * dx + dz * dz));
+      if (w <= 0) continue;
+      const k = w / (1.0001 - w);
+      sum += k; ys += k * p.y; most = Math.max(most, w);
+    }
+    return sum ? lerp(h, ys / sum, most * smoothstep(0, 1.5, edge)) : h;
+  }
+
+  // Lowest and highest ground under a turned box.
+  groundRange(x, z, hw, hd, rot = 0) {
+    const c = Math.cos(rot), s = -Math.sin(rot);
+    let min = Infinity, max = -Infinity;
+    for (let i = -4; i <= 4; i++) for (const j of [-1, 0, 1]) {
+      const lx = (i / 4) * hw, lz = j * hd, h = this.height(x + lx * c - lz * s, z + lx * s + lz * c);
+      if (h < min) min = h;
+      if (h > max) max = h;
+    }
+    return { min, max };
   }
 
   surfaceAt(x, z) {
@@ -207,6 +241,7 @@ export class World {
 
   clear() {
     this.segments.length = 0;
+    this.pads.length = 0;
     this.areas.length = 0;
     this.grid.clear();
     this.colliders.length = 0;

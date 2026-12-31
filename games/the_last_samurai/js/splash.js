@@ -225,6 +225,23 @@
       startButton.focus({ preventScroll: true });
       watchPads();
     },
+    // A download failed. Resolves when the player presses Try again.
+    askAgain(text) {
+      const label = startButton.textContent;
+      find("bar").hidden = true;
+      find("text").textContent = text;
+      startButton.textContent = "Try again";
+      startButton.hidden = false;
+      startButton.focus({ preventScroll: true });
+      return new Promise((done) => {
+        startButton.addEventListener("click", () => {
+          startButton.textContent = label;
+          startButton.hidden = true;
+          find("bar").hidden = false;
+          done();
+        }, { once: true });
+      });
+    },
     fail(text) {
       find("bar").hidden = true;
       find("text").textContent = text;
