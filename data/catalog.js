@@ -519,6 +519,28 @@ window.ARCADE_CATALOG = {
       added: "2026-10-15",
     },
     {
+      folder: "snow_free_3d",
+      title: "Coming Soon - Snow Free 3D",
+      description:
+        "Hit the slopes in Snow Free 3D! Dodge trees, launch off ramps, pull off insane tricks, collect tokens, and see how far you can ride before Bigfoot catches up. An endless downhill snowboarding adventure!",
+      categories: ["Arcade", "Sports"],
+      tags: [
+        "3d",
+        "snowboarding",
+        "endless",
+        "tricks",
+        "combos",
+        "tokens",
+        "bigfoot",
+        "dynamic weather",
+        "unlockable snowboards",
+        "customizable",
+        "leaderboard",
+        "touch",
+      ],
+      added: "2026-12-31",
+    },
+    {
       folder: "spidey_web_warriors",
       title: "Coming Soon - Spidey : Web Warriors",
       description:

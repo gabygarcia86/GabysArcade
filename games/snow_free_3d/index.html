@@ -4,6 +4,13 @@
     <meta charset="utf-8">
     <title>Coming Soon - Snow Free 3D</title>
     <script src="../../assets/js/coming-soon-guard.js"></script>
+    <script src="../../assets/js/stats.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a1a2f">
+    <meta name="description" content="Hit the slopes in Snow Free 3D! Dodge trees, launch off ramps, pull off insane tricks, collect tokens, and see how far you can ride before Bigfoot catches up.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" href="icon/favicon.ico" type="image/x-icon">
     <link rel="icon" type="image/png" sizes="16x16" href="icon/icon-16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
@@ -11,5 +18,84 @@
     <link rel="icon" type="image/png" sizes="128x128" href="icon/icon-128.png">
     <link rel="icon" type="image/png" sizes="256x256" href="icon/icon-256.png">
     <link rel="apple-touch-icon" sizes="256x256" href="icon/icon-256.png">
+    <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/splash.css">
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/" } }
+    </script>
+    <script>
+      function bootFailed() { document.addEventListener('DOMContentLoaded', function () { window.SplashScreen && SplashScreen.fail('The game could not be loaded. Check your connection and reload the page.'); }); }
+    </script>
+    <script type="module" src="js/main.js" onerror="bootFailed()"></script>
   </head>
+  <body data-state="boot">
+    <div id="view" aria-label="Snow Free 3D"></div>
+    <div id="hit" aria-hidden="true"></div>
+
+    <div id="hud" hidden>
+      <div class="hud-main" data-dim>
+        <div class="score" id="h-score">0</div>
+        <div class="line"><span id="h-dist">0 m</span><span class="tok"><svg class="ico star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg><b id="h-tok">0</b></span></div>
+        <div id="hearts" role="img"></div>
+      </div>
+      <div id="mult" data-dim><b id="h-mult">&times;1</b><div class="mt"><i id="h-time"></i></div></div>
+      <div class="speed" data-dim><b id="h-speed">0</b><span>km/h</span><div class="boost"><i id="h-boost"></i></div></div>
+      <div id="chase" hidden data-dim><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c3.2 0 5.3 2.6 5.3 6.2 0 4.3-2.2 8.3-5.3 8.3s-5.3-4-5.3-8.3C6.7 9.6 8.8 7 12 7zM6.3 6.9a1.7 2.2 0 1 1-.01 0zM9.7 3.7a1.4 1.9 0 1 1-.01 0zM13.4 3.3a1.3 1.8 0 1 1-.01 0zM16.5 4.6a1.2 1.6 0 1 1-.01 0zM18.9 7a1.1 1.4 0 1 1-.01 0z"/></svg><span>Bigfoot</span><b id="chase-m">0 m</b></div>
+      <div id="air" hidden></div>
+      <div id="feed" aria-live="polite"></div>
+      <div id="note" class="note" hidden></div>
+      <div id="zone" hidden></div>
+      <div id="beast" hidden role="alert"></div>
+      <div id="floats" aria-hidden="true"></div>
+      <div id="fps" hidden></div>
+    </div>
+
+    <div id="touch" hidden>
+      <div class="ctl stick" data-ctl="stick" data-size="132"><i></i></div>
+      <button type="button" class="ctl t-jump" data-ctl="jump" data-size="92" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5L12 5.5l6 6"/></svg><span>Jump</span></button>
+      <button type="button" class="ctl t-boost" data-ctl="boost" data-size="66" aria-label="Boost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3L6 13.5h5L10 21l8-11h-5.5z"/></svg><span>Boost</span></button>
+      <button type="button" class="ctl" data-ctl="grab" data-size="62" aria-label="Grab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2 6.5-5.5 6.5S6.5 18 5 14.5c-.6-1.5 1.2-2.4 3-.5"/></svg><span>Grab</span></button>
+      <button type="button" class="ctl" data-ctl="spinL" data-size="60" aria-label="Spin left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5A8 8 0 1 1 5 15M4.5 4.5v5h5"/></svg><span>Spin</span></button>
+      <button type="button" class="ctl" data-ctl="spinR" data-size="60" aria-label="Spin right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9.5A8 8 0 1 0 19 15M19.5 4.5v5h-5"/></svg><span>Spin</span></button>
+      <button type="button" class="ctl" data-ctl="back" data-size="60" aria-label="Backflip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20c0-9-9-13-11-6M4 9l2 5.5 5-2"/></svg><span>Back</span></button>
+      <button type="button" class="ctl" data-ctl="front" data-size="60" aria-label="Frontflip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20C7 11 16 7 18 14M20 9l-2 5.5-5-2"/></svg><span>Front</span></button>
+      <div class="stick-float" hidden><i></i></div>
+    </div>
+
+    <main id="page" class="page" hidden></main>
+    <button type="button" id="skip" class="btn small" data-do="skip" hidden>Skip</button>
+    <div id="touch-bar" hidden role="toolbar" aria-label="Touch layout editor"></div>
+    <div id="toast" role="status" hidden></div>
+
+    <div id="corner" hidden data-dim>
+      <button type="button" id="pause-btn" data-do="pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+      <button type="button" id="mute-btn" data-do="sound" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button type="button" id="fs-btn" data-do="full" aria-label="Full screen"><svg class="i-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+    </div>
+
+    <div id="loading" hidden role="dialog" aria-label="Loading"><div class="bar"><i></i></div><p aria-live="polite"></p><div class="pair"><button type="button" class="btn gold" data-l="again" hidden>Try again</button><button type="button" class="btn ghost" data-l="leave">Back to the menu</button></div></div>
+
+    <div id="splash">
+      <div class="splash-card">
+        <h1 class="splash-logo"><span class="logo-img" role="img" aria-label="Snow Free 3D"></span></h1>
+        <div class="splash-go">
+          <div class="splash-bar" role="progressbar" aria-label="Loading"><i></i></div>
+          <p class="splash-text" aria-live="polite">Waxing the board</p>
+          <button type="button" class="btn big gold splash-start" hidden>Start Game</button>
+        </div>
+      </div>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+      <div class="rotate-device" aria-hidden="true"></div>
+      <h2 id="rotate-title">Turn your device</h2>
+      <p>Snow Free 3D is played in landscape.</p>
+      <button type="button" class="btn big gold rotate-button">Play in landscape</button>
+      <p class="rotate-help">Hold your device sideways. If the picture doesn&rsquo;t turn with it, switch off the rotation lock in your device&rsquo;s quick settings.</p>
+      <a class="splash-home" href="../../index.html">&larr; Gaby&rsquo;s Arcade</a>
+    </div>
+    <script src="js/splash.js"></script>
+    <noscript><style>#splash { display: none; }</style>Snow Free 3D needs JavaScript to run.</noscript>
+  </body>
 </html>
