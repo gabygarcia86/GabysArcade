@@ -1,0 +1,36 @@
+// The 30 snowboards. All share one model. style names a drawing in paint.js, colors go into it:
+// [ground, main, second, accent]. cost is in unlock points, 0 for the free ones.
+const B = (id, name, cost, style, colors, seed = 1) => ({ id, name, cost, style, colors, seed });
+export const BOARDS = [
+  B('classic_white', 'Classic White', 0, 'stripes', ['#f2f4f7', '#d3dae3', '#1f3d6b', '#d8232a']),
+  B('arctic_blue', 'Arctic Blue', 0, 'peaks', ['#0d4f8f', '#3fa7e0', '#dff3ff', '#ffffff'], 2),
+  B('mountain_black', 'Mountain Black', 0, 'topo', ['#111317', '#3a4048', '#7d8794', '#e8edf2'], 3),
+  B('red_avalanche', 'Red Avalanche', 0, 'slash', ['#8e0d14', '#e02430', '#ff6a3c', '#ffffff'], 4),
+  B('frostbite', 'Frostbite', 0, 'frost', ['#0c2a45', '#2f7fb8', '#a8e2ff', '#ffffff'], 5),
+  B('glacier_pro', 'Glacier Pro', 2500, 'shards', ['#0a3f63', '#2aa3cf', '#9feaf5', '#f4ffff'], 6),
+  B('ice_storm', 'Ice Storm', 4000, 'bolts', ['#0b0f1c', '#1d6bd8', '#66c8ff', '#eafaff'], 7),
+  B('blizzard_x', 'Blizzard X', 6000, 'cross', ['#e9eef5', '#9fb4cc', '#0e2036', '#ff3d2e'], 8),
+  B('alpine_shadow', 'Alpine Shadow', 8000, 'peaks', ['#1b1533', '#4b3b83', '#8f7bd1', '#ffb36b'], 9),
+  B('sunset_carver', 'Sunset Carver', 9500, 'sunset', ['#2b0f45', '#e8396a', '#ff9a3d', '#ffe27a'], 10),
+  B('pine_runner', 'Pine Runner', 11000, 'forest', ['#0e2b22', '#1d5a42', '#4fa06d', '#f2e6c4'], 11),
+  B('tiger_powder', 'Tiger Powder', 12500, 'tiger', ['#f07c12', '#ffb347', '#16100c', '#fff3df'], 12),
+  B('neon_circuit', 'Neon Circuit', 14000, 'circuit', ['#07090f', '#00e5c8', '#ff2fa0', '#c8fff6'], 13),
+  B('snow_camo', 'Snow Camo', 15500, 'camo', ['#dfe5ec', '#aebccb', '#6f8096', '#38465a'], 14),
+  B('retro_wave', 'Retro Wave', 17000, 'waves', ['#f6e7c8', '#e8643c', '#1f8a8c', '#f2b134'], 15),
+  B('old_timber', 'Old Timber', 18500, 'timber', ['#8a5a2f', '#b98147', '#4d2f17', '#f1dfba'], 16),
+  B('candy_cane', 'Candy Cane', 20000, 'cane', ['#ffffff', '#e01f3d', '#1c9a52', '#ffd0d8'], 17),
+  B('carbon_ghost', 'Carbon Ghost', 22000, 'carbon', ['#0d0e10', '#24272c', '#8d99a8', '#dfe8f3'], 18),
+  B('lava_flow', 'Lava Flow', 24000, 'lava', ['#1a0705', '#d63a08', '#ffa41c', '#fff0a8'], 19),
+  B('bigfoot_crossing', 'Bigfoot Crossing', 26000, 'tracks', ['#f4c216', '#1a1a1a', '#6b3f1f', '#ffffff'], 20),
+  B('koi_river', 'Koi River', 28500, 'scales', ['#0f3a52', '#1f7a8c', '#ff6b35', '#fff2e2'], 21),
+  B('prism', 'Prism', 31000, 'prism', ['#14101f', '#ff4d8d', '#3ddbd9', '#ffe45e'], 22),
+  B('paint_bomb', 'Paint Bomb', 33500, 'splat', ['#f7f7f2', '#ff3366', '#20a4f3', '#ffd23f'], 23),
+  B('night_owl', 'Night Owl', 36000, 'owl', ['#101b33', '#2b4a80', '#f5b83d', '#f3ead3'], 24),
+  B('aurora', 'Aurora', 39000, 'aurora', ['#050a1c', '#19e08c', '#6a5cff', '#c9ffe9'], 25),
+  B('samurai_snow', 'Samurai Snow', 42000, 'seigaiha', ['#7a0f1a', '#d9b45b', '#f6ead0', '#160d0d'], 26),
+  B('deep_space', 'Deep Space', 46000, 'galaxy', ['#05030f', '#6b2fd6', '#ff5fa8', '#bfe3ff'], 27),
+  B('thunder_god', 'Thunder God', 50000, 'bolts', ['#1a1206', '#b8860b', '#ffd54a', '#fffbe0'], 28),
+  B('diamond_ice', 'Diamond Ice', 55000, 'diamond', ['#bfe6f7', '#7cc4e8', '#ffffff', '#3b7fb5'], 29),
+  B('golden_yeti', 'Golden Yeti', 65000, 'yeti', ['#14110b', '#d8a21b', '#fff0b3', '#6e4a07'], 30),
+];
+export const boardOf = (id) => BOARDS.find((b) => b.id === id) || BOARDS[0];
