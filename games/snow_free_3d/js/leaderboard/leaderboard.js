@@ -3,18 +3,29 @@
 import { SUPABASE } from './supabase-config.js';
 
 const COLUMNS = 'id,player_name,score,distance,tricks,tokens,created_at';
-export const NAME_RULE = /^[A-Za-z0-9_-]{3,16}$/;
-// Names are compared without separators and with common look-alike digits turned back into letters.
+export const NAME_HINT = '3 to 16 letters, numbers, spaces, _ or -';
+// Single spaces between words, none at the ends. The same rules are in database/snow_free_3d_leaderboard.sql.
+const NAME_RULE = /^(?=.{3,16}$)[A-Za-z0-9_-]+( [A-Za-z0-9_-]+)*$/;
+// Names are compared without _ and -, and with common look-alike digits turned back into letters.
 const BLOCKED = ['fuck', 'shit', 'bitch', 'cunt', 'nigg', 'fagg', 'rape', 'nazi', 'hitler', 'porn', 'penis', 'vagina', 'whore', 'slut', 'dick', 'cock', 'pussy', 'asshole', 'bastard', 'retard', 'kkk', 'molest', 'pedo'];
+// These are also found when they are split over longer words. The others would then block names such as "Push It".
+const BLOCKED_SPLIT = ['fuck', 'nigg', 'fagg', 'cunt', 'hitler', 'pussy', 'vagina', 'asshole', 'bastard', 'retard', 'molest'];
 const HARMLESS = /grape|scrape|drape|peacock|cockpit|hancock|cockatoo/g;
-const plain = (n) => n.toLowerCase().replace(/[-_]/g, '').replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(HARMLESS, '');
+const plain = (n) => n.toLowerCase().replace(/[-_]/g, '').replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
+// Closes the gaps in spelled-out words ("s h i t", "sh it"): next to a single letter, or between two short pieces.
+const closeGaps = (n) => n.split(' ').reduce((out, w, i, all) => { const p = all[i - 1].length, q = w.length; return out + (p < 2 || q < 2 || (p === 2 && q === 2) ? '' : ' ') + w; });
+function rude(name) {
+  const n = plain(name), words = closeGaps(n).replace(HARMLESS, ''), joined = n.replace(/ /g, '');
+  return BLOCKED.some((w) => words.includes(w)) || BLOCKED_SPLIT.some((w) => joined.includes(w));
+}
 
-export const cleanName = (raw) => String(raw || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16);
+// Spaces at the ends go (phone keyboards add one after a word), and several in a row become one.
+export const tidyName = (raw) => String(raw || '').replace(/\s+/g, ' ').trim();
 // Returns what is wrong with a name, or an empty string.
 export function nameProblem(name) {
   if (name.length < 3) return 'Your nickname needs at least 3 characters.';
-  if (!NAME_RULE.test(name)) return 'Use 3 to 16 letters, numbers, _ or -.';
-  if (BLOCKED.some((w) => plain(name).includes(w))) return 'Please choose another nickname.';
+  if (!NAME_RULE.test(name)) return `Use ${NAME_HINT}.`;
+  if (rude(name)) return 'Please choose another nickname.';
   return '';
 }
 

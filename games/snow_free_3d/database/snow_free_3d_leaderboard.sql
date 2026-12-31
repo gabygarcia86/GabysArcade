@@ -34,19 +34,29 @@ create index if not exists snow_free_3d_leaderboard_created_idx
   on public.snow_free_3d_leaderboard (created_at desc);
 
 -- 2. What counts as a possible entry -------------------------------------------
--- The same nickname rules as js/leaderboard/leaderboard.js. Look-alike digits are
--- turned back into letters first. Harmless words that contain a blocked one are allowed.
+-- The same nickname rules as js/leaderboard/leaderboard.js. Single spaces are allowed
+-- between words. Look-alike digits are turned back into letters first. Harmless words
+-- that contain a blocked one are allowed.
 create or replace function public.snow_free_3d_name_ok(name text)
 returns boolean
 language sql
 immutable
 set search_path = ''
 as $$
-  select name ~ '^[A-Za-z0-9_-]{3,16}$'
+  select name ~ '^[A-Za-z0-9_-]+( [A-Za-z0-9_-]+)*$'
+    and pg_catalog.char_length(name) between 3 and 16
+    -- Spelled-out words ("s h i t", "sh it") are put back together first: a space goes
+    -- when it is next to a single letter, or between two pieces of two letters.
     and pg_catalog.regexp_replace(
-          pg_catalog.translate(pg_catalog.lower(name), '013457-_', 'oieast'),
+          pg_catalog.regexp_replace(
+            pg_catalog.translate(pg_catalog.lower(name), '013457-_', 'oieast'),
+            ' (?=[a-z0-9]?( |$))|(?<=(^| )[a-z0-9]?) |(?<=(^| )[a-z0-9]{2}) (?=[a-z0-9]{2}( |$))', '', 'g'),
           'grape|scrape|drape|peacock|cockpit|hancock|cockatoo', '', 'g')
         !~ 'fuck|shit|bitch|cunt|nigg|fagg|rape|nazi|hitler|porn|penis|vagina|whore|slut|dick|cock|pussy|asshole|bastard|retard|kkk|molest|pedo'
+    -- These are also found when they are split over longer words. The others would then
+    -- block harmless names such as "Push It".
+    and pg_catalog.translate(pg_catalog.lower(name), '013457-_ ', 'oieast')
+        !~ 'fuck|nigg|fagg|cunt|hitler|pussy|vagina|asshole|bastard|retard|molest'
 $$;
 
 alter table public.snow_free_3d_leaderboard

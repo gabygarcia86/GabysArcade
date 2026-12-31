@@ -127,8 +127,8 @@ The script is safe to run again and keeps all scores. Queries for removing entri
 of the file, commented out.
 
 **What the database allows.** Visitors can read the board and add a score, but never change or delete
-one. The database checks every nickname (3 to 16 letters, numbers, `_` or `-`, and no rude words),
-refuses scores that aren't possible, and accepts at most 5 scores a minute for one nickname and 60 a
+one. The database checks every nickname (3 to 16 letters, numbers, spaces, `_` or `-`, and no rude
+words), refuses scores that aren't possible, and accepts at most 5 scores a minute for one nickname and 60 a
 minute in total.
 
 **What it can't do.** The score is worked out in the player's browser, so someone with technical
