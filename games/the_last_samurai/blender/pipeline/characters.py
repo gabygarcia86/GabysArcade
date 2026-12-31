@@ -105,7 +105,7 @@ class Char:
         b = self.b; q = b.piece(b.region(bones, lo, where), 0, tris if not self.low else int(tris * .3))
         col = b.C[[b.kd.find(Vector(p))[1] for p in q.v]]
         cc = np.where(col < .04045, col / 12.92, ((col + .055) / 1.055) ** 2.4) * tint
-        self.pc.add(q, mat or M('skin', .95), (1, 1, 1), 0, lambda p: dict(zip([x[0] for x in BONES], b.weights_at(p))), True)
+        self.pc.add(q, mat or M('skin', .95), (1, 1, 1), 0, b.own_weights(q), True)
         self.pc.vcol = getattr(self.pc, 'vcol', []); self.pc.vcol.append((len(self.pc.parts) - 1, cc))
     def hands(self, c=None, tris=520):
         if c is None: return self.skin(['handL', 'handR'], tris * 2, .8)
@@ -141,7 +141,7 @@ class Char:
         self.add(sheet(f, nu, nv, smooth=70), M(surf, .95), c, w_torso)
         b = self.b  # The shoulders themselves follow the body.
         fs = b.region(['chest', 'upperArmL', 'upperArmR', 'neck'], .55, lambda p: p[1] > 1.24 and math.hypot(p[0], p[2]) > .056 and p[1] < 1.56)
-        self.add(b.piece(fs, lambda p, n: lerp(-.030, off, ss(1.27, 1.39, p[1])), 620 if not self.low else 170), M(surf, .95), c, lambda p: dict(zip([x[0] for x in BONES], b.weights_at(p))))
+        q = b.piece(fs, lambda p, n: lerp(-.030, off, ss(1.27, 1.39, p[1])), 620 if not self.low else 170); self.add(q, M(surf, .95), c, b.own_weights(q))
         if collar is None: return
         for s, lift, cc in ((-1, 0, collar), (1, .007, collar)):  # Left side over right.
             pts = []

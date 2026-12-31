@@ -210,7 +210,12 @@ function makeMaterial(rim) {
         if (vSurf.x > 250.0) { diffuseColor.rgb = faceC * vTint.rgb; sfP = vec4(0.5, 0.5, 0.56, 0.5); }`,
     // A thin bright edge lifts everyone off the background. It's strongest from above, like light from the sky.
     emissive: `{
-          float fres = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+          vec3 toEye = normalize(vViewPosition);
+          float facing = dot(normal, toEye);
+          // Stretched cloth under a raised arm can point away from the camera. That's no edge, so it doesn't
+          // glow, and it's turned back toward the eye so that it's lit like the cloth around it.
+          float fres = pow(1.0 - clamp(facing, 0.0, 1.0), 3.0) * smoothstep(-0.35, -0.02, facing);
+          if (facing < 0.0) normal = normalize(normal - 2.0 * facing * toEye);
           float upK = 0.45 + 0.55 * clamp(inverseTransformDirection(normal, viewMatrix).y + 0.4, 0.0, 1.0);
           totalEmissiveRadiance += uRim * fres * upK + uFlash * (0.02 + 0.6 * fres); // a hit lights the edges, not the whole body
         }`,

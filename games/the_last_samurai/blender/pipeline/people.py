@@ -143,6 +143,15 @@ class Body:
     def weights_at(self, p):
         i = self.kd.find(Vector(p))[1]; return self.W[i]
 
+    @staticmethod
+    def own_weights(part):
+        """Bone weights that a piece() brought along. Better than weights_at() where two parts of the body
+        touch, such as an arm resting against the side: the nearest skin can belong to the other one."""
+        kd = kdtree.KDTree(len(part.v)); W = part.w
+        for i, p in enumerate(part.v): kd.insert(Vector(p), i)
+        kd.balance(); names = [b[0] for b in BONES]
+        return lambda p: dict(zip(names, W[kd.find(Vector(p))[1]]))
+
     def radius(self, y, a, default=.12):
         """How far the torso reaches from the axis at height y, in the direction a (0 = front, + = left)."""
         dr = np.array([np.sin(a), 0, np.cos(a)])
@@ -179,12 +188,20 @@ class Body:
                 if np.ptp(q[:, 0]) > .5: q[q[:, 0] < .5, 0] = 1
                 for li, u in zip(p.loop_indices, q): ul.data[li].uv = cell(self.name, np.clip(u, .004, .996))
         ob = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(ob)
+        for b in range(len(BONES)):  # Vertex groups, so that simplifying keeps every point on its own bone.
+            g = ob.vertex_groups.new(name=str(b))
+            for k, i in enumerate(ids):
+                if self.W[i, b] > 0: g.add([k], self.W[i, b], 'REPLACE')
         if tris and have > tris:
             md = ob.modifiers.new('d', 'DECIMATE'); md.ratio = tris / have; md.use_collapse_triangulate = True
         dg = bpy.context.evaluated_depsgraph_get(); e = ob.evaluated_get(dg).to_mesh()
         V2 = np.array([tuple(v.co) for v in e.vertices]); F2 = [tuple(p.vertices) for p in e.polygons]
+        W2 = np.zeros((len(V2), len(BONES)))
+        for v in e.vertices:
+            for q in v.groups: W2[v.index, q.group] = q.weight
+        W2 /= np.maximum(W2.sum(1, keepdims=True), 1e-6)
         UV2 = [[tuple(e.uv_layers[0].data[li].uv) for li in p.loop_indices] for p in e.polygons]
         bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
         if uv != 'skin': UV2 = K.box_uv(V2, F2)
         if flip: F2 = [f[::-1] for f in F2]; UV2 = [u[::-1] for u in UV2]
-        return K.Part(V2, F2, UV2, smooth)
+        part = K.Part(V2, F2, UV2, smooth); part.w = W2; return part
