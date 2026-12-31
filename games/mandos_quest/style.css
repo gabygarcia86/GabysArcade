@@ -1320,6 +1320,12 @@ p {
   right: calc(4px + var(--safe-r));
   display: flex;
   gap: 4px;
+  transition: opacity 0.15s;
+}
+
+/* The player is behind them. js/hud.js */
+#app[data-state="playing"] #corner.is-behind {
+  opacity: 0.4;
 }
 
 #corner button {

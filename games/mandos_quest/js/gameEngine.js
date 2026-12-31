@@ -207,6 +207,16 @@
       const corner = this.corner.getBoundingClientRect();
       const reaches = corner.width && safeTop + top < corner.bottom + 4;
       hud.rightInset = reaches ? Math.max(12, (safeLeft + left + cssWidth - corner.left + CORNER_GAP) / scale) : 12;
+      hud.corner = reaches
+        ? {
+          element: this.corner,
+          left: (corner.left - safeLeft - left) / scale,
+          right: (corner.right - safeLeft - left) / scale,
+          y: (corner.top - safeTop - top) / scale,
+          height: corner.height / scale,
+        }
+        : null;
+      if (!reaches) this.corner.classList.remove("is-behind");
 
       // Sized and moved before they're measured.
       this.touchLayout.apply();

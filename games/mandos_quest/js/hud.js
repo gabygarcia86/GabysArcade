@@ -7,14 +7,20 @@
   const GOLD = "#ffd45c";
   const MAX_TOASTS = 3;
   const CROWDED = 1.12; // Past this scale there's no room between the two panels.
+  const STATUS_RIGHT = 306; // The status panel and a gap.
+  const MISSION_WIDTH = 278; // The mission panel and a gap.
   const HINT_WIDTH = 430;
   const PORTRAIT_WIDTH = 300; // Narrower dialogue leaves out the portrait.
+  const BEHIND = 0.2; // How solid a panel stays while the player is behind it.
+  const FADE_RATE = 12;
+  const FADE_GAP = 16; // How far below a dimmed panel the player must be before it returns.
 
   class Hud {
     constructor(input) {
       this.input = input;
       this.scale = 1;
       this.rightInset = 72;
+      this.corner = null; // The corner buttons over the picture: { element, left, right, y, height }.
       this.notices = new MQ.Notices(document.getElementById("notices"), this);
       this.portraitPose = MQ.Anim.createPose();
       MQ.Anim.human(this.portraitPose, "idle", 0, 0, 0);
@@ -23,6 +29,12 @@
 
     get crowded() {
       return this.scale > CROWDED;
+    }
+
+    // The free space along the top, between the two panels. When crowded, up to the corner buttons.
+    get gap() {
+      const { scale: s, crowded } = this;
+      return { left: STATUS_RIGHT * s, right: MQ.VW - this.rightInset - (crowded ? 0 : MISSION_WIDTH * s) };
     }
 
     reset() {
@@ -42,6 +54,8 @@
       this.weaponName = "";
       this.shownHp = 1;
       this.shownBoss = 1;
+      this.panels = {}; // Each panel's name: { solid, behind }.
+      this.corner?.element.classList.remove("is-behind");
     }
 
     title(top, main) {
@@ -86,6 +100,7 @@
 
     update(dt) {
       this.time += dt;
+      for (const panel of Object.values(this.panels)) panel.solid = damp(panel.solid, panel.behind ? BEHIND : 1, FADE_RATE, dt);
       const runs = (kind) => this.showing === null || this.showing === kind;
       if (runs("banner")) this.bannerTime -= dt;
       if (runs("title")) this.titleTime -= dt;
@@ -110,8 +125,29 @@
       }
     }
 
+    isBehind(world, place, wasBehind) {
+      return !this.notices.clearOfPlayer(place, world, wasBehind ? FADE_GAP : 0);
+    }
+
+    // How solid to draw a panel, which dims while the player is behind it. In HUD units, before scaling.
+    solid(name, world, left, top, width, height) {
+      const { scale: s } = this;
+      const panel = (this.panels[name] ||= { solid: 1, behind: false });
+      panel.behind = this.isBehind(world, { left: left * s, right: (left + width) * s, y: top * s, height: height * s }, panel.behind);
+      return panel.solid;
+    }
+
+    // The corner buttons are HTML, so style.css dims them.
+    dimCorner(world) {
+      const { corner } = this;
+      if (!corner) return;
+      const { classList } = corner.element;
+      classList.toggle("is-behind", this.isBehind(world, corner, classList.contains("is-behind")));
+    }
+
     draw(ctx, world) {
       const { notices } = this;
+      this.dimCorner(world);
       const takeTurns = notices.enabled;
       this.showing = takeTurns ? "none" : null;
       if (this.introBoss && world.state === "bossIntro") {
@@ -137,22 +173,36 @@
         ctx.restore();
       }
 
-      // Everything in the middle is laid out top to bottom.
+      // Everything in the middle is laid out top to bottom, between the two panels.
+      const { left, right } = crowded ? { left: 0, right: MQ.VW } : this.gap;
+      const center = (left + right) / 2;
+      const room = (right - left) / s;
       ctx.save();
-      ctx.translate(MQ.VW / 2, 0);
+      ctx.translate(center, 0);
       ctx.scale(s, s);
       let y = crowded ? 166 : 14;
       if (this.bossFight(world)) {
         ctx.save();
-        if (crowded) ctx.translate(0, MQ.VH / s - 66);
-        this.drawBossBar(ctx, world.boss);
+        const top = crowded ? MQ.VH / s - 66 : 0;
+        ctx.translate(0, top);
+        const width = min(396, room);
+        ctx.globalAlpha = this.solid("boss", world, center / s - width / 2, top + 8, width, 52);
+        this.drawBossBar(ctx, world.boss, width - 16);
         ctx.restore();
         if (!crowded) y = 66;
       }
       if (!takeTurns) {
-        if (this.message) y = this.drawMessage(ctx, world, y);
-        if (this.hintItem) y = this.drawHint(ctx, y);
-        if (this.toasts.length) this.drawToast(ctx, Math.max(y, 80));
+        const card = (kind, top) => {
+          const layout = this.popup(ctx, kind, room);
+          ctx.globalAlpha = this.solid(kind, world, center / s - layout.width / 2, top, layout.width, layout.height);
+          return layout;
+        };
+        if (this.message) y = this.drawMessage(ctx, world, y, card("message", y));
+        if (this.hintItem) y = this.drawHint(ctx, y, card("hint", y));
+        if (this.toasts.length) {
+          y = max(y, 80);
+          this.drawToast(ctx, y, card("toast", y));
+        }
       }
       ctx.restore();
 
@@ -251,6 +301,7 @@
     drawStatus(ctx, world) {
       const { player, stats, force, save } = world;
       const height = stats.jetpack ? 150 : 128;
+      ctx.globalAlpha = this.solid("status", world, 12, 12, 286, height);
       box(ctx, 12, 12, 286, height, 10, INK, EDGE, 1.5);
 
       box(ctx, 22, 22, 46, 46, 8, "#1b2433", "#8fdcff", 1.5);
@@ -319,6 +370,7 @@
       ctx.font = `600 13px ${MQ.FONT}`;
       const lines = wrap(ctx, level.objectiveText, width - 24);
       const height = 102 + lines.length * 16;
+      ctx.globalAlpha = this.solid("mission", world, (MQ.VW - this.rightInset) / this.scale - width, 12, width, height);
       box(ctx, -width, 12, width, height, 10, INK, EDGE, 1.5);
       text(ctx, `${def.id}. ${def.title.toUpperCase()}`, -width + 12, 32, 13, "#ffffff", "left", 800);
 
@@ -341,8 +393,7 @@
       for (let i = 0; i < lines.length; i++) text(ctx, lines[i], -width + 12, 113 + i * 16, 13, "#e6edf5", "left", 600);
     }
 
-    drawBossBar(ctx, boss) {
-      const width = 380;
+    drawBossBar(ctx, boss, width) {
       box(ctx, -width / 2 - 8, 8, width + 16, 52, 8, INK, "rgba(255,90,80,0.5)", 1.5);
       text(ctx, boss.name, -width / 2, 28, 16, "#ffd9d2", "left", 800);
       text(ctx, boss.barLabel || `PHASE ${boss.phase}`, width / 2, 28, 12, GOLD, "right", 800);
@@ -357,17 +408,18 @@
       }
     }
 
-    messageLayout(ctx, width = clamp(MQ.VW / this.scale - 2 * 310, 340, 560)) {
+    messageLayout(ctx, width) {
       ctx.font = `600 15px ${MQ.FONT}`;
       const textX = width < PORTRAIT_WIDTH ? 14 : 76;
       const lines = wrap(ctx, this.message.text, width - textX - 16);
       return { width, lines, textX, height: max(70, 38 + lines.length * 18) };
     }
 
-    drawMessage(ctx, world, y, card = this.messageLayout(ctx)) {
+    drawMessage(ctx, world, y, card) {
       const m = this.message;
       const { width, lines, height, textX } = card;
-      ctx.globalAlpha = min(1, m.age * 5, m.life * 3);
+      const solid = ctx.globalAlpha;
+      ctx.globalAlpha = solid * clamp(min(m.age * 5, m.life * 3), 0, 1);
 
       const villain = m.who === "Moff Gideon" || m.who === "Imperial Radio";
       const color = villain ? "#ff6a5c" : m.who === "Baby G" ? "#9fd88a" : "#8fdcff";
@@ -400,7 +452,7 @@
         text(ctx, lines[i].slice(0, visible - used), x + textX, y + 44 + i * 18, 15, "#ffffff", "left", 600);
         used += lines[i].length;
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = solid;
       return y + height + 8;
     }
 
@@ -427,7 +479,7 @@
       }
     }
 
-    hintLayout(ctx, width = HINT_WIDTH) {
+    hintLayout(ctx, width) {
       const hint = this.hintItem;
       const message = this.input.usingTouch && hint.touch ? hint.touch : hint.text;
       ctx.font = `600 15px ${MQ.FONT}`;
@@ -435,17 +487,18 @@
       return { width, lines, height: 18 + lines.length * 19 };
     }
 
-    drawHint(ctx, y, card = this.hintLayout(ctx)) {
+    drawHint(ctx, y, card) {
       const hint = this.hintItem;
       const { width, lines, height } = card;
-      ctx.globalAlpha = min(1, hint.life * 2);
+      const solid = ctx.globalAlpha;
+      ctx.globalAlpha = solid * clamp(hint.life * 2, 0, 1);
       box(ctx, -width / 2, y, width, height, 8, "rgba(44,36,10,0.86)", "rgba(255,212,92,0.75)", 1.5);
       for (let i = 0; i < lines.length; i++) text(ctx, lines[i], 0, y + 24 + i * 19, 15, "#fff3c8", "center", 600);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = solid;
       return y + height + 8;
     }
 
-    toastLayout(ctx, maxWidth = Infinity) {
+    toastLayout(ctx, maxWidth) {
       const t = this.toasts[0];
       ctx.font = `600 14px ${MQ.FONT}`;
       const width = min(maxWidth, max(260, ctx.measureText(t.detail).width + 36, t.title.length * 12));
@@ -454,15 +507,16 @@
       return { width, lines, height: 32 + lines.length * 18 };
     }
 
-    drawToast(ctx, y, card = this.toastLayout(ctx)) {
+    drawToast(ctx, y, card) {
       const t = this.toasts[0];
       const { width, lines, height } = card;
-      ctx.globalAlpha = min(1, t.age * 5, t.life * 2.5);
+      const solid = ctx.globalAlpha;
+      ctx.globalAlpha = solid * clamp(min(t.age * 5, t.life * 2.5), 0, 1);
       const slide = (1 - smooth(t.age * 4)) * -12;
       box(ctx, -width / 2, y + slide, width, height, 8, INK, "rgba(255,212,92,0.6)", 1.5);
       text(ctx, t.title, 0, y + slide + 21, 14, GOLD, "center", 800);
       for (let i = 0; i < lines.length; i++) text(ctx, lines[i], 0, y + slide + 39 + i * 18, 14, "#e6edf5", "center", 600);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = solid;
     }
 
     drawTitles(ctx) {
