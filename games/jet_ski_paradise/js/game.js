@@ -5,6 +5,9 @@ import * as THREE from 'three';
 import { JetSkiBody, deriveHandling, FIXED_DT, collideBodies } from './physics.js';
 import { JetSkiModel } from './jetSki.js';
 import { Rider } from './rider.js';
+import { loaded } from './assets.js';
+import { showroomNeeds } from './needs.js';
+import { gfx } from './gfx.js';
 import { TrickSystem } from './tricks.js';
 import { WakeTrail, createBlobShadow, P_SPRAY, P_FOAM, P_BUBBLE } from './effects.js';
 import { RaceTracker, GhostRecorder, GhostPlayer } from './racing.js';
@@ -19,6 +22,8 @@ const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _side = new THREE.Vector3();
 const _up = new THREE.Vector3();
+const UPRIGHT = new THREE.Quaternion();
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- Jet ski + rider entity
 export class SkiEntity {
@@ -30,14 +35,16 @@ export class SkiEntity {
     this.skiId = o.skiId;
     this.custom = o.custom;
     this.body = new JetSkiBody(app.physics, o.handling);
-    this.model = new JetSkiModel(o.skiId, o.custom, { lowDetail: !this.isPlayer && app.quality === 'low' });
-    this.rider = new Rider(o.look, { lowDetail: !this.isPlayer && app.quality !== 'high' });
+    // Other riders switch to lighter models when they are far away.
+    const far = this.isPlayer ? 'never' : gfx().lodSki && !o.light ? 'both' : 'always';
+    this.model = new JetSkiModel(o.skiId, o.custom, { far });
+    this.rider = new Rider(o.look, { far });
     this.model.body.add(this.rider.root);
     this.rider.fitToSki(this.model);
     const shadows = app.quality !== 'low' && (this.isPlayer || app.quality === 'high');
     this.model.group.traverse((m) => { if (m.isMesh) m.castShadow = shadows && m.castShadow; });
     app.scene.add(this.model.group);
-    this.wake = new WakeTrail(app.water.normalTex, this.isPlayer ? 90 : 56);
+    this.wake = new WakeTrail(app.water, this.isPlayer ? 90 : 56);
     app.scene.add(this.wake.mesh);
     this.shadow = createBlobShadow();
     app.scene.add(this.shadow);
@@ -49,6 +56,7 @@ export class SkiEntity {
     this.celebrate = false;
     this.safe = { x: 0, z: 0, yaw: 0, t: 0 };
     this.stern = new THREE.Vector3();
+    this.lastStern = new THREE.Vector3();
     this.prevWet = 0;
   }
 
@@ -80,7 +88,6 @@ export class SkiEntity {
     this.model.body.add(this.rider.root);
     this.rider.root.position.copy(this.model.seatTop);
     this.rider.root.rotation.set(0, 0, 0);
-    this.rider.root.scale.setScalar(this.rider.look.body === 'female' ? 0.96 : 1);
     this.rider.snap();
     this.body.crashed = false;
   }
@@ -95,12 +102,20 @@ export class SkiEntity {
     this.model.setSteer(b.input.steer);
     const d2 = g.position.distanceToSquared(cam);
     const far = !this.isPlayer && d2 > 200 * 200;
+    if (!this.isPlayer) {
+      // A little slack, so that the models don't flicker at the border.
+      const r = gfx().lodSki * (this.isFar ? 0.9 : 1.1);
+      this.isFar = d2 > r * r;
+      this.model.setFar(this.isFar);
+      this.rider.setFar(this.isFar);
+    }
     if (this.crashT > 0) {
       // Rider tumbles off and bobs in the water.
       const r = this.rider.root;
       this.riderVel.y -= 9.8 * dt;
       r.position.addScaledVector(this.riderVel, dt);
-      const h = app.waves.heightAt(r.position.x, r.position.z) - 0.6;
+      const h = app.waves.heightAt(r.position.x, r.position.z) - 0.42;
+      const calm = r.position.y < h + 0.05;
       if (r.position.y < h) {
         r.position.y = h;
         this.riderVel.multiplyScalar(0.9);
@@ -110,6 +125,9 @@ export class SkiEntity {
       r.rotation.x += this.riderSpin.x * dt;
       r.rotation.y += this.riderSpin.y * dt;
       r.rotation.z += this.riderSpin.z * dt;
+      // The life vest turns the rider upright again.
+      if (calm) r.quaternion.slerp(UPRIGHT.setFromAxisAngle(UP_AXIS, Math.atan2(2 * (r.quaternion.w * r.quaternion.y + r.quaternion.x * r.quaternion.z), 1 - 2 * (r.quaternion.y ** 2 + r.quaternion.x ** 2))), 1 - Math.exp(-dt * 5));
+      this.rider.update(dt, { steer: 0, throttle: 0, brake: 0, trickPose: 'crash', calm, speed: 0 });
     } else if (!far) {
       this.rider.update(dt, {
         steer: b.input.steer, throttle: b.input.throttle, brake: b.input.brake,
@@ -132,6 +150,7 @@ export class SkiEntity {
     this.shadow.material.opacity = Math.max(0, Math.min(0.55, 0.65 - hgt * 0.05));
     this.shadow.visible = hgt > 0.25 && !far;
     if (!far) this.emit(dt, wh);
+    this.lastStern.copy(this.stern);
   }
 
   emit(dt, wh) {
@@ -145,13 +164,28 @@ export class SkiEntity {
     const a = this.acc;
     if (b.rearWet > 0 && !b.airborne && sp > 2.5 && this.crashT <= 0) {
       // Rooster tail from the jet nozzle.
-      a.spray += dt * (sp * 2.2 + (b.boosting ? 30 : 0)) * dens;
+      // It follows the ski, and starts all along the way since the last frame, not in clumps.
+      const jump = this.lastStern.distanceToSquared(this.stern) > 25;
+      a.spray += dt * (sp * 10 + (b.boosting ? 90 : 0)) * dens;
       while (a.spray > 1) {
         a.spray -= 1;
-        const lift = 3 + sp * 0.2 + (b.boosting ? 3 : 0);
-        P.emit(this.stern.x, wh + 0.2, this.stern.z,
-          -fwd.x * sp * 0.3 + (Math.random() - 0.5) * 2, lift * (0.7 + Math.random() * 0.5), -fwd.z * sp * 0.3 + (Math.random() - 0.5) * 2,
-          0.6 + Math.random() * 0.5, 0.2, 0.95 + sp * 0.025, 0.55, light, light, light, 9.8, 0.7, P_SPRAY);
+        const lift = 2 + sp * 0.16 + (b.boosting ? 2.6 : 0), f = jump ? 0 : Math.random();
+        const drive = sp * (0.35 + Math.random() * 0.3), low = Math.random(), shade = light * (0.74 + 0.26 * Math.random());
+        P.emit(this.stern.x + (this.lastStern.x - this.stern.x) * f, wh + 0.12, this.stern.z + (this.lastStern.z - this.stern.z) * f,
+          fwd.x * drive + (Math.random() - 0.5) * 2.4, lift * (0.35 + 0.85 * low), fwd.z * drive + (Math.random() - 0.5) * 2.4,
+          0.5 + low * 0.6, 0.3, 0.95 + sp * 0.03, 0.5, shade * 0.95, shade * 0.98, shade, 9.8, 1.1, P_SPRAY); // thin enough to see the rider through it
+      }
+      // Thin sheets of water peeling off both sides of the hull.
+      if (sp > 8) {
+        a.chine = (a.chine || 0) + dt * sp * 6 * dens;
+        while (a.chine > 1) {
+          a.chine -= 1;
+          const s = Math.random() < 0.5 ? -1 : 1, along = 0.9 - Math.random() * 1.5, back = jump ? 0 : Math.random();
+          const sx = -fwd.z * s, sz = fwd.x * s, out = 1.6 + sp * 0.09 * Math.random();
+          P.emit(b.renderPos.x + sx * 0.52 + fwd.x * along + (this.lastStern.x - this.stern.x) * back, wh + 0.1, b.renderPos.z + sz * 0.52 + fwd.z * along + (this.lastStern.z - this.stern.z) * back,
+            sx * out + fwd.x * sp * 0.62, 0.9 + Math.random() * (1 + sp * 0.06), sz * out + fwd.z * sp * 0.62,
+            0.34 + Math.random() * 0.34, 0.2, 0.85, 0.75, light, light, light, 9.8, 1.2, P_SPRAY);
+        }
       }
       // Foam on the surface behind the hull.
       a.foam += dt * sp * 0.9 * dens;
@@ -178,7 +212,7 @@ export class SkiEntity {
           const px = b.renderPos.x + _side.x * 0.6 - fwd.x * 0.3, pz = b.renderPos.z + _side.z * 0.6 - fwd.z * 0.3;
           P.emit(px, wh + 0.1, pz,
             _side.x * sp * 0.28 + fwd.x * sp * 0.2, 2 + Math.random() * 2.5, _side.z * sp * 0.28 + fwd.z * sp * 0.2,
-            0.6, 0.15, 0.8, 0.5, light, light, light, 9.8, 0.9, P_SPRAY);
+            0.6, 0.18, 0.9, 0.65, light, light, light, 9.8, 0.9, P_SPRAY);
         }
       }
       // Bow slamming into chop.
@@ -343,6 +377,18 @@ function medalTimes(track) {
   return { gold: Math.round(L / 24.5), silver: Math.round(L / 22), bronze: Math.round(L / 19.5) };
 }
 
+// Who a race is against. Chosen before the race, because their models may still have to be downloaded.
+export function pickRivals(cfg) {
+  if (cfg.mode !== 'championship' && cfg.mode !== 'quick') return [];
+  const five = (start) => [0, 1, 2, 3, 4].map((k) => RIVALS[(start + k) % RIVALS.length]);
+  if (cfg.mode === 'quick') return five(Math.floor(Math.random() * RIVALS.length));
+  const cup = CUPS.find((c) => c.id === cfg.cup);
+  const { boss } = cup.races[cfg.raceIndex];
+  const list = five(CUPS.indexOf(cup) * 2);
+  if (boss) list[0] = BOSSES[boss];
+  return list;
+}
+
 // ---------------------------------------------------------------- Session
 export class GameSession {
   // config: { mode, env, weather, laps, difficulty, freestyle, challenge, cup, raceIndex, ghost }
@@ -405,18 +451,8 @@ export class GameSession {
       if (this.racing) {
         const diff = DIFFICULTY[this.cfg.difficulty] || DIFFICULTY.medium;
         this.diff = diff;
-        let personas;
-        if (this.mode === 'championship') {
-          const cup = CUPS.find((c) => c.id === this.cfg.cup);
-          const race = cup.races[this.cfg.raceIndex];
-          const offset = CUPS.indexOf(cup) * 2;
-          personas = [0, 1, 2, 3, 4].map((k) => RIVALS[(k + offset) % RIVALS.length]);
-          if (race.boss) personas[0] = BOSSES[race.boss];
-          this.boss = race.boss ? BOSSES[race.boss].name : null;
-        } else {
-          const start = Math.floor(Math.random() * RIVALS.length);
-          personas = [0, 1, 2, 3, 4].map((k) => RIVALS[(start + k) % RIVALS.length]);
-        }
+        const personas = this.cfg.rivals;
+        this.boss = this.mode === 'championship' && personas[0].boss ? personas[0].name : null;
         const slots = [0, 1, 3, 4, 5];
         const ps = skiById(lo.skiId).stats;
         const up = this.save.upgradeLevels(lo.skiId);
@@ -460,16 +496,8 @@ export class GameSession {
   }
 
   setupGhost(data) {
-    const model = new JetSkiModel(data.ski || 'paradise100', data.custom || {}, { lowDetail: true });
-    model.group.traverse((o) => {
-      if (o.isMesh) {
-        o.material = o.material.clone();
-        o.material.transparent = true;
-        o.material.opacity = 0.35;
-        o.material.depthWrite = false;
-        o.castShadow = false;
-      }
-    });
+    const model = new JetSkiModel(data.ski || 'paradise100', data.custom || {}, { far: 'always' });
+    model.makeGhost(0.35);
     this.app.scene.add(model.group);
     this.ghostModel = model;
     this.ghost = new GhostPlayer(data, model.group);
@@ -1053,7 +1081,7 @@ export class AttractMode {
     const lo = playerLoadout(app.save);
     const t = this.env.track;
     const persona = { ...RIVALS[2], line: 0.1, flair: 1, aggression: 0.6, wobble: 0.1 };
-    this.entity = new SkiEntity(app, { ...lo, name: 'Attract', handling: deriveHandling(skiById(lo.skiId).stats, {}, { speed: 0.9, accel: 1, corner: 1 }) });
+    this.entity = new SkiEntity(app, { ...lo, name: 'Attract', light: this.light(lo), handling: deriveHandling(skiById(lo.skiId).stats, {}, { speed: 0.9, accel: 1, corner: 1 }) });
     this.entity.place(t.x[0], t.z[0], Math.atan2(t.tx[0], t.tz[0]));
     this.racer = { body: this.entity.body, entity: this.entity, idx: 0, progress: 0, offTrackT: 0, wrongWayT: 0, finished: false };
     this.ai = new AIDriver(this.racer, t, app.physics, persona, DIFFICULTY.medium, 3);
@@ -1111,12 +1139,17 @@ export class AttractMode {
     app.applyFlash(app.lightning.flash);
   }
 
+  // True while only the light models are here.
+  light(lo) {
+    return !loaded(showroomNeeds(lo.skiId, lo.look));
+  }
+
   refreshLoadout() {
     const app = this.app;
     const lo = playerLoadout(app.save);
     const old = this.entity;
     const body = old.body;
-    const e = new SkiEntity(app, { ...lo, name: 'Attract', handling: body.h });
+    const e = new SkiEntity(app, { ...lo, name: 'Attract', light: this.light(lo), handling: body.h });
     e.body.pos.copy(body.pos); e.body.vel.copy(body.vel); e.body.quat.copy(body.quat); e.body.angVel.copy(body.angVel);
     e.body.prevPos.copy(body.pos); e.body.prevQuat.copy(body.quat);
     old.dispose();

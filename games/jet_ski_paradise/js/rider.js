@@ -1,510 +1,290 @@
-// Procedural rider: a jointed low-poly character with customizable body, hair, face, clothing
-// and gear. Arms and legs use two-bone IK so hands stay on the handlebars and feet in the
-// footwells while poses (leaning, tricks, landings, celebrations) blend on top.
+// The rider: a rigged character from Blender with swappable clothes, hair and gear. Everything a
+// look needs is merged into one mesh (plus one for the hair) on a 17-bone skeleton. Two-bone IK
+// keeps the hands on the handlebars and the feet in the footwells while leaning, tricks,
+// landings and celebrations blend on top.
 import * as THREE from 'three';
+import { models, images, BONES } from './assets.js';
+import { gfx } from './gfx.js';
+import { kitMaterial, mergeParts, LAYER } from './surface.js';
+import { riderTexture, RIDER_ATLAS as ATLAS, VEST_BOX } from './prints.js';
 
-const UP = new THREE.Vector3(0, -1, 0);
-const _a = new THREE.Vector3();
-const _b = new THREE.Vector3();
-const _c = new THREE.Vector3();
-const _n = new THREE.Vector3();
-const _q = new THREE.Quaternion();
-const _m = new THREE.Matrix4();
+const PARENT = {
+  spine: 'hips', chest: 'spine', neck: 'chest', head: 'neck', armL: 'chest', foreL: 'armL', handL: 'foreL', armR: 'chest', foreR: 'armR', handR: 'foreR',
+  thighL: 'hips', shinL: 'thighL', footL: 'shinL', thighR: 'hips', shinR: 'thighR', footR: 'shinR',
+};
+const V = () => new THREE.Vector3();
+const Q = () => new THREE.Quaternion();
+const _a = V(), _b = V(), _c = V(), _n = V(), _d = V(), _t = V(), _x = V(), _y = V(), _z = V();
+const _q = Q(), _q2 = Q(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
+const lin = (hex) => new THREE.Color(hex);
 
-function mat(color, rough = 0.7, extra = {}) {
-  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
+// ---------------------------------------------------------------- Building a look
+const inBox = ([x, y, w, h]) => (u, v, out) => { out[0] = (x + u * w) / ATLAS.w; out[1] = (y + v * h) / ATLAS.h; };
+const FLAT = [ATLAS.flat[0] / ATLAS.w, ATLAS.flat[1] / ATLAS.h];
+const UV = { head: inBox(ATLAS.head), body: inBox(ATLAS.body), top: inBox(ATLAS.top), bottom: inBox(ATLAS.bottom), eye: inBox(ATLAS.eye) };
+// The vest only uses the middle of the garment layout.
+const vestU = VEST_BOX.x / 0.64 / 4;
+UV.vest = (u, v, out) => {
+  const back = u > 0.5, k = ((back ? u - 0.75 : u - 0.25) / vestU + 1) * 0.25 + (back ? 0.5 : 0);
+  const z = 1.64 - v * 0.84;
+  const e = back ? [0.502, 0.998] : [0.002, 0.498];
+  UV.vestBox(Math.min(e[1], Math.max(e[0], k)), Math.min(0.995, Math.max(0.005, (VEST_BOX.z1 - z) / (VEST_BOX.z1 - VEST_BOX.z0))), out);
+};
+UV.vestBox = inBox(ATLAS.vest);
+
+const TOP = { wetsuit: 'top_fit', rashguard: 'top_fit', prosuit: 'top_fit', jersey: 'top_jersey', tropical: 'top_shirt' };
+const BOTTOM = { boardshorts: 'bottom_shorts', wetsuit: 'bottom_suit', racepants: 'bottom_race' };
+const EYES = { sunglasses: 'eye_sunglasses', goggles: 'eye_goggles', aviators: 'eye_aviators' };
+const FACE = { smile: { smile: 1 }, freckles: { smile: 0.8 }, focus: { focus: 1 }, cheeky: { cheeky: 1 }, cool: { focus: 0.35, cheeky: 0.3 }, beard: { smile: 0.55 } };
+const LENS = { sunglasses: '#0b0d10', goggles: '#ff7a14', aviators: '#24506e' };
+
+// The picture this hair style uses (js/assets.js).
+export const hairImage = (L) => ({ short: `hair_short_${L.body === 'female' ? 'female' : 'male'}`, ponytail: 'hair_ponytail', long: 'hair_long', bun: 'hair_ponytail' }[L.hair] || 'hair_strands');
+
+function hairTexture(L) {
+  const name = hairImage(L);
+  if (!sharedTex[name]) {
+    const t = new THREE.Texture(images[name]);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.flipY = false;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = gfx().anisotropy;
+    t.needsUpdate = !!images[name];
+    sharedTex[name] = t;
+  }
+  return sharedTex[name];
 }
+const sharedTex = {};
 
-function faceTexture(look) {
-  const W = 256, H = 128;
-  const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const g = cv.getContext('2d');
-  g.fillStyle = look.skin;
-  g.fillRect(0, 0, W, H);
-  const cx = W * 0.25;
-  const eyeY = H * 0.47, mouthY = H * 0.64;
-  const dark = '#1d1410';
-  // Cheeks.
-  g.fillStyle = 'rgba(255,120,120,0.22)';
-  g.beginPath(); g.arc(cx - 15, H * 0.57, 6, 0, Math.PI * 2); g.arc(cx + 15, H * 0.57, 6, 0, Math.PI * 2); g.fill();
-  // Eyes.
-  for (const s of [-1, 1]) {
-    const ex = cx + s * 10;
-    g.fillStyle = '#ffffff';
-    g.beginPath();
-    if (look.face === 'focus' || look.face === 'cool') g.ellipse(ex, eyeY, 4.2, 2.4, 0, 0, Math.PI * 2);
-    else g.ellipse(ex, eyeY, 4, 3.4, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#3a2a1a';
-    g.beginPath(); g.arc(ex + (look.face === 'cheeky' ? 1 : 0), eyeY + 0.3, 2.1, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#ffffff';
-    g.beginPath(); g.arc(ex + 0.8, eyeY - 0.8, 0.7, 0, Math.PI * 2); g.fill();
-    // Brows.
-    g.strokeStyle = look.hairColor;
-    g.lineWidth = 1.8;
-    g.beginPath();
-    const tilt = look.face === 'focus' ? 2 * s : look.face === 'cheeky' ? (s > 0 ? -2 : 1) : 0;
-    g.moveTo(ex - 4.5, eyeY - 6 - tilt * 0.5);
-    g.lineTo(ex + 4.5, eyeY - 6 + tilt * 0.5);
-    g.stroke();
-  }
-  // Nose.
-  g.strokeStyle = 'rgba(0,0,0,0.25)';
-  g.lineWidth = 1.2;
-  g.beginPath(); g.moveTo(cx, eyeY + 3); g.lineTo(cx - 1.5, H * 0.57); g.lineTo(cx + 1, H * 0.58); g.stroke();
-  // Mouth.
-  g.strokeStyle = dark;
-  g.fillStyle = '#7a2a2a';
-  g.lineWidth = 1.6;
-  g.beginPath();
-  if (look.face === 'smile' || look.face === 'freckles' || look.face === 'beard') {
-    g.arc(cx, mouthY - 3, 6, 0.15 * Math.PI, 0.85 * Math.PI);
-    g.fill();
-    g.fillStyle = '#ffffff';
-    g.fillRect(cx - 4, mouthY + 0.2, 8, 1.4);
-  } else if (look.face === 'cheeky') {
-    g.moveTo(cx - 5, mouthY); g.quadraticCurveTo(cx + 2, mouthY + 4, cx + 6, mouthY - 2); g.stroke();
-  } else if (look.face === 'cool') {
-    g.moveTo(cx - 4, mouthY + 1); g.lineTo(cx + 5, mouthY - 0.5); g.stroke();
-  } else {
-    g.moveTo(cx - 5, mouthY); g.lineTo(cx + 5, mouthY); g.stroke();
-  }
-  if (look.face === 'freckles') {
-    g.fillStyle = 'rgba(120,60,30,0.55)';
-    for (let i = 0; i < 14; i++) {
-      const s = i % 2 ? -1 : 1;
-      g.beginPath(); g.arc(cx + s * (8 + (i * 7) % 9), H * 0.54 + (i % 3) * 2, 0.8, 0, Math.PI * 2); g.fill();
-    }
-  }
-  if (look.face === 'beard') {
-    g.fillStyle = look.hairColor;
-    g.globalAlpha = 0.9;
-    g.beginPath();
-    g.moveTo(cx - 20, H * 0.5);
-    g.quadraticCurveTo(cx - 18, H * 0.82, cx, H * 0.84);
-    g.quadraticCurveTo(cx + 18, H * 0.82, cx + 20, H * 0.5);
-    g.lineTo(cx + 13, H * 0.58); g.quadraticCurveTo(cx, H * 0.7, cx - 13, H * 0.58);
-    g.closePath(); g.fill();
-    g.globalAlpha = 1;
-  }
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
+// Lists the parts of a look. Returns [body parts, hair parts] for mergeParts().
+function dress(L, src, far) {
+  const node = (n) => (src.nodes[far ? `${n}_lod` : n] || src.nodes[n] || { parts: {} }).parts;
+  const list = [], hair = [];
+  const face = far ? null : FACE[L.face] || {};
+  const skinColor = [1.36, 1.22, 1.12]; // 1.5 undoes the storage scale; a little warmer against the bright sky
+  const covered = L.helmet === 'open' || L.helmet === 'full' || L.helmet === 'visor';
 
-function torsoTexture(look) {
-  const W = 256, H = 256;
-  const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const g = cv.getContext('2d');
-  g.fillStyle = look.topColor;
-  g.fillRect(0, 0, W, H);
-  g.fillStyle = look.accentColor;
-  if (look.top === 'tropical') {
-    for (let i = 0; i < 26; i++) {
-      const x = (i * 53) % W, y = (i * 97) % H;
-      g.save(); g.translate(x, y);
-      for (let p = 0; p < 5; p++) { g.rotate(Math.PI * 2 / 5); g.beginPath(); g.ellipse(0, -9, 5, 9, 0, 0, Math.PI * 2); g.fill(); }
-      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 3, 0, Math.PI * 2); g.fill();
-      g.restore();
-      g.fillStyle = i % 3 ? look.accentColor : '#2f9e44';
-    }
-    // Open collar.
-    g.fillStyle = 'rgba(0,0,0,0.15)';
-    g.fillRect(W * 0.24, 0, 4, H * 0.6);
-  } else if (look.top === 'jersey') {
-    g.fillRect(0, H * 0.35, W, H * 0.12);
-    g.fillRect(0, H * 0.55, W, H * 0.05);
-    g.fillStyle = '#ffffff';
-    g.font = 'bold 70px Oxanium, Arial, sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('7', W * 0.75, H * 0.45);
-  } else if (look.top === 'prosuit') {
-    g.fillRect(W * 0.1, 0, W * 0.08, H);
-    g.fillRect(W * 0.32, 0, W * 0.08, H);
-    g.fillRect(W * 0.6, 0, W * 0.08, H);
-    g.fillRect(W * 0.82, 0, W * 0.08, H);
-  } else if (look.top === 'wetsuit') {
-    g.fillRect(W * 0.43, 0, W * 0.14, H);
-    g.fillRect(W * 0.93, 0, W * 0.07, H);
-    g.fillRect(0, 0, W * 0.07, H);
-  } else {
-    g.fillRect(0, 0, W, H * 0.08);
+  // Skin that shows.
+  const skin = node('skin');
+  const put = (name, box, det) => skin[name] && list.push([skin[name], { color: skinColor, rough: 0.52, layer: LAYER.skin, uv: UV[box], det, morphs: face }]);
+  put('skin_head', 'head', 5);
+  put('skin_neck', 'body', 14);
+  if (L.top === 'tropical') put('skin_arm', 'body', 14);
+  if (L.gloves === 'none') put('skin_hand', 'body', 14);
+  if (L.bottom === 'boardshorts') put('skin_leg', 'body', 14);
+  if (L.shoes === 'none') put('skin_foot', 'body', 14);
+  const eyes = node('eyes');
+  if (eyes.eyes) list.push([eyes.eyes, { rough: 0.12, coat: 1, uv: UV.eye }]);
+  if (!far) {
+    const brow = lin(L.hairColor).multiplyScalar(0.6);
+    const b = node('brows'), l = node('lashes');
+    if (b.brows) list.push([b.brows, { color: brow, rough: 0.8, morphs: face, flip: true }]);
+    if (l.lashes) list.push([l.lashes, { color: [0.012, 0.009, 0.007], rough: 0.8, morphs: face, double: true }]);
   }
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
-function capsule(r, len, m, seg = 8) {
-  const geo = new THREE.CapsuleGeometry(r, len, 3, seg);
-  geo.translate(0, -len / 2 - r * 0.4, 0);
-  const mesh = new THREE.Mesh(geo, m);
-  mesh.castShadow = true;
-  return mesh;
+  // Clothes.
+  const vest = L.vest !== 'none';
+  const top = node(TOP[L.top] || 'top_fit');
+  const weave = L.top === 'jersey' ? LAYER.jersey : L.top === 'tropical' ? LAYER.neoprene : LAYER.neoprene;
+  if (top.cloth_top) list.push([top.cloth_top, { rough: L.top === 'jersey' ? 0.72 : L.top === 'tropical' ? 0.85 : 0.58, layer: weave, det1: 9, uv: UV.top, morphs: { vest: vest ? 1 : 0 } }]);
+  const bottom = node(BOTTOM[L.bottom] || 'bottom_shorts');
+  if (bottom.cloth_bottom) list.push([bottom.cloth_bottom, { rough: L.bottom === 'boardshorts' ? 0.82 : 0.6, layer: L.bottom === 'racepants' ? LAYER.jersey : LAYER.neoprene, det1: 9, uv: UV.bottom }]);
+  if (vest) {
+    const v = node(`vest_${L.vest}`);
+    if (v.cloth_vest) list.push([v.cloth_vest, { rough: 0.66, layer: LAYER.neoprene, det1: 7, uv: UV.vest }]);
+    if (v.strap) list.push([v.strap, { color: [0.012, 0.013, 0.016], rough: 0.7, layer: LAYER.jersey, det1: 16 }]);
+    if (v.buckle) list.push([v.buckle, { color: [0.02, 0.021, 0.024], rough: 0.32 }]);
+  }
+  if (L.gloves !== 'none') { const g = node('gloves').glove; if (g) list.push([g, { color: lin(L.gloveColor), rough: 0.62, layer: LAYER.neoprene, det: 9 }]); }
+  if (L.shoes !== 'none') { const s = node('shoes').shoe; if (s) list.push([s, { color: lin(L.shoeColor), rough: 0.6, layer: LAYER.neoprene, det: 7 }]); }
+
+  // Head gear.
+  if (L.helmet !== 'none') {
+    const g = node(`gear_${L.helmet}`);
+    const cap = L.helmet === 'cap';
+    if (g.gear) list.push([g.gear, { color: lin(L.helmetColor), rough: cap ? 0.8 : 0.28, coat: cap ? 0 : 1, layer: cap ? LAYER.jersey : 0, det: cap ? 6 : 0 }]);
+    if (g.visor) list.push([g.visor, { color: [0.02, 0.026, 0.034], rough: 0.06, metal: 0.55, coat: 1 }]);
+    if (g.strap) list.push([g.strap, { color: [0.012, 0.012, 0.014], rough: 0.7 }]);
+  }
+  if (L.eyewear !== 'none' && L.helmet !== 'full' && L.helmet !== 'visor') {
+    const g = node(EYES[L.eyewear]);
+    if (g.lens) list.push([g.lens, { color: lin(LENS[L.eyewear]), rough: 0.06, metal: 0.65, coat: 1 }]);
+    if (g.frame) list.push([g.frame, L.eyewear === 'aviators' ? { color: lin('#d9a521'), rough: 0.2, metal: 1 } : { color: [0.012, 0.012, 0.014], rough: 0.3, coat: 0.6 }]);
+    if (g.gstrap) list.push([g.gstrap, { color: lin('#20242b'), rough: 0.75 }]);
+  }
+
+  // Hair. Helmets hide all but the lengths that hang out below them.
+  if (L.hair !== 'buzz' && (!covered || L.hair === 'ponytail' || L.hair === 'long')) {
+    const h = node(`hair_${L.hair}`).hair;
+    const J = src.joints.head;
+    let keep = null;
+    if (covered) keep = (x, y, z) => y < J.y + 0.0 || z < J.z - 0.16;
+    else if (L.helmet === 'cap') keep = (x, y, z) => y - (J.y + 0.105) < (z - J.z) * 0.12;
+    if (h) hair.push([h, { color: lin(L.hairColor).multiplyScalar(2), rough: 0.5, uv: (u, v, o) => { o[0] = u; o[1] = v; }, keep }]);
+  }
+  return [list, hair];
 }
 
 // ---------------------------------------------------------------- Rider
+const GRIP = new THREE.Vector3(0.33, 0.27, 0.55); // where the modelled left hand holds the bar
+const zero = () => ({
+  hipX: 0, hipY: 0, hipZ: 0, hipRX: 0, spineX: 0, spineY: 0, spineZ: 0, headX: 0, headY: 0, headZ: 0,
+  gripL: 1, gripR: 1, plantL: 1, plantR: 1, lHand: V(), rHand: V(), lFoot: V(), rFoot: V(),
+});
+const NUMS = Object.keys(zero()).filter((k) => !/Hand|Foot/.test(k));
+const POINTS = ['lHand', 'rHand', 'lFoot', 'rFoot'];
+
 export class Rider {
+  // opts.far: 'never' (player), 'always' (light model only) or 'both' (setFar switches).
   constructor(look, opts = {}) {
     this.look = { ...look };
-    this.low = !!opts.lowDetail;
+    this.far = opts.far || 'never';
     this.root = new THREE.Group();
-    this.mats = [];
-    this.textures = [];
-    this.pose = {
-      hipY: 0, hipZ: 0, hipX: 0, spineX: 0.35, spineZ: 0, spineY: 0, headX: 0, headY: 0,
-      lHand: new THREE.Vector3(), rHand: new THREE.Vector3(), lFoot: new THREE.Vector3(), rFoot: new THREE.Vector3(),
-    };
-    this.target = {
-      hipY: 0, hipZ: 0, hipX: 0, spineX: 0.35, spineZ: 0, spineY: 0, headX: 0, headY: 0,
-      lHand: new THREE.Vector3(), rHand: new THREE.Vector3(), lFoot: new THREE.Vector3(), rFoot: new THREE.Vector3(),
-    };
-    this.anchors = {
-      gripL: new THREE.Vector3(0.3, 0.17, 0.3), gripR: new THREE.Vector3(-0.3, 0.17, 0.3),
-      footL: new THREE.Vector3(0.38, -0.27, 0.1), footR: new THREE.Vector3(-0.38, -0.27, 0.1),
-    };
+    this.pose = zero();
+    this.target = zero();
     this.time = Math.random() * 10;
     this.landing = 0;
+    this.barAngle = 0;
+    this.src = models[look.body === 'female' ? 'rider_female' : 'rider_male'];
     this.build();
-    this.snap();
-  }
-
-  // grips and footwells in rider-root space (rider root sits on the seat).
-  fitToSki(ski) {
-    const seat = ski.seatTop;
-    this.root.position.copy(seat);
-    this.anchors.gripL.copy(ski.gripL).sub(seat);
-    this.anchors.gripR.copy(ski.gripR).sub(seat);
-    const w = ski.def.shape.width * 0.5 - 0.16;
-    this.anchors.footL.set(w, -0.2, 0.18);
-    this.anchors.footR.set(-w, -0.2, 0.18);
+    this.anchors = { gripL: this.J.handL.clone(), gripR: this.J.handR.clone(), pivot: new THREE.Vector3(0, 0.1, 0.47), footL: this.J.footL.clone(), footR: this.J.footR.clone() };
     this.snap();
   }
 
   build() {
     const L = this.look;
-    const female = L.body === 'female';
-    const seg = this.low ? 6 : 10;
-    const skin = mat(L.skin, 0.6);
-    const topTex = torsoTexture(L);
-    this.textures.push(topTex);
-    const top = mat(0xffffff, 0.75, { map: topTex });
-    const sleeve = mat(L.top === 'tropical' ? L.topColor : L.topColor, 0.75);
-    const bottom = mat(L.bottomColor, 0.8);
-    const hair = mat(L.hairColor, 0.85);
-    const gloves = L.gloves !== 'none' ? mat(L.gloveColor, 0.6) : skin;
-    const shoes = L.shoes !== 'none' ? mat(L.shoeColor, 0.6) : skin;
-    this.mats.push(skin, top, sleeve, bottom, hair);
-    if (gloves !== skin) this.mats.push(gloves);
-    if (shoes !== skin) this.mats.push(shoes);
-
-    const shoulderW = female ? 0.165 : 0.2;
-    const hipW = female ? 0.105 : 0.095;
-    const torsoR = female ? 0.13 : 0.145;
-    this.upperLen = 0.27;
-    this.lowerLen = 0.26;
-    this.thighLen = 0.4;
-    this.shinLen = 0.4;
-
-    this.hips = new THREE.Group();
-    this.root.add(this.hips);
-    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(female ? 0.15 : 0.14, seg, 8), bottom);
-    pelvis.scale.set(1.2, 0.75, 0.95);
-    pelvis.castShadow = true;
-    this.hips.add(pelvis);
-
-    this.spine = new THREE.Group();
-    this.spine.position.y = 0.06;
-    this.hips.add(this.spine);
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(torsoR, 0.3, 3, seg + 2), top);
-    torso.position.y = 0.24;
-    torso.scale.set(1.25, 1, 0.82);
-    torso.castShadow = true;
-    this.spine.add(torso);
-
-    if (L.vest !== 'none') {
-      const vm = mat(L.vestColor, 0.55);
-      this.mats.push(vm);
-      const vest = new THREE.Mesh(new THREE.CapsuleGeometry(torsoR + 0.035, L.vest === 'pro' ? 0.26 : 0.22, 3, seg + 2), vm);
-      vest.position.y = 0.27;
-      vest.scale.set(1.25, 1, 0.9);
-      vest.castShadow = true;
-      this.spine.add(vest);
-      const strapM = mat(0x1a1a1a, 0.6);
-      this.mats.push(strapM);
-      for (const y of [0.2, 0.3]) {
-        const strap = new THREE.Mesh(new THREE.TorusGeometry(torsoR * 1.28, 0.012, 4, 18), strapM);
-        strap.rotation.x = Math.PI / 2;
-        strap.scale.set(1.2, 0.95, 1);
-        strap.position.y = y;
-        this.spine.add(strap);
+    const g = gfx();
+    const J = this.J = this.src.joints;
+    this.bone = {};
+    const bones = BONES.map((name) => {
+      const b = new THREE.Bone();
+      b.name = name;
+      const p = PARENT[name];
+      b.position.copy(J[name]);
+      if (p) { b.position.sub(J[p]); this.bone[p].add(b); } else this.root.add(b);
+      this.bone[name] = b;
+      return b;
+    });
+    this.skeleton = new THREE.Skeleton(bones, BONES.map((n) => new THREE.Matrix4().makeTranslation(-J[n].x, -J[n].y, -J[n].z)));
+    this.map = riderTexture(L, this.far === 'never' ? g.atlas : g.atlasFar);
+    this.mat = kitMaterial({ map: this.map });
+    this.hairMat = new THREE.MeshStandardMaterial({ map: hairTexture(L), vertexColors: true, roughness: 0.52, alphaTest: 0.28, side: THREE.DoubleSide });
+    this.hairMat.alphaToCoverage = true;
+    const make = (far) => {
+      const grp = new THREE.Group();
+      const [list, hair] = dress(L, this.src, far);
+      for (const [items, mat] of [[list, this.mat], [hair, this.hairMat]]) {
+        if (!items.length) continue;
+        const m = new THREE.SkinnedMesh(mergeParts(items, FLAT), mat);
+        m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.45, 0), 1.7);
+        m.castShadow = true;
+        m.receiveShadow = !far;
+        m.bind(this.skeleton, new THREE.Matrix4());
+        grp.add(m);
       }
-      if (L.vest === 'race' || L.vest === 'pro') {
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.02), strapM);
-        panel.position.set(0, 0.3, -torsoR * 0.95);
-        this.spine.add(panel);
-      }
-    }
-
-    // Head.
-    this.neck = new THREE.Group();
-    this.neck.position.y = 0.5;
-    this.spine.add(this.neck);
-    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 8), skin);
-    neckMesh.position.y = 0.0;
-    this.neck.add(neckMesh);
-    this.head = new THREE.Group();
-    this.head.position.y = 0.13;
-    this.neck.add(this.head);
-    const faceTex = faceTexture(L);
-    this.textures.push(faceTex);
-    const faceMat = mat(0xffffff, 0.6, { map: faceTex });
-    this.mats.push(faceMat);
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.115, seg + 6, seg + 2), faceMat);
-    headMesh.scale.set(0.95, 1.08, 1);
-    headMesh.castShadow = true;
-    this.head.add(headMesh);
-    for (const s of [1, -1]) {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), skin);
-      ear.position.set(s * 0.11, 0, -0.005);
-      ear.scale.set(0.6, 1, 1);
-      this.head.add(ear);
-    }
-    this.buildHair(hair, seg);
-    this.buildHeadGear(seg);
-
-    // Arms.
-    this.arms = [];
-    for (const s of [1, -1]) {
-      const shoulder = new THREE.Group();
-      shoulder.position.set(s * shoulderW, 0.4, 0);
-      this.spine.add(shoulder);
-      const upper = new THREE.Group();
-      shoulder.add(upper);
-      upper.add(capsule(0.045, this.upperLen - 0.06, sleeve, seg));
-      const fore = new THREE.Group();
-      fore.position.y = -this.upperLen;
-      upper.add(fore);
-      const longSleeve = L.top !== 'tropical';
-      fore.add(capsule(0.04, this.lowerLen - 0.07, longSleeve ? sleeve : skin, seg));
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), gloves);
-      hand.position.y = -this.lowerLen;
-      hand.scale.set(0.9, 1.1, 1.2);
-      hand.castShadow = true;
-      fore.add(hand);
-      this.arms.push({ side: s, shoulder, upper, fore });
-    }
-
-    // Legs.
-    this.legs = [];
-    for (const s of [1, -1]) {
-      const hip = new THREE.Group();
-      hip.position.set(s * hipW, -0.03, 0);
-      this.hips.add(hip);
-      const thigh = new THREE.Group();
-      hip.add(thigh);
-      thigh.add(capsule(female ? 0.065 : 0.06, this.thighLen - 0.08, bottom, seg));
-      const shin = new THREE.Group();
-      shin.position.y = -this.thighLen;
-      thigh.add(shin);
-      const shinMat = L.bottom === 'boardshorts' ? skin : bottom;
-      if (L.bottom === 'boardshorts') {
-        // Shorts end above the knee: add a short cuff of shorts colour over the thigh end.
-        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.07, 0.12, seg), bottom);
-        cuff.position.y = -this.thighLen * 0.55;
-        thigh.add(cuff);
-        thigh.children[0].material = skin;
-        const upperShorts = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.072, this.thighLen * 0.55, seg), bottom);
-        upperShorts.position.y = -this.thighLen * 0.27;
-        thigh.add(upperShorts);
-      }
-      shin.add(capsule(0.05, this.shinLen - 0.08, shinMat, seg));
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.2), shoes);
-      foot.position.set(0, -this.shinLen, 0.05);
-      foot.castShadow = true;
-      shin.add(foot);
-      this.legs.push({ side: s, hip, thigh, shin, foot });
-    }
-    this.root.scale.setScalar(female ? 0.96 : 1);
+      this.root.add(grp);
+      return grp;
+    };
+    if (this.far !== 'always') this.near = make(false);
+    if (this.far !== 'never') { this.distant = make(true); if (this.near) this.distant.visible = false; }
+    // Limbs: lengths, rest directions and the way elbows and knees point.
+    this.limbs = [['armL', 'foreL', 'handL', 'chest'], ['armR', 'foreR', 'handR', 'chest'], ['thighL', 'shinL', 'footL', 'hips'], ['thighR', 'shinR', 'footR', 'hips']].map(([a, b, c, p]) => {
+      const u = J[b].clone().sub(J[a]), f = J[c].clone().sub(J[b]), whole = J[c].clone().sub(J[a]).normalize();
+      const la = u.length(), lb = f.length();
+      u.normalize(); f.normalize();
+      const hinge = V().crossVectors(u, f).normalize();
+      const pole = u.clone().addScaledVector(whole, -u.dot(whole)).normalize();
+      return { a, b, c, p, la, lb, pole, off: J[a].clone().sub(J[p]), ua: basis(u, hinge, Q()).invert(), fb: basis(f, hinge, Q()).invert(), qa: Q(), qb: Q() };
+    });
+    this.qh = Q(); this.qs = Q(); this.qc = Q();
+    this.ph = V(); this.pc = V();
   }
 
-  buildHair(hair, seg) {
-    const L = this.look;
-    const helmetCovers = L.helmet === 'open' || L.helmet === 'full' || L.helmet === 'visor';
-    const add = (geo, x, y, z, sx = 1, sy = 1, sz = 1, m = hair) => {
-      const mesh = new THREE.Mesh(geo, m);
-      mesh.position.set(x, y, z);
-      mesh.scale.set(sx, sy, sz);
-      mesh.castShadow = true;
-      this.head.add(mesh);
-      return mesh;
-    };
-    const capGeo = (t) => new THREE.SphereGeometry(0.123, seg + 6, 8, 0, Math.PI * 2, 0, Math.PI * t);
-    if (!helmetCovers && L.helmet !== 'cap') {
-      if (L.hair === 'buzz') add(capGeo(0.42), 0, 0.01, -0.005, 0.97, 1.06, 1);
-      if (L.hair === 'short' || L.hair === 'ponytail' || L.hair === 'long' || L.hair === 'bun') {
-        const cap = add(capGeo(0.5), 0, 0.012, -0.01, 1, 1.08, 1.04);
-        cap.rotation.x = -0.25;
-      }
-      if (L.hair === 'spiky') {
-        add(capGeo(0.48), 0, 0.012, -0.01, 1, 1.08, 1.04);
-        for (let i = 0; i < 9; i++) {
-          const a = (i / 9) * Math.PI * 2;
-          const cone = add(new THREE.ConeGeometry(0.03, 0.09, 5), Math.cos(a) * 0.06, 0.12, Math.sin(a) * 0.06 - 0.01);
-          cone.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6);
-        }
-      }
-      if (L.hair === 'curly') {
-        for (let i = 0; i < 22; i++) {
-          const a = (i / 22) * Math.PI * 6;
-          const r = 0.06 + (i % 3) * 0.025;
-          add(new THREE.SphereGeometry(0.045, 6, 5), Math.cos(a) * r, 0.08 + (i % 4) * 0.012, Math.sin(a) * r - 0.025);
-        }
-      }
-      if (L.hair === 'mohawk') {
-        add(new THREE.BoxGeometry(0.035, 0.1, 0.22), 0, 0.12, -0.01);
-      }
-    }
-    if (L.hair === 'ponytail') {
-      const tail = add(new THREE.CapsuleGeometry(0.035, 0.18, 3, 6), 0, -0.02, -0.15);
-      tail.rotation.x = 0.5;
-    }
-    if (L.hair === 'long') add(new THREE.BoxGeometry(0.2, 0.24, 0.05), 0, -0.1, -0.09);
-    if (L.hair === 'bun' && !helmetCovers) add(new THREE.SphereGeometry(0.055, 8, 6), 0, 0.14, -0.04);
+  setFar(on) {
+    if (!this.near || !this.distant || this.distant.visible === on) return;
+    this.distant.visible = on;
+    this.near.visible = !on;
   }
 
-  buildHeadGear(seg) {
-    const L = this.look;
-    const hm = mat(L.helmetColor, 0.35, { metalness: 0.1 });
-    const dark = mat(0x111418, 0.15, { metalness: 0.4 });
-    this.mats.push(hm, dark);
-    const add = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1) => {
-      const mesh = new THREE.Mesh(geo, m);
-      mesh.position.set(x, y, z);
-      mesh.scale.set(sx, sy, sz);
-      mesh.castShadow = true;
-      this.head.add(mesh);
-      return mesh;
-    };
-    if (L.helmet === 'cap') {
-      add(new THREE.SphereGeometry(0.125, seg + 4, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), hm, 0, 0.015, 0, 1, 1.05, 1.04);
-      add(new THREE.BoxGeometry(0.15, 0.012, 0.1), hm, 0, 0.03, -0.16);
-    } else if (L.helmet === 'open') {
-      add(new THREE.SphereGeometry(0.145, seg + 6, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), hm, 0, 0.01, -0.01, 1, 1.05, 1.08);
-      const stripe = mat(L.accentColor || '#ffffff', 0.4);
-      this.mats.push(stripe);
-      add(new THREE.BoxGeometry(0.03, 0.01, 0.3), stripe, 0, 0.155, -0.01).rotation.x = 0;
-    } else if (L.helmet === 'full' || L.helmet === 'visor') {
-      add(new THREE.SphereGeometry(0.15, seg + 6, 12), hm, 0, 0.0, -0.005, 1, 1.08, 1.08);
-      const visor = add(new THREE.SphereGeometry(0.152, seg + 4, 6, Math.PI * 0.15, Math.PI * 0.7, Math.PI * 0.36, Math.PI * 0.22), dark, 0, 0.0, 0.004, 1, 1.08, 1.08);
-      visor.rotation.y = 0;
-      add(new THREE.BoxGeometry(0.15, 0.05, 0.06), hm, 0, -0.1, 0.11);
-      if (L.helmet === 'visor') add(new THREE.BoxGeometry(0.2, 0.012, 0.12), hm, 0, 0.14, 0.12).rotation.x = -0.25;
-    }
-    // Eyewear.
-    if (L.eyewear !== 'none' && L.helmet !== 'full' && L.helmet !== 'visor') {
-      const lensCol = L.eyewear === 'goggles' ? 0xff8c1a : L.eyewear === 'aviators' ? 0x2d6a8f : 0x0b0d10;
-      const lens = mat(lensCol, 0.1, { metalness: 0.6 });
-      const frame = mat(L.eyewear === 'aviators' ? 0xd4a017 : 0x111111, 0.3, { metalness: 0.5 });
-      this.mats.push(lens, frame);
-      for (const s of [1, -1]) {
-        const g = L.eyewear === 'goggles'
-          ? new THREE.CylinderGeometry(0.035, 0.035, 0.025, 12)
-          : new THREE.CylinderGeometry(0.03, L.eyewear === 'aviators' ? 0.024 : 0.03, 0.01, 12);
-        const m = add(g, lens, s * 0.042, 0.012, 0.108);
-        m.rotation.x = Math.PI / 2;
-      }
-      add(new THREE.BoxGeometry(0.03, 0.008, 0.01), frame, 0, 0.02, 0.112);
-      if (L.eyewear === 'goggles') {
-        const strap = add(new THREE.TorusGeometry(0.12, 0.012, 4, 20), frame, 0, 0.012, 0);
-        strap.rotation.x = Math.PI / 2;
-      }
-    }
+  // Grips and footwells in rider space (the rider's origin sits on the seat).
+  fitToSki(ski) {
+    const seat = ski.seatTop, A = this.anchors;
+    this.ski = ski;
+    this.root.position.copy(seat);
+    // The hand bones are the wrists: they keep their distance to the grips.
+    A.gripL.copy(ski.gripL).sub(seat).sub(GRIP).add(this.J.handL);
+    A.gripR.copy(ski.gripR).sub(seat).sub(_a.set(-GRIP.x, GRIP.y, GRIP.z)).add(this.J.handR);
+    A.pivot.copy(ski.bars.position).sub(seat);
+    this.snap();
   }
 
   // ---------------------------------------------------------------- Animation
-  // state: { steer, throttle, brake, airborne, trickPose, landing, celebrate, speed }
+  // st: { steer, throttle, brake, airborne, trickPose, celebrate, speed }
   update(dt, st) {
     this.time += dt;
-    const T = this.target;
-    const A = this.anchors;
+    const T = this.target, A = this.anchors, t = this.time;
     this.landing = Math.max(0, this.landing - dt * 2.6);
-    const bob = Math.sin(this.time * 9) * 0.006 * Math.min(1, (st.speed || 0) / 10);
-    // Base riding pose.
-    T.hipY = 0.02 + bob - this.landing * 0.1;
-    T.hipZ = 0;
-    T.hipX = -st.steer * 0.05;
-    T.spineX = 0.32 + st.throttle * 0.1 - st.brake * 0.22 + this.landing * 0.35;
-    T.spineZ = -st.steer * 0.22;
-    T.spineY = st.steer * 0.08;
-    T.headX = -0.15 - st.throttle * 0.05;
-    T.headY = -st.steer * 0.25;
-    T.lHand.copy(A.gripL);
-    T.rHand.copy(A.gripR);
-    T.lFoot.copy(A.footL);
-    T.rFoot.copy(A.footR);
-    if (st.airborne) {
-      T.hipY = 0.14;
-      T.spineX = 0.45;
-      T.headX = -0.1;
-    }
+    const pace = Math.min(1, (st.speed || 0) / 12);
+    // Riding: weight shifts into the turn, the head stays level and looks where the ski goes.
+    T.hipX = -st.steer * 0.045;
+    T.hipY = 0.005 + Math.sin(t * 9) * 0.005 * pace - this.landing * 0.05;
+    T.hipZ = -st.throttle * 0.015;
+    T.hipRX = 0;
+    T.spineX = 0.30 + st.throttle * 0.09 - st.brake * 0.16 + this.landing * 0.32 + Math.sin(t * 9 + 0.8) * 0.008 * pace;
+    T.spineZ = -st.steer * 0.13;
+    T.spineY = -st.steer * 0.07;
+    T.headX = -0.21; T.headY = -st.steer * 0.32; T.headZ = st.steer * 0.05;
+    T.gripL = T.gripR = T.plantL = T.plantR = 1;
+    T.lHand.copy(A.gripL); T.rHand.copy(A.gripR);
+    T.lFoot.copy(A.footL); T.rFoot.copy(A.footR);
+    if (st.airborne) { T.hipY = 0.11; T.hipZ = -0.05; T.spineX = 0.12; }
     const pose = st.trickPose;
     if (pose === 'tuck') {
-      T.hipY = 0.06;
-      T.spineX = 0.75;
-      T.headX = -0.25;
-      T.lFoot.y += 0.05; T.rFoot.y += 0.05;
+      T.hipY = 0.05; T.hipZ = -0.06; T.spineX = 0.42; T.headX = 0.1;
     } else if (pose === 'superman') {
-      T.hipY = 0.32;
-      T.hipZ = -0.15;
-      T.spineX = 1.25;
-      T.headX = -0.9;
-      T.lFoot.set(0.2, 0.32, -0.75);
-      T.rFoot.set(-0.2, 0.36, -0.78);
+      T.hipRX = 1.12; T.hipY = 0.40; T.hipZ = -0.33; T.spineX = -0.05; T.headX = -0.75;
+      T.plantL = T.plantR = 0;
+      T.lFoot.set(0.17, 0.60, -1.10); T.rFoot.set(-0.17, 0.66, -1.13);
     } else if (pose === 'noHander') {
-      T.spineX = -0.05;
-      T.hipY = 0.1;
-      T.headX = 0.1;
-      T.lHand.set(0.55, 0.82, 0.12);
-      T.rHand.set(-0.55, 0.82, 0.12);
+      T.hipY = 0.13; T.spineX = -0.42; T.headX = -0.1;
+      T.gripL = T.gripR = 0;
+      T.lHand.set(0.50, 0.98, 0.06); T.rHand.set(-0.50, 0.98, 0.06);
     } else if (pose === 'oneHander') {
-      T.spineX = 0.15;
-      T.spineZ = 0.1;
-      T.hipY = 0.08;
-      T.rHand.set(-0.58, 0.78, 0.05);
+      T.hipY = 0.10; T.spineX = -0.18; T.spineZ = 0.12; T.spineY = -0.2; T.headY = -0.25;
+      T.gripR = 0;
+      T.rHand.set(-0.50, 0.95, 0.0);
+    } else if (pose === 'crash') {
+      // Thrown off: arms and legs flail, then float.
+      const w = st.calm ? 0.35 : 1, a = t * (st.calm ? 2.2 : 11);
+      T.hipRX = -0.15; T.spineX = -0.25; T.headX = 0.1 * Math.sin(a); T.hipY = 0; T.hipZ = 0;
+      T.gripL = T.gripR = T.plantL = T.plantR = 0;
+      T.lHand.set(0.56, 0.42 + Math.sin(a) * 0.25 * w, 0.20 + Math.cos(a) * 0.15 * w);
+      T.rHand.set(-0.56, 0.42 + Math.sin(a + 2) * 0.25 * w, 0.20 + Math.cos(a + 2) * 0.15 * w);
+      T.lFoot.set(0.20, -0.62 + Math.sin(a * 0.8) * 0.08, 0.18 + Math.cos(a * 0.8) * 0.22 * w);
+      T.rFoot.set(-0.20, -0.62 + Math.sin(a * 0.8 + 3) * 0.08, 0.18 + Math.cos(a * 0.8 + 3) * 0.22 * w);
     }
     if (st.celebrate) {
-      const pump = Math.sin(this.time * 7);
-      T.hipY = 0.28;
-      T.spineX = -0.05;
-      T.spineZ = 0;
-      T.headX = 0.2;
-      T.headY = Math.sin(this.time * 2) * 0.3;
-      T.lHand.set(0.25, 0.95 + pump * 0.1, 0.1);
-      T.rHand.copy(A.gripR);
-      T.lFoot.y += 0.1; T.rFoot.y += 0.1;
+      const pump = Math.sin(t * 7);
+      T.hipY = 0.21; T.hipZ = -0.02; T.spineX = -0.30; T.spineZ = 0.04; T.spineY = Math.sin(t * 1.6) * 0.12;
+      T.headX = -0.16; T.headY = Math.sin(t * 1.6) * 0.45;
+      T.gripL = 0;
+      T.lHand.set(0.34, 1.10 + pump * 0.09, 0.12);
     }
-
     // Blend toward the target pose.
     const P = this.pose;
-    const k = 1 - Math.exp(-dt * (pose ? 14 : 9));
-    for (const key of ['hipY', 'hipZ', 'hipX', 'spineX', 'spineZ', 'spineY', 'headX', 'headY']) P[key] += (T[key] - P[key]) * k;
-    P.lHand.lerp(T.lHand, k);
-    P.rHand.lerp(T.rHand, k);
-    P.lFoot.lerp(T.lFoot, k);
-    P.rFoot.lerp(T.rFoot, k);
+    const k = 1 - Math.exp(-dt * (pose ? 13 : 9));
+    for (const key of NUMS) P[key] += (T[key] - P[key]) * k;
+    for (const key of POINTS) P[key].lerp(T[key], k);
+    if (this.ski) this.barAngle = this.ski.bars.rotation.y;
     this.apply();
   }
 
   snap() {
-    const T = this.target;
-    T.lHand.copy(this.anchors.gripL); T.rHand.copy(this.anchors.gripR);
-    T.lFoot.copy(this.anchors.footL); T.rFoot.copy(this.anchors.footR);
-    Object.assign(this.pose, { hipY: 0.02, hipZ: 0, hipX: 0, spineX: 0.35, spineZ: 0, spineY: 0, headX: -0.15, headY: 0 });
-    this.pose.lHand.copy(T.lHand); this.pose.rHand.copy(T.rHand);
-    this.pose.lFoot.copy(T.lFoot); this.pose.rFoot.copy(T.rFoot);
+    const A = this.anchors;
+    this.pose = zero();
+    this.pose.spineX = 0.30;
+    this.pose.lHand.copy(A.gripL); this.pose.rHand.copy(A.gripR);
+    this.pose.lFoot.copy(A.footL); this.pose.rFoot.copy(A.footR);
     this.apply();
   }
 
@@ -512,49 +292,80 @@ export class Rider {
     this.landing = Math.min(1, Math.max(this.landing, strength));
   }
 
+  // Works in rider space. All bones have no rotation in the rest pose, which is the riding pose.
   apply() {
-    const P = this.pose;
-    this.hips.position.set(P.hipX, P.hipY, P.hipZ);
-    this.spine.rotation.set(P.spineX, P.spineY, P.spineZ);
-    this.neck.rotation.set(P.headX - P.spineX * 0.6, P.headY, 0);
-    this.root.updateMatrixWorld(true);
-    // Root space -> limb parent spaces, then two-bone IK.
-    for (const arm of this.arms) this.solve(arm.shoulder, arm.upper, arm.fore, arm.side > 0 ? P.lHand : P.rHand, this.upperLen, this.lowerLen, arm.side, true);
-    for (const leg of this.legs) this.solve(leg.hip, leg.thigh, leg.shin, leg.side > 0 ? P.lFoot : P.rFoot, this.thighLen, this.shinLen, leg.side, false);
+    const P = this.pose, J = this.J, B = this.bone, A = this.anchors;
+    const { qh, qs, qc, ph, pc } = this;
+    qh.setFromEuler(_e.set(P.hipRX, 0, P.spineZ * 0.25));
+    B.hips.position.set(J.hips.x + P.hipX, J.hips.y + P.hipY, J.hips.z + P.hipZ);
+    B.hips.quaternion.copy(qh);
+    ph.copy(B.hips.position);
+    B.spine.quaternion.setFromEuler(_e.set(P.spineX * 0.5, P.spineY * 0.4, P.spineZ * 0.35));
+    B.chest.quaternion.setFromEuler(_e.set(P.spineX * 0.5, P.spineY * 0.6, P.spineZ * 0.4));
+    qs.copy(qh).multiply(B.spine.quaternion);
+    qc.copy(qs).multiply(B.chest.quaternion);
+    pc.copy(B.spine.position).applyQuaternion(qh).add(ph);
+    pc.add(_a.copy(B.chest.position).applyQuaternion(qs));
+    // The head undoes most of the body's lean.
+    const lean = -(P.spineX + P.hipRX * 0.35) * 0.62 + P.headX;
+    B.neck.quaternion.setFromEuler(_e.set(lean * 0.45, P.headY * 0.4 - P.spineY * 0.4, -P.spineZ * 0.35 + P.headZ * 0.5));
+    B.head.quaternion.setFromEuler(_e.set(lean * 0.55, P.headY * 0.6 - P.spineY * 0.4, -P.spineZ * 0.35 + P.headZ * 0.5));
+
+    _q2.setFromAxisAngle(_y.set(0, 1, 0), this.barAngle);
+    const smooth = (x) => x * x * (3 - 2 * x);
+    this.limbs.forEach((l, i) => {
+      const arm = i < 2, left = i % 2 === 0;
+      const w = smooth(Math.min(1, Math.max(0, arm ? (left ? P.gripL : P.gripR) : (left ? P.plantL : P.plantR))));
+      _t.copy(arm ? (left ? P.lHand : P.rHand) : (left ? P.lFoot : P.rFoot));
+      if (arm) {
+        // Hands follow the turning handlebars.
+        _d.copy(left ? A.gripL : A.gripR).sub(A.pivot).applyQuaternion(_q2).add(A.pivot);
+        _t.lerp(_d, w);
+      }
+      this.solve(l, arm ? qc : qh, arm ? pc : ph, _t);
+      // Hands take the angle of the grips, feet stay flat on the deck. Otherwise they follow the limb.
+      if (arm) _q.copy(_q2); else _q.identity();
+      const end = B[l.c].quaternion.copy(l.qb).invert().multiply(_q);
+      if (w < 0.999) { _q.identity(); if (!arm) _q.setFromEuler(_e.set(0.55, 0, 0)); end.slerp(_q, 1 - w); }
+    });
   }
 
-  // Points bone A (upper) and bone B (lower) so the chain ends at target (given in root space).
-  solve(base, boneA, boneB, targetRoot, la, lb, side, isArm) {
-    // Target into the base joint's local space.
-    _m.copy(base.matrixWorld).invert();
-    _a.copy(targetRoot).applyMatrix4(this.root.matrixWorld).applyMatrix4(_m);
-    let d = _a.length();
-    const maxD = (la + lb) * 0.999;
-    const dir = _b.copy(_a).divideScalar(d || 1);
-    d = Math.min(Math.max(d, Math.abs(la - lb) + 0.01), maxD);
-    // Pole: elbows point out and back, knees point forward and out.
-    const pole = isArm ? _c.set(side * 0.8, -0.2, -0.6) : _c.set(side * 0.35, 0.2, 1);
-    pole.normalize();
-    _n.crossVectors(dir, pole).normalize();
-    if (_n.lengthSq() < 1e-6) _n.set(1, 0, 0);
-    const cosA = (la * la + d * d - lb * lb) / (2 * la * d);
-    const alpha = Math.acos(Math.max(-1, Math.min(1, cosA)));
-    // Rotate dir toward the pole around n by alpha.
-    // Rotating dir about (dir x pole) by +alpha swings it toward the pole.
-    _q.setFromAxisAngle(_n, alpha);
-    const upperDir = _c.copy(dir).applyQuaternion(_q);
-    boneA.quaternion.setFromUnitVectors(UP, upperDir.normalize());
-    // Elbow position and lower bone direction (in base space), then into boneA's space.
-    const elbow = _n.copy(upperDir).multiplyScalar(la);
-    const lowerDir = _a.copy(dir).multiplyScalar(d).sub(elbow).normalize();
-    _q.copy(boneA.quaternion).invert();
-    lowerDir.applyQuaternion(_q);
-    boneB.quaternion.setFromUnitVectors(UP, lowerDir);
+  // Turns bones a and b so that the chain ends at target.
+  solve(l, qp, pp, target) {
+    const { la, lb } = l;
+    _a.copy(l.off).applyQuaternion(qp).add(pp); // shoulder or hip joint
+    _b.copy(target).sub(_a);
+    let d = _b.length();
+    _b.divideScalar(d || 1);
+    d = Math.min(Math.max(d, Math.abs(la - lb) + 0.02), (la + lb) * 0.998);
+    _c.copy(l.pole).applyQuaternion(qp);
+    _n.crossVectors(_b, _c);
+    if (_n.lengthSq() < 1e-5) _n.crossVectors(_b, _c.set(0, 1, 0.3));
+    _n.normalize();
+    const alpha = Math.acos(Math.max(-1, Math.min(1, (la * la + d * d - lb * lb) / (2 * la * d))));
+    const up = _c.copy(_b).applyAxisAngle(_n, alpha);
+    const low = _d.copy(_b).multiplyScalar(d).addScaledVector(up, -la).normalize();
+    _n.negate(); // up x low points against the bend axis
+    basis(up, _n, l.qa).multiply(l.ua);
+    basis(low, _n, l.qb).multiply(l.fb);
+    this.bone[l.a].quaternion.copy(qp).invert().multiply(l.qa);
+    this.bone[l.b].quaternion.copy(l.qa).invert().multiply(l.qb);
   }
 
   dispose() {
     this.root.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
-    for (const m of this.mats) m.dispose();
-    for (const t of this.textures) t.dispose();
+    this.skeleton.dispose();
+    this.mat.dispose();
+    this.hairMat.dispose();
+    this.map.dispose();
+    this.root.removeFromParent();
   }
+}
+
+// The rotation that takes the x axis to dir and the z axis to hinge (made square to dir).
+function basis(dir, hinge, out) {
+  _x.copy(dir);
+  _y.crossVectors(hinge, _x).normalize();
+  _z.crossVectors(_x, _y);
+  return out.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
 }

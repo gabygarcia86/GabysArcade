@@ -1,13 +1,19 @@
 // Pooled visual effects: spray/foam/bubble particles, fading wake ribbons, blob shadows,
 // rain and lightning. Nothing here allocates inside the frame loop.
 import * as THREE from 'three';
+import { createSprayTexture } from './waterTextures.js';
+import { NOT_REFLECTED } from './water.js';
 
 // ---------------------------------------------------------------- Particles
 const P_VERT = /* glsl */`
 attribute float aSize;
 attribute float aAlpha;
 attribute vec3 aColor;
+attribute vec2 aLook; // sprite 0-3 (4 = plain glow), angle
 uniform float uScale;
+varying vec4 vTurn;
+varying float vFlat;
+varying float vSprite;
 varying float vAlpha;
 varying vec3 vColor;
 varying float vDist;
@@ -15,23 +21,40 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = min(aSize * uScale / max(-mv.z, 0.1), 256.0);
-  vAlpha = aAlpha;
+  vAlpha = aAlpha * smoothstep(0.8, 4.5, -mv.z); // no drops in the lens
   vColor = aColor;
   vDist = -mv.z;
+  vSprite = aLook.x;
+  // Foam lies on the water, so it is squashed to a flat patch when seen from the side.
+  vFlat = aLook.x > 2.5 && aLook.x < 3.5 ? 1.0 / max(abs(normalize(cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz).y), 0.12) : 1.0;
+  float c = cos(aLook.y), s = sin(aLook.y);
+  vTurn = vec4(c, s, -s, c);
 }
 `;
 const P_FRAG = /* glsl */`
 uniform vec3 uFogColor;
 uniform float uFogDensity;
 uniform float uLight;
+uniform sampler2D uSprites;
+varying vec4 vTurn;
+varying float vFlat;
+varying float vSprite;
 varying float vAlpha;
 varying vec3 vColor;
 varying float vDist;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
+  c.y *= vFlat;
   float r = length(c);
   if (r > 0.5 || vAlpha <= 0.001) discard;
-  float a = vAlpha * smoothstep(0.5, 0.15, r);
+  float a = vAlpha;
+  if (vSprite > 3.5) a *= smoothstep(0.5, 0.15, r);
+  else {
+    vec2 uv = clamp(vec2(dot(c, vTurn.xy), dot(c, vTurn.zw)) + 0.5, 0.01, 0.99);
+    vec2 cell = vec2(mod(vSprite, 2.0), floor(vSprite * 0.5 + 0.01));
+    a *= texture2D(uSprites, (uv + cell) * 0.5).a;
+  }
+  if (a < 0.004) discard;
   vec3 col = vColor * uLight;
   float f = 1.0 - exp(-uFogDensity * uFogDensity * vDist * vDist);
   gl_FragColor = vec4(mix(col, uFogColor, f), a);
@@ -42,6 +65,7 @@ void main() {
 
 export const P_SPRAY = 0, P_FOAM = 1, P_BUBBLE = 2, P_SMOKE = 3, P_SPARK = 4;
 
+let sprites = null;
 export class Particles {
   constructor(max) {
     this.max = max;
@@ -58,6 +82,7 @@ export class Particles {
     this.grav = new Float32Array(max);
     this.drag = new Float32Array(max);
     this.kind = new Uint8Array(max);
+    this.lookOf = new Float32Array(max * 2);
     this.free = [];
     for (let i = max - 1; i >= 0; i--) this.free.push(i);
     this.hi = 0;
@@ -67,12 +92,16 @@ export class Particles {
     this.aCol = mk(this.col, 3);
     this.aSize = mk(this.size, 1);
     this.aAlpha = mk(this.alpha, 1);
+    this.aLook = mk(this.lookOf, 2);
     g.setAttribute('position', this.aPos);
     g.setAttribute('aColor', this.aCol);
     g.setAttribute('aSize', this.aSize);
     g.setAttribute('aAlpha', this.aAlpha);
+    g.setAttribute('aLook', this.aLook);
     g.setDrawRange(0, 0);
+    sprites = sprites || createSprayTexture();
     this.uniforms = {
+      uSprites: { value: sprites },
       uScale: { value: 600 },
       uFogColor: { value: new THREE.Color('#bfe6ff') },
       uFogDensity: { value: 0.0016 },
@@ -84,6 +113,7 @@ export class Particles {
     }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 5;
+    this.mesh.layers.set(NOT_REFLECTED);
   }
 
   emit(x, y, z, vx, vy, vz, life, s0, s1, a0, r, g, b, grav = 9.8, drag = 0.6, kind = P_SPRAY) {
@@ -97,6 +127,10 @@ export class Particles {
     this.s0[i] = s0; this.s1[i] = s1; this.a0[i] = a0;
     this.size[i] = s0; this.alpha[i] = a0;
     this.grav[i] = grav; this.drag[i] = drag; this.kind[i] = kind;
+    // Spray is a mix of mist, bursts of drops and ragged sheets.
+    this.lookOf[i * 2] = kind === P_FOAM ? 3 : kind === P_SPRAY ? (i % 5 < 2 ? 2 : i % 5 < 4 ? 1 : 0) : kind === P_SMOKE ? 0 : 4;
+    this.lookOf[i * 2 + 1] = Math.random() * 6.283;
+    this.fresh = true;
     if (i + 1 > this.hi) this.hi = i + 1;
   }
 
@@ -147,6 +181,7 @@ export class Particles {
       this.aCol.needsUpdate = true;
       this.aSize.needsUpdate = true;
       this.aAlpha.needsUpdate = true;
+      if (this.fresh) { this.aLook.needsUpdate = true; this.fresh = false; }
     }
   }
 }
@@ -172,6 +207,7 @@ void main() {
 const W_FRAG = /* glsl */`
 uniform sampler2D uNoise;
 uniform vec3 uColor;
+uniform vec3 uMilk;
 uniform float uTime;
 varying float vAlpha;
 varying float vAcross;
@@ -179,22 +215,30 @@ varying float vYoung;
 varying vec3 vWorld;
 void main() {
   float u = abs(vAcross);
-  // Two thin foam lines on the outer edges (the V wake) and a churned trail in the middle.
-  float edge = smoothstep(0.7, 0.9, u) * (1.0 - smoothstep(0.9, 1.0, u));
-  float centre = (1.0 - smoothstep(0.0, 0.35, u)) * vYoung;
-  float n = texture2D(uNoise, vWorld.xz * 0.35 + uTime * 0.02).a;
-  float n2 = texture2D(uNoise, vWorld.xz * 0.9 - uTime * 0.05).a;
-  float foam = smoothstep(0.42, 0.8, n * 0.55 + n2 * 0.65);
-  float a = (edge * 0.7 + centre * 0.5) * vAlpha * foam;
+  // Foam lines on the outer edges (the V wake), a churned trail in the middle and milky water
+  // full of bubbles below it. The foam breaks up into lace as it gets older.
+  float edge = smoothstep(0.55, 0.84, u) * (1.0 - smoothstep(0.86, 1.0, u));
+  float centre = 1.0 - smoothstep(0.10, 0.62, u);
+  vec4 a1 = texture2D(uNoise, vWorld.xz * 0.21);
+  vec4 a2 = texture2D(uNoise, vWorld.zx * 0.57 + uTime * 0.01);
+  float lace = a1.r * 0.55 + a2.r * 0.45;
+  float cover = max(edge * 0.72, centre * (0.24 + 0.72 * vYoung)) * vAlpha;
+  float foam = smoothstep(1.0 - cover, 1.3 - cover * 0.8, lace);
+  float milk = (1.0 - smoothstep(0.3, 0.95, u)) * vAlpha * (0.25 + 0.5 * vYoung) * (0.6 + 0.6 * a1.b);
+  float a = max(foam * 0.92, milk * 0.5);
   if (a < 0.01) discard;
-  gl_FragColor = vec4(uColor, min(a, 0.8));
+  gl_FragColor = vec4(mix(uMilk, uColor * (0.80 + 0.22 * a2.a), foam), a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `;
 
+const COLS = 5; // points across the ribbon
+const ACROSS = [-1, -0.8, 0, 0.8, 1];
+
 export class WakeTrail {
-  constructor(noiseTex, max = 90) {
+  // water: the Water, for its foam texture and colour.
+  constructor(water, max = 90) {
     this.max = max;
     this.px = new Float32Array(max);
     this.pz = new Float32Array(max);
@@ -207,16 +251,18 @@ export class WakeTrail {
     this.head = 0;
     this.count = 0;
     this.life = 3.6;
-    const verts = max * 3;
+    const verts = max * COLS;
     this.positions = new Float32Array(verts * 3);
     this.alphas = new Float32Array(verts);
     this.young = new Float32Array(verts);
     const across = new Float32Array(verts);
-    for (let i = 0; i < max; i++) { across[i * 3] = -1; across[i * 3 + 1] = 0; across[i * 3 + 2] = 1; }
+    for (let i = 0; i < verts; i++) across[i] = ACROSS[i % COLS];
     const idx = [];
     for (let i = 0; i < max - 1; i++) {
-      const a = i * 3, b = (i + 1) * 3;
-      idx.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+      for (let c = 0; c < COLS - 1; c++) {
+        const a = i * COLS + c, b = a + COLS;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
     }
     const g = new THREE.BufferGeometry();
     this.aPos = new THREE.BufferAttribute(this.positions, 3).setUsage(THREE.DynamicDrawUsage);
@@ -228,13 +274,14 @@ export class WakeTrail {
     g.setAttribute('aAcross', new THREE.BufferAttribute(across, 1));
     g.setIndex(idx);
     g.setDrawRange(0, 0);
-    this.uniforms = { uNoise: { value: noiseTex }, uColor: { value: new THREE.Color(0xffffff) }, uTime: { value: 0 } };
+    this.uniforms = { uNoise: water.uniforms.uFoamMap, uMilk: water.uniforms.uShallow, uColor: { value: new THREE.Color(0xffffff) }, uTime: { value: 0 } };
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       vertexShader: W_VERT, fragmentShader: W_FRAG, uniforms: this.uniforms,
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
     }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1;
+    this.mesh.layers.set(NOT_REFLECTED);
     this.lastX = 0;
     this.lastZ = 0;
     this.wasGap = true;
@@ -280,24 +327,23 @@ export class WakeTrail {
       if (age > this.life) break;
       const s = this.str[i];
       const w = this.w0[i] + age * (0.7 + 1.2 * s);
-      const k = r * 9;
-      for (let c = 0; c < 3; c++) {
-        const o = (c - 1) * w;
+      const old = age / this.life;
+      const rise = 0.16 * s * Math.min(1, age * 3) * (1 - old); // the bow waves stand up a little
+      const fade = Math.pow(1 - old, 1.1) * (0.35 + 0.65 * s) * (this.gap[i] || r === 0 ? 0 : 1);
+      const yg = Math.max(0, 1 - age / 1.9);
+      for (let c = 0; c < COLS; c++) {
+        const v = r * COLS + c, o = ACROSS[c] * w;
         const x = this.px[i] + this.nx[i] * o, z = this.pz[i] + this.nz[i] * o;
-        this.positions[k + c * 3] = x;
-        this.positions[k + c * 3 + 1] = waves.heightAt(x, z) + 0.08;
-        this.positions[k + c * 3 + 2] = z;
-      }
-      const fade = Math.pow(1 - age / this.life, 1.4) * (0.35 + 0.65 * s) * (this.gap[i] ? 0 : 1);
-      const yg = Math.max(0, 1 - age / 1.6);
-      for (let c = 0; c < 3; c++) {
-        this.alphas[r * 3 + c] = fade * (r === 0 ? 0 : 1);
-        this.young[r * 3 + c] = yg;
+        this.positions[v * 3] = x;
+        this.positions[v * 3 + 1] = waves.heightAt(x, z) + 0.07 + (c === 1 || c === 3 ? rise : 0);
+        this.positions[v * 3 + 2] = z;
+        this.alphas[v] = fade;
+        this.young[v] = yg;
       }
       n = r + 1;
     }
     this.count = n;
-    this.mesh.geometry.setDrawRange(0, Math.max(0, n - 1) * 12);
+    this.mesh.geometry.setDrawRange(0, Math.max(0, n - 1) * (COLS - 1) * 6);
     if (n > 1) {
       this.aPos.needsUpdate = true;
       this.aAlpha.needsUpdate = true;
@@ -329,6 +375,7 @@ export function createBlobShadow() {
   );
   m.rotation.x = -Math.PI / 2;
   m.renderOrder = 2;
+  m.layers.set(NOT_REFLECTED);
   return m;
 }
 
@@ -349,6 +396,7 @@ export class Rain {
     this.mesh = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xc8d8e8, transparent: true, opacity: 0.35, depthWrite: false }));
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
+    this.mesh.layers.set(NOT_REFLECTED);
     this.amount = 0;
   }
 
@@ -381,6 +429,7 @@ export class Lightning {
     this.mesh = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xe8f0ff, transparent: true, opacity: 1, fog: false }));
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
+    this.mesh.layers.set(NOT_REFLECTED);
     this.timer = 4;
     this.flash = 0;
     this.show = 0;

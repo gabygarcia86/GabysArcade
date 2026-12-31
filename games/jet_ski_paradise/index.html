@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <script>
+    // Without the slash at the end of the address, the browser looks for the game's files in the wrong folder.
+    // GitHub Pages adds it, but some local servers don't.
+    if (/\/jet_ski_paradise$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+  </script>
     <title>Coming Soon - Jet Ski Paradise</title>
     <script src="../../assets/js/coming-soon-guard.js"></script>
     <script src="../../assets/js/stats.js" defer></script>
@@ -40,6 +45,8 @@
     }
   }
   </script>
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js">
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.js">
     <script>
     // If the module graph (including the CDN import) fails, explain instead of showing a blank screen.
     window.showBootError = function (message) {
@@ -149,6 +156,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line when-off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="line when-on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
         </button>
       </div>
+      <div id="busy" class="busy hidden" role="status">Loading...</div>
       <div id="toasts" aria-live="polite"></div>
 
       <!-- The first thing a player sees. js/splash.js -->
@@ -181,6 +189,7 @@
       <div id="boot-error" class="hidden" role="alert">
         <h2>Jet Ski Paradise couldn't start</h2>
         <p>Something went wrong while loading.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
         <a href="../../index.html">Back to Gaby's Arcade</a>
       </div>
     </div>

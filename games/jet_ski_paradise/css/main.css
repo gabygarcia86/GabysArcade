@@ -69,6 +69,7 @@ button { font: inherit; color: inherit; }
   background: radial-gradient(ellipse at 50% 35%, #19a6c4 0%, #0b5f7a 45%, #04263c 100%);
 }
 #boot-error a { color: var(--sun); }
+#boot-error button { min-height: 48px; padding: 10px 26px; border: 0; border-radius: 12px; background: var(--sun); color: #06283d; font: 700 16px var(--head); cursor: pointer; }
 
 /* ---------------------------------------------------------------- HUD */
 #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; font-family: var(--head); }

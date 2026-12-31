@@ -93,7 +93,7 @@ New games must meet all of these. When working on an existing game that's missin
 
 ### 5.2 Splash screen, full screen and landscape
 
-- **Every game opens on a splash screen:** the game's logo over its own art, one large **Start Game** button and a link back to the arcade. If the game has to load first, the splash shows the progress, and the button appears when it's ready.
+- **Every game opens on a splash screen:** the game's logo over its own art, one large **Start Game** button and a link back to the arcade. If the game has to load first, the splash shows the progress, and the button appears when it's ready. It waits only for what the main menu needs (see 5.9).
 - **The first tap, click or key press on it does three things at once**, because browsers only allow them during a gesture, not on page load: it goes full screen, turns the screen to landscape and starts the menu music. Then the main menu opens.
   - Start the sound directly in the handler, before waiting for full screen (see 5.5). The menu song's file can download while the splash shows.
   - Keep the splash up until full screen and the turn are done, or for about 1.5 seconds at most, so the menu never flashes upright. If the browser refuses either one, the menu still opens.
@@ -195,6 +195,19 @@ Every 3D game lets the player lower the graphics quality, so it runs well on pho
 - An effect that is off must cost nothing: skip its render pass and don't load its textures.
 - Aim for 60 fps on desktop at High, and at least 30 fps on a mid-range phone at the preset Auto picks.
 - `games/the_office_escape/` is a working example of the presets and the automatic resolution: `QUALITY` in `src/config.js`, `src/core/gfx.js`, and `guessQuality()` and `setQuality()` in `src/game.js`. It doesn't have the separate switches or an Auto choice in the menu.
+
+### 5.9 Loading in steps (games over 3 MB)
+
+A game whose models, textures and sounds add up to more than 3 MB never downloads them all before it opens.
+
+- **First, only what the main menu shows.** The Start Game button waits for this and nothing else. Aim for under 3 MB: use light versions of models that are seen from a distance, and split large packs so that the menu doesn't pull in models it doesn't show.
+- **Then the rest, in the background**, starting as soon as the menu is ready, with the most useful files first. Hold it back during play when unpacking a file would cause a stutter.
+- **Starting a level or opening a screen waits only for its own files**, which jump ahead of the rest. If they aren't here yet, show a loading bar and a way back to the menu, not a frozen or half-empty scene. If they are, it starts at once.
+- **Keep the lists in one place in the code**, by step. A new model or sound goes in the step that uses it, not in the menu's list by default.
+- Don't download files for effects that the chosen graphics preset turns off (5.8). Fetch them if the player turns the effect on.
+- **Downloads are reliable:** a few files at a time (about four), each one fetched only once. Try again a few times when a download fails or stops sending data. If it still fails, say so in plain words with a **Try again** button. Never leave the player on a stuck loading bar.
+- Write the size of the menu step and of the whole game in the README, and report both when they change.
+- Working examples: `games/jet_ski_paradise/` (`js/assets.js` for the queue and retries, `js/needs.js` for the lists) and `games/the_office_escape/` (`MENU_PACKS` and `GAME_PACKS` in `src/core/assets.js`, `leaveMenu()` in `src/game.js`).
 
 ---
 
@@ -507,6 +520,7 @@ A convincing material is usually several techniques together. Work in this order
 - For every text field, test at 320 and 360 px wide and in phone landscape: focus the field and check that it's in the top part of the screen and that nothing overflows its box. Headless Chrome has no on-screen keyboard, so check the position both with no keyboard reported and with a simulated smaller `visualViewport`, and ask the user to confirm on a real phone.
 - For the touch layout editor (5.7), drag and resize a control, save, reload the page and rotate the screen: the layout must come back the same, and Cancel and Restore default layout must work.
 - For pausing (5.3), tap the pause button and press Esc in the settings and in the touch layout editor: the game clock must not move. Then resume, and check that the game runs and can be paused again.
+- For loading in steps (5.9), check which files arrive before the Start Game button, start a level at once with slowed downloads, and make downloads fail: the menu must stay usable, and Try again must work once they succeed.
 - For sound (5.5), headless Chrome can't show that Safari works. Check the code against the Safari list, simulate an `"interrupted"` context and a `navigator.audioSession`, and ask the user to confirm on a real iPhone: with the silent switch on, and after locking and unlocking the phone.
 - Report test results honestly. If something couldn't be tested (real touch devices, audio, fullscreen, the live Supabase database), say so.
 

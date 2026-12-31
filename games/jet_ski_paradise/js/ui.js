@@ -21,6 +21,7 @@ export class UI {
     this.hudEl = document.getElementById('hud');
     this.touchEl = document.getElementById('touch');
     this.toastsEl = document.getElementById('toasts');
+    this.busyEl = document.getElementById('busy');
     this.handlers = null;
     this.current = null;
     this.hudT = 0;
@@ -106,6 +107,32 @@ export class UI {
     this.current = null;
     this.app.setShowroom(null);
     this.app.syncCorner();
+  }
+
+  // The "Loading" note over the showroom.
+  busy(on) {
+    this.busyEl.classList.toggle('hidden', !on);
+  }
+
+  // Shows while the models of a ride are still being downloaded.
+  showLoading(back) {
+    this.screen('loading', `
+      <div class="loading-box">
+        <h2 class="loading-title">Getting your ride ready...</h2>
+        <div class="loading-bar" role="progressbar" aria-label="Loading"><i></i></div>
+        <button type="button" class="btn small" data-action="back">‹ Back</button>
+      </div>`, { onAction: (a) => { if (a === 'back') back(); }, back });
+    const bar = this.root.querySelector('.loading-bar i');
+    return (share) => { bar.style.width = `${Math.round(share * 100)}%`; };
+  }
+
+  showLoadingFailed(retry, back) {
+    this.screen('loading', `
+      <div class="loading-box">
+        <h2 class="loading-title">The download stopped</h2>
+        <p>Check your internet connection and try again.</p>
+        <div class="btn-row"><button type="button" class="btn small" data-action="back">‹ Back</button><button type="button" class="btn small" data-action="retry" autofocus>Try again</button></div>
+      </div>`, { onAction: (a) => { if (a === 'back') back(); if (a === 'retry') retry(); }, back });
   }
 
   toast(text) {
