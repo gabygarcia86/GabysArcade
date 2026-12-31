@@ -4,7 +4,7 @@
 // animations.js. The parts of a model are merged into one skinned mesh that draws with the surface
 // library, so a whole suit of armour with its face is a single draw call.
 import * as THREE from 'three';
-import { BONES, clipLibrary, LOOPING, GAITS } from './animations.js';
+import { BONES, clipLibrary, LOOPING, GAITS, MADE_HERE } from './animations.js';
 import { handle, fetchFile, addImage, images } from './assets.js';
 import { gltfLoader } from './kit.js';
 import { LAYER, TILE, useSurfaces } from './surfaces.js';
@@ -265,6 +265,9 @@ export class CharacterModel {
     // Secondary motion state for capes and scarves.
     this.capeSwing = 0;
     this.capeLift = 0;
+    // Strength of every clip that is playing, and the fade in progress.
+    this.mix = new Map();
+    this.fade = null;
     // Turning the hips toward the movement, see gait().
     this.twist = 0;
     this.backing = false;
@@ -276,7 +279,7 @@ export class CharacterModel {
   action(name) {
     let a = this.actions.get(name);
     if (a) return a;
-    const clip = (!GAITS[name] && sharedClips.get(name)) || clips[name];
+    const clip = (!MADE_HERE.has(name) && sharedClips.get(name)) || clips[name];
     if (!clip) return null;
     a = this.mixer.clipAction(clip);
     if (!LOOPING.has(name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
@@ -292,21 +295,34 @@ export class CharacterModel {
     if (prev === next && !restart) { next.timeScale = speed; return next; }
     // From walking to running and back: carry on with the same foot.
     const step = GAITS[name] && GAITS[this.currentName] && prev ? prev.time / prev.getClip().duration : 0;
-    next.reset();
-    next.time = step * next.getClip().duration;
-    next.timeScale = speed;
+    // Every clip fades from the strength it has right now. (crossFadeTo starts at full strength, so a
+    // fade that interrupts another one makes the old pose jump back for a moment.)
+    const has = this.mix.get(next) || 0;
+    if (!has || restart || !LOOPING.has(name)) { next.reset(); next.time = step * next.getClip().duration; }
     next.enabled = true;
-    next.setEffectiveWeight(1);
-    if (prev && prev !== next && fade > 0) {
-      next.play();
-      prev.crossFadeTo(next, fade, false);
-    } else {
-      if (prev && prev !== next) prev.stop();
-      next.play();
-    }
+    next.timeScale = speed;
+    this.fade = { t: 0, time: prev && prev !== next ? fade : 0, from: new Map(this.mix), next, has };
+    this.fade.from.delete(next);
+    this.mix.set(next, has);
+    next.play();
+    this._blend(0);
     this.current = next;
     this.currentName = name;
     return next;
+  }
+
+  _blend(dt) {
+    const f = this.fade;
+    if (!f) return;
+    f.t += dt;
+    const k = f.time > 0 ? Math.min(1, f.t / f.time) : 1;
+    for (const [a, w] of f.from) {
+      if (k >= 1) { a.stop(); this.mix.delete(a); } else { a.setEffectiveWeight(w * (1 - k)); this.mix.set(a, w * (1 - k)); }
+    }
+    const w = f.has + (1 - f.has) * k;
+    f.next.setEffectiveWeight(w);
+    this.mix.set(f.next, w);
+    if (k >= 1) this.fade = null;
   }
 
   // Normalised progress (0..1) and time of the current clip.
@@ -351,6 +367,7 @@ export class CharacterModel {
   update(dt, speed = 0, turn = 0) {
     // The mixer only writes what changed, so the turned hips are put back first.
     if (this.rest.on) { const B = this.bones, r = this.rest; B.hips.quaternion.copy(r.hips); B.spine.quaternion.copy(r.spine); B.chest.quaternion.copy(r.chest); }
+    this._blend(dt);
     this.mixer.update(dt);
     this._turnHips();
     // Cape follows movement: lifts with speed, sways with turning.

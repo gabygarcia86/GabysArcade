@@ -165,7 +165,7 @@ folder is published. [`blender/README.md`](blender/README.md) covers every step 
 | --- | --- | --- |
 | 13 characters, each in a detailed and a light version | `assets/models/{player,enemies,bosses,npc}/*_v2.glb` and `*_v2_low.glb` | Blender: `characters.py` and `designs.py` over people from MakeHuman |
 | Faces | `assets/textures/characters/faces.webp` | `face_atlas.py` |
-| Skeleton with 53 animations, shared by everyone (walking and running are made in `js/animations.js`) | `assets/animations/player/samurai_rig_actions.glb` | Blender |
+| Skeleton with 53 animations, shared by everyone (walking, running and rolling are made in `js/animations.js`) | `assets/animations/player/samurai_rig_actions.glb` | Blender |
 | Buildings, temples, fortress, trees, rocks and props, in six packs | `assets/models/environment/kit_*.glb` and `kit_*_low.glb` | Blender: `environment_kit.py` |
 | Leaves, needles, grass and flowers | `assets/textures/foliage.webp` | Blender: `foliage_atlas.py` |
 | 26 surfaces (wood, stone, snow, silk, lacquer...), each with color, relief, roughness and depth | `assets/textures/surfaces/{512,1k}/` | `surfaces.py`, from Poly Haven photo scans and patterns made in the script |

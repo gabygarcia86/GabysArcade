@@ -135,6 +135,9 @@ export function bakeClip(name, duration, keys, sub = 4) {
 // cycle at (real speed / this speed), so that the feet never slide.
 export const GAITS = { walk: 2.4, walkGuard: 2, run: 6.2, sprint: 9.4, runVillager: 5.6 };
 
+// Clips that are made here even though the Blender file has older versions of them.
+export const MADE_HERE = new Set([...Object.keys(GAITS), 'dodge', 'backflip']);
+
 const THIGH = 0.42, SHIN = 0.41, REACH = 0.826;
 const ANKLE = 0.06, HEEL = 0.075, BALL = 0.17; // ankle above the sole, heel behind it, ball of the foot ahead of it
 const curve = (pts, u) => { // smooth curve through [u, value] points
@@ -222,6 +225,49 @@ function stride(name, g) {
     keys.push([p * g.period, pose, 'linear']);
   }
   return bakeClip(name, g.period, keys, 1);
+}
+
+// Body parts that can touch the ground in a roll: bone, offset, radius.
+const TOUCH = [
+  ['head', [0, 0.1, 0], 0.14], ['chest', [0, 0.16, -0.02], 0.19], ['spine', [0, 0.04, -0.02], 0.17], ['hips', [0, -0.02, -0.03], 0.16],
+  ['lowerLegL', [0, 0, 0], 0.07], ['lowerLegR', [0, 0, 0], 0.07], ['lowerArmL', [0, 0, 0], 0.06], ['lowerArmR', [0, 0, 0], 0.06], ['handL', [0, -0.04, 0], 0.05], ['handR', [0, -0.04, 0], 0.05],
+  ...['footL', 'footR'].flatMap((f) => [[f, [0, -0.06, -0.075], 0], [f, [0, -0.06, 0.19], 0]]),
+];
+const SIDEWAYS = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
+
+/**
+ * A roll or flip that runs smoothly through all keys, without stopping at each one. Its height isn't
+ * keyed: the lowest body part rests on the ground. Curves over time ([[time, value], ...]):
+ *   ground: 1 = resting on the ground, 0 = the height in the keys    lift: metres above the ground
+ *   flat: 1 = the sword is held straight out to the side, so that it never cuts through the ground
+ */
+function tumble(name, duration, keys, { ground, lift = [[0, 0], [duration, 0]], flat }) {
+  const rig = {};
+  for (const [bone, parent, pos] of BONES) {
+    const o = rig[bone] = new THREE.Object3D();
+    o.position.fromArray(pos);
+    o.rotation.order = 'YXZ';
+    if (parent) rig[parent].add(o);
+  }
+  const at = (t, get) => curve(keys.map(([k, pose]) => [k, get(pose)]), t);
+  const n = Math.round(duration * 48), out = [], v = new THREE.Vector3(), q = new THREE.Quaternion();
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * duration, pose = {};
+    for (const bone of ANIM_BONES) {
+      pose[bone] = [0, 1, 2].map((axis) => at(t, (p) => poseValue(p, bone)[axis]));
+      rig[bone].rotation.set(pose[bone][0] * DEG, pose[bone][1] * DEG, pose[bone][2] * DEG);
+    }
+    rig.hips.position.y = 0;
+    rig.hips.updateMatrixWorld(true);
+    let low = Infinity;
+    for (const [bone, off, r] of TOUCH) low = Math.min(low, rig[bone].localToWorld(v.fromArray(off)).y - r);
+    const rest = clamp(curve(ground, t), 0, 1), own = at(t, (p) => p.hipsY || 0);
+    pose.hipsY = own + (-low - HIP_HEIGHT + curve(lift, t) - own) * rest;
+    rig.handR.getWorldQuaternion(q).invert().multiply(SIDEWAYS);
+    pose.weapon = toEuler(rig.weapon.quaternion.clone().slerp(q, clamp(curve(flat, t), 0, 1)));
+    out.push([t, pose, 'linear']);
+  }
+  return bakeClip(name, duration, out, 1);
 }
 
 // Sidestepping: a simple swing of the legs.
@@ -401,15 +447,17 @@ export function clipLibrary() {
     [0.42, STANCE],
   ]));
   // dodge: forward roll. Invulnerable roughly 0.05-0.36.
-  const tuck = { upperLegL: [-110, 0, 6], lowerLegL: [130, 0, 0], upperLegR: [-100, 0, -6], lowerLegR: [130, 0, 0], upperArmR: [-60, 20, 10], lowerArmR: [-90, 0, 0], weapon: [100, 0, 0], upperArmL: [-60, -20, 0], lowerArmL: [-90, 0, 0], spine: [30, 0, 0], chest: [20, 0, 0], head: [30, 0, 0] };
-  add(bakeClip('dodge', 0.5, [
-    [0, R({ hipsY: -0.2, spine: [30, 0, 0] })],
-    [0.08, { ...tuck, hips: [60, 0, 0], hipsY: -0.45 }, 'linear'],
-    [0.18, { ...tuck, hips: [170, 0, 0], hipsY: -0.5 }, 'linear'],
-    [0.28, { ...tuck, hips: [270, 0, 0], hipsY: -0.45 }, 'linear'],
-    [0.38, R({ hips: [350, 0, 0], hipsY: -0.22, upperLegL: [-60, 0, 6], lowerLegL: [90, 0, 0], upperLegR: [-20, 0, -6], lowerLegR: [80, 0, 0] }), 'linear'],
-    [0.5, STANCE],
-  ]));
+  // Hips turn 360 degrees in all, so the last key says 360 and not 0: going back to 0 would spin him back up.
+  const tuck = { spine: [38, 0, 0], chest: [26, 0, 0], head: [34, 0, 0], upperLegL: [-112, 4, 6], lowerLegL: [128, 0, 0], footL: [20, 0, 0], upperLegR: [-98, -4, -6], lowerLegR: [122, 0, 0], footR: [20, 0, 0], upperArmR: [-58, -10, 16], lowerArmR: [-78, 0, 0], upperArmL: [-66, -24, -6], lowerArmL: [-88, 0, 0] };
+  add(tumble('dodge', 0.5, [
+    [0, R({ spine: [22, 0, 0], hipsY: -0.14 })],
+    [0.08, { ...tuck, hips: [52, -6, 0], upperLegL: [-62, 4, 6], lowerLegL: [92, 0, 0], upperLegR: [-14, -4, -6], lowerLegR: [48, 0, 0], footR: [36, 0, 0], upperArmR: [-104, -8, 18], lowerArmR: [-34, 0, 0], upperArmL: [-118, -16, -6], lowerArmL: [-30, 0, 0] }],
+    [0.17, { ...tuck, hips: [146, -4, 0] }],
+    [0.26, { ...tuck, hips: [232, 0, 0] }],
+    [0.34, { ...tuck, hips: [304, 0, 0], spine: [30, 0, 0], chest: [16, 0, 0], head: [16, 0, 0], upperLegL: [-104, 4, 6], lowerLegL: [116, 0, 0], footL: [0, 0, 0] }],
+    [0.42, R({ hips: [350, -8, 0], spine: [20, 0, 0], chest: [10, 6, 0], head: [-10, 0, 0], upperLegL: [-68, 8, 6], lowerLegL: [92, 0, 0], footL: [-14, 0, 0], upperLegR: [-26, -6, -6], lowerLegR: [84, 0, 0], footR: [-30, 0, 0], hipsY: -0.2 })],
+    [0.5, with_(STANCE, { hips: [360, -14, 0] })],
+  ], { ground: [[0, 0], [0.05, 1], [0.44, 1], [0.5, 0]], flat: [[0, 0], [0.07, 1], [0.34, 1], [0.44, 0], [0.5, 0]] }));
   // backstep for enemies: hop backward
   add(bakeClip('backstep', 0.45, [
     [0, GUARD_HIGH],
@@ -417,14 +465,15 @@ export function clipLibrary() {
     [0.3, with_(GUARD_HIGH, { hipsY: -0.12 })],
     [0.45, GUARD_HIGH],
   ]));
-  add(bakeClip('backflip', 0.6, [
+  add(tumble('backflip', 0.6, [
     [0, with_(GUARD_HIGH, { hipsY: -0.15 })],
-    [0.12, { ...tuck, hips: [-90, 0, 0], hipsY: 0.2 }, 'linear'],
-    [0.24, { ...tuck, hips: [-180, 0, 0], hipsY: 0.35 }, 'linear'],
-    [0.36, { ...tuck, hips: [-270, 0, 0], hipsY: 0.15 }, 'linear'],
-    [0.48, with_(GUARD_HIGH, { hips: [-350, 0, 0], hipsY: -0.15 }), 'linear'],
-    [0.6, GUARD_HIGH],
-  ]));
+    [0.1, with_(GUARD_HIGH, { hips: [-46, -8, 0], chest: [-10, 6, 0], head: [-14, 0, 0], upperLegL: [-30, 4, 6], lowerLegL: [50, 0, 0], upperLegR: [-4, -4, -6], lowerLegR: [30, 0, 0] })],
+    [0.21, { ...tuck, hips: [-146, -4, 0] }],
+    [0.32, { ...tuck, hips: [-236, 0, 0] }],
+    [0.43, with_(GUARD_HIGH, { hips: [-322, -6, 0], spine: [18, 0, 0], upperLegL: [-52, 6, 6], lowerLegL: [60, 0, 0], upperLegR: [-18, -6, -6], lowerLegR: [48, 0, 0], hipsY: -0.05 })],
+    [0.52, with_(GUARD_HIGH, { hips: [-356, -10, 0], spine: [14, 0, 0], upperLegL: [-46, 8, 6], lowerLegL: [66, 0, 0], footL: [-14, 0, 0], upperLegR: [-14, -6, -6], lowerLegR: [62, 0, 0], footR: [-34, 0, 0], hipsY: -0.16 })],
+    [0.6, with_(GUARD_HIGH, { hips: [-360, -10, 0] })],
+  ], { ground: [[0, 0], [0.05, 1], [0.54, 1], [0.6, 0]], lift: [[0, 0], [0.1, 0.3], [0.21, 0.62], [0.32, 0.56], [0.43, 0.22], [0.52, 0], [0.6, 0]], flat: [[0, 0], [0.16, 1], [0.32, 1], [0.45, 0], [0.6, 0]] }));
 
   // Reactions
   add(bakeClip('hit', 0.36, [

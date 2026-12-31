@@ -57,6 +57,7 @@ of the file, and export with *Animation* on (mode "Actions") to
 `assets/animations/player/samurai_rig_actions.glb`. Action names must stay the same; the game
 looks clips up by name.
 
-Walking and running (`walk`, `run`, `sprint`, `walkGuard`, `runVillager`) are the exception. They are
-made in `js/animations.js` (`stride()`), because their feet must match the ground speed exactly, and
-the copies in the GLB aren't used.
+Walking and running (`walk`, `run`, `sprint`, `walkGuard`, `runVillager`) are the exception, and so
+are the roll (`dodge`) and `backflip`. They are made in `js/animations.js`: `stride()` keeps the feet
+matched to the ground speed, and `tumble()` keeps a rolling body on the ground. The copies in the GLB
+aren't used (`MADE_HERE` lists the names).

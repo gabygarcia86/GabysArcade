@@ -122,7 +122,7 @@ export class Player extends Character {
       case 'air': this._stateAir(dt, input, wish, mag); break;
       case 'attack': this._stateAttack(dt, input, wish, mag); break;
       case 'block': this._stateBlock(dt, input, wish, mag); break;
-      case 'dodge': this._stateDodge(dt, input); break;
+      case 'dodge': this._stateDodge(dt, input, wish, mag); break;
       case 'special': this._stateSpecial(dt); break;
       case 'hit': case 'stagger': case 'land': case 'parry': case 'blockHit':
         this.vel.multiplyScalar(Math.exp(-dt * 10));
@@ -439,11 +439,13 @@ export class Player extends Character {
     this.perfectDodgeIds.clear();
   }
   get dodgeInvuln() { return this.state === 'dodge' && this.stateTime > 0.02 && this.stateTime < 0.36; }
-  _stateDodge(dt, input) {
+  _stateDodge(dt, input, wish, mag) {
     const dur = 0.46;
     const dist = 4.6 * this.stats.dodgeDist;
     const k = clamp(this.stateTime / dur, 0, 1);
-    const v = (dist / dur) * 1.6 * (1 - k * k);
+    // Keeps running speed at the end while a direction is held, so he rolls straight into a run.
+    const on = mag > 0.3 ? Math.max(0, wish.x * this.dodgeDir.x + wish.z * this.dodgeDir.z) * 5.4 * this.moveMult : 0;
+    const v = Math.max((dist / dur) * 1.6 * (1 - k * k), on);
     this.vel.set(this.dodgeDir.x * v, 0, this.dodgeDir.z * v);
     this.speed = v;
     if (this.stateTime >= dur) {
