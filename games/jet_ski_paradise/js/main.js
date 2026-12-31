@@ -2,24 +2,36 @@
 // weather, the frame loop, full screen handling, and switching between menus and sessions.
 import * as THREE from 'three';
 import { SaveData } from './saveData.js';
-import { WaveModel, Water, Sky } from './water.js';
+import { WaveModel, Water, Sky, NOT_REFLECTED } from './water.js';
 import { PhysicsWorld } from './physics.js';
 import { Particles, Rain, Lightning } from './effects.js';
 import { Environment, ENVIRONMENTS, LIGHTING } from './environments.js';
 import { AudioEngine } from './audio.js';
 import { Input } from './input.js';
+import { TouchControls } from './touchControls.js';
 import { UI } from './ui.js';
 import { Showroom } from './customization.js';
-import { GameSession, AttractMode } from './game.js';
+import { GameSession, AttractMode, pickRivals, playerLoadout } from './game.js';
+import { holdBackground, later, loaded, need } from './assets.js';
+import { detailNeeds, menuNeeds, restOf, rideNeeds, showroomNeeds } from './needs.js';
+import { setGfx } from './gfx.js';
 
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
+function resolveQuality(q) {
+  if (q && q !== 'auto') return q;
+  const small = Math.min(window.screen.width, window.screen.height) < 600;
+  if (isTouch()) return small ? 'low' : 'medium';
+  return 'high';
+}
+
 class App {
-  constructor() {
-    this.save = new SaveData();
-    this.quality = this.resolveQuality(this.save.settings.quality);
+  constructor(save) {
+    this.save = save;
+    this.quality = this.resolveQuality(save.settings.quality);
     this.audio = new AudioEngine(this.save);
     this.input = new Input(this.save);
+    this.touch = new TouchControls(this.save);
     this.input.onPause = () => {
       if (!this.session || this.session.over) return;
       if (!this.session.paused) return this.pause();
@@ -38,9 +50,10 @@ class App {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.2, 3200);
     this.camera.position.set(0, 10, -20);
+    this.camera.layers.enable(NOT_REFLECTED);
 
     this.waves = new WaveModel();
-    this.water = new Water(this.waves, this.quality);
+    this.water = new Water(this.waves);
     this.sky = new Sky(this.quality);
     this.scene.add(this.water.mesh, this.sky.mesh);
 
@@ -56,6 +69,7 @@ class App {
     this.physics = new PhysicsWorld(this.waves);
     this.cubeRT = new THREE.WebGLCubeRenderTarget(this.quality === 'high' ? 256 : 128, { type: THREE.HalfFloatType });
     this.cubeCam = new THREE.CubeCamera(1, 4000, this.cubeRT);
+    this.cubeCam.children.forEach((c) => c.layers.enable(NOT_REFLECTED));
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.captureScene = new THREE.Scene();
     this.lighting = LIGHTING.day;
@@ -71,8 +85,10 @@ class App {
     this.showroomKind = null;
 
     window.addEventListener('resize', () => this.resize());
-    document.addEventListener('fullscreenchange', () => this.resize());
-    document.addEventListener('webkitfullscreenchange', () => this.resize());
+    for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
+      document.addEventListener(type, () => { this.resize(); this.syncCorner(); });
+    }
+    this.bindCorner();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.session && !this.session.over && !this.session.paused) this.pause();
     });
@@ -83,10 +99,7 @@ class App {
   }
 
   resolveQuality(q) {
-    if (q && q !== 'auto') return q;
-    const small = Math.min(window.screen.width, window.screen.height) < 600;
-    if (isTouch()) return small ? 'low' : 'medium';
-    return 'high';
+    return resolveQuality(q);
   }
 
   applyQualityObjects() {
@@ -116,8 +129,10 @@ class App {
   setQuality(q) {
     if (q === this.quality) return;
     this.quality = q;
-    this.water.setQuality(q);
+    setGfx(q);
+    this.water.setQuality();
     this.sky.setQuality(q);
+    need(detailNeeds()).catch(() => {}); // Low skips these, so they may not be here yet
     this.applyQualityObjects();
     if (this.env) this.applyLighting(this.lightingName, this.env.def);
   }
@@ -144,6 +159,7 @@ class App {
     this.env = new Environment(id, ctx);
     this.scene.add(this.env.group);
     this.water.setDepthMap(this.env.depthTex, this.env.depthRect);
+    this.water.setCharacter(def);
     this.applyLighting(name, def);
     this.baseWaveIntensity = LIGHTING[name].waveMul;
     this.waves.setIntensity(this.baseWaveIntensity, true);
@@ -172,6 +188,7 @@ class App {
     su.uCloudShade.value.set(L.cloudShade);
     su.uNight.value = L.night;
     su.uSunSize.value = L.sunSize;
+    const gain = su.uGain.value = L.sky || 1;
     const wu = this.water.uniforms;
     wu.uSunDir.value.copy(sunDir);
     wu.uSunColor.value.set(L.sunColor).multiplyScalar(L.night ? 0.5 : 1);
@@ -179,17 +196,19 @@ class App {
     wu.uDeep.value.copy(c(def.colors.deep)).multiplyScalar(night);
     wu.uShallow.value.copy(c(def.colors.shallow)).multiplyScalar(night);
     wu.uFoam.value.copy(c(def.colors.foam)).multiplyScalar(L.night ? 0.45 : 1);
+    wu.uSand.value.copy(c(def.colors.sand || '#ecd9a8')).multiplyScalar(night);
     wu.uReefA.value.copy(c(def.colors.reefA)).multiplyScalar(night);
     wu.uReefB.value.copy(c(def.colors.reefB)).multiplyScalar(night);
     wu.uSkyTop.value.set(L.skyTop);
     wu.uSkyHorizon.value.set(horizon);
-    wu.uFogColor.value.set(fog);
+    wu.uFogColor.value.set(fog).multiplyScalar(gain);
     wu.uFogDensity.value = L.fogD;
     wu.uRain.value = L.rain;
     wu.uSpec.value = L.spec;
-    this.particles.uniforms.uFogColor.value.set(fog);
+    this.particles.uniforms.uFogColor.value.set(fog).multiplyScalar(gain);
     this.particles.uniforms.uFogDensity.value = L.fogD;
     this.scene.fog = new THREE.FogExp2(fog, L.fogD);
+    this.scene.fog.color.multiplyScalar(gain);
     this.sun.color.set(L.sunColor);
     this.sun.intensity = L.sunI;
     this.hemi.color.set(L.hemiSky);
@@ -208,8 +227,9 @@ class App {
     this.cubeCam.position.set(0, 2, 0);
     this.cubeCam.update(this.renderer, this.captureScene);
     this.scene.add(this.sky.mesh);
-    if (this.envMap) this.envMap.dispose();
-    this.envMap = this.pmrem.fromCubemap(this.cubeRT.texture).texture;
+    if (this.envTarget) this.envTarget.dispose(); // disposing only its texture would leave it on the graphics card
+    this.envTarget = this.pmrem.fromCubemap(this.cubeRT.texture);
+    this.envMap = this.envTarget.texture;
     this.scene.environment = this.envMap;
     this.scene.environmentIntensity = L.night ? 0.35 : 0.8;
     wu.uEnvMap.value = this.cubeRT.texture;
@@ -230,13 +250,24 @@ class App {
     this.attract = new AttractMode(this, env);
   }
 
+  // Everything the menu could do without. A ride or the garage that needs some of it sooner gets it first.
+  loadRest() {
+    const lo = playerLoadout(this.save);
+    later(restOf(lo));
+    // The menu's rider and jet ski change to their full models when they're here.
+    need(showroomNeeds(lo.skiId, lo.look)).then(() => { if (this.quality !== 'low') this.refreshAttract(); }, () => {});
+  }
+
+  // After a change in the garage or of the rider.
   refreshAttract() {
-    if (this.attract) this.attract.refreshLoadout();
+    if (!this.attract) return;
+    need(menuNeeds(playerLoadout(this.save))).then(() => { if (this.attract) this.attract.refreshLoadout(); }, () => {});
   }
 
   setShowroom(kind) {
     this.showroomKind = kind;
     this.showroom.active = !!kind;
+    if (!kind) { this.showroom.wanted = null; this.ui.busy(false); }
     this.updateShowroomOffset();
   }
 
@@ -252,26 +283,53 @@ class App {
     this.showroom.offsetPy = oy;
   }
 
+  // Starts the ride at once if its models are here. Otherwise a loading bar shows first.
   startSession(cfg) {
     this.audio.unlock();
     this.requestFullscreen();
+    cfg.rivals = pickRivals(cfg);
+    const ghost = cfg.mode === 'timetrial' && cfg.ghost !== false ? this.save.loadGhost(cfg.env) : null;
+    const names = rideNeeds(playerLoadout(this.save, cfg.skiId), {
+      skiIds: cfg.rivals.map((r) => r.ski), ghostSki: ghost && (ghost.ski || 'paradise100'),
+    });
+    if (loaded(names)) this.beginSession(cfg); else this.loadRide(names, cfg);
+  }
+
+  async loadRide(names, cfg) {
+    const ticket = this.loading = {}; // Back, or another ride, makes this one void
+    const cancel = () => { this.loading = null; this.quitToMenu(); this.refreshAttract(); };
+    const show = this.ui.showLoading(cancel);
+    try {
+      await need(names, (share) => { if (this.loading === ticket) show(share); });
+    } catch (error) {
+      if (this.loading === ticket) this.ui.showLoadingFailed(() => this.loadRide(names, cfg), cancel);
+      return;
+    }
+    if (this.loading !== ticket) return;
+    this.loading = null;
+    this.beginSession(cfg);
+  }
+
+  beginSession(cfg) {
     if (this.attract) { this.attract.dispose(); this.attract = null; }
     if (this.session) { this.session.dispose(); this.session = null; }
     this.lastConfig = cfg;
     this.session = new GameSession(this, cfg);
     this.updateTouchLayout();
+    this.syncCorner();
     this.save.save();
   }
 
   pause() {
     if (!this.session || this.session.over || this.session.paused) return;
     this.session.setPaused(true);
+    this.pausedAt = performance.now();
     this.ui.showPause();
     this.updateTouchLayout();
   }
 
   resume(silent = false) {
-    if (!this.session) return;
+    if (!this.session || this.touch.editing) return; // Never from the touch layout editor.
     this.session.setPaused(false);
     this.ui.clear();
     if (!silent) this.updateTouchLayout();
@@ -300,10 +358,69 @@ class App {
   updateTouchLayout() {
     const touch = document.getElementById('touch');
     const playing = this.session && !this.session.over && !this.session.paused;
-    const show = playing && (isTouch() || this.input.usingTouch);
+    const show = (playing && (isTouch() || this.input.usingTouch)) || this.touch.editing;
     touch.classList.toggle('hidden', !show);
     touch.classList.toggle('tilt', !!this.save.settings.tilt);
+    if (!playing) this.input.releaseTouch();
+    if (show) this.touch.apply();
     this.input.gameActive = !!playing;
+    holdBackground(!!playing);
+  }
+
+  // ---------------------------------------------------------------- Pause, mute and full screen buttons
+  bindCorner() {
+    const on = (id, fn) => {
+      const btn = document.getElementById(id);
+      // Keeps the focus where it was, or Space (jump) would press the button again.
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => {
+        fn();
+        if (this.input.gameActive) btn.blur();
+      });
+    };
+    on('pause-btn', () => {
+      if (!this.session || this.session.over) return;
+      if (!this.session.paused) this.pause();
+      // Not on the second half of a double tap.
+      else if (this.ui.current === 'pause' && performance.now() - this.pausedAt > 400) this.resume();
+    });
+    on('mute-btn', () => this.setMuted(!this.save.settings.muted));
+    on('full-btn', () => {
+      const el = document.documentElement;
+      if (el.requestFullscreen || el.webkitRequestFullscreen) this.toggleFullscreen();
+      // iPhones can't. The game already fills the page there.
+      else if (!navigator.standalone) this.ui.toast('To hide the browser bar: Share, then Add to Home Screen');
+    });
+  }
+
+  setMuted(muted) {
+    this.save.settings.muted = muted;
+    this.save.save();
+    this.audio.applyVolumes();
+    this.syncCorner();
+    if (this.ui.handlers && this.ui.handlers.refresh) this.ui.handlers.refresh();
+  }
+
+  // Shows the corner buttons during a ride, with their current state. Runs on every screen change.
+  syncCorner() {
+    const s = this.session;
+    const riding = !!s && !s.over;
+    const paused = riding && s.paused;
+    const set = (id, on, label) => {
+      const btn = document.getElementById(id);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      return btn;
+    };
+    document.getElementById('corner').classList.toggle('hidden', !riding);
+    document.getElementById('app').classList.toggle('in-game', riding);
+    // Only the pause screen itself can resume, not the pages opened from it.
+    set('pause-btn', paused, paused ? 'Resume' : 'Pause').disabled = paused && this.ui.current !== 'pause';
+    const muted = !!this.save.settings.muted;
+    set('mute-btn', muted, muted ? 'Turn sound on' : 'Mute sound').setAttribute('aria-pressed', muted);
+    const full = this.isFullscreen();
+    set('full-btn', full, full ? 'Exit full screen' : 'Full screen');
   }
 
   // ---------------------------------------------------------------- Full screen
@@ -363,6 +480,12 @@ class App {
       this.particles.update(dt, this.waves);
       this.rain.update(dt, cam.position);
     }
+    const p = s ? s.player : this.attract && this.attract.entity;
+    if (p) {
+      const b = p.body;
+      this.water.setHull(b.renderPos.x, b.renderPos.z, b.fwdFlat.x, b.fwdFlat.z, b.airborne ? 0 : 1, Math.min(1, b.speed / 20));
+    } else this.water.setHull(0, 0, 0, 1, 0, 0);
+    this.water.renderReflection(this.renderer, this.scene, cam, focus);
     this.renderer.render(this.scene, cam);
   }
 }
@@ -374,12 +497,19 @@ async function boot() {
     await new Promise((r) => setTimeout(r, 30));
   };
   try {
-    await step(15, 'Filling the ocean...');
-    const app = new App();
+    const save = new SaveData();
+    setGfx(resolveQuality(save.settings.quality));
+    await step(4, 'Waxing the jet skis...');
+    // Only what the main menu shows. The rest follows once it's open.
+    const font = document.fonts ? document.fonts.load('800 40px Oxanium').catch(() => {}) : null; // the lettering on the models
+    await need(menuNeeds(playerLoadout(save)), (f) => SplashScreen.progress(0.04 + f * 0.66, f < 0.6 ? 'Waxing the jet skis...' : 'Dressing the riders...'));
+    await Promise.race([font, new Promise((r) => setTimeout(r, 2000))]);
+    await step(72, 'Filling the ocean...');
+    const app = new App(save);
     window.jetSkiParadise = app;
-    await step(55, 'Planting palm trees...');
+    await step(84, 'Planting palm trees...');
     app.ensureAttract();
-    await step(90, 'Waxing the jet skis...');
+    await step(95, 'Checking the waves...');
     SplashScreen.setup({
       fullscreen: () => app.save.settings.fullscreen,
       onTap: () => {
@@ -390,8 +520,10 @@ async function boot() {
       onTurned: () => app.pause(),
     });
     SplashScreen.ready();
+    app.loadRest();
   } catch (error) {
     console.error(error);
+    if (error.download) return window.showBootError("The game couldn't be downloaded. Check your internet connection and try again.");
     window.showBootError(`Jet Ski Paradise couldn't start: ${error.message}. Try a browser with WebGL 2 enabled.`);
   }
 }

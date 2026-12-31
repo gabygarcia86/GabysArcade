@@ -75,13 +75,16 @@ GabysArcade/
 
 ## Preview locally
 
-From the repository root, start any static server:
+With [Node.js](https://nodejs.org) installed, open a terminal in the repository root and start a static server:
 
 ```bash
-python -m http.server 8000
+npx.cmd serve .
 ```
 
-Then open <http://localhost:8000/>. The VS Code **Live Server** extension or `npx serve .` also work.
+On a Mac or Linux, use `npx serve .` instead. The first time, type `y` to install it. Then open <http://localhost:3000/>, or the address it prints, and press **Ctrl + C** in the terminal to stop it. The VS Code **Live Server** extension also works.
+
+- **Open games from the arcade's cards**, or end the address with a slash, such as <http://localhost:3000/games/droid_factory/>. Without the slash, most games can't find their files and show plain text.
+- **Avoid `python -m http.server`.** On Windows it sometimes stops in the middle of a larger file, so games with 3D models load slowly or not at all.
 
 Double-clicking `index.html` opens the site too, with two limits: browsers won't let a `file://` page read each game's title, so the site falls back to the `title` in the catalog, and games built with ES modules won't run. Use a server when you're testing games.
 
@@ -390,6 +393,7 @@ The app's name, icon and colors are in `manifest.json`. The app always opens on 
 | --- | --- | --- |
 | New game doesn't appear | No catalog entry, or a mistake in `catalog.js` | Run `node tools/check-catalog.mjs`. If no cards appear at all, look for a missing comma or quote in `catalog.js` |
 | Game works locally, 404 online | Capitals in a path don't match. Windows ignores case, GitHub Pages doesn't | Match `folder`, and every path in the game, to the exact capitals on disk |
+| Game shows plain text and buttons on a local server | The address is missing its last slash | Add `/` to the end, or open the game from its card. See [Preview locally](#preview-locally) |
 | One file works locally, 404 online | It's in a folder that isn't published, such as `blender/` or `tools/` | Move it to the game's `assets/` folder. See [What gets published](#what-gets-published) |
 | Thumbnail shows a letter | `icon/icon-256.png` is missing or misnamed | Check the path and capitals, or set `icon` in the catalog |
 | Game stuck in Coming Soon | The `<title>` still starts with those words, or the old page is cached | Check `index.html`, wait ten minutes, then hard refresh |

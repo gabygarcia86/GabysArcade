@@ -77,6 +77,7 @@ export class AudioEngine {
   applyVolumes() {
     if (!this.ctx) return;
     const s = this.save.settings;
+    this.master.gain.value = s.muted ? 0 : 1;
     this.sfx.gain.value = s.sfx;
     this.music.gain.value = s.music * 0.55;
   }

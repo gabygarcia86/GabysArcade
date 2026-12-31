@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { JetSkiModel } from './jetSki.js';
 import { Rider } from './rider.js';
+import { loaded, need } from './assets.js';
+import { showroomNeeds } from './needs.js';
 import { deriveHandling } from './physics.js';
 import {
   SKIS, skiById, UPGRADES, UPGRADE_MAX, UPGRADE_COST, UPGRADE_STEP, PAINT_PRESETS, FINISHES, GRAPHICS, DECALS, EXHAUSTS,
@@ -33,14 +35,15 @@ export class Showroom {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    this.scene.add(new THREE.HemisphereLight('#d8f0ff', '#1a3a4a', 1.1));
-    const key = new THREE.DirectionalLight('#fff4e0', 2.2);
+    this.scene.environmentIntensity = 0.6;
+    this.scene.add(new THREE.HemisphereLight('#d8f0ff', '#1a3a4a', 0.35));
+    const key = new THREE.DirectionalLight('#fff1dc', 2.3);
     key.position.set(4, 7, 5);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.left = -4; key.shadow.camera.right = 4; key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#7fe6ff', 1.2);
+    const rim = new THREE.DirectionalLight('#7fe6ff', 1.6);
     rim.position.set(-5, 3, -6);
     this.scene.add(rim);
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.35, 64), new THREE.MeshStandardMaterial({ color: '#16222e', roughness: 0.35, metalness: 0.6 }));
@@ -118,6 +121,19 @@ export class Showroom {
 
   setLoadout(skiId, custom, look) {
     const key = JSON.stringify([skiId, custom, look]);
+    this.wanted = key;
+    const names = showroomNeeds(skiId, look);
+    const here = loaded(names);
+    this.app.ui.busy(!here);
+    if (!here) {
+      // The one before stays on the stand until this one has been downloaded.
+      need(names).then(() => { if (this.wanted === key) this.setLoadout(skiId, custom, look); }, () => {
+        if (this.wanted !== key) return;
+        this.app.ui.busy(false);
+        if (this.active) this.app.ui.toast("This model couldn't be downloaded. Check your connection and pick it again.");
+      });
+      return;
+    }
     if (key === this.key) return;
     this.key = key;
     if (this.model) { this.model.group.removeFromParent(); this.model.dispose(); }
@@ -126,7 +142,7 @@ export class Showroom {
     this.rider = new Rider(look);
     this.model.body.add(this.rider.root);
     this.rider.fitToSki(this.model);
-    this.model.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    this.model.group.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
     this.model.group.position.y = -0.05;
     this.turn.add(this.model.group);
   }

@@ -1,6 +1,8 @@
 // The ocean: a Gerstner wave model shared by the GPU (water shader) and the CPU (buoyancy),
 // plus the water surface mesh, the sky dome and the procedural textures they use.
 import * as THREE from 'three';
+import { gfx } from './gfx.js';
+import { createRippleTexture, createFoamTexture } from './waterTextures.js';
 
 export const GRAVITY = 9.81;
 export const MAX_WAVES = 8;
@@ -177,63 +179,7 @@ export class WaveModel {
   }
 }
 
-// ---------------------------------------------------------------- Procedural textures
-function tileableField(size, terms, seed) {
-  let s = seed;
-  const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  const comps = [];
-  for (let i = 0; i < terms; i++) {
-    const fx = Math.floor(rand() * 18) - 9;
-    const fy = Math.floor(rand() * 18) - 9;
-    if (!fx && !fy) continue;
-    const mag = Math.hypot(fx, fy);
-    comps.push([fx, fy, 1 / Math.pow(mag, 1.3), rand() * TAU]);
-  }
-  const h = new Float32Array(size * size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      let v = 0;
-      for (const [fx, fy, a, p] of comps) v += a * Math.sin(TAU * (fx * x + fy * y) / size + p);
-      h[y * size + x] = v;
-    }
-  }
-  return h;
-}
-
-// RGB = tileable normal map for small ripples, A = foam breakup noise.
-export function createWaterNormalTexture(size = 256) {
-  const h = tileableField(size, 70, 1234);
-  const f = tileableField(size, 50, 987);
-  let fmin = Infinity, fmax = -Infinity;
-  for (const v of f) { fmin = Math.min(fmin, v); fmax = Math.max(fmax, v); }
-  const data = new Uint8Array(size * size * 4);
-  const strength = 2.2;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const i = y * size + x;
-      const l = h[y * size + ((x - 1 + size) % size)];
-      const r = h[y * size + ((x + 1) % size)];
-      const u = h[((y - 1 + size) % size) * size + x];
-      const d = h[((y + 1) % size) * size + x];
-      let nx = (l - r) * strength, ny = (u - d) * strength, nz = 1;
-      const len = Math.hypot(nx, ny, nz);
-      nx /= len; ny /= len; nz /= len;
-      data[i * 4] = (nx * 0.5 + 0.5) * 255;
-      data[i * 4 + 1] = (ny * 0.5 + 0.5) * 255;
-      data[i * 4 + 2] = (nz * 0.5 + 0.5) * 255;
-      data[i * 4 + 3] = ((f[i] - fmin) / (fmax - fmin)) * 255;
-    }
-  }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
-}
-
+// ---------------------------------------------------------------- Seabed map
 // Seabed map: R = how shallow (0 deep, 1 beach), G = coral reef tint. fn(x, z) -> [shallow, reef].
 export function createDepthTexture(rect, fn, size) {
   const data = new Uint8Array(size * size * 4);
@@ -327,19 +273,25 @@ uniform vec4 uWaveA[${MAX_WAVES}];
 uniform vec4 uWaveB[${MAX_WAVES}];
 uniform float uTime;
 uniform vec4 uEventA;
+uniform vec4 uEventB;
 uniform float uSteep;
+uniform vec2 uWind;
+uniform float uRipple;
+uniform float uMurk;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
 uniform vec3 uDeep;
 uniform vec3 uShallow;
 uniform vec3 uFoam;
+uniform vec3 uSand;
 uniform vec3 uReefA;
 uniform vec3 uReefB;
 uniform vec3 uSkyTop;
 uniform vec3 uSkyHorizon;
 uniform samplerCube uEnvMap;
 uniform float uUseEnv;
-uniform sampler2D uNormalMap;
+uniform sampler2D uRippleMap;
+uniform sampler2D uFoamMap;
 uniform sampler2D uDepthMap;
 uniform vec4 uDepthRect;
 uniform vec3 uFogColor;
@@ -347,13 +299,19 @@ uniform float uFogDensity;
 uniform float uRain;
 uniform float uFlash;
 uniform float uSpec;
+uniform vec4 uHull;
+uniform vec2 uHullState;
+#ifdef REFLECT
+uniform sampler2D uReflMap;
+uniform mat4 uReflMat;
+uniform float uReflY;
+#endif
 varying vec3 vWorld;
 varying vec2 vP0;
 varying vec3 vN;
 varying float vCrest;
 varying float vEvent;
 varying float vFade;
-uniform vec4 uEventB;
 
 float eventHeight(vec2 p) {
   vec2 d = p - uEventA.xy;
@@ -366,10 +324,36 @@ float eventHeight(vec2 p) {
 }
 
 vec3 skyColor(vec3 r) {
-  if (uUseEnv > 0.5) return textureCube(uEnvMap, r).rgb;
+  if (uUseEnv > 0.5) return min(textureCube(uEnvMap, r).rgb, vec3(2.5));
   float h = clamp(r.y, 0.0, 1.0);
   return mix(uSkyHorizon, uSkyTop, pow(h, 0.5));
 }
+
+// Slope of one layer of wind ripples, turned by (c, s) relative to the wind.
+vec2 ripple(vec2 p, vec2 turn, float tile, float speed) {
+  vec2 d = vec2(uWind.x * turn.x - uWind.y * turn.y, uWind.x * turn.y + uWind.y * turn.x);
+  vec2 q = vec2(dot(p, d), dot(p, vec2(-d.y, d.x))) / tile;
+  vec2 s = texture2D(uRippleMap, q - vec2(uTime * speed / tile, 0.0)).xy * 2.0 - 1.0;
+  return d * s.x + vec2(-d.y, d.x) * s.y;
+}
+
+#ifdef DETAIL
+// Rings where raindrops land.
+vec2 rainRings(vec2 p) {
+  vec2 sum = vec2(0.0);
+  for (int k = 0; k < 2; k++) {
+    vec2 q = p * (1.7 + float(k) * 0.9) + float(k) * 13.7;
+    vec2 cell = floor(q);
+    vec3 h = fract(sin(vec3(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)), dot(cell, vec2(419.2, 371.9)))) * 43758.5453);
+    float t = fract(uTime * 1.3 + h.z * 7.0);
+    vec2 d = q - cell - 0.3 - h.xy * 0.4;
+    float r = length(d);
+    float w = (r - t * 0.42) * 26.0;
+    sum += d / max(r, 0.02) * sin(w) * exp(-w * w * 0.12) * (1.0 - t) * step(r, 0.5);
+  }
+  return sum;
+}
+#endif
 
 void main() {
   vec3 N = vN;
@@ -400,56 +384,110 @@ void main() {
   vec3 toCam = cameraPosition - vWorld;
   float dist = length(toCam);
   vec3 V = toCam / dist;
+  float sunUp = max(uSunDir.y, 0.0);
 
-  // Two scrolling normal-map layers for ripples (plus fast drops when it rains).
-  vec2 uv1 = vWorld.xz * 0.045 + uTime * vec2(0.013, 0.009);
-  vec2 uv2 = vWorld.xz * 0.115 + uTime * vec2(-0.011, 0.017);
-  vec4 t1 = texture2D(uNormalMap, uv1);
-  vec4 t2 = texture2D(uNormalMap, uv2);
-  vec2 rip = (t1.xy - 0.5) * 1.1 + (t2.xy - 0.5) * 0.8;
-#ifdef DETAIL3
-  vec4 t3 = texture2D(uNormalMap, vWorld.xz * 0.32 + uTime * vec2(0.03, -0.024));
-  rip += (t3.xy - 0.5) * (0.45 + uRain * 1.4);
+  // Wind ripples in several sizes. Gusts leave some patches smoother than others.
+  float gust = texture2D(uFoamMap, vWorld.xz * 0.0052 + uTime * uWind * 0.004).b;
+  float rough = uRipple * (0.55 + 0.75 * gust);
+  float far = smoothstep(20.0, 260.0, dist);
+  vec2 slope = ripple(vWorld.xz, vec2(1.0, 0.0), 19.0, 1.5) * 0.24 + ripple(vWorld.xz, vec2(0.85, 0.53), 6.1, 0.9) * 0.22;
+#ifdef DETAIL
+  slope += ripple(vWorld.xz, vec2(0.78, -0.62), 2.3, 0.55) * 0.22 * (1.0 - far);
+  slope += ripple(vWorld.xz, vec2(0.95, 0.31), 0.83, 0.3) * 0.16 * (1.0 - smoothstep(6.0, 30.0, dist));
 #endif
-  float detail = mix(0.55, 0.12, smoothstep(30.0, 380.0, dist));
-  N = normalize(N + vec3(rip.x, 0.0, rip.y) * detail);
+  slope *= rough;
+#ifdef DETAIL
+  if (uRain > 0.0 && dist < 45.0) slope += rainRings(vWorld.xz) * uRain * 0.5 * (1.0 - dist / 45.0);
+#endif
+  slope *= 1.0 - far * 0.55;
+  vec3 Nb = normalize(N + vec3(-slope.x, 0.0, -slope.y) * 0.35);
+  N = normalize(N + vec3(-slope.x, 0.0, -slope.y));
+  // Ripples too small to draw far away still blur the reflections.
+  float alpha2 = 0.0011 + 0.020 * rough * rough * far + uRain * 0.01;
 
-  // Seabed: shallow water near islands and reefs turns turquoise.
+  // The seabed: depth in metres from the map, seen through the bent view ray.
   vec2 duv = (vWorld.xz - uDepthRect.xy) / uDepthRect.z;
   vec4 dm = uDepthRect.w > 0.5 && duv.x > 0.0 && duv.y > 0.0 && duv.x < 1.0 && duv.y < 1.0
     ? texture2D(uDepthMap, duv) : vec4(0.0);
   float shallow = dm.r;
-  float reef = dm.g;
+  float depth = 11.0 * pow(1.0 - shallow, 1.35) + 0.12 + max(vWorld.y, -0.1) * 0.6;
+  vec3 T = refract(-V, N, 0.752);
+  float down = max(-T.y, 0.38);
+  vec2 bed = vWorld.xz + T.xz / down * depth;
+  float path = depth * (1.0 + 1.0 / down) * uMurk;
+  vec3 trans = exp(-path * vec3(0.30, 0.055, 0.045));
+  vec4 bedN = texture2D(uFoamMap, bed * 0.021);
+  float bedF = texture2D(uFoamMap, bed * 0.17).a;
+  vec3 floorCol = uSand * (0.78 + 0.30 * bedN.b) * (0.86 + 0.24 * bedF);
+  float reef = dm.g * smoothstep(0.35, 0.6, bedN.r * 0.6 + bedF * 0.35 + dm.g * 0.35);
+  vec3 reefCol = mix(uReefA, uReefB, smoothstep(0.35, 0.65, texture2D(uFoamMap, bed * 0.047 + 0.3).b)) * (0.45 + 0.75 * bedF);
+  floorCol = mix(floorCol, reefCol, reef * 0.85);
+#ifdef CAUSTICS
+  // Two nets of light sliding over each other, stronger close to the surface.
+  vec2 cuv = bed * 0.13 + slope * 0.05;
+  float ca = min(texture2D(uFoamMap, cuv + uTime * vec2(0.021, 0.013)).g, texture2D(uFoamMap, cuv * 1.27 - uTime * vec2(0.017, 0.023) + 0.37).g);
+  floorCol *= 0.84 + ca * 3.2 * exp(-depth * 0.28) * smoothstep(0.05, 0.5, uSunDir.y) * uSpec;
+#endif
+  float light = 0.42 + 0.58 * max(uSunDir.y, 0.15);
+  vec3 scatter = mix(uDeep, uShallow, smoothstep(0.0, 1.0, shallow) * 0.72);
+  vec3 body = mix(scatter, floorCol, trans * smoothstep(0.02, 0.3, shallow));
+  // Light shining through the crests, strongest when looking toward the sun.
+  float hgt = clamp(vWorld.y * 0.42 + 0.12 + crest * 0.35, 0.0, 1.0);
+  vec3 through = normalize(uSunDir + N * 0.45);
+  float sss = pow(max(dot(V, -through), 0.0), 3.0) * 1.5 + 0.16 * pow(max(dot(N, V), 0.0), 2.0);
+  body += (uShallow * 0.65 + uDeep * 0.35) * hgt * sss * (0.35 + 0.65 * uSunColor.g);
+  // Slopes that face the sun look lighter than those in the lee.
+  body *= light * (0.86 + 0.28 * max(dot(N, uSunDir), 0.0)) + uFlash * 0.6;
 
+  // Reflection. The Fresnel term allows for the ripples, so the horizon doesn't turn to glass.
   float facing = max(dot(N, V), 0.0);
-  float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+  float sig = sqrt(alpha2 + 0.006 * rough);
+  float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0 * exp(-2.69 * sig)) / (1.0 + 22.7 * pow(sig, 1.5));
   vec3 R = reflect(-V, N);
-  R.y = abs(R.y);
+  R.y = abs(R.y) + sig * 0.35;
+  R = normalize(R);
   vec3 refl = skyColor(R);
+#ifdef REFLECT
+  vec4 rp = uReflMat * vec4(vWorld.x, uReflY, vWorld.z, 1.0);
+  vec2 bend = vec2(dot(Nb.xz, vec2(viewMatrix[0][0], viewMatrix[2][0])), abs(dot(Nb.xz, vec2(viewMatrix[0][2], viewMatrix[2][2]))) * 0.6);
+  vec2 ruv = rp.xy / rp.w + bend * vec2(0.16, 0.24) * min(1.0, 9.0 / dist + 0.12);
+  vec4 scene = texture2D(uReflMap, clamp(ruv, 0.002, 0.998), 1.6); // a little blurred: leaves would sparkle
+  refl = mix(refl, scene.rgb / max(scene.a, 0.01), clamp(scene.a, 0.0, 1.0) * 0.92 * smoothstep(0.46, 0.2, dot(Nb, V)));
+#endif
+  vec3 col = mix(body, refl, clamp(fresnel, 0.0, 1.0));
 
-  vec3 body = mix(uDeep, uShallow, smoothstep(0.0, 1.0, shallow) * 0.92);
-  vec3 reefCol = mix(uReefA, uReefB, t1.a);
-  body = mix(body, reefCol, reef * (1.0 - shallow * 0.6) * 0.75);
-  // Light scattering through wave crests.
-  float hgt = clamp((vWorld.y + 0.6) * 0.35, 0.0, 1.0);
-  vec3 sunH = normalize(vec3(uSunDir.x, 0.0, uSunDir.z) + 1e-4);
-  float sss = pow(max(dot(V, -sunH), 0.0), 3.0) * hgt;
-  body += uShallow * (0.18 * hgt + 0.55 * sss) * (0.4 + 0.6 * uSunColor.g);
-  body *= 0.55 + 0.45 * max(uSunDir.y, 0.15) + uFlash * 0.6;
+  // Sun glitter from the slopes that are too small to see one by one.
+  vec3 H = normalize(V + uSunDir);
+  float nh = max(dot(N, H), 0.0);
+  float tan2 = (1.0 - nh * nh) / max(nh * nh, 0.001);
+  float lobe = exp(-tan2 / alpha2) / (3.14159 * alpha2 * nh * nh * nh * nh + 1e-5);
+  float fh = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
+  float glint = min(lobe * fh / (4.0 * max(facing, 0.12)), 14.0);
+  float sheen = exp(-tan2 / (alpha2 + 0.03)) * 0.22;
+  col += uSunColor * (glint + sheen) * uSpec * smoothstep(0.0, 0.05, uSunDir.y);
 
-  vec3 col = mix(body, refl, fresnel);
-  // Sun glitter.
-  float sd = max(dot(R, uSunDir), 0.0);
-  col += uSunColor * (pow(sd, 700.0) * 9.0 + pow(sd, 60.0) * 0.35) * uSpec * step(0.0, uSunDir.y);
-
-  // Foam: steep crests, the mega wave ridge and the shoreline.
-  float foamN = t2.a * 0.6 + t1.a * 0.4;
-  float cf = smoothstep(0.5, 0.95, crest / uSteep + foamN * 0.35 - 0.15);
-  float ef = smoothstep(0.55, 0.95, vEvent / max(uEventA.w, 0.01)) * step(0.01, uEventA.w) * (0.4 + foamN);
-  float sf = smoothstep(0.78, 0.97, shallow) * (0.55 + 0.45 * sin(shallow * 46.0 - uTime * 1.6 + foamN * 6.0));
-  sf += smoothstep(0.93, 1.0, shallow);
-  float foam = clamp(cf * 0.8 + ef + sf * foamN * 1.6, 0.0, 1.0);
-  col = mix(col, uFoam * (0.65 + 0.35 * max(uSunDir.y, 0.2)) + uFlash * 0.3, foam * 0.85);
+  // Foam: breaking crests, the mega wave ridge, the shore and the churn around the hull.
+  vec4 f1 = texture2D(uFoamMap, vP0 * 0.058 + uTime * uWind * 0.006);
+  vec4 f2 = texture2D(uFoamMap, vP0.yx * 0.19 - uTime * uWind * 0.012);
+  float lace = f1.r * 0.62 + f2.r * 0.38;
+  float cover = smoothstep(0.5, 1.15, crest / uSteep + (f1.b - 0.5) * 0.5) * 0.62;
+  cover = max(cover, smoothstep(0.45, 1.0, vEvent / max(uEventA.w, 0.01)) * step(0.01, uEventA.w) * 0.85);
+  // Swash: bands that run up the beach, break up and slide back.
+  float swell = shallow * 26.0 - uTime * 0.9 + f1.b * 3.0;
+  float band = pow(0.5 + 0.5 * sin(swell), 3.0);
+  cover = max(cover, smoothstep(0.70, 0.96, shallow) * (0.12 + 0.72 * band));
+  cover = max(cover, smoothstep(0.94, 1.0, shallow) * 0.8);
+  vec2 hq = vWorld.xz - uHull.xy;
+  vec2 hull = vec2(dot(hq, vec2(-uHull.w, uHull.z)) / 0.62, dot(hq, uHull.zw) / 1.75);
+  float he = length(hull);
+  float contact = uHullState.x * (1.0 - smoothstep(0.75, 1.5, he));
+  cover = max(cover, uHullState.x * smoothstep(1.75, 0.95, he) * (0.35 + 0.5 * uHullState.y));
+  float foam = smoothstep(1.0 - cover, 1.32 - cover * 0.9, lace + (f2.a - 0.4) * 0.16) * step(0.01, cover);
+  // Air whipped into the water below the foam makes it milky.
+  col = mix(col, mix(uShallow, uFoam, 0.35) * light, smoothstep(0.25, 1.0, cover) * 0.42 * (1.0 - foam));
+  col *= 1.0 - contact * 0.45 * (1.0 - foam);
+  float foamLight = 0.46 + 0.30 * sunUp + 0.34 * max(dot(N, uSunDir), 0.0);
+  col = mix(col, uFoam * foamLight * (0.80 + 0.28 * f2.a) + uFlash * 0.3, foam * 0.92);
 
   float fogF = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
   col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
@@ -494,10 +532,72 @@ function createWaterGeometry(n) {
   return g;
 }
 
+// Mirrors the camera in the sea and draws the scene from there, for the water to reflect.
+// Everything on layer 1 (water, sky, spray, wakes) is left out: the sky comes from the cube map.
+export const NOT_REFLECTED = 1;
+class Reflection {
+  constructor(uniforms) {
+    this.uniforms = uniforms;
+    this.target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    this.camera = new THREE.PerspectiveCamera();
+    this.camera.layers.set(0);
+    this.plane = new THREE.Plane();
+    this.clip = new THREE.Vector4();
+    this.q = new THREE.Vector4();
+    this.size = new THREE.Vector2();
+    this.look = new THREE.Vector3();
+    this.up = new THREE.Vector3();
+    this.color = new THREE.Color();
+    this.y = 0;
+  }
+
+  render(renderer, scene, cam, y, scale) {
+    this.y += (y - this.y) * 0.15; // the sea level around the camera, without the chop
+    y = this.y;
+    renderer.getDrawingBufferSize(this.size).multiplyScalar(scale).floor();
+    if (this.target.width !== this.size.x || this.target.height !== this.size.y) this.target.setSize(this.size.x, this.size.y);
+    const m = this.camera;
+    cam.updateMatrixWorld();
+    m.position.setFromMatrixPosition(cam.matrixWorld);
+    this.look.set(0, 0, -1).transformDirection(cam.matrixWorld).add(m.position);
+    this.up.set(0, 1, 0).transformDirection(cam.matrixWorld);
+    m.position.y = 2 * y - m.position.y;
+    this.look.y = 2 * y - this.look.y;
+    m.up.set(-this.up.x, this.up.y, -this.up.z);
+    m.lookAt(this.look);
+    m.updateMatrixWorld();
+    m.projectionMatrix.copy(cam.projectionMatrix);
+    m.matrixWorldInverse.copy(m.matrixWorld).invert();
+    this.uniforms.uReflMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
+      .multiply(m.projectionMatrix).multiply(m.matrixWorldInverse);
+    this.uniforms.uReflY.value = y;
+    // Clip away what is under water, so that seabeds don't show in the reflection.
+    this.plane.setComponents(0, 1, 0, -(y - 0.08)).applyMatrix4(m.matrixWorldInverse);
+    const c = this.clip.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant);
+    const p = m.projectionMatrix.elements;
+    const q = this.q.set((Math.sign(c.x) + p[8]) / p[0], (Math.sign(c.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]);
+    c.multiplyScalar(2 / c.dot(q));
+    p[2] = c.x; p[6] = c.y; p[10] = c.z + 1; p[14] = c.w;
+    m.projectionMatrixInverse.copy(m.projectionMatrix).invert();
+
+    const alpha = renderer.getClearAlpha(), auto = renderer.shadowMap.autoUpdate;
+    renderer.getClearColor(this.color);
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setRenderTarget(this.target);
+    renderer.clear();
+    renderer.render(scene, m);
+    renderer.setRenderTarget(null);
+    renderer.shadowMap.autoUpdate = auto;
+    renderer.setClearColor(this.color, alpha);
+  }
+
+  dispose() { this.target.dispose(); }
+}
+
 export class Water {
-  constructor(waves, quality) {
+  constructor(waves) {
     this.waves = waves;
-    this.normalTex = createWaterNormalTexture(256);
     this.emptyDepth = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
     this.emptyDepth.needsUpdate = true;
     this.uniforms = {
@@ -507,18 +607,23 @@ export class Water {
       uEventA: { value: waves.uEventA },
       uEventB: { value: waves.uEventB },
       uSteep: waves.uSteep,
+      uWind: { value: new THREE.Vector2(1, 0) },
+      uRipple: { value: 1 },
+      uMurk: { value: 1 },
       uSunDir: { value: new THREE.Vector3(0.3, 0.6, 0.2).normalize() },
       uSunColor: { value: new THREE.Color(1, 0.95, 0.85) },
       uDeep: { value: new THREE.Color('#0a4a6e') },
       uShallow: { value: new THREE.Color('#2ad4d0') },
       uFoam: { value: new THREE.Color('#ffffff') },
+      uSand: { value: new THREE.Color('#ecd9a8') },
       uReefA: { value: new THREE.Color('#ff7a8a') },
       uReefB: { value: new THREE.Color('#ffc861') },
       uSkyTop: { value: new THREE.Color('#2d7fd3') },
       uSkyHorizon: { value: new THREE.Color('#bfe6ff') },
       uEnvMap: { value: null },
       uUseEnv: { value: 0 },
-      uNormalMap: { value: this.normalTex },
+      uRippleMap: { value: null },
+      uFoamMap: { value: null },
       uDepthMap: { value: this.emptyDepth },
       uDepthRect: { value: new THREE.Vector4(0, 0, 1, 0) },
       uFogColor: { value: new THREE.Color('#bfe6ff') },
@@ -526,32 +631,56 @@ export class Water {
       uRain: { value: 0 },
       uFlash: { value: 0 },
       uSpec: { value: 1 },
+      uHull: { value: new THREE.Vector4(0, 0, 0, 1) }, // the player's ski: x, z, forward x, forward z
+      uHullState: { value: new THREE.Vector2(0, 0) }, // in the water 0-1, speed 0-1
+      uReflMap: { value: null },
+      uReflMat: { value: new THREE.Matrix4() },
+      uReflY: { value: 0 },
     };
     this.mesh = null;
-    this.setQuality(quality);
+    this.setQuality();
   }
 
-  setQuality(quality) {
-    const n = quality === 'high' ? 250 : quality === 'medium' ? 180 : 120;
+  // Reads its settings from the current preset in gfx.js.
+  setQuality() {
+    const g = gfx();
+    const u = this.uniforms;
+    if (!u.uFoamMap.value || u.uFoamMap.value.image.width !== g.waterTex) {
+      if (u.uFoamMap.value) { u.uFoamMap.value.dispose(); u.uRippleMap.value.dispose(); }
+      u.uRippleMap.value = createRippleTexture(g.waterTex, g.anisotropy);
+      u.uFoamMap.value = createFoamTexture(g.waterTex, g.anisotropy);
+    }
+    if (g.reflect && !this.reflection) this.reflection = new Reflection(u);
+    else if (!g.reflect && this.reflection) { this.reflection.dispose(); this.reflection = null; }
+    u.uReflMap.value = this.reflection ? this.reflection.target.texture : null;
     const defines = {};
-    if (quality !== 'low') defines.PIXEL_NORMALS = 1;
-    if (quality === 'high') defines.DETAIL3 = 1;
+    if (g.waterDetail) { defines.PIXEL_NORMALS = 1; defines.DETAIL = 1; defines.CAUSTICS = 1; }
+    if (g.reflect) defines.REFLECT = 1;
     const material = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,
-      uniforms: this.uniforms,
+      uniforms: u,
       defines,
     });
     if (this.mesh) {
       this.mesh.geometry.dispose();
       this.mesh.material.dispose();
-      this.mesh.geometry = createWaterGeometry(n);
+      this.mesh.geometry = createWaterGeometry(g.waterGrid);
       this.mesh.material = material;
     } else {
-      this.mesh = new THREE.Mesh(createWaterGeometry(n), material);
+      this.mesh = new THREE.Mesh(createWaterGeometry(g.waterGrid), material);
       this.mesh.frustumCulled = false;
       this.mesh.renderOrder = -1;
+      this.mesh.layers.set(NOT_REFLECTED);
     }
+  }
+
+  // def: the environment, for its wind, chop and water colour.
+  setCharacter(def) {
+    const w = def.waves, a = THREE.MathUtils.degToRad(w.windDeg || 0);
+    this.uniforms.uWind.value.set(Math.cos(a), Math.sin(a));
+    this.uniforms.uRipple.value = Math.min(1.35, 0.62 + w.chopH * 1.1);
+    this.uniforms.uMurk.value = def.murk || 1;
   }
 
   setDepthMap(tex, rect) {
@@ -563,10 +692,20 @@ export class Water {
     else this.uniforms.uDepthRect.value.set(0, 0, 1, 0);
   }
 
+  // The hull darkens the water it sits in and stirs up foam around it.
+  setHull(x, z, fx, fz, wet, pace) {
+    this.uniforms.uHull.value.set(x, z, fx, fz);
+    this.uniforms.uHullState.value.set(wet, pace);
+  }
+
   update(camera) {
     this.uniforms.uTime.value = this.waves.time;
     // Snap to a 2 m grid so the dense centre stays under the camera without jitter.
     this.mesh.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
+  }
+
+  renderReflection(renderer, scene, camera, focus) {
+    if (this.reflection) this.reflection.render(renderer, scene, camera, this.waves.heightAt(focus.x, focus.z), gfx().reflect);
   }
 }
 
@@ -593,6 +732,7 @@ uniform float uTime;
 uniform float uNight;
 uniform float uFlash;
 uniform float uSunSize;
+uniform float uGain;
 varying vec3 vDir;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -634,7 +774,7 @@ void main() {
     col = mix(col, cc, cov * smoothstep(-0.02, 0.1, h) * 0.95);
     col += uFlash * vec3(0.55, 0.6, 0.85) * (0.25 + cov);
   }
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col * uGain, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
@@ -655,10 +795,12 @@ export class Sky {
       uNight: { value: 0 },
       uFlash: { value: 0 },
       uSunSize: { value: 0.0009 },
+      uGain: { value: 1 }, // brightness of the whole sky
     };
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 40, 20), null);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -2;
+    this.mesh.layers.set(NOT_REFLECTED);
     this.setQuality(quality);
   }
 

@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <script>
+    // Without the slash at the end of the address, the browser looks for the game's files in the wrong folder.
+    // GitHub Pages adds it, but some local servers don't.
+    if (/\/jet_ski_paradise$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+  </script>
     <title>Coming Soon - Jet Ski Paradise</title>
     <script src="../../assets/js/coming-soon-guard.js"></script>
     <script src="../../assets/js/stats.js" defer></script>
@@ -40,6 +45,8 @@
     }
   }
   </script>
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js">
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.js">
     <script>
     // If the module graph (including the CDN import) fails, explain instead of showing a blank screen.
     window.showBootError = function (message) {
@@ -59,26 +66,21 @@
 
       <!-- ===================== TOUCH CONTROLS ===================== -->
       <div id="touch" class="hidden">
-        <div class="t-left">
-          <button type="button" class="t-btn t-steer" data-key="left" aria-label="Steer left">&#9664;</button>
-          <button type="button" class="t-btn t-steer" data-key="right" aria-label="Steer right">&#9654;</button>
-        </div>
-        <div class="t-tricks">
-          <button type="button" class="t-btn t-trick" data-key="backflip">BACK<br>FLIP</button>
-          <button type="button" class="t-btn t-trick" data-key="frontflip">FRONT<br>FLIP</button>
-          <button type="button" class="t-btn t-trick" data-key="rollLeft">&#8634;<br>ROLL</button>
-          <button type="button" class="t-btn t-trick" data-key="rollRight">ROLL<br>&#8635;</button>
-          <button type="button" class="t-btn t-trick" data-key="spin">360<br>SPIN</button>
-          <button type="button" class="t-btn t-trick" data-key="superman">SUPER<br>MAN</button>
-          <button type="button" class="t-btn t-trick" data-key="noHander">NO<br>HAND</button>
-          <button type="button" class="t-btn t-trick" data-key="oneHander">ONE<br>HAND</button>
-        </div>
-        <div class="t-right">
-          <button type="button" class="t-btn t-boost" data-key="boost">BOOST</button>
-          <button type="button" class="t-btn t-jump" data-key="jump">JUMP<small>hold in air = PRO</small></button>
-          <button type="button" class="t-btn t-brake" data-key="brake">BRAKE</button>
-          <button type="button" class="t-btn t-gas" data-key="accel">GAS</button>
-        </div>
+        <!-- js/touchControls.js places and sizes these. -->
+        <button type="button" class="t-btn t-steer" data-key="left" aria-label="Steer left">&#9664;</button>
+        <button type="button" class="t-btn t-steer" data-key="right" aria-label="Steer right">&#9654;</button>
+        <button type="button" class="t-btn t-trick" data-key="backflip">BACK<br>FLIP</button>
+        <button type="button" class="t-btn t-trick" data-key="frontflip">FRONT<br>FLIP</button>
+        <button type="button" class="t-btn t-trick" data-key="rollLeft">&#8634;<br>ROLL</button>
+        <button type="button" class="t-btn t-trick" data-key="rollRight">ROLL<br>&#8635;</button>
+        <button type="button" class="t-btn t-trick" data-key="spin">360<br>SPIN</button>
+        <button type="button" class="t-btn t-trick" data-key="superman">SUPER<br>MAN</button>
+        <button type="button" class="t-btn t-trick" data-key="noHander">NO<br>HAND</button>
+        <button type="button" class="t-btn t-trick" data-key="oneHander">ONE<br>HAND</button>
+        <button type="button" class="t-btn t-boost" data-key="boost">BOOST</button>
+        <button type="button" class="t-btn t-jump" data-key="jump">JUMP<small>hold in air = PRO</small></button>
+        <button type="button" class="t-btn t-brake" data-key="brake">BRAKE</button>
+        <button type="button" class="t-btn t-gas" data-key="accel">GAS</button>
       </div>
 
       <!-- ===================== RACE / STUNT HUD ===================== -->
@@ -138,10 +140,23 @@
         <div id="hud-messages" class="hud-messages"></div>
         <div id="hud-countdown" class="countdown hidden"></div>
         <div id="hud-fps" class="hud-fps hidden">60 fps</div>
-        <button id="pause-btn" class="pause-btn" type="button" aria-label="Pause"><i></i><i></i></button>
       </div>
 
       <div id="screens"></div>
+
+      <!-- Always in the top-right corner during a ride, also above the pause menu. -->
+      <div id="corner" class="corner hidden">
+        <button type="button" class="corner-btn" id="pause-btn" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-off" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="when-on" d="M8 5l11 7-11 7z"/></svg>
+        </button>
+        <button type="button" class="corner-btn" id="mute-btn" aria-label="Mute sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="line when-off" d="M16 9q2.2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="line when-on" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        </button>
+        <button type="button" class="corner-btn" id="full-btn" aria-label="Full screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line when-off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="line when-on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+        </button>
+      </div>
+      <div id="busy" class="busy hidden" role="status">Loading...</div>
       <div id="toasts" aria-live="polite"></div>
 
       <!-- The first thing a player sees. js/splash.js -->
@@ -174,6 +189,7 @@
       <div id="boot-error" class="hidden" role="alert">
         <h2>Jet Ski Paradise couldn't start</h2>
         <p>Something went wrong while loading.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
         <a href="../../index.html">Back to Gaby's Arcade</a>
       </div>
     </div>
