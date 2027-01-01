@@ -56,7 +56,9 @@ export class Gags {
     Object.assign(this, { name, last: name, t: 0, was: -1, tail: -1, again: false, mem: {}, style: null });
     this.now = state();
     this.game.animator.gag = this.now;
+    this._room(GAGS[name].wide);
   }
+  _room(wide) { const v = this.game.view; if (v.off.menu) v.offsetMenu(wide); }
   stop() {
     this.game.view.rig.gag.up = this.game.view.rig.gag.pitch = 0; this.game.view.rig.gag.dist = 1;
     this.cam.up = this.cam.pitch = 0; this.cam.dist = 1;
@@ -66,6 +68,7 @@ export class Gags {
     if (!this.name) return;
     this.name = null;
     this.game.animator.gag = null;
+    this._room(false);
     this._face(null);
     const g = this.game.robot.group; g.scale.set(1, 1, 1); g.rotation.set(0, g.rotation.y, 0);
   }
@@ -91,7 +94,7 @@ export class Gags {
       N.w = out ? smooth(OUT, 0, this.tail) : smooth(0, IN, this.t);
       C.up = k4(C.up, out ? 0 : A.cam.up); C.dist = k4(C.dist, out ? 1 : A.cam.dist); C.pitch = k4(C.pitch, out ? 0 : A.cam.pitch);
       this._face(out ? null : A.face);
-      if (out && this.tail >= OUT) { const again = this.again; this.name = null; g.animator.gag = null; if (again) this.start(this.draw()); }
+      if (out && this.tail >= OUT) { const again = this.again; this.name = null; g.animator.gag = null; this._room(false); if (again) this.start(this.draw()); }
     } else { C.up = k4(C.up, 0); C.dist = k4(C.dist, 1); C.pitch = k4(C.pitch, 0); }
     this.turn = Math.abs(want - this.turn) < 0.001 ? want : this.turn + wrapAngle(want - this.turn) * (1 - Math.exp(-(this.name ? 7 : 2.5) * dt));
     Object.assign(rig, C);

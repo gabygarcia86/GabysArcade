@@ -99,10 +99,18 @@ export class Renderer {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.post.setSize();
+    if (this.off.menu) this.offsetMenu();
     this._offset();
   }
   // Moves the picture sideways or up, so that menus leave room for the robot. In shares of the screen.
-  offset(x, y = 0) { this.off.tx = x; this.off.ty = y; }
+  offset(x, y = 0) { this.off.tx = x; this.off.ty = y; this.off.menu = false; }
+  // Beside the main menu and the splash. On a phone the menu covers more of the screen, so the robot stands farther right.
+  // wide: a gag that needs more room on the right.
+  offsetMenu(wide = false) {
+    const w = window.innerWidth, h = window.innerHeight;
+    this.offset(w <= h ? 0 : h <= 480 && !wide ? 0.25 : 0.17);
+    this.off.menu = true; // worked out again when the screen turns
+  }
   _offset() {
     const w = window.innerWidth, h = window.innerHeight, o = this.off;
     if (Math.abs(o.x) + Math.abs(o.y) < 0.002) { if (this.camera.view) this.camera.clearViewOffset(); } else this.camera.setViewOffset(w, h, -o.x * w, -o.y * h, w, h);

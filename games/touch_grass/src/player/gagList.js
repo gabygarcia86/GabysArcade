@@ -1,4 +1,5 @@
 // The robot's gags. Each has a length in seconds and play(t, A, X), which runs every frame.
+// wide: it moves far to the right, so on a phone the picture makes room for it.
 // t: seconds since it began. X: what a gag can use (sounds, drawings, toys), see Gags.js. A: how it should be now:
 //   A.P        the pose, with the names from RobotAnimator.js. Legs, feet and hands also have:
 //   A.feet[i]  0 left, 1 right: how far from standing (x, y, z), pitch (toes down), toe, yaw, out (knee to the side)
@@ -115,7 +116,7 @@ export const GAGS = {
     else { arms(A, { az: 1.95, ax: 0.2, eb: 0.35 }); for (const i of [L, R]) fingers(A, i, 0, 0.18); A.P.hrz = 0.08; A.feet[L].x = 0.18; A.P.hy = -0.03; A.face.smile = 1; A.face.mouth = MOUTH.grin; if (X.at(end + 0.75)) { X.sound('tada'); X.word('tada', X.spot(0, 1.98, 0)); X.spray('star', X.spot(0, 1.5, 0.1), 7, 1); } }
   } },
   // Filled with air, and then somebody lets go
-  balloon: { time: 8.0, play(t, A, X) {
+  balloon: { time: 8.0, wide: true, play(t, A, X) {
     const puffs = [0.4, 0.85, 1.3], full = puffs.reduce((v, p) => v + smooth(p, p + 0.25, t) * 0.34, 0), go = clamp((t - 2.5) / 2.7, 0, 1), flying = t > 2.5 && t < 5.2, flat = t >= 5.2 ? smooth(6.5, 6.7, t) : 0;
     for (const [i, p] of puffs.entries()) if (X.at(p)) { X.sound('ah', i * 0.4); if (i === 2) X.sound('up'); }
     if (t < 2.5) { const k = full * (1 + 0.03 * S(t * 11)); A.sx = 1 + 0.50 * k; A.sy = 1 + 0.04 * k; A.y = 0.28 * smooth(1.5, 2.4, t) + 0.04 * S(t * 4) * smooth(1.6, 2, t); arms(A, { az: 0.3 + 0.95 * full, eb: 0.25, ax: 0 }); for (const i of [L, R]) { fingers(A, i, 0, 0.15); A.feet[i].x = (i ? -1 : 1) * 0.05 * full; A.feet[i].pitch = 0.5 * smooth(1.5, 2, t); } A.P.dx = -0.15; A.face.style = full > 0.9 ? 'round' : null; A.face.size = 1 + 0.2 * full; A.face.mouth = [3 + 3 * full, 0.3, 0]; A.rz = 0.07 * S(t * 2.6) * smooth(1.6, 2, t); A.py = 0.8; }
@@ -153,7 +154,7 @@ export const GAGS = {
     A.cam.up = t > 4.4 && t < 6.1 ? 0.45 : 0; A.cam.dist = t > 4.4 && t < 6.1 ? 1.18 : 1.05;
   } },
   // The flying fist works perfectly. Almost
-  fist: { time: 6.0, play(t, A, X) {
+  fist: { time: 6.0, wide: true, play(t, A, X) {
     const wind = on(t, 0.3, 1.15, 0.3), u = clamp((t - 1.2) / 1.9, 0, 1), F = A.fist, hit = 3.1;
     F.side = R; A.ry = 0.95 * smooth(0, 0.4, t) * smooth(5.8, 5.3, t);
     if (t < 1.2) { A.P.hy = -0.12 * wind; A.P.cy = -0.55 * wind; A.P.hry = -0.25 * wind; arm(A, R, { ax: -0.6, eb: 2.0, az: 0.4 }, wind); arm(A, L, { ax: 1.3, eb: 0.3, az: 0.1 }, wind); fingers(A, R, 1.4); A.feet[R].z = -0.20 * wind; A.feet[L].z = 0.14 * wind; A.face.open = 0.6; A.face.tilt = -0.25; A.face.mouth = MOUTH.flat; }
@@ -217,7 +218,7 @@ export const GAGS = {
     if (X.every(B, 0, 6)) { X.sound('servo', 3); X.sound('tick', 0.4); } if (X.every(B * 4, 0.2, 5)) X.spray('gear', X.spot(0, 1.3, 0.1), 2, 0.8);
   } },
   // Out of the way, everybody
-  worm: { time: 7.0, play(t, A, X) {
+  worm: { time: 7.0, wide: true, play(t, A, X) {
     const down = smooth(0.55, 0.95, t), up = smooth(5.7, 6.15, t), lie = down * (1 - up), w = (t - 1) * 8.2, go = on(t, 1.0, 5.5, 0.3);
     const slide = lerp(0.0, 1, clamp((t - 1) / 4.4, 0, 1)); A.ry = 1.35 * smooth(0, 0.35, t) * (1 - smooth(6.3, 6.9, t)); A.rx = PI * 0.5 * lie; A.x = (-0.95 + 1.15 * slide) * lie; A.y = 0.32 * lie + 0.5 * arc(t, 0.45, 0.95) + 0.3 * arc(t, 5.65, 6.2); A.z = -0.1 * lie; A.snap = 24;
     if (t > 0.7 && t < 6) for (let i = 0; i < 4; i++) { X.flat(A.x + i * 0.45 - 0.1, -0.05, 0.36); X.flat(A.x + i * 0.45 - 0.1, 0.40, 0.4, 0.6); } A.cam.pitch = 0.16 * lie; A.cam.up = -0.45 * lie; A.cam.dist = 1 + 0.15 * lie;
@@ -311,7 +312,7 @@ export const GAGS = {
     if (shy > 0) { const k = shy * smooth(5.7, 5.4, t); for (const i of [L, R]) { reach(A, i, (i ? -1 : 1) * 0.13, 1.42, 0.22, k, -0.4); fingers(A, i, 0.4); } A.ry = 0.4 * S((t - 3.5) * 5) * k; A.P.hy = -0.03; A.feet[R].z = -0.10; A.feet[R].pitch = 0.8; A.feet[R].yaw = 0.4; A.P.dz = 0.22; A.face.style = 'squeeze'; A.face.color = '#ff6f9c'; if (X.every(0.35)) X.float('heart', { size: 0.13 }); if (X.every(0.9, 3.5, 5)) X.sound('giggle', 0.1); } if (X.at(0.15)) X.sound('touch');
   } },
   // The oldest one in the book
-  banana: { time: 7.0, toys: true, play(t, A, X) {
+  banana: { time: 7.0, wide: true, toys: true, play(t, A, X) {
     const slip = 2.05, u = clamp((t - slip) / 0.95, 0, 1), down = smooth(3.0, 3.05, t), up = smooth(5.9, 6.3, t), sit = down * (1 - up), x = lerp(-0.85, 0.15, clamp(t / slip, 0, 1)); A.ry = 1.3 * smooth(0, 0.3, t) * smooth(6.9, 6.4, t); A.snap = 20; A.x = (t < 3 ? x * smooth(0, 0.4, t) + 0.25 * u : 0.40) * smooth(6.9, 5.9, t);
     const P = { x: 0.34, y: 0.10, z: 0.12, s: 1.5 * smooth(0, 0.3, t) };
     if (t > slip) { const v = clamp((t - slip) / 1.75, 0, 1); Object.assign(P, { x: lerp(0.34, A.x, v), z: lerp(0.12, 0, v), y: lerp(0.10, 1.10, v) + 4 * v * (1 - v) * 1.35, rx: v * 12 }); P.z += 0.55 * S(PI * v); if (v >= 1) { P.at = X.on('head', 0, 0.245, 0); P.s *= 1.15; P.rx = 0.1; P.ry = 0.5; } P.s *= smooth(6.9, 6.5, t); } X.toy('banana', P); X.flat(0.34, 0.12, 0.35);

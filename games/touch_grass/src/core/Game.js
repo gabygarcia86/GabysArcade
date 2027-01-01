@@ -70,7 +70,7 @@ export class Game {
       this.view.configure(gfx, this.save.preset);
       this.robot.build(look, DETAIL[gfx.detail].robot);
       this._menuWorld();
-      this.view.offset(innerWidth > innerHeight ? 0.17 : 0, 0); // the robot stands beside the logo
+      this.view.offsetMenu(); // the robot stands beside the logo
       this.view.off.x = this.view.off.tx;
       this.view._offset();
       this.state = 'menu';
