@@ -6,6 +6,7 @@
  */
 import * as THREE from "three";
 import { GAMES, ATLAS } from "../data/arcade_games.js";
+import { PLACES } from "../data/arcade_places.js";
 import { boxGeo, cylGeo, mergeGeo, at, dressGeometry } from "../world/geometry.js";
 import { canvasTexture, fitText, panel } from "../core/signs.js";
 import { glow } from "../core/materials.js";
@@ -90,13 +91,12 @@ function build(r) {
   const rest = GAMES.map((g, i) => ({ ...g, tile: i })).filter((g) => g.folder !== OWN), own = GAMES.findIndex((g) => g.folder === OWN), rng = r.rng;
 
   // ---------- the machines ----------
-  const spots = []; for (const z of [-5.4, -3.7, -2, 0.3, 2, 3.7]) spots.push([-11.4, z, Math.PI / 2], [11.4, z, -Math.PI / 2]); for (const x of [5.4, 7.1, 8.8]) spots.push([-x, -8.4, 0], [x, -8.4, 0]); for (const z of [-2.2, -0.5, 1.2]) for (const [x, ry] of [[-6.05, Math.PI / 2], [-6.95, -Math.PI / 2], [6.95, Math.PI / 2], [6.05, -Math.PI / 2]]) spots.push([x, z, ry]);
-  const order = rng.shuffle(rest).slice(0, spots.length), looks = [["#1d2b5c", C.cyan], ["#31215e", C.violet], ["#13324f", C.blue], ["#2b1740", "#ff7fd0"], ["#123a3c", C.green]];
+  const order = rng.shuffle(rest).slice(0, PLACES.length), looks = [["#1d2b5c", C.cyan], ["#31215e", C.violet], ["#13324f", C.blue], ["#2b1740", "#ff7fd0"], ["#123a3c", C.green]];
   const quads = { pos: [], uv: [], game: [], idx: [] }, names = { pos: [], uv: [], idx: [] }, v = new THREE.Vector3(), m4 = new THREE.Matrix4(), tilt = new THREE.Matrix4(), NC = 4, NR = Math.ceil(order.length / NC);
   const addQuad = (o, mat, w, h, uv) => { const n = o.pos.length / 3; for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { v.set((a - 0.5) * w, (b - 0.5) * h, 0).applyMatrix4(mat); o.pos.push(v.x, v.y, v.z); o.uv.push(...uv(a, b)); } o.idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
   const place = (x, z, ry, y, dz, rx) => m4.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1)).multiply(tilt.makeRotationX(rx).setPosition(0, y, dz)).clone();
   const machines = order.map((g, i) => {
-    const [x, z, ry] = spots[i], [body, trim] = looks[(i * 3 + (i >> 2)) % looks.length];
+    const [x, z, ry] = PLACES[i], [body, trim] = looks[(i * 3 + (i >> 2)) % looks.length];
     r.prop("arcade_cabinet", x, z, { ry, color: body, colors: { Trim: trim }, keep: true });
     addQuad(quads, place(x, z, ry, SCREEN.y + 0.002, SCREEN.z + 0.009, SCREEN.tilt), SCREEN.w, SCREEN.h, (a, b) => [a, b]); for (let k = 0; k < 4; k++) quads.game.push(g.tile % ATLAS.cols, Math.floor(g.tile / ATLAS.cols), g.soon ? 1 : 0, i);
     addQuad(names, place(x, z, ry, MARQUEE.y, MARQUEE.z + 0.006, 0), MARQUEE.w, MARQUEE.h, (a, b) => [((i % NC) + a) / NC, 1 - (Math.floor(i / NC) + 1 - b) / NR]);
@@ -104,7 +104,7 @@ function build(r) {
     r.use({ x: x + f[0] * 0.3, y: 1.25, z: z + f[1] * 0.3, size: 0.4, range: 1.7, label: `PLAY ${g.title.toUpperCase()}`, on: () => { mat.uniforms.hit.value = i; mat.uniforms.hitTime.value = 0; r.sfx("coin", x, 1, z); r.after(0.35, () => r.sfx(pick(["zap", "boing", "beep", "whoosh"]), x, 1.2, z)); r.msg(g.soon ? pick([`${g.title} is coming soon. Your coin falls back out.`, `${g.title}: still in the lab. The machine says "patience".`]) : pick([`${g.title}. Great game. Not the one that gets you out of here.`, `${g.title} wants a coin. You have a paper clip.`, `You could play ${g.title} all day. The clock agrees, loudly.`])); } });
     return { g, x, z, ry };
   });
-  for (const s of spots.slice(order.length)) r.prop("plant", s[0], s[1], { color: "#1d2b5c" }); // a free place until the next game is ready
+  for (const s of PLACES.slice(order.length)) r.prop("plant", s[0], s[1], { color: "#1d2b5c" }); // a free place until the next game is ready
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(quads.pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(quads.uv, 2)); geo.setAttribute("aGame", new THREE.Float32BufferAttribute(quads.game, 4)); geo.setIndex(quads.idx);
   const captions = r.own(canvasTexture(512, 128, (g) => { g.clearRect(0, 0, 512, 128); for (const [y, t, bg, ink] of [[0, "COMING SOON", C.amber, "#04101c"], [64, "INSERT COIN", C.cyan, "#04101c"]]) { g.fillStyle = bg; chamfer(g, 40, y + 5, 432, 54, 14); g.fill(); g.font = `800 38px ${DISPLAY}`; g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle"; g.letterSpacing = "3px"; g.fillText(t, 256, y + 34); } }));
   const mat = r.own(screensMaterial(captions)); r.add(new THREE.Mesh(geo, mat));

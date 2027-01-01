@@ -1,8 +1,11 @@
 /* Made by tools/sync_arcade.mjs from data/catalog.js. Don't edit it by hand. */
-export const ATLAS = { file: "assets/ui/arcade_games.webp", cols: 8, rows: 4, logo: 30 };
+export const ATLAS = { file: "assets/ui/arcade_games.webp", cols: 8, rows: 5, logo: 35 };
 export const GAMES = [
   { folder: "break_the_ice", title: "Break The Ice", soon: true },
   { folder: "droid_chomp", title: "Droid Chomp", soon: false },
+  { folder: "byte_size_ver_1", title: "Byte Size Ver. 1.0", soon: true },
+  { folder: "byte_size_ver_2", title: "Byte Size Ver. 2.0", soon: true },
+  { folder: "byte_size_ver_3", title: "Byte Size Ver. 3.0", soon: true },
   { folder: "droid_factory", title: "Droid Factory", soon: true },
   { folder: "galactic_squadron", title: "Galactic Squadron", soon: false },
   { folder: "galactic_squadron_racer", title: "Galactic Squadron Racer", soon: false },
@@ -11,7 +14,7 @@ export const GAMES = [
   { folder: "jet_ski_paradise", title: "Jet Ski Paradise", soon: true },
   { folder: "latke_toss", title: "Latke Toss", soon: false },
   { folder: "man_vs_machine", title: "Man VS Machines", soon: true },
-  { folder: "mandos_quest", title: "Mando's Quest", soon: true },
+  { folder: "mandos_quest", title: "Mando's Quest", soon: false },
   { folder: "now_loading", title: "Now Loading...", soon: true },
   { folder: "photo_scavenger_hunt_halloween", title: "Halloween Photo Scavenger Hunt", soon: false },
   { folder: "photo_scavenger_hunt_park", title: "Parks & Playgrounds Photo Scavenger Hunt", soon: false },
@@ -22,11 +25,13 @@ export const GAMES = [
   { folder: "skateboard_ninjas", title: "Skateboard Ninjas", soon: false },
   { folder: "skateboard_ninjas_2", title: "Skateboard Ninjas 2 : Downhill Jam", soon: false },
   { folder: "skyline_slinger", title: "Skyline Slinger", soon: false },
+  { folder: "snow_free_3d", title: "Snow Free 3D", soon: true },
   { folder: "spidey_web_warriors", title: "Spidey : Web Warriors", soon: true },
   { folder: "stack_attack", title: "Stack Attack", soon: false },
   { folder: "super_mario_shuffle", title: "Super Mario Shuffle", soon: true },
   { folder: "the_last_samurai", title: "The Last Samurai", soon: true },
   { folder: "the_office_escape", title: "The Office Escape", soon: true },
+  { folder: "touch_grass", title: "Touch Grass", soon: true },
   { folder: "touch_the_beat", title: "Touch the Beat", soon: false },
   { folder: "turkey_toss", title: "Turkey Toss", soon: false },
   { folder: "ufo_abduction", title: "UFO Abduction", soon: true },
