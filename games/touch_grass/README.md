@@ -63,7 +63,7 @@ and mushrooms.
 | Action | Keyboard and mouse | Touch | Gamepad |
 | --- | --- | --- | --- |
 | Walk | W A S D or arrow keys | Joystick | Left stick |
-| Run | Hold Shift | Push the joystick all the way | LT, RT or press the left stick |
+| Sprint | Hold Shift | Sprint: tap it on and off, or hold it. Pushing the joystick all the way also works | LT, RT or press the left stick |
 | Jump | Space | Jump | A |
 | Roll | E (hold to keep rolling) | Roll | B |
 | Touch grass | Hold F | Hold Touch | X |

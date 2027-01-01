@@ -9,7 +9,7 @@ export const head = (title, right = '') => `<div class="head"><button type="butt
 const keys = (title, list) => `<h3>${title}</h3><dl class="keys">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 export const KEYS = {
   keyboard: keys('Keyboard and mouse', [['W A S D', 'Walk (or arrow keys)'], ['Mouse', 'Look around'], ['F (hold)', 'Touch the grass'], ['Wheel', 'Camera distance'], ['E', 'Roll. Hold to keep rolling'], ['Esc or P', 'Pause'], ['Space', 'Jump'], ['M', 'Sound on or off'], ['Shift (hold)', 'Run']]),
-  touch: keys('Touch', [['Left side', 'Joystick. Push it all the way to run'], ['Right side', 'Swipe to look around'], ['Buttons', 'Touch Grass (hold), Roll, Jump'], ['Two fingers', 'Camera distance']]),
+  touch: keys('Touch', [['Left side', 'Joystick. Push it all the way to sprint'], ['Right side', 'Swipe to look around'], ['Buttons', 'Touch Grass (hold), Roll, Jump, and Sprint (tap it on and off, or hold it)'], ['Two fingers', 'Camera distance']]),
   gamepad: keys('Gamepad', [['Sticks', 'Walk and look around'], ['X (hold)', 'Touch the grass'], ['A', 'Jump'], ['B', 'Roll'], ['Triggers', 'Run'], ['Start', 'Pause']]),
 };
 
@@ -22,8 +22,9 @@ export class MainMenu {
         <button type="button" class="btn go big" data-do="open:modes" data-first>Play</button>
         <div class="duo"><button type="button" class="btn" data-do="open:shop">Customize Robot</button><button type="button" class="btn" data-do="open:boards">Leaderboards</button></div>
         <div class="pair"><button type="button" class="btn ghost" data-do="open:settings">Settings</button><button type="button" class="btn ghost" data-do="open:credits">Credits</button></div>
+        <a class="btn ghost" href="../../index.html">${ICON.back}Gaby&rsquo;s Arcade</a>
       </div></div>
-      <div class="menu-foot"><a class="btn small ghost" href="../../index.html">${ICON.back}Gaby&rsquo;s Arcade</a><span class="wallet" title="Your points">${points(fmt(d.points))}</span></div>`;
+      <div class="menu-foot"><span class="wallet" title="Your points">${points(fmt(d.points))}</span></div>`;
   }
   enter() { this.ui.game.view.offset(innerWidth > innerHeight ? 0.17 : 0, 0); if (this.ui.game.state === 'shop') this.ui.game.closeShop(); }
 }

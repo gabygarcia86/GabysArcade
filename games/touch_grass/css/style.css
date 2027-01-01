@@ -60,7 +60,7 @@ button, input, select { font: inherit; color: inherit; }
 .menu { width: min(400px, 46vw); margin: auto 0; }
 .menu .logo { margin: 0 0 clamp(4px, 1.8vh, 18px); } .menu .logo-img { width: min(100%, 62vh); }
 .menu-list { display: grid; gap: clamp(7px, 1.6vh, 12px); pointer-events: auto; } .menu .pair { gap: inherit; } .duo { display: contents; }
-.menu-foot { display: flex; align-items: center; gap: 22px; pointer-events: auto; } .menu-foot .wallet { text-shadow: 0 1px 5px var(--deep); }
+.menu-foot .wallet { text-shadow: 0 1px 5px var(--deep); }
 .menu { pointer-events: none; }
 
 /* Choosing a mode */
@@ -148,7 +148,7 @@ body[data-state="paused"] .hint-box, body[data-state="paused"] .now, body[data-s
 #touch { position: fixed; inset: 0; z-index: 14; pointer-events: none; --alpha: 0.8; } #touch.editing { z-index: 50; background: rgba(6, 16, 10, 0.4); pointer-events: auto; }
 .ctl { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 1px; pointer-events: auto; touch-action: none; opacity: var(--alpha); color: #fff; background: rgba(12, 28, 20, 0.55); box-shadow: inset 0 0 0 2px rgba(222, 246, 212, 0.6); font-weight: 700; font-size: max(11px, calc(var(--size) * 0.155)); line-height: 1; }
 .ctl svg { width: calc(var(--size) * 0.42); height: calc(var(--size) * 0.42); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ctl.t-touch { background: rgba(95, 174, 46, 0.72); } .ctl.down { background: var(--grass); color: #12240a; transform: translate(-50%, -50%) scale(0.94); }
+.ctl.t-touch { background: rgba(95, 174, 46, 0.72); } .ctl.on { background: rgba(242, 248, 238, 0.92); color: #12240a; } .ctl.down { background: var(--grass); color: #12240a; transform: translate(-50%, -50%) scale(0.94); }
 .stick { background: rgba(12, 28, 20, 0.30); } .stick i, .stick-float i { width: calc(var(--size) * 0.42); height: calc(var(--size) * 0.42); border-radius: 50%; background: rgba(242, 248, 238, 0.85); } .stick.in-use { opacity: 0; }
 .stick-float { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; opacity: var(--alpha); background: rgba(12, 28, 20, 0.35); box-shadow: inset 0 0 0 2px rgba(222, 246, 212, 0.6); } .stick-float.run { box-shadow: inset 0 0 0 4px var(--grass); }
 .editing .ctl { cursor: grab; } .editing .picked { box-shadow: inset 0 0 0 3px var(--ion), 0 0 0 4px rgba(86, 196, 255, 0.35); }
@@ -157,7 +157,7 @@ body[data-state="paused"] .hint-box, body[data-state="paused"] .now, body[data-s
 /* ---------- Small screens ---------- */
 @media (max-height: 480px) {
   body { font-size: 16px; } .btn { min-height: 44px; } .btn.big { min-height: 50px; }
-  .menu { width: min(370px, 46vw); } .menu .logo-img { width: min(84%, 62vh); } .duo { display: grid; grid-template-columns: 1fr 1fr; gap: inherit; } .menu .btn:not(.big) { padding: 4px 8px; font-size: 16px; } .menu .btn { min-height: 46px; } .p-main { padding-top: calc(var(--st) + 6px); padding-bottom: calc(var(--sb) + 8px); }
+  .menu { width: min(370px, 46vw); } .menu .logo-img { width: min(84%, 56vh); } .menu-foot { position: absolute; right: calc(var(--sr) + 18px); bottom: calc(var(--sb) + 10px); } .duo { display: grid; grid-template-columns: 1fr 1fr; gap: inherit; } .menu .btn:not(.big) { padding: 4px 8px; font-size: 16px; } .menu .btn { min-height: 46px; } .p-main { padding-top: calc(var(--st) + 6px); padding-bottom: calc(var(--sb) + 8px); }
   .page:has(.panel.wide), .page:has(.panel.over), .page:has(.panel.shop) { padding-top: calc(var(--st) + 10px); padding-right: calc(var(--sr) + 190px); }
   body:not([data-state="paused"]) .page:has(.panel) { padding-right: calc(var(--sr) + 130px); } .page.p-shop:has(.panel.shop) { padding-right: 14px !important; } .p-shop .shop { width: min(480px, 58vw); }
   .panel { padding: 12px 14px; border-radius: 14px; } .solo { margin-bottom: 6px; } .stack { gap: 7px; } .hint { margin-top: 6px; } .turn-tip { font-size: 14px; }
