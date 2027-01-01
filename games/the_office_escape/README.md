@@ -113,6 +113,7 @@ Don't publish the pictures in `references/`. They came from other sources and th
 | Add a sign, poster, announcement or joke | [src/data/messages.js](src/data/messages.js). New lines are used by themselves |
 | Add or replace music and sounds | [audio/README.md](audio/README.md) |
 | Show a new arcade game in the last room | Run `node games/the_office_escape/tools/sync_arcade.mjs` from the repository root (needs [ffmpeg](https://ffmpeg.org)) |
+| Add places for more arcade machines | `PLACES` in [src/data/arcade_places.js](src/data/arcade_places.js). The tests say when there are more games than places |
 | Change the credits | [src/data/credits.js](src/data/credits.js) |
 | Change walking speed, hints or graphics presets | [src/config.js](src/config.js) |
 | Change how many floors, rooms or collectibles there are | `DEFAULT_CONFIG` at the top of [src/world/generator.js](src/world/generator.js) |

@@ -7,6 +7,7 @@ import path from "node:path";
 import { TEMPLATES } from "../src/data/templates.js";
 import { SIGNS, POSTERS } from "../src/data/messages.js";
 import { GAMES, ATLAS } from "../src/data/arcade_games.js";
+import { PLACES } from "../src/data/arcade_places.js";
 import { VERSION } from "../src/config.js";
 import { upToDate, games } from "../tools/sync_arcade.mjs";
 
@@ -34,6 +35,7 @@ test("the arcade shows the games of the real catalog", () => {
   assert.equal(GAMES.length, games.length);
   assert.ok(GAMES.some((g) => g.folder === "the_office_escape" && g.title === "The Office Escape"));
   assert.ok(existsSync(path.join(root, ATLAS.file)));
+  assert.ok(PLACES.length >= GAMES.length - 1, "add machine places in src/data/arcade_places.js");
 });
 
 test("the page, the catalog and the guard agree", () => {
