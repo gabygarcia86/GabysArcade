@@ -673,6 +673,28 @@ window.ARCADE_CATALOG = {
       added: "2026-12-20",
     },
     {
+      folder: "touch_grass",
+      title: "Coming Soon - Touch Grass",
+      description:
+        "Step into an endless field of grass with your futuristic robot! Walk, roll, and reach down to touch the grass to collect points. Customize your robot, explore procedurally generated environments, and relax in Zen Mode or challenge yourself in timed arcade modes.",
+      categories: ["Arcade", "Exploration"],
+      tags: [
+        "3d",
+        "relaxing",
+        "zen",
+        "grass",
+        "robot",
+        "open world",
+        "endless",
+        "timed",
+        "dynamic weather",
+        "customizable",
+        "leaderboard",
+        "touch",
+      ],
+      added: "2026-12-31",
+    },
+    {
       folder: "touch_the_beat",
       title: "Touch the Beat",
       description:
