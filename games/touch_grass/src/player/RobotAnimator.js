@@ -9,9 +9,9 @@ import * as THREE from 'three';
 import { clamp, damp, lerp, smooth, Spring, TAU, wrapAngle } from '../core/utils.js';
 
 const SIDE = ['L', 'R'], SIGN = [1, -1];
-const FIELDS = ['hx', 'hy', 'hz', 'hrx', 'hry', 'hrz', 'sx', 'sy', 'sz', 'cx', 'cy', 'cz', 'nx', 'ny', 'nz', 'dx', 'dy', 'dz'];
+export const FIELDS = ['hx', 'hy', 'hz', 'hrx', 'hry', 'hrz', 'sx', 'sy', 'sz', 'cx', 'cy', 'cz', 'nx', 'ny', 'nz', 'dx', 'dy', 'dz'];
 for (const s of SIDE) FIELDS.push(...['sh', 'sf', 'ax', 'az', 'tw', 'eb', 'wf', 'wx', 'wy', 'c1', 'c2', 'c3', 'c4', 'th', 'sp'].map((k) => k + s));
-const zero = () => Object.fromEntries(FIELDS.map((f) => [f, 0]));
+export const zero = () => Object.fromEntries(FIELDS.map((f) => [f, 0]));
 const mix = (out, a, b, t) => { for (const f of FIELDS) out[f] = a[f] + (b[f] - a[f]) * t; return out; };
 const both = (P, k, l, r = l) => { P[`${k}L`] = l; P[`${k}R`] = r; };
 const curl = (P, s, v, th = v * 0.7) => { P[`c1${s}`] = v * 0.92; P[`c2${s}`] = v; P[`c3${s}`] = v * 1.05; P[`c4${s}`] = v * 1.12; P[`th${s}`] = th; };
@@ -68,7 +68,7 @@ const ANTICS = {
     for (const s of SIDE) { P[`az${s}`] = lerp(P[`az${s}`], 0.92, k); P[`ax${s}`] = lerp(P[`ax${s}`], -0.10, k); P[`tw${s}`] = lerp(P[`tw${s}`], 1.15, k); P[`eb${s}`] = lerp(P[`eb${s}`], 1.72, k); curl(P, s, lerp(P[`c2${s}`], 1.35, k)); }
     P.cx -= 0.14 * k; P.sx -= 0.05 * k; P.dx -= 0.12 * k; P.dy += Math.sin(t * 1.3) * 0.35 * k; P.dz += 0.06 * k; } },
 };
-export const ANTIC_NAMES = Object.keys(ANTICS);
+const ANTIC_NAMES = Object.keys(ANTICS);
 
 export class RobotAnimator {
   constructor(robot) {
@@ -91,6 +91,7 @@ export class RobotAnimator {
     this.gaze = { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0, next: 1 };
     this.face = { open: 1, smile: 0, tilt: 0, size: 1, x: 0, y: 0, blink: 0, nextBlink: 2, wink: 0, mood: 'calm', moodFor: 0 };
     this.antic = null;
+    this.gag = null; // a gag from Gags.js that has taken over: { w (how much), P (pose), legs, feet, hands, head, fist }
     this.nextAntic = 5;
     this.hands = SIDE.map(() => ({ target: V(), world: V() }));
     this.bob = 0;
@@ -173,18 +174,20 @@ export class RobotAnimator {
     if (w.touch > 0.002) { this._reach(this.grab, t, w.kneel); mix(P, P, this.grab, smooth(0, 1, w.touch)); }
     if (w.air > 0.002) { this._air(this.fly, clamp(s.vy / 4.5, -1, 1)); mix(P, P, this.fly, w.air); }
     if (w.roll > 0.002) { this._tuck(this.ball); mix(P, P, this.ball, w.roll); }
+    const gag = this.gag, own = gag ? gag.w : 0;
+    if (own > 0) mix(P, P, gag.P, own);
 
     // ---- weight: leaning into the start, the stop and the curves, squatting when landing
     const free = 1 - w.roll;
     const lean = this.lean.step(clamp(af * 0.013, -0.16, 0.20) * free, dt), bank = this.bank.step(clamp(-s.turning * s.speed * 0.017, -0.24, 0.24) * free * (1 - w.touch), dt), sq = clamp(this.squash.step(0, dt), -0.26, 0.06);
-    P.hrx += lean * 0.6; P.sx += lean * 0.5; P.hrz += bank * 0.6; P.sz += bank * 0.35; P.cz += bank * 0.2; P.dz -= bank * 0.55; P.dy += clamp(s.turning * 0.09, -0.4, 0.4) * (1 - w.roll);
+    P.hrx += lean * 0.6; P.sx += lean * 0.5; P.hrz += bank * 0.6; P.sz += bank * 0.35; P.cz += bank * 0.2; P.dz -= bank * 0.55; P.dy += clamp(s.turning * 0.09, -0.4, 0.4) * (1 - w.roll) * (1 - own);
     P.hy += sq; if (sq < 0) { P.sx -= sq * 1.5; P.hrx -= sq * 0.9; P.dx += sq * 1.2; P.azL -= sq * 1.6; P.azR -= sq * 1.6; }
 
     // ---- where it looks
     const g = this.gaze;
     g.next -= dt;
     if (s.look) { g.wantYaw = clamp(wrapAngle(s.look.yaw - s.yaw), -1.0, 1.0); g.wantPitch = clamp(s.look.pitch, -0.45, 0.5); } else if (g.next < 0) { g.next = 0.8 + Math.random() * 2.6; const calm = Math.random() < 0.4; g.wantYaw = calm ? 0 : (Math.random() - 0.5) * 0.9; g.wantPitch = calm ? 0 : (Math.random() - 0.5) * 0.3; }
-    const watch = (1 - w.roll) * (1 - 0.6 * w.touch) * (this.antic && !s.look ? 0.2 : 1) * (1 - 0.7 * w.run);
+    const watch = (1 - w.roll) * (1 - 0.6 * w.touch) * (this.antic && !s.look ? 0.2 : 1) * (1 - 0.7 * w.run) * (1 - own);
     g.yaw = damp(g.yaw, g.wantYaw * watch, 5, dt); g.pitch = damp(g.pitch, g.wantPitch * watch, 5, dt);
     P.dy += g.yaw * 0.68; P.ny += g.yaw * 0.2; P.dx += g.pitch * 0.8;
 
@@ -194,6 +197,7 @@ export class RobotAnimator {
     this.fresh = false;
   }
   _antic(dt, s) {
+    if (this.gag) { this.antic = null; this.nextAntic = 6; return; }
     const quiet = s.grounded && s.speed < 0.15 && !s.touching && !s.rolling;
     if (!quiet) { this.nextAntic = 6 + Math.random() * 6; if (this.antic) { this.antic.out = (this.antic.out || 0) + dt * 6; if (this.antic.out >= 1) this.antic = null; } } else if (!this.antic && (this.nextAntic -= dt) < 0) { this.play(ANTIC_NAMES[Math.floor(Math.random() * ANTIC_NAMES.length)]); this.nextAntic = 5 + Math.random() * 8; }
     const a = this.antic;
@@ -205,7 +209,7 @@ export class RobotAnimator {
   }
 
   _apply(dt, s, P, k) {
-    const B = this.robot.bones, R = this.robot.rest, w = this.w;
+    const B = this.robot.bones, R = this.robot.rest, w = this.w, gag = this.gag;
     if (!B) return;
     // ---- feet: where they should stand in the scene
     const feet = this.feet, ground = s.ground;
@@ -238,9 +242,10 @@ export class RobotAnimator {
       const dx = x - s.x, dz = z - s.z;
       f.target.set(dx * k.cos - dz * k.sin, gy - s.y + ANKLE + lift + Math.max(0, pitch) * 0.075, dx * k.sin + dz * k.cos);
       f.pitch = pitch - f.slope * (1 - clamp(lift * 8, 0, 1)); f.toe = bend; f.lyaw = wrapAngle(lerp(f.yaw, s.yaw + sg * 0.05, m) - s.yaw);
+      if (gag) { const g = gag.feet[f.side], a = gag.legs; f.target.lerp(m1Vec.set(sg * 0.098 + g.x, ANKLE + g.y, g.z), a); f.pitch = lerp(f.pitch, g.pitch, a); f.toe = lerp(f.toe, g.toe, a); f.lyaw = lerp(f.lyaw, sg * 0.10 + g.yaw, a); }
     }
     // ---- hips
-    this.drop = damp(this.drop, s.grounded ? clamp(lowest, -0.25, 0.05) : 0, 12, dt);
+    this.drop = damp(this.drop, s.grounded ? clamp(lowest, -0.25, 0.05) * (1 - (gag ? gag.legs : 0)) : 0, 12, dt);
     const hips = v1.set(P.hx, R.hips.y + P.hy + this.drop * 0.85 * (1 - w.roll), P.hz), qh = turn(q1, P.hrx, P.hry, P.hrz);
     if (w.roll > 0.002) { // the whole ball turns around its middle
       const a = s.roll, r = w.roll, c = v2.set(0, 0.395, 0.02), off = v3.set(0, -0.145, -0.115).applyAxisAngle(X, a);
@@ -263,7 +268,7 @@ export class RobotAnimator {
       if (w.roll > 0.002) { m1Vec.set(sg * 0.10, -0.13, 0.30).applyQuaternion(qh).add(hips); T.lerp(m1Vec, w.roll); pitch = lerp(pitch, 0.4, w.roll); }
       const d = T.sub(hip); // from the hip to the ankle
       qInv.copy(qh).invert(); d.applyQuaternion(qInv);
-      const pole = m1Vec.set(sg * lerp(0.10, 0.42, w.touch), 0.0, 1).normalize();
+      const pole = m1Vec.set(sg * (lerp(0.10, 0.42, w.touch) + (gag ? gag.feet[f.side].out : 0)), 0.0, 1).normalize();
       const knee = this._limb(B[`thigh_${s2}`].quaternion, B[`shin_${s2}`].quaternion, THIGH, SHIN, d, pole, 1);
       B[`knee_${s2}`].quaternion.setFromAxisAngle(X, knee * 0.5);
       // the foot keeps its own angle to the ground, whatever the leg does
@@ -285,6 +290,13 @@ export class RobotAnimator {
       up.quaternion.setFromAxisAngle(X, -g('ax')).multiply(q2.setFromAxisAngle(Z, sg * g('az'))).multiply(q2.setFromAxisAngle(Y, -sg * g('tw')));
       fore.quaternion.setFromAxisAngle(X, -Math.max(0.02, g('eb')));
       turn(hand.quaternion, -g('wx'), -sg * g('wy'), -sg * g('wf'));
+      const own = gag?.hands[i];
+      if (own?.w > 0.002) { // a hand that reaches for a place beside the robot
+        const qs = qShoulder.copy(qc).multiply(clav.quaternion), shoulder = m3Vec.copy(R[`uparm_${s2}`]).applyQuaternion(qs).add(m1Vec.copy(R[`clav_${s2}`]).applyQuaternion(qc)).add(pc), d = v2.set(own.x, own.y, own.z).sub(shoulder);
+        qInv.copy(qs).invert(); d.applyQuaternion(qInv);
+        this._limb(qA, qB, UPPER, FORE, d, v3.set(sg * 0.85, own.elbow, -0.45).applyQuaternion(qInv).normalize(), -1);
+        up.quaternion.slerp(qA, own.w); fore.quaternion.slerp(qB, own.w);
+      }
       if (reach > 0.002) {
         // the hands comb through the grass in slow circles in front of the robot
         const T = this.hands[i].target, a = this.time * 2.0 + i * 2.2, lx = sg * (0.20 + 0.075 * Math.sin(a)), lz = 0.42 + 0.085 * Math.cos(a) + 0.03 * Math.sin(a * 0.37 + i), wx = s.x + lx * k.cos + lz * k.sin, wz = s.z - lx * k.sin + lz * k.cos;
@@ -306,6 +318,20 @@ export class RobotAnimator {
       const th = g('th'); turn(B[`tha_${s2}`].quaternion, 0, -sg * th * 0.9, -sg * th * 0.35); turn(B[`thb_${s2}`].quaternion, 0, -sg * th * 0.8, 0);
       B[`pad_${s2}`].quaternion.copy(up.quaternion).slerp(qId, 0.55); // shoulder armor follows half of the way
     }
+    // ---- parts that come off, which only happens in gags
+    if (gag || this.loose) { this._loose('head', gag?.head); for (let i = 0; i < 2; i++) this._loose(`hand_${SIDE[i]}`, gag?.fist.side === i ? gag.fist : null); this.loose = !!gag; }
+  }
+  // g: { w, x, y, z, rx, ry, rz } in the robot's own space, and spin and up for a part that turns on its thread
+  _loose(name, g) {
+    const b = this.robot.bones[name];
+    b.position.copy(this.robot.rest[name]);
+    if (!g) return;
+    if (g.spin) b.quaternion.premultiply(qA.setFromAxisAngle(Y, g.spin));
+    b.position.y += g.up || 0;
+    if (g.w < 0.002) return;
+    b.parent.updateWorldMatrix(true, false);
+    b.position.lerp(b.parent.worldToLocal(v1.set(g.x, g.y, g.z).applyMatrix4(this.robot.group.matrixWorld)), g.w);
+    b.quaternion.slerp(b.parent.getWorldQuaternion(qB).invert().multiply(this.robot.group.getWorldQuaternion(qA)).multiply(turn(qT, g.rx, g.ry, g.rz)), g.w);
   }
   // Two bones that reach for a place. d: the target from the first joint, pole: where the knee or elbow points,
   // dir: 1 for a knee, -1 for an elbow. All in the space of the first bone's parent. Returns the bend.

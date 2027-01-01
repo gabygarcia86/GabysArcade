@@ -37,6 +37,34 @@ export const SOUNDS = {
   back: '',
   buy: '',
   deny: '',
+
+  // The robot's gags in the main menu
+  toot: '', // a small one
+  squeak: '', // a tiny one
+  fart: '', // all the others. A file here also replaces the tune he plays with them
+  blast: '', // lift-off
+  balloon: '', // the air rushes out
+  wind: '', // a silent one
+  burp: '',
+  hic: '',
+  ah: '', // ah... ah...
+  sneeze: '',
+  giggle: '',
+  kiss: '',
+  whistle: '',
+  snore: '',
+  sleep: '', // the battery is empty
+  wake: '', // and full again
+  dizzy: '',
+  boing: '',
+  pop: '',
+  bonk: '',
+  squish: '',
+  quack: '',
+  strum: '', // guitar
+  tada: '',
+  up: '', // something flies up
+  down: '', // and down again
 };
 
 // How loud each file plays, 1 = as it is. Only needed when a file is too loud or too quiet.

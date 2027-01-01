@@ -51,6 +51,10 @@ device" instead.
 
 Rain, thunderstorms and snow come and go in both modes. They change the look and the wind, never the points.
 
+**Click or tap the robot in the main menu** and he does something silly: 24 gags, from a headspin and rubber ducks to
+a lot of fart jokes. They come in a random order, and none comes back before you have seen them all. A tap while he is
+busy asks for one more.
+
 The field is made up as you walk and is different every time: hills, stone paths, flowers, bushes, trees, boulders
 and mushrooms.
 
@@ -221,10 +225,11 @@ How the look is made, and what the lower presets use instead:
 
 | Step | Size | When |
 | --- | --- | --- |
-| Main menu: code, logo, font, robot | 1.5 MB | Before the Start Game button |
+| Main menu: code, logo, font, robot | 1.6 MB | Before the Start Game button |
 | A game and the workshop: stones, particles, all robot parts | 2.4 MB | In the background once the menu is ready |
+| Toys for the robot's gags | 0.1 MB | After that. Until they are here, he only does gags without toys |
 
-The whole game is about 3.9 MB on High and less on Low and Medium, plus three.js from jsDelivr.
+The whole game is about 4.1 MB on High and less on Low and Medium, plus three.js from jsDelivr.
 
 A failed download is tried again a few times. If it still fails, the player gets a **Try again** button and a way
 back to the menu. The lists of files for each step are in `src/core/needs.js`. Put a new model in the step that uses
@@ -241,9 +246,9 @@ touch_grass/
 │   ├── config.js           Every number worth changing
 │   ├── core/               Game states, renderer, camera, input, downloads, saves, sound, music
 │   ├── world/              Ground, grass, paths, plants, sky, clouds, weather, wind
-│   ├── player/             The robot: movement, animation, parts and prices
+│   ├── player/             The robot: movement, animation, parts and prices, gags in the main menu
 │   ├── gameplay/           Points, touching grass, Timed Mode, Zen Mode
-│   ├── effects/            Shared shading, soft shadows, post-processing, particles, rain and snow
+│   ├── effects/            Shared shading, soft shadows, post-processing, particles, rain and snow, comic drawings
 │   ├── services/           Leaderboard, Supabase address, name rules
 │   └── ui/                 Splash screen, menus, display during a game, touch controls
 ├── assets/                 Finished files the game loads
@@ -265,6 +270,7 @@ touch_grass/
 | Camera | `CAMERA` in `src/config.js` |
 | How often the weather changes, how long a day lasts | `WEATHER` in `src/config.js` |
 | Robot parts, colors and prices | `src/player/RobotCustomization.js`. A new part also needs a model called `<slot>_<name>` |
+| The robot's gags | `src/player/gagList.js`. Copy one, give it a new name, and it joins the others. `src/player/Gags.js` explains what a gag can use, and `src/effects/Doodles.js` has the drawings and words |
 | What grows where | `src/world/WorldGenerator.js` |
 | Sky and light of each time of day | `src/world/Environment.js` |
 | Names that are refused | `src/services/names.js` and the same list in the Edge Function. The tests check that they match |
@@ -281,6 +287,7 @@ Everything was made for this game. The font is Oxanium (SIL Open Font License).
 | `models/characters/character_robot.glb`, `_light` | `blender/characters/character_robot.blend` | 549 KB, 380 KB |
 | `models/characters/character_robot_parts.glb`, `_light` | the same file | 1,470 KB, 1,025 KB |
 | `models/environment/environment_props.glb` | `blender/environment/environment_props.blend` | 890 KB |
+| `models/props/prop_gag_toys.glb` | `blender/props/prop_gag_toys.blend` | 115 KB |
 | `textures/characters/texture_robot_decals.webp` | `art_source/art_motion/characters/texture_robot_decals.artdraw` | 17 KB |
 | `textures/effects/effect_particles.webp` | `art_source/art_motion/effects/effect_particles.artdraw` | 37 KB |
 | `ui/ui_logo.webp` | `blender/ui/ui_logo.blend` | 93 KB |
@@ -303,6 +310,13 @@ The script builds the `.blend` file from nothing. If you change the robot by han
 
 **Stones, mushrooms and the log.** `props_build.py` runs in WASD Engine's `blender_build_models` tool, which adds the
 baked textures. Save its result as `blender/exports/environment_props_raw.glb`, then run `node pack_models.mjs props`.
+
+**Toys for the gags.** `toys_build.py` builds the rubber duck, whoopee cushion, butterfly, umbrella, daisy and banana
+peel the same way as the robot. Then run `node pack_models.mjs toys`:
+
+```bash
+blender -b --factory-startup -P toys_build.py -- <folder for a test picture>
+```
 
 **The logo.** `logo_build.py` needs the Oxanium font (weight 800) as a `.ttf` file:
 

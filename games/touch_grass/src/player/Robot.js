@@ -18,14 +18,15 @@ const VISOR = { black: ['#05070b', 0.06, 0.2], mirror: ['#b8c4d0', 0.05, 1], gol
 
 const PARS = `
   varying float vRegion; varying vec2 vPUv; varying vec3 vRest; varying vec4 vWear;
-  uniform vec3 uPaint[8]; uniform vec4 uSurf[8]; uniform vec3 uGlowCol, uEyeCol; uniform float uFinish, uLights, uGlowK, uEyeStyle, uHud; uniform vec4 uFace, uEyeA, uEyeB; uniform vec4 uEyeAt; uniform sampler2D tDecal;
+  uniform vec3 uPaint[8]; uniform vec4 uSurf[8]; uniform vec3 uGlowCol, uEyeCol; uniform float uFinish, uLights, uGlowK, uEyeStyle, uHud; uniform vec4 uFace, uEyeA, uEyeB, uMouth; uniform vec4 uEyeAt; uniform sampler2D tDecal;
   float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
   mat2 turn(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
   vec3 hue(float h){ return clamp(abs(fract(h + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); }
   // One eye, in degrees around its middle. s: -1 for the robot's right eye, 1 for the left. Returns how much light, 0 to 1
-  // uEyeA: open, smile, tilt, size. uEyeB: look sideways, look up, how round, wink (-1 or 1)
+  // uEyeA: open, smile, tilt, size. uEyeB: look sideways, look up, cross-eyed, wink (-1 or 1)
+  // Styles from 7 on are faces for the gags in the main menu (src/player/Gags.js)
   float eye(vec2 p, float s){
-    float open = uEyeA.x * (abs(uEyeB.w - s) < 0.5 ? 0.12 : 1.0), size = uEyeA.w * uEyeAt.z, d; p = (p - uEyeB.xy * vec2(1.0, 0.8)) / size; vec2 q = vec2(p.x * s, p.y); q = turn(uEyeA.z) * q;
+    float open = uEyeA.x * (abs(uEyeB.w - s) < 0.5 ? 0.12 : 1.0), size = uEyeA.w * uEyeAt.z, d; p = (p - uEyeB.xy * vec2(1.0, 0.8) + vec2(s * uEyeB.z, 0.0)) / size; vec2 q = vec2(p.x * s, p.y); q = turn(uEyeA.z) * q;
     float cut = 0.0;
     if (uEyeStyle < 0.5) { d = box(vec2(q.x, q.y - q.x * 0.30), vec2(11.5, 5.4 - q.x * 0.13), 2.6); }
     else if (uEyeStyle < 1.5) d = box(q, vec2(5.4, 9.0), 5.2);
@@ -33,6 +34,13 @@ const PARS = `
     else if (uEyeStyle < 3.5) { d = abs(length(q) - 7.2) - 2.2; d = min(d, length(q) - 1.9); }
     else if (uEyeStyle < 4.5) { vec2 b = p; b.x -= s * -uEyeAt.x / size; d = box(b, vec2(33.0, 3.2), 3.0); d = max(d, abs(b.x - sin(uTime * 1.6) * 20.0) - 14.0 - 12.0 * uEyeA.y); }
     else if (uEyeStyle < 5.5) { vec2 c = (floor(q / 3.0) + 0.5) * 3.0; d = max(box(c, vec2(7.4, 8.4), 0.1), 0.0) + max(abs(q.x - c.x), abs(q.y - c.y)) - 1.25; if (max(abs(c.x), abs(c.y)) > 9.0) d = 3.0; q = c; }
+    else if (uEyeStyle > 6.5) {
+      if (uEyeStyle < 7.5) { vec2 h = vec2(abs(p.x), p.y) / 17.0 + vec2(0.0, 0.55); d = h.x + h.y > 1.0 ? length(h - vec2(0.25, 0.75)) - 0.3535 : min(length(h - vec2(0.0, 1.0)), length(h - 0.5 * max(h.x + h.y, 0.0))) * sign(h.x - h.y); d *= 17.0; } // hearts
+      else if (uEyeStyle < 8.5) { vec2 r = turn(0.785) * p; d = min(box(r, vec2(10.5, 2.1), 1.2), box(r, vec2(2.1, 10.5), 1.2)); } // x x
+      else if (uEyeStyle < 9.5) { float l = length(p); d = max(abs(fract(l / 5.2 - atan(p.y, p.x * s) / 6.2831853 + uTime * 1.3) - 0.5) * 5.2 - 1.15, l - 11.0); } // dizzy
+      else d = max(abs(q.x + 6.5 - abs(q.y) * 1.25) * 0.62 - 1.7, abs(q.y) - 8.6); // > <
+      return smoothstep(0.9, -0.5, d * size) + 0.30 * exp(-max(d * size, 0.0) * 0.32);
+    }
     else { float a = atan(q.x, q.y), k = abs(fract(a / 6.2831853 * 5.0 + 0.5) - 0.5) * 2.0; d = length(q) - mix(10.5, 4.6, smoothstep(0.0, 1.0, k)); d *= 0.7; }
     // the lid comes from above, a happy cheek from below
     d = max(d, q.y - mix(-9.5, 11.0, open)); d = max(d, -mix(-12.0, 11.0, open) - q.y + (1.0 - open) * -1.0);
@@ -40,6 +48,8 @@ const PARS = `
     if (open < 0.10) d = min(d, box(q - vec2(0.0, -1.0), vec2(8.5, 0.9), 0.8)); // closed: a thin line
     return smoothstep(0.9, -0.5, d * size) + 0.30 * exp(-max(d * size, 0.0) * 0.32);
   }
+  // uMouth: half its width, how far open, smile, how much of it shows
+  float mouth(vec2 a){ float z = uFace.y / 25.0; vec2 p = (a + vec2(0.0, (15.5 - uMouth.y * 0.7) * z)) / min(z, 1.25); p.y -= uMouth.z * (p.x * p.x / (uMouth.x * uMouth.x) - 0.4) * 3.0; float d = box(p, vec2(uMouth.x, 0.9 + uMouth.y), 0.9 + min(uMouth.y, uMouth.x - 1.0)); return smoothstep(0.7, -0.4, d) + 0.22 * exp(-max(d, 0.0) * 0.4); }
   float gBody, gMetal, gRoughR, gCoat; vec3 gLight;`;
 
 const COLOR = `
@@ -60,6 +70,7 @@ const COLOR = `
   }
   if (reg == 5) {
     vec2 a = (vPUv - 0.5) * vec2(2.1, -2.1) * uFace.xy; float l = eye(a - vec2(-uEyeAt.x, uEyeAt.y), -1.0), r = eye(a - vec2(uEyeAt.x, uEyeAt.y), 1.0), e = max(l, r); if (uEyeStyle > 3.5 && uEyeStyle < 4.5) e = eye(a - vec2(uEyeAt.x, uEyeAt.y), 1.0);
+    if (uMouth.w > 0.01) e = max(e, mouth(a) * uMouth.w);
     float scan = 0.88 + 0.12 * sin(a.y * 9.0); gLight = uEyeCol * e * scan * uGlowK * 1.25 + vec3(1.0) * smoothstep(0.85, 1.0, e) * 0.35 * uGlowK;
     if (uHud > 0.5) { vec2 g = abs(fract(a / 6.0) - 0.5); float ln = smoothstep(0.47, 0.5, max(g.x, g.y)); float sweep = exp(-abs(a.y - 30.0 + mod(uTime * 14.0, 60.0)) * 0.5); gLight += uEyeCol * (ln * 0.07 + sweep * 0.12) * (1.0 - e); }
   }
@@ -70,7 +81,7 @@ export class Robot {
     this.group = new THREE.Group(); // stands on the ground, turned to where the robot faces
     scene.add(this.group);
     const v3 = () => new THREE.Color(1, 1, 1), v4 = () => new THREE.Vector4();
-    this.u = { uPaint: { value: REGIONS.map(v3) }, uSurf: { value: REGIONS.map(v4) }, uGlowCol: { value: v3() }, uEyeCol: { value: v3() }, uFinish: { value: 0 }, uLights: { value: 0 }, uGlowK: { value: 2.4 }, uEyeStyle: { value: 0 }, uHud: { value: 0 }, uFace: { value: new THREE.Vector4(59, 25, 0, 0) }, uEyeAt: { value: new THREE.Vector4(23, -3, 1, 0) }, uEyeA: { value: new THREE.Vector4(1, 0, 0, 1) }, uEyeB: { value: new THREE.Vector4(0, 0, 0, 0) }, tDecal: { value: null } };
+    this.u = { uPaint: { value: REGIONS.map(v3) }, uSurf: { value: REGIONS.map(v4) }, uGlowCol: { value: v3() }, uEyeCol: { value: v3() }, uFinish: { value: 0 }, uLights: { value: 0 }, uGlowK: { value: 2.4 }, uEyeStyle: { value: 0 }, uHud: { value: 0 }, uFace: { value: new THREE.Vector4(59, 25, 0, 0) }, uEyeAt: { value: new THREE.Vector4(23, -3, 1, 0) }, uEyeA: { value: new THREE.Vector4(1, 0, 0, 1) }, uEyeB: { value: new THREE.Vector4(0, 0, 0, 0) }, uMouth: { value: new THREE.Vector4(5, 0, 0, 0) }, tDecal: { value: null } };
     this.look = { ...DEFAULT_LOOK };
     this.cache = {};
   }

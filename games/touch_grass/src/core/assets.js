@@ -8,7 +8,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const MODELS = {
   robot: 'characters/character_robot', robot_light: 'characters/character_robot_light', parts: 'characters/character_robot_parts', parts_light: 'characters/character_robot_parts_light',
-  props: 'environment/environment_props',
+  props: 'environment/environment_props', toys: 'props/prop_gag_toys',
 };
 // kind: color is a picture (sRGB), data is a map with numbers. fill: what stands in until it arrives, or if it's missing.
 const IMAGES = {

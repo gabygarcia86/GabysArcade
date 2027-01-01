@@ -22,6 +22,7 @@ export class CameraRig {
     this.shake = 0;
     this.show = { yaw: 0.5, pitch: 0.08, dist: 3, part: 'all' };
     this.fresh = true;
+    this.gag = { up: 0, dist: 1, pitch: 0 }; // what a gag in the main menu asks for
   }
   set(mode) { if (mode !== this.mode) { this.mode = mode; this.blend = this.fresh ? 1 : 0; this.from = { pos: this.pos.clone(), focus: this.focus.clone(), fov: this.camera.fov }; } }
   behind(yaw) { this.yaw = yaw; this.pitch = 0.2; }
@@ -58,7 +59,9 @@ export class CameraRig {
       a = r.yaw + Math.PI + 0.55 + Math.sin(t) * 0.95;
       p = 0.02 + 0.07 * (0.5 + 0.5 * Math.sin(this.time * 0.07));
       d = 3.5 + 0.5 * Math.sin(this.time * 0.052 + 1);
-      y = 1.02;
+      y = 1.02 + this.gag.up;
+      d *= this.gag.dist;
+      p += this.gag.pitch;
       fov = 44;
     }
     at.set(r.x, r.y + y, r.z);

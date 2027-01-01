@@ -3,6 +3,7 @@
 // audio/audio-config.js. A missing file only leaves a warning in the console.
 import { LEVELS, LOOPS, SOUNDS } from '../../audio/audio-config.js';
 import { clamp, lerp } from './utils.js';
+import { GAG_SOUNDS } from './GagSounds.js';
 import { Music } from './Music.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
@@ -148,8 +149,8 @@ export class AudioManager {
   }
   bell(t, f, peak, d = 0.5, out = this.sfxBus) { this.tone(t, 'sine', f, f, d, peak, 0.004, out); this.tone(t, 'sine', f * 2.01, f * 2.01, d * 0.55, peak * 0.35, 0.003, out); this.tone(t, 'triangle', f * 3.98, f * 3.98, d * 0.2, peak * 0.10, 0.002, out); }
 
-  // name: see SOUNDS in audio/audio-config.js. k: how strong, 0 to 1
-  play(name, k = 1) {
+  // name: see SOUNDS in audio/audio-config.js. k: how strong, 0 to 1. o: more about it, for sounds that take it
+  play(name, k = 1, o) {
     const c = this.ctx;
     if (!c || c.state !== 'running') return;
     const t = c.currentTime + 0.001, gap = { step: 0.06, stone: 0.06, point: 0.05, click: 0.03 }[name] || 0.02;
@@ -157,7 +158,7 @@ export class AudioManager {
     this.last[name] = t;
     const file = one(SOUNDS[name]), own = file && this.files.get(`sfx/${file}`);
     if (own) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = own; g.gain.value = lerp(0.4, 1, k) * (LEVELS[name] ?? 1); s.connect(g).connect(this.sfxBus); s.start(t); return; }
-    this[`_${name}`]?.(t, k);
+    this[`_${name}`]?.(t, k, o);
   }
   _step(t, k) { this.hiss(t, 0.09 + 0.05 * k, 'bandpass', R(2300, 3400), 0.8, 0.05 + 0.10 * k, 0.012, 1300); this.hiss(t + 0.02, 0.05, 'highpass', 5200, 0.7, 0.03 * k, 0.006); this.tone(t, 'sine', 105, 58, 0.07, 0.10 * k); this._servo(t, k * 0.6); }
   _stone(t, k) { this.hiss(t, 0.035, 'bandpass', R(1500, 2100), 1.6, 0.18 * k, 0.001); this.tone(t, 'triangle', R(230, 280), 120, 0.05, 0.13 * k, 0.001); this.hiss(t + 0.03, 0.05, 'highpass', 4300, 0.8, 0.03 * k); this._servo(t, k * 0.7); }
@@ -179,3 +180,4 @@ export class AudioManager {
   _buy(t) { [0, 4, 7, 11, 14].forEach((s, i) => this.bell(t + i * 0.055, 587.3 * 2 ** (s / 12), 0.06, 0.7)); }
   _deny(t) { this.tone(t, 'triangle', 220, 196, 0.12, 0.09); this.tone(t + 0.13, 'triangle', 196, 165, 0.18, 0.09); }
 }
+Object.assign(AudioManager.prototype, GAG_SOUNDS);

@@ -4,12 +4,13 @@ import * as THREE from 'three';
 import { MOVE, SCORE, WORLD } from '../config.js';
 import { clamp, damp, wrapAngle } from './utils.js';
 import { holdBackground, later, loaded, need } from './assets.js';
-import { customizeNeeds, menuNeeds, playNeeds } from './needs.js';
+import { customizeNeeds, gagNeeds, menuNeeds, playNeeds } from './needs.js';
 import { G } from '../effects/shading.js';
 import { DETAIL } from '../config.js';
 import { Renderer } from './Renderer.js';
 import { Robot } from '../player/Robot.js';
-import { RobotAnimator, ANTIC_NAMES } from '../player/RobotAnimator.js';
+import { RobotAnimator } from '../player/RobotAnimator.js';
+import { Gags } from '../player/Gags.js';
 import { RobotController } from '../player/RobotController.js';
 import { Wardrobe } from '../player/RobotCustomization.js';
 import { WindSystem } from '../world/WindSystem.js';
@@ -35,6 +36,7 @@ export class Game {
     this.weather = new WeatherSystem();
     this.scoring = new ScoringSystem();
     this.touching = new InteractionSystem(this.view, this.animator);
+    this.gags = new Gags(this);
     this.at = new THREE.Vector3(); // the robot in the scene
     this.pose = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, vy: 0, speed: 0, turning: 0, grounded: true, touching: false, rolling: false, roll: 0, look: null, ground: (x, z) => this.body.ground(x + this.view.origin.x, z + this.view.origin.z) };
     this.wish = { ...STILL };
@@ -76,6 +78,7 @@ export class Game {
       requestAnimationFrame((t) => this.frame(t));
     }
     await this._settle((v) => onProgress(0.8 + v * 0.2));
+    later(gagNeeds);
     later(playNeeds(gfx, look));
     later(customizeNeeds(gfx, look));
   }
@@ -94,6 +97,7 @@ export class Game {
     b.place(s.x, s.z, yaw);
     const m = this.view.rebase(s.x, s.z, true);
     if (m) this.wind.shift(m.dx, m.dz);
+    this.gags.stop();
     this.animator.reset();
     this.touching.reset();
     this._put();
@@ -233,22 +237,17 @@ export class Game {
 
   // ---------------------------------------------------------------- The workshop
   get trying() { return this._trying || this.save.data.robot.look; }
-  async openShop() { this.state = 'shop'; this._trying = { ...this.save.data.robot.look }; this.view.rig.show = { yaw: 0.45, pitch: 0.10, dist: 3, part: 'all' }; this.view.rig.set('shop'); await need(customizeNeeds(this.save.gfx, this._trying)); }
+  async openShop() { this.gags.stop(); this.state = 'shop'; this._trying = { ...this.save.data.robot.look }; this.view.rig.show = { yaw: 0.45, pitch: 0.10, dist: 3, part: 'all' }; this.view.rig.set('shop'); await need(customizeNeeds(this.save.gfx, this._trying)); }
   closeShop() { this._trying = null; this.robot.build(this.save.data.robot.look, this.robot.detail); this.state = 'menu'; this.view.rig.set('menu'); }
   tryOn(slot, id) { this._trying = { ...this.trying, [slot]: id }; return this.robot.build(this._trying, this.robot.detail); }
   show(part) { const s = this.view.rig.show; if (s.part === part) return; s.part = part; s.want = part === 'back' ? Math.PI + 0.5 : 0.45; }
   turn(dx, dy) { if (this.state !== 'shop') return; const s = this.view.rig.show; s.want = undefined; s.yaw = wrapAngle(s.yaw - dx * 0.008); s.pitch = clamp(s.pitch + dy * 0.004, -0.1, 0.9); }
-  // A tap on the robot in the main menu
-  poke(x, y) {
-    if (this.state !== 'menu') return;
+  // A tap on the robot in the main menu plays one of its gags
+  poke(x, y) { if (this.onRobot(x, y)) { this.audio.play('click'); this.gags.poke(); } }
+  onRobot(x, y) {
+    if (this.state !== 'menu') return false;
     const p = this._screen(0.9), h = Math.abs(this._screen(1.7).y - this._screen(0).y);
-    if (Math.abs(x - p.x) > h * 0.35 || Math.abs(y - p.y) > h * 0.6) return;
-    let name = this.lastAntic;
-    while (name === this.lastAntic) name = ANTIC_NAMES[Math.floor(Math.random() * ANTIC_NAMES.length)];
-    this.lastAntic = name;
-    this.animator.play(name);
-    this.audio.play('servo');
-    this.audio.play('point');
+    return Math.abs(x - p.x) < h * 0.35 && Math.abs(y - p.y) < h * 0.6;
   }
   // Where a height on the robot is on the screen, in CSS pixels
   _screen(up, out = {}) { const v = _v.copy(this.at); v.y += up; v.project(this.view.camera); out.x = (v.x * 0.5 + 0.5) * innerWidth; out.y = (0.5 - v.y * 0.5) * innerHeight; out.front = v.z < 1; return out; }
@@ -312,11 +311,14 @@ export class Game {
 
     // ---- the robot
     const p = this.pose, at = this.at;
-    Object.assign(p, { x: at.x, y: at.y, z: at.z, yaw: b.yaw, vx: b.vx, vz: b.vz, vy: b.vy, speed: b.speed, turning: b.turning, grounded: b.grounded, touching: b.touching, rolling: b.rolling, roll: b.roll });
+    if (dt > 0) this.gags.update(dt);
+    const yaw = b.yaw + this.gags.turn;
+    Object.assign(p, { x: at.x, y: at.y, z: at.z, yaw, vx: b.vx, vz: b.vz, vy: b.vy, speed: b.speed, turning: b.turning, grounded: b.grounded, touching: b.touching, rolling: b.rolling, roll: b.roll });
     p.look = play && b.speed < 0.3 ? null : this.state === 'shop' ? { yaw: b.yaw + clamp(rig.show.yaw, -1, 1), pitch: 0 } : null;
     this.robot.group.position.copy(at);
-    this.robot.group.rotation.y = b.yaw;
-    if (dt > 0) { if (this.state === 'shop') this.animator.nextAntic = Math.max(this.animator.nextAntic, 4); this.animator.update(dt, p); }
+    this.robot.group.rotation.set(0, yaw, 0);
+    this.gags.place(this.robot.group, at, yaw);
+    if (dt > 0) { if (this.state === 'shop') this.animator.nextAntic = Math.max(this.animator.nextAntic, 4); this.animator.update(dt, p); this.gags.after(); }
     this.robot.group.updateMatrixWorld(true);
 
     // ---- points

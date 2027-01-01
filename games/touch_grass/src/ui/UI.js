@@ -36,6 +36,8 @@ export class UI {
     let down = null;
     input.tapped = (e) => { down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; };
     addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && e.timeStamp - down.t < 500 && this.top === 'main') this.game.poke(e.clientX, e.clientY); down = null; });
+    // the mouse shows that the robot in the main menu can be clicked
+    addEventListener('pointermove', (e) => { const on = e.pointerType === 'mouse' && this.top === 'main' && !!this.game?.onRobot(e.clientX, e.clientY); if (on !== this.onRobot) { this.onRobot = on; input.surface.style.cursor = on ? 'pointer' : ''; } });
     for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, () => this.sync());
   }
   get top() { return this.stack.at(-1)?.name || ''; }

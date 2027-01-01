@@ -59,6 +59,9 @@ Put short sounds in `audio/sfx/` and write their names at `SOUNDS`:
 | `tick` | Each of the last ten seconds |
 | `finish`, `record` | The time is up, or there is a new best score |
 | `start`, `click`, `back`, `buy`, `deny` | Menu buttons |
+| `toot`, `squeak`, `fart`, `blast`, `balloon`, `wind` | The robot's fart jokes in the main menu, from a small one to lift-off |
+| `burp`, `hic`, `ah`, `sneeze`, `giggle`, `kiss`, `whistle`, `snore` | His other noises there |
+| `sleep`, `wake`, `dizzy`, `boing`, `pop`, `bonk`, `squish`, `quack`, `strum`, `tada`, `up`, `down` | Everything else that happens in his gags |
 
 Give a sound several files and the game picks one at random each time. That works well for steps:
 
