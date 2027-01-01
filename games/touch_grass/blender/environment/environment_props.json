@@ -1,0 +1,244 @@
+{
+ "name": "environment_props_raw",
+ "seconds": 42.8,
+ "blender": "5.3.1",
+ "size": [
+  12.454,
+  1.342,
+  9.553
+ ],
+ "lowest": -0.218,
+ "triangles": 15239,
+ "glb_bytes": 6970024,
+ "textures": [
+  {
+   "name": "environment_props_raw",
+   "size": 2048,
+   "maps": [
+    "color",
+    "normal",
+    "roughness+metallic"
+   ],
+   "pixels_per_meter": 320
+  }
+ ],
+ "materials": [
+  {
+   "name": "environment_props_raw",
+   "kind": "atlas"
+  }
+ ],
+ "colors": [
+  {
+   "material": "environment_props_raw",
+   "kind": "stone",
+   "asked": [
+    "#a09a90"
+   ],
+   "baked": "#989483"
+  },
+  {
+   "material": "environment_props_raw",
+   "kind": "stone",
+   "asked": [
+    "#b5ab9b"
+   ],
+   "baked": "#a09b84"
+  },
+  {
+   "material": "environment_props_raw",
+   "kind": "stone",
+   "asked": [
+    "#838488"
+   ],
+   "baked": "#787c76"
+  },
+  {
+   "material": "environment_props_raw",
+   "kind": "plain",
+   "asked": [
+    "#efe4cf"
+   ],
+   "baked": "#ded5c1"
+  },
+  {
+   "material": "environment_props_raw",
+   "kind": "skin",
+   "asked": [
+    "#c4482e"
+   ],
+   "baked": "#d19682"
+  },
+  {
+   "material": "environment_props_raw",
+   "kind": "bark",
+   "asked": [
+    "#6b5138"
+   ],
+   "baked": "#695936"
+  },
+  {
+   "material": "environment_props_raw",
+   "kind": "wood",
+   "asked": [
+    "#b58b5c"
+   ],
+   "baked": "#b28c5b"
+  }
+ ],
+ "parts": [
+  {
+   "name": "flag_1",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 676
+  },
+  {
+   "name": "flag_2",
+   "parent": null,
+   "pivot": [
+    1.2,
+    0.0,
+    0.0
+   ],
+   "triangles": 766
+  },
+  {
+   "name": "flag_3",
+   "parent": null,
+   "pivot": [
+    2.4,
+    0.0,
+    0.0
+   ],
+   "triangles": 632
+  },
+  {
+   "name": "flag_4",
+   "parent": null,
+   "pivot": [
+    3.6,
+    0.0,
+    0.0
+   ],
+   "triangles": 684
+  },
+  {
+   "name": "flag_5",
+   "parent": null,
+   "pivot": [
+    4.8,
+    0.0,
+    0.0
+   ],
+   "triangles": 698
+  },
+  {
+   "name": "flag_6",
+   "parent": null,
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "triangles": 726
+  },
+  {
+   "name": "rock_1",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    -3.5
+   ],
+   "triangles": 214
+  },
+  {
+   "name": "rock_2",
+   "parent": null,
+   "pivot": [
+    2.6,
+    0.0,
+    -3.5
+   ],
+   "triangles": 522
+  },
+  {
+   "name": "rock_3",
+   "parent": null,
+   "pivot": [
+    5.2,
+    0.0,
+    -3.5
+   ],
+   "triangles": 1222
+  },
+  {
+   "name": "rock_4",
+   "parent": null,
+   "pivot": [
+    7.8,
+    0.0,
+    -3.5
+   ],
+   "triangles": 2960
+  },
+  {
+   "name": "rock_5",
+   "parent": null,
+   "pivot": [
+    10.4,
+    0.0,
+    -3.5
+   ],
+   "triangles": 3388
+  },
+  {
+   "name": "mushroom_1",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    -6.5
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "mushroom_2",
+   "parent": null,
+   "pivot": [
+    0.8,
+    0.0,
+    -6.5
+   ],
+   "triangles": 198
+  },
+  {
+   "name": "log_1",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    -9.0
+   ],
+   "triangles": 2355
+  }
+ ],
+ "empties": [],
+ "collisions": [],
+ "tile": null,
+ "animations": [],
+ "notes": [
+  "The lowest point is 0.22 m below the ground (y = 0): raise the shapes by 0.22 m if the model stands on the floor.",
+  "Simplified from 32,535 to 15,239 triangles.",
+  "Removed 7 faces that nothing can see; options(cull=False) keeps them."
+ ],
+ "sha256": {
+  "glb": "9e4ce35776b7b9c95ce9df537a9bc4231563c8364d5552c8b704b0adf4041c89",
+  "blend": "68ad7ca489967c20ec379e75530722b8afb6966258678779460bc136cbe67b49"
+ }
+}
