@@ -26,7 +26,7 @@ export class MainMenu {
       </div></div>
       <div class="menu-foot"><span class="wallet" title="Your points">${points(fmt(d.points))}</span></div>`;
   }
-  enter() { this.ui.game.view.offset(innerWidth > innerHeight ? 0.17 : 0, 0); if (this.ui.game.state === 'shop') this.ui.game.closeShop(); }
+  enter() { this.ui.game.view.offsetMenu(); if (this.ui.game.state === 'shop') this.ui.game.closeShop(); }
 }
 
 export class ModeMenu {
