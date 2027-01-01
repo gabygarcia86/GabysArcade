@@ -176,4 +176,4 @@ From the repository root:
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/>, then enter through the game's Coming Soon card. Your own music and effects can't load when you open `index.html` directly from disk, because browsers block `fetch` there.
+Open <http://localhost:8000/>, then choose Mando's Quest. Your own music and effects can't load when you open `index.html` directly from disk, because browsers block `fetch` there.

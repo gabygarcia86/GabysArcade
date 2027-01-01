@@ -14,7 +14,7 @@ From the repository root:
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/> and enter through the Coming Soon card. Opening the game's URL directly sends you back to the arcade until you've entered the PIN.
+Open <http://localhost:8000/> and choose Mando's Quest, or go straight to <http://localhost:8000/games/mandos_quest/>.
 
 ## Set up the leaderboard
 
@@ -240,7 +240,7 @@ Progress saves automatically in this browser under `mandosQuest.save.v2`. A save
 
 ## Publishing
 
-The game is Coming Soon while its `<title>` starts with those words. To publish it, remove them from the title in `index.html` and in `data/catalog.js`.
+The game is public. To move it back to Coming Soon, follow "Move a game from Coming Soon to the public library" in the repository's main README, which also covers the way back.
 
 ## Sound on iPhone and iPad
 
