@@ -39,7 +39,18 @@ export const WORLD = {
 export const WEATHER = {
   first: [45, 80], every: [55, 120], change: 14, // seconds: until the first change, between changes, and how long one takes
   chances: { clear: 5, rain: 2.4, storm: 1.5, snow: 1.6 },
-  dayMinutes: 14, // one full day in Zen Mode
+  dayMinutes: 17, // one full day in Zen Mode
+  timedDayMinutes: 60, // much slower against the clock, so that a round keeps the light it began with
+  // The time of day a new game begins at, and how often. The names are in DAY in world/Environment.js
+  begin: { day: 1, sunrise: 1, sunset: 1, night: 1 },
+  times: { day: ['morning', 'midday', 'golden'], sunrise: ['sunrise'], sunset: ['sunset'], night: ['moonlit'] },
+};
+// The flying saucers that visit in Zen Mode (gameplay/UfoVisit.js)
+export const UFO = {
+  every: [5 * 60, 8 * 60], lasts: [45, 60], // seconds between two visits, and how long one takes
+  count: { low: 4, medium: 5, high: 6, ultra: 7 }, // by Environment detail
+  distance: [60, 175], height: [19, 30], // metres from the robot and above the ground while they search
+  follow: { chance: 0.5, after: [9, 17], lasts: [15, 24], height: 21, radius: 3 }, // one finds the robot: how often, from when, how long
 };
 
 // ---------------------------------------------------------------- Graphics

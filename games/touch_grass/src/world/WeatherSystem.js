@@ -27,13 +27,13 @@ export class WeatherSystem {
     this.onChange = null; // (name)
     this.reset();
   }
-  // day: 0 morning, 1 midday, 2 golden hour, 3 dusk, 4 moonlight, and everything in between
+  // day: a name from DAY, or a number: 0 is the first one, 1 the second, and everything in between
   reset({ kind = 'clear', day = 0, dayMinutes = WEATHER.dayMinutes, keep = false } = {}) {
     this.kind = kind;
     this.from = { ...KINDS[kind] };
     this.t = 1;
     this.next = between(WEATHER.first);
-    this.day = day;
+    this.day = typeof day === 'string' ? DAY.indexOf(day) : day;
     this.dayMinutes = dayMinutes;
     this.strikes = [];
     this.strikeIn = 5;
@@ -42,6 +42,19 @@ export class WeatherSystem {
     this.wet = clamp(this.now.raining, 0, 1);
     this.snow = this.now.snowing;
     this.flash = 0;
+  }
+  // The time of day for a new game: mostly day, sometimes a sunrise, a sunset or a night
+  static pickDay() {
+    const pick = WEATHER.begin;
+    let r = Math.random() * Object.values(pick).reduce((a, b) => a + b, 0), list = WEATHER.times.day;
+    for (const k in pick) { r -= pick[k]; if (r <= 0) { list = WEATHER.times[k]; break; } }
+    return list[Math.floor(Math.random() * list.length)];
+  }
+  // What the sky looks like in one or two words, and which sign fits
+  get sky() {
+    if (this.kind !== 'clear') return { name: this.name, icon: this.kind };
+    const m = this.mood(), now = m.t < 0.5 ? m.a : m.b;
+    return { sunrise: { name: 'Sunrise', icon: 'sunrise' }, sunset: { name: 'Sunset', icon: 'sunset' }, moonlit: { name: 'Clear night', icon: 'night' } }[now] || { name: this.name, icon: 'clear' };
   }
   get name() { return KINDS[this.kind].name; }
   change(kind) {

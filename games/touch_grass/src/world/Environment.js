@@ -6,27 +6,34 @@ import { lerp, makeNoise, smooth, TAU } from '../core/utils.js';
 import { FOG, G } from '../effects/shading.js';
 import { Atmosphere, SCATTER } from './atmosphere.js';
 import { Clouds } from './clouds.js';
+import { makeMoon } from './moon.js';
 
 // el, az: height and direction of the sun. top, mid, low: the sky from above to the horizon. air: how much of the calculated
-// sky is mixed in, airK: how bright. sun: color, power. sky, ground: light from the sky and from the grass.
+// sky is mixed in, airK: how bright. sun: color, power. sky, ground: light from the sky and from the grass. rays: how strong
+// the shafts of light are. The sunrise, the sunset and the moon stand over the low places between the mountains.
 export const MOODS = {
-  morning: { name: 'Morning', el: 0.40, az: 0.75, top: '#2a69b8', mid: '#7fb2e2', low: '#dbe8ec', sun: '#ffe3b8', power: 3.6, sky: '#a6c8ee', ground: '#5d7a3c', amb: 1.0, glow: '#ffe0a8', clouds: 0.44, stars: 0, air: 0.75, airK: 0.95, haze: 1.0, mist: 0.30, exp: 0.98, grade: { saturation: 1.12, contrast: 1.07, tint: [1.0, 1.0, 0.99], shadows: [-0.004, 0.003, 0.014], lights: [0.014, 0.008, -0.010], vignette: 0.28 } },
+  sunrise: { name: 'Sunrise', el: 0.128, az: 0.40, top: '#3a68ac', mid: '#a7b2d8', low: '#ffd0ae', sun: '#ffc08a', power: 3.0, sky: '#9db2e0', ground: '#67704e', amb: 0.92, glow: '#ffae74', clouds: 0.44, stars: 0.06, air: 0.28, airK: 1.0, haze: 1.3, mist: 0.80, exp: 1.02, rays: 0.55, grade: { saturation: 1.08, contrast: 1.07, tint: [1.01, 0.995, 1.005], shadows: [-0.004, 0.002, 0.026], lights: [0.022, 0.010, 0.0], vignette: 0.32 } },
+  morning: { name: 'Morning', el: 0.40, az: 0.75, top: '#2a69b8', mid: '#7fb2e2', low: '#dbe8ec', sun: '#ffe3b8', power: 3.6, sky: '#a6c8ee', ground: '#5d7a3c', amb: 1.0, glow: '#ffe0a8', clouds: 0.44, stars: 0, air: 0.75, airK: 0.95, haze: 1.0, mist: 0.30, exp: 0.96, rays: 0.6, grade: { saturation: 1.12, contrast: 1.07, tint: [1.0, 1.0, 0.99], shadows: [-0.004, 0.003, 0.014], lights: [0.014, 0.008, -0.010], vignette: 0.28 } },
   midday: { name: 'Midday', el: 0.86, az: 1.15, top: '#1c5cb4', mid: '#64a6e4', low: '#cfe3f0', sun: '#fff4e0', power: 3.9, sky: '#9cc6f4', ground: '#628440', amb: 1.0, glow: '#fff0d2', clouds: 0.40, stars: 0, air: 0.85, airK: 0.88, haze: 0.8, mist: 0.05, exp: 0.94, grade: { saturation: 1.12, contrast: 1.07, tint: [1, 1, 1], shadows: [-0.004, 0.002, 0.014], lights: [0.006, 0.004, 0], vignette: 0.25 } },
-  golden: { name: 'Golden hour', el: 0.235, az: -0.35, top: '#2f5a98', mid: '#93a6bf', low: '#f4cd98', sun: '#ffb866', power: 4.0, sky: '#93abd6', ground: '#7d7a40', amb: 0.86, glow: '#ffab52', clouds: 0.50, stars: 0, air: 0.55, airK: 1.25, haze: 1.7, mist: 0.28, exp: 1.02, grade: { saturation: 1.13, contrast: 1.09, tint: [1.02, 0.998, 0.965], shadows: [0.0, 0.0, 0.020], lights: [0.03, 0.014, -0.018], vignette: 0.33 } },
-  dusk: { name: 'Dusk', el: 0.15, az: -0.60, top: '#1d2660', mid: '#6b5f9e', low: '#f0a69c', sun: '#ff9476', power: 2.9, sky: '#7c84c8', ground: '#5c5a50', amb: 0.95, glow: '#ff8e70', clouds: 0.46, stars: 0.35, air: 0.25, airK: 1.0, haze: 1.7, mist: 0.42, exp: 1.12, grade: { saturation: 1.10, contrast: 1.08, tint: [1.01, 0.985, 1.015], shadows: [0.006, -0.002, 0.030], lights: [0.026, 0.006, 0.002], vignette: 0.37 } },
-  moonlit: { name: 'Moonlight', el: 0.60, az: 0.55, top: '#060d22', mid: '#10213f', low: '#33507c', sun: '#a9c6ff', power: 2.4, sky: '#6386c4', ground: '#3c5648', amb: 1.15, glow: '#8fb4ff', clouds: 0.36, stars: 1, air: 0, airK: 0, haze: 1, mist: 0.45, exp: 1.42, night: 1, grade: { saturation: 1.0, contrast: 1.07, tint: [0.96, 0.995, 1.045], shadows: [-0.004, 0.003, 0.022], lights: [0.0, 0.005, 0.010], vignette: 0.38 } },
+  golden: { name: 'Golden hour', el: 0.235, az: -0.35, top: '#2f5a98', mid: '#93a6bf', low: '#f4cd98', sun: '#ffb866', power: 4.0, sky: '#93abd6', ground: '#7d7a40', amb: 0.86, glow: '#ffab52', clouds: 0.50, stars: 0, air: 0.55, airK: 1.25, haze: 1.7, mist: 0.28, exp: 0.96, rays: 0.5, grade: { saturation: 1.13, contrast: 1.09, tint: [1.02, 0.998, 0.965], shadows: [0.0, 0.0, 0.020], lights: [0.03, 0.014, -0.018], vignette: 0.33 } },
+  sunset: { name: 'Sunset', el: 0.118, az: -0.25, top: '#232a66', mid: '#86609c', low: '#f79a62', sun: '#ff9050', power: 3.4, sky: '#7a7cc0', ground: '#665446', amb: 0.86, glow: '#ff7a34', clouds: 0.46, stars: 0.10, air: 0.22, airK: 1.0, haze: 1.9, mist: 0.34, exp: 1.06, rays: 0.55, grade: { saturation: 1.06, contrast: 1.10, tint: [1.02, 0.985, 0.995], shadows: [0.006, -0.003, 0.030], lights: [0.030, 0.008, -0.010], vignette: 0.37 } },
+  moonlit: { name: 'Moonlight', el: 0.245, az: 0.42, top: '#040915', mid: '#0b1830', low: '#1f3557', sun: '#a9c6ff', power: 2.1, sky: '#4a6aa8', ground: '#26384a', amb: 0.92, glow: '#5f83c4', clouds: 0.28, stars: 1, air: 0, airK: 0, haze: 1, mist: 0.50, exp: 1.34, night: 1, rays: 0.5, grade: { saturation: 0.62, contrast: 1.10, tint: [0.86, 0.985, 1.14], shadows: [-0.004, 0.002, 0.020], lights: [0.0, 0.005, 0.012], vignette: 0.42 } },
 };
-export const DAY = ['morning', 'midday', 'golden', 'dusk', 'moonlit'];
-const COLORS = ['top', 'mid', 'low', 'sun', 'sky', 'ground', 'glow'], NUMS = ['el', 'az', 'power', 'amb', 'clouds', 'stars', 'exp', 'air', 'airK', 'haze', 'mist', 'night'];
+export const DAY = ['sunrise', 'morning', 'midday', 'golden', 'sunset', 'moonlit'];
+const COLORS = ['top', 'mid', 'low', 'sun', 'sky', 'ground', 'glow'], NUMS = ['el', 'az', 'power', 'amb', 'clouds', 'stars', 'exp', 'air', 'airK', 'haze', 'mist', 'night', 'rays'];
 for (const m of Object.values(MOODS)) {
   for (const k of COLORS) m[k] = new THREE.Color(m[k]);
   m.night ??= 0;
+  m.rays ??= 1;
 }
 
 const NOISE = `float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
   float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < OCT; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= 0.5; } return s; }`;
-const SKY = `varying vec3 vD; uniform vec3 uTop, uMid, uSunC; uniform float uClouds, uStars, uTime, uStorm, uNight, uAir, uAirK, uCloudMix, uBolt; uniform vec3 uBoltDir; uniform sampler2D tCloudA, tCloudB; ${FOG} ${SCATTER} ${NOISE}
+const STAR = `vec3 star(vec3 d, float n, float rare, float size){ vec3 p = d * n, i = floor(p), h = fract(sin(vec3(dot(i, vec3(12.98, 78.23, 37.72)), dot(i, vec3(39.35, 11.14, 83.16)), dot(i, vec3(73.16, 52.24, 9.15)))) * 43758.5);
+    if (h.x < rare) return vec3(0.0); float big = pow((h.x - rare) / (1.0 - rare), 5.0), r = length(fract(p) - 0.5 - (h.yzx - 0.5) * 0.5), a = smoothstep(size * (0.6 + 0.7 * big), 0.0, r);
+    return mix(vec3(1.0, 0.84, 0.66), vec3(0.72, 0.84, 1.0), h.y) * a * (0.25 + 1.5 * big) * (0.78 + 0.22 * sin(uTime * (1.5 + 2.5 * h.z) + h.y * 60.0)); }`;
+const SKY = `varying vec3 vD; uniform vec3 uTop, uMid, uSunC; uniform float uClouds, uStars, uTime, uStorm, uNight, uAir, uAirK, uCloudMix, uBolt; uniform vec3 uBoltDir; uniform sampler2D tCloudA, tCloudB, tMoon; uniform float uMoon; ${FOG} ${SCATTER} ${NOISE} ${STAR}
   void main(){
     vec3 d = normalize(vD); float y = d.y, sd = max(dot(d, uSunDir), 0.0);
     vec3 hor = mix(uFogColor, uFogSun, pow(sd, 5.0));
@@ -35,15 +42,29 @@ const SKY = `varying vec3 vD; uniform vec3 uTop, uMid, uSunC; uniform float uClo
       c = mix(c, mix(hor, air(d) * uAirK, smoothstep(0.0, 0.10, y)), uAir * (1.0 - uStorm));
     #endif
     #ifndef ENV
-    if (uStars > 0.01 && y > 0.02) { vec3 q = floor(d * 190.0); float s = fract(sin(dot(q, vec3(12.98, 78.23, 37.72))) * 43758.5); c += vec3(0.8, 0.9, 1.0) * smoothstep(0.9975, 1.0, s) * uStars * (0.6 + 0.4 * sin(uTime * 2.0 + s * 900.0)) * smoothstep(0.02, 0.25, y) * 1.4; }
+    float veil = 1.0, moon = 0.0; vec3 face = vec3(0.0);
+    if (uStars > 0.01 && y > 0.02) { // round stars of every size, and the Milky Way
+      float band = dot(d, vec3(0.62, 0.44, -0.65)), milk = 0.0;
+      #if OCT > 3
+        milk = exp(-band * band * 16.0) * smoothstep(0.30, 0.85, fbm(d.xz * 5.0 + d.y * 4.0)); float rift = smoothstep(0.02, 0.10, abs(band + (fbm(d.zx * 6.0) - 0.45) * 0.25)); milk *= 0.35 + 0.65 * rift;
+      #endif
+      vec3 st = star(d, 74.0, 0.90, 0.10) * 1.5 + star(d.zxy, 150.0, 0.90 - milk * 0.25, 0.17) * 0.55;
+      c += (st + vec3(0.30, 0.36, 0.55) * milk * 0.085) * uStars * smoothstep(0.02, 0.22, y);
+    }
+    if (uMoon > 0.01) {
+      vec3 mr = normalize(cross(vec3(0.0, 1.0, 0.0), uSunDir)), mu = cross(uSunDir, mr); vec2 q = vec2(dot(d, mr), dot(d, mu)) / 0.046; float r2 = dot(q, q);
+      if (sd > 0.9 && r2 < 1.2) { vec3 t = texture2D(tMoon, q * 0.5 + 0.5).rgb, n = normalize(vec3(q, sqrt(max(1.0 - r2, 0.0)))); n = normalize(n + vec3((t.rg - 0.5) * 2.2, 0.0)); moon = smoothstep(1.0, 1.0 - 3.0 * fwidth(r2) - 0.01, r2) * uMoon * (1.0 - uStorm);
+        face = mix(vec3(0.86, 0.90, 1.0), vec3(1.0, 0.97, 0.90), t.b) * t.b * mix(0.035, 2.3, smoothstep(-0.06, 0.55, dot(n, normalize(vec3(-0.62, 0.20, 0.76))))); c = mix(c, face, moon); }
+      c += uSunC * (pow(sd, 900.0) * 0.30 + pow(sd, 90.0) * 0.10) * uMoon * (1.0 - uStorm) * (1.0 - moon);
+    }
     #endif
-    c += uSunC * (pow(sd, 480.0) * 0.9 + pow(sd, 30.0) * 0.07 + pow(sd, 6.0) * 0.03) * (1.0 - uStorm * 0.85);
-    float disc = smoothstep(0.99955, 0.99975, sd); c += uSunC * disc * (1.0 - uStorm) * mix(9.0, 3.4, uNight);
+    c += uSunC * (pow(sd, 480.0) * 0.9 * (1.0 - uMoon) + pow(sd, 30.0) * 0.07 + pow(sd, 6.0) * 0.03) * (1.0 - uStorm * 0.85);
+    float disc = smoothstep(0.99955, 0.99975, sd); c += uSunC * disc * (1.0 - uStorm) * mix(9.0, 3.4, uNight) * SUN;
     float bolt = uBolt * pow(max(dot(d, uBoltDir), 0.0), 5.0);
     #ifdef VOLUME
     if (y > 0.0) { // the panorama from clouds.js: how much light reaches each place in the clouds, colored here
       vec2 u = vec2(atan(d.x, -d.z) / 6.2831853, sqrt(y)); u.x = fract(u.x); vec2 h = 1.3 / vec2(textureSize(tCloudA, 0)); vec4 k = vec4(0.0); for (int i = 0; i < 9; i++) { vec2 v = u + h * (vec2(float(i % 3), float(i / 3)) - 1.0); k += mix(textureLod(tCloudA, v, 0.0), textureLod(tCloudB, v, 0.0), uCloudMix) / 9.0; } float dist = k.b * 40.0;
-      vec3 cl = uSunC * k.r * (0.80 + pow(sd, 6.0) * 1.1 + pow(sd, 40.0) * 2.6) * (1.0 - uStorm * 0.72) + mix(mix(uFogColor, uMid, 0.55), uTop, 0.18) * k.g * 0.72; cl += vec3(0.62, 0.70, 1.0) * bolt * (0.35 + k.g); cl = mix(cl, hor, 1.0 - exp(-dist * 0.045)); c = mix(c, cl, k.a);
+      vec3 cl = uSunC * k.r * (0.80 + pow(sd, 6.0) * 1.1 + pow(sd, 40.0) * 2.6) * (1.0 - uStorm * 0.72) + mix(mix(uFogColor, uMid, 0.55), uTop, 0.18) * k.g * 0.72; cl *= 1.0 - 0.42 * uNight; cl += vec3(0.62, 0.70, 1.0) * bolt * (0.35 + k.g); cl = mix(cl, hor, 1.0 - exp(-dist * 0.045)); c = mix(c, cl, k.a);
     }
     #else
     if (y > 0.0) { // painted clouds
@@ -52,6 +73,9 @@ const SKY = `varying vec3 vD; uniform vec3 uTop, uMid, uSunC; uniform float uClo
       vec3 cl = mix(mix(uMid, uFogColor, 0.6) * 0.85, mix(vec3(1.0), uSunC, 0.55) * max(max(uFogColor.r, uFogColor.g), uFogColor.b) * 1.12, lit * (1.0 - uStorm * 0.55)); cl += uSunC * pow(sd, 12.0) * 0.30 * (1.0 - a * 0.6) * (1.0 - uStorm) + vec3(0.62, 0.70, 1.0) * bolt * 0.8;
       c = mix(c, cl, a * 0.92);
     }
+    #endif
+    #ifndef ENV
+      c = mix(c, face, moon * 0.42); // the moon shines through thin clouds
     #endif
     c = mix(c, uFogColor, uStorm * 0.94 * smoothstep(0.46, 0.16, y)); // rain and snow hide the sky low over the hills, and with it the outline of the mountains
     #ifdef ENV
@@ -87,18 +111,18 @@ export class Environment {
     this.now = { grade: {} };
     for (const k of COLORS) this.now[k] = new THREE.Color();
     const C = () => ({ value: new THREE.Color() }), N = (v = 0) => ({ value: v });
-    this.u = { uTop: C(), uMid: C(), uSunC: C(), uSkyC: C(), uGroundC: C(), uClouds: N(0.4), uStars: N(), uStorm: N(), uNight: N(), uAir: N(), uAirK: N(1), tAir: N(null), tCloudA: N(null), tCloudB: N(null), uCloudMix: N(1), uBolt: N(), uBoltDir: { value: new THREE.Vector3(1, 0.1, 0).normalize() }, uWhite: N() };
+    this.u = { uTop: C(), uMid: C(), uSunC: C(), uSkyC: C(), uGroundC: C(), uClouds: N(0.4), uStars: N(), uStorm: N(), uNight: N(), uAir: N(), uAirK: N(1), tAir: N(null), tCloudA: N(null), tCloudB: N(null), uCloudMix: N(1), uMoon: N(), tMoon: N(makeMoon()), uBolt: N(), uBoltDir: { value: new THREE.Vector3(1, 0.1, 0).normalize() }, uWhite: N() };
     this.atmosphere = new Atmosphere();
     this.u.tAir.value = this.atmosphere.texture;
     this.clouds = new Clouds();
     const vert = 'varying vec3 vD; void main(){ vD = (modelMatrix * vec4(position, 0.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
     const make = (defines) => new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: SKY, uniforms: { ...G, ...this.u }, side: THREE.BackSide, depthWrite: false, defines });
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(2900, 40, 24), make({ OCT: 4 }));
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(2900, 40, 24), make({ OCT: 4, SUN: '(1.0 - uMoon)' }));
     this.dome.renderOrder = 20; // last of the solid things, so that only the sky that can be seen is worked out
     this.dome.frustumCulled = false;
     this.group.add(this.dome);
     this.envScene = new THREE.Scene();
-    this.envDome = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), make({ OCT: 3, ENV: '' }));
+    this.envDome = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), make({ OCT: 3, ENV: '', SUN: '1.0' }));
     this.envScene.add(this.envDome);
     this.envGround = new THREE.MeshBasicMaterial({ color: 0xffffff });
     this.envScene.add(new THREE.Mesh(new THREE.CircleGeometry(48, 24).rotateX(-Math.PI / 2).translate(0, -7, 0), this.envGround));
@@ -158,6 +182,7 @@ export class Environment {
     for (const k of NUMS) n[k] = lerp(A[k], B[k], e);
     // the sun sets and the moon rises: the light goes out for a moment while its direction changes
     const swap = A.night !== B.night;
+    u.uMoon.value = (swap && t < 0.5 ? A : swap ? B : A).night * (swap ? smooth(0.02, 0.22, Math.abs(t - 0.5)) : 1); // the moon takes the place of the sun's disc
     if (swap) { const s = t < 0.5 ? A : B; n.el = s.el * (t < 0.5 ? 1 - t * 1.4 : 0.3 + (t - 0.5) * 1.4); n.az = s.az; n.power *= smooth(0.02, 0.22, Math.abs(t - 0.5)); }
     const g = n.grade;
     for (const k of ['saturation', 'contrast', 'vignette']) g[k] = lerp(A.grade[k], B.grade[k], e);

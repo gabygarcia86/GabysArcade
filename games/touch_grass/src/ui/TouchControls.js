@@ -1,10 +1,10 @@
-// The controls on a touch screen: a joystick that appears under the thumb, and the action buttons. Every one can be
+// The controls on a touch screen: a joystick that appears under the thumb (pushed all the way, the robot runs), and the action buttons. Every one can be
 // moved and resized (Settings > Controls > Edit touch layout). Places are kept as a share of the screen.
 import { clamp } from '../core/utils.js';
 
-const DEFAULTS = { stick: { x: 0.13, y: 0.72 }, touch: { x: 0.90, y: 0.74 }, jump: { x: 0.775, y: 0.84 }, roll: { x: 0.79, y: 0.58 }, run: { x: 0.905, y: 0.43 } };
-export const LABELS = { stick: 'Joystick', jump: 'Jump', roll: 'Roll', run: 'Sprint', touch: 'Touch Grass' };
-const MIN = 0.6, MAX = 1.8, DEAD = 0.1, TAP = 350, num = (v, a, b, or) => (Number.isFinite(v) ? clamp(v, a, b) : or);
+const DEFAULTS = { stick: { x: 0.13, y: 0.72 }, touch: { x: 0.90, y: 0.74 }, jump: { x: 0.775, y: 0.84 }, roll: { x: 0.79, y: 0.58 } };
+export const LABELS = { stick: 'Joystick', jump: 'Jump', roll: 'Roll', touch: 'Touch Grass' };
+const MIN = 0.6, MAX = 1.8, DEAD = 0.1, num = (v, a, b, or) => (Number.isFinite(v) ? clamp(v, a, b) : or);
 
 export class TouchControls {
   constructor(input, save, corner) {
@@ -51,9 +51,7 @@ export class TouchControls {
     return { x: px / W, y: Math.min(py, H - r - 2) / H };
   }
   show(on) { if (this.root.hidden === !on) return; this.root.hidden = !on; if (on) this.apply(); else this.drop(); }
-  drop() { this.id = null; this.input.touch.x = this.input.touch.y = 0; this.float.hidden = true; this.stick.classList.remove('in-use'); for (const k in this.els) { this.els[k].classList.remove('down'); this.input.release(k); } this._sprint(false); }
-  // Sprint stays on after a tap, until the next one. Held down, it ends when it is let go.
-  _sprint(on) { this.input.sprint = on; this.els.run.classList.toggle('on', on); this.els.run.setAttribute('aria-pressed', on); }
+  drop() { this.id = null; this.input.touch.x = this.input.touch.y = 0; this.float.hidden = true; this.stick.classList.remove('in-use'); for (const k in this.els) { this.els[k].classList.remove('down'); this.input.release(k); } }
 
   _play() {
     const I = this.input;
@@ -77,13 +75,6 @@ export class TouchControls {
     for (const k in this.els) {
       if (k === 'stick') continue;
       const b = this.els[k];
-      if (k === 'run') {
-        let since = 0, was = false;
-        b.addEventListener('pointerdown', (e) => { if (this.editing) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ } I.usingTouch = true; was = I.sprint; since = e.timeStamp; b.classList.add('down'); this._sprint(true); try { navigator.vibrate?.(8); } catch (err) { /* not allowed */ } });
-        for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, (e) => { if (!since) return; const tap = t === 'pointerup' && e.timeStamp - since < TAP; since = 0; b.classList.remove('down'); this._sprint(tap && !was && I.sprint); });
-        b.addEventListener('contextmenu', (e) => e.preventDefault());
-        continue;
-      }
       const up = () => { b.classList.remove('down'); I.release(k); };
       b.addEventListener('pointerdown', (e) => { if (this.editing) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ } b.classList.add('down'); I.press(k); try { navigator.vibrate?.(8); } catch (err) { /* not allowed */ } });
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up);

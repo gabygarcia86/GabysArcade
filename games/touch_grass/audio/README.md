@@ -8,7 +8,7 @@ want your own music or sounds, put the files in these folders and write their na
 audio/
 ├── audio-config.js     Which file plays when
 ├── music/              Songs
-├── ambience/           Sounds that go on and on: wind, rain, snow, grass
+├── ambience/           Sounds that go on and on: wind, rain, snow, grass, flying saucers
 └── sfx/                Short sounds: steps, landing, buttons
 ```
 
@@ -56,6 +56,7 @@ Put short sounds in `audio/sfx/` and write their names at `SOUNDS`:
 | `point` | A floating number appears |
 | `golden`, `goldenDone` | A golden tuft is found, and used up |
 | `thunder` | Lightning strikes |
+| `ufoArrive`, `ufoFound`, `ufoLeave` | The flying saucers of Zen Mode come in, one of them shines on the robot, and they shoot away |
 | `tick` | Each of the last ten seconds |
 | `finish`, `record` | The time is up, or there is a new best score |
 | `start`, `click`, `back`, `buy`, `deny` | Menu buttons |
@@ -69,8 +70,9 @@ Give a sound several files and the game picks one at random each time. That work
 step: ['step_grass_001.mp3', 'step_grass_002.mp3', 'step_grass_003.mp3'],
 ```
 
-Put sounds that go on and on in `audio/ambience/` and write their names at `LOOPS`: `wind`, `rain`, `snow` and
-`grass`. The game makes them louder and softer with the weather and the robot's speed.
+Put sounds that go on and on in `audio/ambience/` and write their names at `LOOPS`: `wind`, `rain`, `snow`,
+`grass` and `ufo` (the hum of the flying saucers). The game makes them louder and softer with the weather, the robot's
+speed and how near a saucer is.
 
 ## Files
 

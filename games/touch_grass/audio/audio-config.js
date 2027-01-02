@@ -14,6 +14,7 @@ export const LOOPS = {
   rain: '',
   snow: '', // the hush of falling snow
   grass: '', // blades brushing past while the robot moves
+  ufo: '', // the hum of the flying saucers in Zen Mode
 };
 
 // Short sounds. Files in audio/sfx/. A list of names plays a random one each time.
@@ -37,6 +38,9 @@ export const SOUNDS = {
   back: '',
   buy: '',
   deny: '',
+  ufoArrive: '', // flying saucers come in (Zen Mode)
+  ufoFound: '', // one of them shines on the robot
+  ufoLeave: '', // and they shoot away again
 
   // The robot's gags in the main menu
   toot: '', // a small one

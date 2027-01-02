@@ -1,6 +1,6 @@
 // Turns the raw GLB files from Blender (blender/exports/*_raw.glb) into the small ones the game loads.
 //   npm install --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
-//   node pack_models.mjs [robot] [props] [toys]
+//   node pack_models.mjs [robot] [props] [toys] [insects] [ufo]
 // The packages can also live in another folder: set PACK_MODULES to it.
 import { statSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -29,6 +29,8 @@ const JOBS = {
   ]),
   props: [{ from: 'environment_props_raw', to: 'environment/environment_props', quality: 72 }],
   toys: [{ from: 'prop_gag_toys_raw', to: 'props/prop_gag_toys' }],
+  insects: [{ from: 'insects_raw', to: 'creatures/insects' }],
+  ufo: [{ from: 'vehicle_ufo_raw', to: 'vehicles/vehicle_ufo' }],
 };
 const wanted = process.argv.slice(2);
 const count = (doc) => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + (p.getIndices()?.getCount() ?? 0) / 3, 0);
