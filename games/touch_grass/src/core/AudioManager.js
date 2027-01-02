@@ -66,6 +66,7 @@ export class AudioManager {
     if (this.wanted) this.music.play(this.wanted);
     this.release();
     for (const v of Object.values(SOUNDS)) for (const f of [].concat(v)) if (f) this.file(`sfx/${f}`);
+    if (LOOPS.ufo) this.file(`ambience/${LOOPS.ufo}`);
   }
   volumes() {
     if (!this.ctx) return;
@@ -113,9 +114,30 @@ export class AudioManager {
     set(B.snow.g, o.snowing * 0.05 * B.snow.k);
     set(B.grass.g, o.brush * 0.11 * B.grass.k, 0.05); set(B.grass.f, 2100 + o.speed * 260, 0.08);
     set(B.hum.g, o.rolling ? 0.10 : 0, 0.05);
+    this._saucers(o.ufo);
     // birds by day, crickets at night, both quiet in bad weather
     this.lifeIn = (this.lifeIn ?? 3) - dt;
     if (this.lifeIn < 0) { const calm = 1 - clamp(o.raining + o.snowing, 0, 1); if (o.night > 0.6) { this.lifeIn = R(1.2, 3.5); if (calm > 0.3) this._cricket(); } else { this.lifeIn = R(2.5, 9); if (calm > 0.3) this._bird(); } }
+  }
+  // The hum of the saucers: two notes that waver like an old theremin, over a deep drone. It only exists during a visit.
+  // o: { near (0 to 1), side (-1 to 1), lock (0 to 1: one shines on the robot) }, or null
+  _saucers(o) {
+    const c = this.ctx, t = c.currentTime;
+    if (!o) { const U = this.ufo; if (U) { this.ufo = null; U.g.gain.setTargetAtTime(0, t, 0.4); for (const s of U.stop) s.stop(t + 2.5); } return; }
+    if (!this.ufo) {
+      const g = c.createGain(), pan = c.createStereoPanner?.(), stop = [], osc = (type, f, v, to = g) => { const s = c.createOscillator(), n = c.createGain(); s.type = type; s.frequency.value = f; n.gain.value = v; s.connect(n).connect(to); s.start(); stop.push(s); return { f: s.frequency, v: n.gain }; };
+      g.gain.value = 0;
+      if (pan) g.connect(pan).connect(this.envBus); else g.connect(this.envBus); // softer while the game is paused, like the wind
+      const U = (this.ufo = { g, pan: pan?.pan, stop }), file = LOOPS.ufo && this.files.get(`ambience/${LOOPS.ufo}`);
+      if (file) { const s = c.createBufferSource(); s.buffer = file; s.loop = true; s.connect(g); s.start(); stop.push(s); U.k = 6 * (LEVELS.ufo ?? 1); } else {
+        U.hi = osc('sine', 415, 0.34); U.mid = osc('triangle', 208, 0.20); U.low = osc('sine', 62, 0.8); osc('sine', 62.7, 0.6);
+        U.wave = osc('sine', 5.2, 16, U.hi.f); osc('sine', 5.2, 8, U.mid.f); osc('sine', 0.23, 46, U.hi.f); osc('sine', 0.23, 23, U.mid.f);
+      }
+    }
+    const U = this.ufo;
+    U.g.gain.setTargetAtTime((0.004 + 0.075 * o.near) * (U.k || 1), t, 0.25);
+    U.pan?.setTargetAtTime(clamp(o.side * 0.8, -0.8, 0.8), t, 0.2);
+    if (U.wave) { U.wave.f.setTargetAtTime(5.2 + 3.2 * o.lock, t, 0.5); U.hi.f.setTargetAtTime(415 + 108 * o.lock, t, 0.6); U.mid.f.setTargetAtTime(208 + 54 * o.lock, t, 0.6); }
   }
   _bird() {
     const t = this.ctx.currentTime + 0.02, n = 2 + Math.floor(Math.random() * 5), f = R(2400, 4200), out = this._pan(R(-0.8, 0.8), this.envBus), v = R(0.008, 0.022);
@@ -171,6 +193,10 @@ export class AudioManager {
   _golden(t) { [0, 4, 7, 12, 16].forEach((s, i) => this.bell(t + i * 0.06, 659.25 * 2 ** (s / 12), 0.055, 0.8)); }
   _goldenDone(t) { [16, 12, 19, 24].forEach((s, i) => { this.bell(t + i * 0.08, 523.25 * 2 ** (s / 12), 0.05, 1.0); }); }
   _thunder(t, k) { for (let i = 0; i < 4; i++) this.hiss(t + i * R(0.18, 0.5), R(1.4, 2.6), 'lowpass', lerp(150, 420, k) * R(0.7, 1.2), 0.5, 0.20 + 0.34 * k, R(0.08, 0.3), 60, this.envBus); this.tone(t, 'sine', 52, 30, 2.4, 0.16 * k, 0.2, this.envBus); }
+  _ufoArrive(t) { for (let i = 0; i < 4; i++) { const w = t + i * R(0.35, 0.6), out = this._pan(R(-0.7, 0.7), this.sfxBus); this.tone(w, 'sine', R(1150, 1500), R(300, 420), 1.7, 0.060, 0.25, out); this.hiss(w, 1.5, 'bandpass', 2600, 1.2, 0.11, 0.35, 420, out); } [0, 6, 1, 7].forEach((s, i) => this.tone(t + 0.3 + i * 0.28, 'sine', 622 * 2 ** (s / 12), 622 * 2 ** ((s - 0.4) / 12), 0.5, 0.045, 0.06, this.echo)); }
+  _ufoFound(t) { [0, 7, 3, 12].forEach((s, i) => { this.tone(t + i * 0.13, 'sine', 523 * 2 ** (s / 12), 0, 0.22, 0.045, 0.02); this.tone(t + i * 0.13, 'triangle', 1046 * 2 ** (s / 12), 0, 0.16, 0.012, 0.02, this.echo); }); this.tone(t, 'sine', 70, 118, 0.9, 0.12, 0.25); }
+  // after: seconds until the first one shoots away
+  _ufoLeave(t, k, after = 0.8) { this.tone(t, 'sine', 392, 262, 0.5, 0.04, 0.03); for (let i = 0; i < 4; i++) { const w = t + after + i * R(0.3, 0.55), out = this._pan(R(-0.7, 0.7), this.sfxBus); this.tone(w, 'sine', R(230, 320), R(1900, 2600), 0.75, 0.065, 0.10, out); this.hiss(w, 0.85, 'bandpass', 500, 1.1, 0.16, 0.12, 5200, out); } }
   _tick(t, k) { this.bell(t, k > 0.9 ? 1046.5 : 784, 0.06, 0.16); }
   _finish(t) { [[0, 0], [0.13, 4], [0.26, 7], [0.42, 12]].forEach(([w, s]) => { this.bell(t + w, 523.25 * 2 ** (s / 12), 0.10, 1.1); this.tone(t + w, 'triangle', 261.6 * 2 ** (s / 12), 0, 0.5, 0.05, 0.01); }); }
   _record(t) { [12, 16, 19, 24, 28].forEach((s, i) => this.bell(t + 0.5 + i * 0.1, 523.25 * 2 ** (s / 12), 0.06, 1.2)); }

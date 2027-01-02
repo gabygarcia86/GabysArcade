@@ -1,10 +1,10 @@
 // The game itself: which state it is in, what happens in every frame, and what belongs to a run.
 //   menu: the robot in the field behind the main menu. shop: the workshop. play, paused, over: a run
 import * as THREE from 'three';
-import { MOVE, SCORE, WEATHER, WORLD } from '../config.js';
+import { MOVE, SCORE, UFO, WEATHER, WORLD } from '../config.js';
 import { clamp, damp, wrapAngle } from './utils.js';
 import { holdBackground, later, loaded, need } from './assets.js';
-import { customizeNeeds, gagNeeds, menuNeeds, playNeeds } from './needs.js';
+import { customizeNeeds, gagNeeds, menuNeeds, playNeeds, zenNeeds } from './needs.js';
 import { G } from '../effects/shading.js';
 import { DETAIL } from '../config.js';
 import { Renderer } from './Renderer.js';
@@ -20,7 +20,9 @@ import { ScoringSystem } from '../gameplay/ScoringSystem.js';
 import { InteractionSystem } from '../gameplay/InteractionSystem.js';
 import { TimedMode } from '../gameplay/TimedMode.js';
 import { ZenMode } from '../gameplay/ZenMode.js';
+import { UfoVisit } from '../gameplay/UfoVisit.js';
 
+const NOBODY = [];
 const STILL = { x: 0, z: 0, run: false, jump: false, roll: false, rollPressed: false, touch: false };
 const newId = () => crypto.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
 
@@ -38,6 +40,10 @@ export class Game {
     this.scoring = new ScoringSystem();
     this.touching = new InteractionSystem(this.view, this.animator);
     this.gags = new Gags(this);
+    this.visit = new UfoVisit(); // the saucers of Zen Mode
+    this.visit.onArrive = () => this.audio.play('ufoArrive');
+    this.visit.onLock = () => this.audio.play('ufoFound');
+    this.visit.onLeave = (after) => this.audio.play('ufoLeave', 1, after);
     this.at = new THREE.Vector3(); // the robot in the scene
     this.pose = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, vy: 0, speed: 0, turning: 0, grounded: true, touching: false, rolling: false, roll: 0, look: null, ground: (x, z) => this.body.ground(x + this.view.origin.x, z + this.view.origin.z) };
     this.wish = { ...STILL };
@@ -99,6 +105,7 @@ export class Game {
     const m = this.view.rebase(s.x, s.z, true);
     if (m) this.wind.shift(m.dx, m.dz);
     this.gags.stop();
+    this.visit.reset();
     this.animator.reset();
     this.touching.reset();
     this._put();
@@ -134,7 +141,7 @@ export class Game {
   // mode: 'zen', or a number of minutes. onProgress: 0 to 1. Throws when a download fails.
   async start(mode, onProgress) {
     const job = (this.starting = {}), gfx = this.save.gfx;
-    await need(playNeeds(gfx, this.save.data.robot.look), (v) => { if (job === this.starting) onProgress(v * 0.6); });
+    await need((mode === 'zen' ? zenNeeds : playNeeds)(gfx, this.save.data.robot.look), (v) => { if (job === this.starting) onProgress(v * 0.6); });
     if (job !== this.starting) return false;
     this.view.particles.configure(gfx.particles);
     this.mode = mode === 'zen' ? new ZenMode() : new TimedMode(mode);
@@ -315,9 +322,14 @@ export class Game {
     // ---- the robot
     const p = this.pose, at = this.at;
     if (dt > 0) this.gags.update(dt);
-    const yaw = b.yaw + this.gags.turn;
+    const yaw = b.yaw + this.gags.turn, zen = this.mode?.id === 'zen', visit = this.visit;
+    if (zen) {
+      if (this.state === 'over' && visit.here) visit.leave({ yaw: rig.yaw });
+      visit.update(dt, { x: b.x, z: b.z, yaw: rig.yaw, may: play && this.lead <= 0, count: UFO.count[this.save.gfx.detail], ground: (x, z) => b.world.height(x, z) });
+    }
     Object.assign(p, { x: at.x, y: at.y, z: at.z, yaw, vx: b.vx, vz: b.vz, vy: b.vy, speed: b.speed, turning: b.turning, grounded: b.grounded, touching: b.touching, rolling: b.rolling, roll: b.roll });
-    p.look = play && b.speed < 0.3 ? null : this.state === 'shop' ? { yaw: b.yaw + clamp(rig.show.yaw, -1, 1), pitch: 0 } : null;
+    const over = zen && visit.found?.locked && b.speed < 0.3 && !b.touching && visit.found; // who stands still in the light looks up
+    p.look = over ? { yaw: Math.atan2(over.x - b.x, over.z - b.z), pitch: -0.45 } : play && b.speed < 0.3 ? null : this.state === 'shop' ? { yaw: b.yaw + clamp(rig.show.yaw, -1, 1), pitch: 0 } : null;
     this.robot.group.position.copy(at);
     this.robot.group.rotation.set(0, yaw, 0);
     this.gags.place(this.robot.group, at, yaw);
@@ -333,9 +345,9 @@ export class Game {
     }
 
     rig.update(dt, { x: at.x, y: at.y, z: at.z, yaw: b.yaw, speed: b.speed, touching: b.touching, rolling: b.rolling }, p.ground);
-    v.draw(dt, { focus: at, robot: b, weather: this.weather, wind: this.wind, ground: p.ground, speed: play ? b.speed : 0, dof: this.save.gfx.dof ? { menu: 0.5, shop: 0.7, over: 0.5 }[this.state] || 0 : 0, shop: this.state === 'shop', keepClear: this.state !== 'menu' });
+    v.draw(dt, { focus: at, robot: b, weather: this.weather, wind: this.wind, ground: p.ground, speed: play ? b.speed : 0, dof: this.save.gfx.dof ? { menu: 0.5, shop: 0.7, over: 0.5 }[this.state] || 0 : 0, shop: this.state === 'shop', keepClear: this.state !== 'menu', ufos: zen ? visit.ships : NOBODY });
     const n = this.weather.now, brush = b.grounded && b.here.grass > SCORE.minHeight && this.state !== 'paused' ? clamp(b.speed / 5, 0, 1) + (b.touching ? 0.4 : 0) : 0;
-    this.audio.ambience(dt, { wind: this.wind.now, raining: n.raining, snowing: n.snowing, night: this.weather.night, brush, speed: b.speed, rolling: b.rolling });
+    this.audio.ambience(dt, { wind: this.wind.now, raining: n.raining, snowing: n.snowing, night: this.weather.night, brush, speed: b.speed, rolling: b.rolling, ufo: visit.here ? visit.hear(b.x, b.z, rig.yaw) : null });
   }
   _score(dt) {
     const b = this.body, S = this.scoring;

@@ -16,6 +16,7 @@ import { Terrain } from '../world/Terrain.js';
 import { GrassSystem } from '../world/GrassSystem.js';
 import { Scatter } from '../world/Scatter.js';
 import { Wildlife } from '../world/Wildlife.js';
+import { Ufos } from '../world/Ufos.js';
 import { Environment } from '../world/Environment.js';
 import { CameraRig } from './Camera.js';
 
@@ -53,6 +54,7 @@ export class Renderer {
     this.grass = new GrassSystem(s);
     this.scatter = new Scatter(s);
     this.wildlife = new Wildlife(s);
+    this.ufos = new Ufos(s);
     this.particles = new Particles(s);
     this.airborne = new Airborne(s);
     this.field = new InteractionField(r);
@@ -88,6 +90,7 @@ export class Renderer {
     this.field.configure(this.fieldSize);
     this.life = detail.life;
     this.wildlife.configure(detail.life, detail.scatter);
+    this.ufos.configure(gfx);
     this.post.configure({ ...gfx, samples: gfx.aa === 'msaa' ? 4 : 0, fxaa: gfx.aa === 'fxaa' });
     this.post.sun = on && sh.soft ? sun : null;
     if (changed && was) this.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
@@ -137,7 +140,7 @@ export class Renderer {
   }
 
   // ---------------------------------------------------------------- One picture
-  // o: { focus (Vector3: the robot in the scene), x, z (the robot in the world), weather, wind, ground(x, z), speed, dof, shop }
+  // o: { focus (Vector3: the robot in the scene), x, z (the robot in the world), weather, wind, ground(x, z), speed, dof, shop, ufos (from UfoVisit, in Zen Mode) }
   draw(dt, o) {
     if (this.lost) return;
     const r = this.renderer, cam = this.camera, w = o.weather, L = this.env.sun, off = this.off;
@@ -170,6 +173,7 @@ export class Renderer {
     this.grass.update(cam, this.chunks, this.origin);
     this.scatter.update(cam, this.chunks, o.focus);
     if (o.robot) this.wildlife.update(dt, { robot: o.robot, origin: this.origin, chunks: this.chunks, stones: this.scatter.stones, camera: cam, weather: w.now, night: w.night, hide: o.shop });
+    if (o.ufos) this.ufos.update(o.ufos, { origin: this.origin, camera: cam, night: env.now.night, gloom: w.now.gloom });
     this.particles.update(dt, o.ground);
     this.airborne.update(dt, this.gfx.weather, this.life, w.now, env.now.night, this.rig.vel, o.focus);
     r.info.reset();

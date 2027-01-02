@@ -49,6 +49,9 @@ device" instead.
   your score. Each length has its own leaderboard.
 - **Zen Mode:** no clock, no end and no leaderboard. A whole day, with its sunrise, sunset and night, takes 17 minutes,
   and your points are yours to spend.
+  Every 5 to 8 minutes, **flying saucers** come over the horizon and search the field with their spotlights. About every
+  second time, one of them finds the robot, hovers above it and keeps its light on it for 15 to 24 seconds. After 45 to
+  60 seconds they all shoot off again. They are only for looking at and never change the points.
 
 **Every game starts at a random time of day:** by day, at sunrise, at sunset or on a moonlit night, each
 one equally often. In Timed Mode the time of day hardly moves during a round.
@@ -215,7 +218,8 @@ the way around at 1920 × 1080:
 | High | 94 | 3.3 million |
 | Ultra | 91 | 7.5 million |
 
-Each of them held a steady 60 frames per second on a GeForce RTX 3060.
+A visit of the flying saucers adds up to 5 draw calls and 17,000 triangles. Each preset held a steady 60 frames per
+second on a GeForce RTX 3060, also during a visit.
 
 How the look is made, and what the lower presets use instead:
 
@@ -228,6 +232,8 @@ How the look is made, and what the lower presets use instead:
 | Clouds with real depth, lit by the sun | `world/clouds.js` | Painted clouds |
 | Stars, and a moon with craters that lights the night | `world/Environment.js`, `world/moon.js` | The same, without the Milky Way |
 | Insects with wings and legs moved by the graphics card: 12 to 86 triangles each, and one draw call for each kind (two with clear wings) | `world/Wildlife.js` | Fewer of them |
+| Flying saucers: 1,136 triangles each, 186 from far away. Seams, brushed silver, windows and running lights are made in the shader | `world/Ufos.js`, `gameplay/UfoVisit.js` | 4 or 5 of them instead of 6 or 7, and Low has soft glows instead of bloom |
+| Spotlights that light the grass, trees and robot, with beams worked out for every pixel | `BEAMS` in `effects/shading.js`, `world/Ufos.js` | The same |
 | Soft shadows (PCSS) | `effects/softshadows.js` | Medium: a small, plain shadow map. Low: none |
 | Ambient occlusion, god rays, depth of field, motion blur, bloom, color grading | `effects/postfx.js` | Medium: bloom and grading. Low: none |
 | Feet that stand on slopes, hands that reach the ground (inverse kinematics) | `player/RobotAnimator.js` | The same |
@@ -237,7 +243,7 @@ How the look is made, and what the lower presets use instead:
 | Step | Size | When |
 | --- | --- | --- |
 | Main menu: code, logo, font, robot | 1.4 MB | Before the Start Game button |
-| A game and the workshop: stones, particles, insects, all robot parts | 2.6 MB | In the background once the menu is ready |
+| A game and the workshop: stones, particles, insects, the flying saucer (Zen Mode only), all robot parts | 2.6 MB | In the background once the menu is ready |
 | Toys for the robot's gags | 0.1 MB | After that. Until they are here, he only does gags without toys |
 
 The whole game is about 4.1 MB on High and less on Low and Medium, plus three.js from jsDelivr.
@@ -258,7 +264,7 @@ touch_grass/
 │   ├── core/               Game states, renderer, camera, input, downloads, saves, sound, music
 │   ├── world/              Ground, grass, paths, plants, sky, clouds, weather, wind
 │   ├── player/             The robot: movement, animation, parts and prices, gags in the main menu
-│   ├── gameplay/           Points, touching grass, Timed Mode, Zen Mode
+│   ├── gameplay/           Points, touching grass, Timed Mode, Zen Mode, the visits of the flying saucers
 │   ├── effects/            Shared shading, soft shadows, post-processing, particles, rain and snow, comic drawings
 │   ├── services/           Leaderboard, Supabase address, name rules
 │   └── ui/                 Splash screen, menus, display during a game, touch controls
@@ -266,7 +272,7 @@ touch_grass/
 ├── audio/                  Your own music and sounds, and which file plays when
 ├── leaderboard.sql         Leaderboard tables and rules
 ├── supabase/               The Edge Function. Not published
-├── tests/                  Tests for points, saves, names and the field. Not published
+├── tests/                  Tests for points, saves, names, the field and the saucers. Not published
 ├── blender/                Models, build scripts and full-size exports. Not published
 ├── art_source/             Art Motion Studio projects, and the insects' drawing as SVG. Not published
 └── icon/
@@ -285,6 +291,7 @@ touch_grass/
 | The robot's gags | `src/player/gagList.js`. Copy one, give it a new name, and it joins the others. `src/player/Gags.js` explains what a gag can use, and `src/effects/Doodles.js` has the drawings and words |
 | What grows where | `src/world/WorldGenerator.js`. `TALL` has the tall grass, `MIXES` the flowers that grow together |
 | How many insects there are | `KINDS`, `SWARMS` and `IN_SWARM` in `src/world/Wildlife.js`, and `life` for each preset in `DETAIL` in `src/config.js` |
+| The flying saucers: how often they come, how long they stay, how many, and how often one follows the robot | `UFO` in `src/config.js` |
 | Sky and light of each time of day | `src/world/Environment.js` |
 | Names that are refused | `src/services/names.js` and the same list in the Edge Function. The tests check that they match |
 
@@ -302,6 +309,7 @@ Everything was made for this game. The font is Oxanium (SIL Open Font License).
 | `models/environment/environment_props.glb` | `blender/environment/environment_props.blend` | 890 KB |
 | `models/props/prop_gag_toys.glb` | `blender/props/prop_gag_toys.blend` | 115 KB |
 | `models/creatures/insects.glb` | `blender/creatures/insects.blend` | 22 KB |
+| `models/vehicles/vehicle_ufo.glb` | `blender/vehicles/vehicle_ufo.blend` | 15 KB |
 | `textures/creatures/texture_insects.webp` | `art_source/vector/texture_insects.mjs` | 65 KB |
 | `textures/characters/texture_robot_decals.webp` | `art_source/art_motion/characters/texture_robot_decals.artdraw` | 17 KB |
 | `textures/effects/effect_particles.webp` | `art_source/art_motion/effects/effect_particles.artdraw` | 37 KB |
@@ -342,6 +350,15 @@ blender -b --factory-startup -P insects_build.py -- <folder for a test picture>
 
 Their wings and bodies share one picture. `texture_insects.mjs` in `art_source/vector/` draws it as an SVG. Save that as a
 PNG of 1024 × 512 with a transparent background, then as WebP (see Pictures).
+
+**The flying saucer.** `ufo_build.py` builds it the same way, up close and simple for far away. Then run
+`node pack_models.mjs ufo`:
+
+```bash
+blender -b --factory-startup -P ufo_build.py -- <folder for a test picture>
+```
+
+To see a visit at once, start Zen Mode and type `touchGrass.visit.wait = 0` in the browser's console.
 
 **The logo.** `logo_build.py` needs the Oxanium font (weight 800) as a `.ttf` file:
 

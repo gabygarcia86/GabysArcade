@@ -3,7 +3,7 @@
 // the world, so the grass is endless and costs no memory.
 // Three layers with fewer, wider and simpler blades farther away. Each fades in and out blade by blade.
 import * as THREE from 'three';
-import { FIELD, FOG, G, GRASS_COLOR, SHADE } from '../effects/shading.js';
+import { BEAMS, FIELD, FOG, G, GRASS_COLOR, SHADE } from '../effects/shading.js';
 import { rng } from '../core/utils.js';
 
 // size: width of a patch in metres, blades: per square metre at High, parts: pieces along a blade,
@@ -16,8 +16,8 @@ const LAYERS = [
 
 const VERT = `
   attribute vec4 aBlade; attribute vec3 aTile; uniform float uSize, uWidth, uTime; uniform vec4 uFade, uWind, uTouch, uGold[4]; uniform vec3 uSunDir; uniform float uSnow, uWet; uniform sampler2D tTouch; uniform vec4 uSee;
-  varying vec3 vW, vN, vC; varying vec4 vL; varying float vT, vSide;
-  ${FIELD} ${SHADE} ${GRASS_COLOR}
+  varying vec3 vW, vN, vC, vB; varying vec4 vL; varying float vT, vSide;
+  ${FIELD} ${SHADE} ${GRASS_COLOR} ${BEAMS}
   void main(){
     vec2 q = aBlade.xy; float s = aTile.z; if (s > 0.5) q = q.yx; if (fract(s * 4.0) > 0.5) q.x = 1.0 - q.x; if (fract(s * 8.0) > 0.5) q.y = 1.0 - q.y;
     vec2 root = aTile.xy + q * uSize; float d = distance(root, cameraPosition.xz);
@@ -27,7 +27,7 @@ const VERT = `
     // sparse and dense places
     float dens = smoothstep(0.03, 0.12, gh) * (0.55 + 0.75 * smoothstep(0.30, 0.62, patchy.g));
     float grow = smoothstep(0.0, 0.22, min(in1, out1) * 1.22 - r3) * smoothstep(0.0, 0.12, dens - r4);
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vW = vN = vC = vec3(0.0); vL = vec4(0.0); vT = vSide = 0.0;
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vW = vN = vC = vB = vec3(0.0); vL = vec4(0.0); vT = vSide = 0.0;
     if (grow <= 0.0) return;
 
     // what kind of blade: broad and soft, thin and straight, or a tall one with a seed head
@@ -69,17 +69,18 @@ const VERT = `
     c *= mix(0.60, 1.40, tip) * mix(vec3(0.92, 0.98, 0.98), vec3(1.10, 1.03, 0.86), tip); c = mix(c, vec3(0.80, 0.87, 0.95), uSnow * smoothstep(0.30, 0.95, t + r3 * 0.35) * 0.88); vC = c;
     float ao = mix(0.50, 1.0, smoothstep(0.0, 0.62, t)); ao = mix(ao, 0.75, flat_ * 0.7);
     vL = vec4(cloudShade(root) * sunShade(P + vec3(0.0, 0.03, 0.0)), ao, glow * t + golden * t * t * 0.35, golden);
+    if (uBeamN > 0) vB = c * beamLight(P, vN, 0.45) * (0.30 + 0.70 * t);
     gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.0);
   }`;
 const FRAG = `
-  varying vec3 vW, vN, vC; varying vec4 vL; varying float vT, vSide; uniform vec3 uSunCol, uSkyCol, uGroundCol; uniform float uWet; ${FOG}
+  varying vec3 vW, vN, vC, vB; varying vec4 vL; varying float vT, vSide; uniform vec3 uSunCol, uSkyCol, uGroundCol; uniform float uWet; ${FOG}
   void main(){
     vec3 V = normalize(cameraPosition - vW), N = normalize(vN); float ndl = dot(N, uSunDir), lit = max(ndl * 0.82 + 0.18, 0.0), back = pow(max(dot(-V, uSunDir), 0.0), 3.0);
     vec3 sun = uSunCol * vL.x, c = vC * (1.0 - 0.10 * (1.0 - abs(vSide)));
     vec3 col = c * (sun * lit * mix(0.58, 1.0, vL.y) + mix(uGroundCol, uSkyCol, N.y * 0.5 + 0.5) * vL.y * 1.45);
     col += c * vec3(1.15, 1.10, 0.42) * sun * (back * 1.35 + max(-ndl, 0.0) * 0.25) * smoothstep(0.1, 0.9, vT); // light shining through
     vec3 H = normalize(V + uSunDir); col += sun * pow(max(dot(N, H), 0.0), mix(22.0, 60.0, uWet)) * mix(0.035, 0.22, uWet) * vT; // a waxy shine
-    col += mix(vec3(0.25, 1.0, 0.32), vec3(1.0, 0.72, 0.18), vL.w) * vL.z * 0.95;
+    col += mix(vec3(0.25, 1.0, 0.32), vec3(1.0, 0.72, 0.18), vL.w) * vL.z * 0.95 + vB;
     gl_FragColor = vec4(haze(col, vW), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

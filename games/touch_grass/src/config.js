@@ -45,6 +45,13 @@ export const WEATHER = {
   begin: { day: 1, sunrise: 1, sunset: 1, night: 1 },
   times: { day: ['morning', 'midday', 'golden'], sunrise: ['sunrise'], sunset: ['sunset'], night: ['moonlit'] },
 };
+// The flying saucers that visit in Zen Mode (gameplay/UfoVisit.js)
+export const UFO = {
+  every: [5 * 60, 8 * 60], lasts: [45, 60], // seconds between two visits, and how long one takes
+  count: { low: 4, medium: 5, high: 6, ultra: 7 }, // by Environment detail
+  distance: [60, 175], height: [19, 30], // metres from the robot and above the ground while they search
+  follow: { chance: 0.5, after: [9, 17], lasts: [15, 24], height: 21, radius: 3 }, // one finds the robot: how often, from when, how long
+};
 
 // ---------------------------------------------------------------- Graphics
 // Everything a preset sets. SWITCHES lists what the player can change one by one.

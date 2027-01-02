@@ -23,6 +23,8 @@ export const G = {
   uGrassFar: { value: new THREE.Vector2(60, 90) }, // where the ground takes over from the blades
   uSee: { value: V4(0, 0, 0, 0) }, // what tall grass must not hide: the robot's hips, and 1 while it applies
   uGold: { value: [V4(), V4(), V4(), V4()] }, // golden tufts: x, z, radius, how much is left
+  // Spotlights from above (the saucers): how many, where they start and how wide they are there, where they hit the ground and how wide, color
+  uBeamN: { value: 0 }, uBeamO: { value: Array.from({ length: 7 }, () => V4()) }, uBeamT: { value: Array.from({ length: 7 }, () => V4()) }, uBeamC: { value: Array.from({ length: 7 }, () => new THREE.Vector3()) },
 };
 
 export const FOG = `
@@ -61,6 +63,19 @@ export const GRASS_COLOR = `
     c = mix(c, vec3(0.045, 0.160, 0.062), smoothstep(0.50, 0.75, b.r) * 0.55);
     return mix(c, vec3(0.420, 0.330, 0.110), dry * (0.45 + 0.45 * a.g));
   }`;
+// The light of the spotlights at a place. n: its normal, soft: how much of the light doesn't care about the normal
+export const BEAMS = `
+  uniform int uBeamN; uniform vec4 uBeamO[7], uBeamT[7]; uniform vec3 uBeamC[7];
+  vec3 beamLight(vec3 p, vec3 n, float soft){
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 7; i++) {
+      if (i >= uBeamN) break;
+      vec3 q = p - uBeamO[i].xyz, a = uBeamT[i].xyz - uBeamO[i].xyz; float s = dot(q, a) / dot(a, a); if (s <= 0.02 || s > 1.6) continue;
+      float d = length(q - a * s) / mix(uBeamO[i].w, uBeamT[i].w, s); if (d >= 1.0) continue;
+      sum += uBeamC[i] * (1.0 - smoothstep(0.74, 1.0, d)) * (0.70 + 0.30 * smoothstep(0.35, 0.85, d)) * (soft + (1.0 - soft) * max(-dot(n, normalize(q)), 0.0));
+    }
+    return sum;
+  }`;
 export const DITHER = 'float dith(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }';
 
 // Swaps a chunk or a line in a shader, and complains when three.js has renamed it.
@@ -95,7 +110,7 @@ export function shade(mat, o = {}) {
         wP = instanceMatrix * wP; vTint = fract(instanceMatrix[3].x * 7.31 + instanceMatrix[0].x * 3.7);
       #endif
       vW = (modelMatrix * wP).xyz; }`);
-    f = swap(f, '#include <common>', `#include <common>\nvarying vec3 vW; varying float vTint; uniform float uTime, uWet, uSnow; uniform vec3 uSunCol; uniform vec4 uWind; ${o.fade ? 'uniform vec2 uFade;' : ''}${FOG}${SHADE}${DITHER}\n${o.pars || ''}`);
+    f = swap(f, '#include <common>', `#include <common>\nvarying vec3 vW; varying float vTint; uniform float uTime, uWet, uSnow; uniform vec3 uSunCol; uniform vec4 uWind; ${o.fade ? 'uniform vec2 uFade;' : ''}${FOG}${SHADE}${BEAMS}${DITHER}\n${o.pars || ''}`);
     if (o.fade) f = swap(f, '#include <clipping_planes_fragment>', 'if (smoothstep(uFade.x, uFade.y, distance(vW, cameraPosition)) > dith(gl_FragCoord.xy)) discard;\n#include <clipping_planes_fragment>');
     if (o.noFlip) f = swap(f, '#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
     if (o.color) f = swap(f, '#include <color_fragment>', `#include <color_fragment>\n${o.color}`);
@@ -109,6 +124,7 @@ export function shade(mat, o = {}) {
       { float cs = cloudShade(vW.xz); reflectedLight.directDiffuse *= cs; reflectedLight.directSpecular *= cs; }`);
     f = swap(f, '#include <opaque_fragment>', `
       ${o.thin ? `{ float bk = pow(max(dot(normalize(vW - cameraPosition), uSunDir), 0.0), 3.0), sd = max(-dot(normal, (viewMatrix * vec4(uSunDir, 0.0)).xyz), 0.0); outgoingLight += diffuseColor.rgb * uSunCol * (bk * 0.7 + sd * 0.30) * ${o.thin.toFixed(2)} * cloudShade(vW.xz); }` : ''}
+      if (uBeamN > 0) outgoingLight += diffuseColor.rgb * beamLight(vW, inverseTransformDirection(normal, viewMatrix), 0.22);
       ${o.light || ''}
       outgoingLight = haze(outgoingLight, vW);
       #include <opaque_fragment>
