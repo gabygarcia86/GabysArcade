@@ -4,6 +4,13 @@
 import { clamp, hash2, makeNoise, rng, smooth, TAU, toHalf } from '../core/utils.js';
 import { StonePathGenerator } from './StonePathGenerator.js';
 
+// Places where the grass stands much higher: about one in every other square of `cell` metres, each with its own size,
+// outline and height. tall: up to the robot's chest, giant: over its head. Heights are the average of the blades in metres.
+const TALL = { cell: 46, chance: 0.56, giants: 0.36, tall: { radius: [4.5, 11.5], height: [0.92, 1.25] }, giant: { radius: [3.6, 7.5], height: [1.40, 1.90] } };
+// Which flowers grow together in one part of the field. The numbers are the kinds in Plants.js
+const MIXES = [[1, 5, 0], [0, 2, 0], [4, 0, 1], [2, 7, 0], [3, 1, 0], [0, 4, 5], [6, 0, 2], [3, 2, 7]];
+export const FLOWERS = { daisy: 0, cornflower: 1, buttercup: 2, poppy: 3, cosmos: 4, lupine: 5, tulip: 6, dandelion: 7, sunflower: 8 };
+
 export class WorldGenerator {
   constructor(seed) {
     this.seed = seed >>> 0;
@@ -15,6 +22,7 @@ export class WorldGenerator {
     this.warmth = makeNoise(this.seed + 5);
     this.bloom = makeNoise(this.seed + 6);
     this.woods = makeNoise(this.seed + 7);
+    this.thickets = new Map(); // squares that were looked at
   }
 
   // Height of the ground. far: without the small bumps, for the coarse map
@@ -23,11 +31,39 @@ export class WorldGenerator {
     const flat = smooth(-0.6, 2.4, d); // paths are trodden down a little
     return h + this.bumps(x / 9.5, z / 9.5) * 0.10 * (0.25 + 0.75 * flat) - (1 - smooth(-0.9, 0.7, d)) * 0.075;
   }
-  // Height of the grass in metres, 0 on a path: short, medium, tall and wild patches.
+  // The patch of tall grass that belongs to a square, or null
+  _thicket(cx, cz) {
+    const key = cx * 65536 + cz;
+    let t = this.thickets.get(key);
+    if (t !== undefined) return t;
+    const r = rng(hash2(this.seed + 41, cx, cz), 6);
+    t = null;
+    if (r.chance(TALL.chance)) { const o = r.chance(TALL.giants) ? TALL.giant : TALL.tall, R = r.range(...o.radius); t = { x: (cx + 0.5) * TALL.cell + r.range(-0.32, 0.32) * TALL.cell, z: (cz + 0.5) * TALL.cell + r.range(-0.32, 0.32) * TALL.cell, R, high: r.range(...o.height), long: r.range(0.75, 1.3), turn: r() * TAU }; }
+    if (this.thickets.size > 3000) this.thickets.clear();
+    this.thickets.set(key, t);
+    return t;
+  }
+  // How much a place belongs to a patch of tall grass (0 to 1), and how tall that is
+  thicket(x, z) {
+    const cx = Math.floor(x / TALL.cell), cz = Math.floor(z / TALL.cell);
+    let k = 0, high = 0;
+    for (let j = cz - 1; j <= cz + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) {
+      const t = this._thicket(i, j);
+      if (!t) continue;
+      const dx = x - t.x, dz = z - t.z, far = dx * dx + dz * dz;
+      if (far > t.R * t.R * 3.2) continue;
+      const c = Math.cos(t.turn), s = Math.sin(t.turn), d = Math.hypot((dx * c + dz * s) / t.long, (dz * c - dx * s) * t.long) / t.R, m = smooth(1, 0.58, d * (1 + this.bumps(x / 6.5 + 50, z / 6.5) * 0.42));
+      if (m > k) { k = m; high = t.high * (1 + this.bumps(x / 3.1, z / 3.1 + 70) * 0.20); }
+    }
+    return k > 0 ? { k, high } : null;
+  }
+  // Height of the grass in metres, 0 on a path: short, medium and wild patches, and here and there very tall ones.
   grass(x, z, d = this.paths.distance(x, z)) {
     const a = this.patch(x / 46, z / 46), b = this.patch(x / 17 + 31, z / 17), c = this.patch(x / 90 - 12, z / 90 + 5);
     let h = 0.20 + 0.19 * smooth(-0.45, 0.25, a + b * 0.35) + 0.22 * smooth(0.12, 0.62, a + b * 0.3) + 0.24 * smooth(0.18, 0.55, c + b * 0.25);
     h *= 1 + b * 0.16;
+    const t = this.thicket(x, z);
+    if (t && t.high > h) h += (t.high - h) * t.k;
     return h * smooth(-0.05, 1.1, d) + 0.05 * smooth(-0.35, 0.1, d);
   }
   dry(x, z) { return smooth(0.02, 0.62, this.warmth(x / 72, z / 72) + this.warmth(x / 21, z / 21) * 0.3); }
@@ -43,7 +79,7 @@ export class WorldGenerator {
     const r = rng(this.seed, 3);
     for (let i = 0; i < 400; i++) {
       const x = r.range(-160, 160), z = r.range(-160, 160), d = this.paths.distance(x, z);
-      if (d > 5 && d < 11 && this.grass(x, z, d) > 0.24 && this.woods(x / 95, z / 95) < 0.05) return { x, z };
+      if (d > 5 && d < 11 && this.grass(x, z, d) > 0.24 && !this.thicket(x, z) && this.woods(x / 95, z / 95) < 0.05) return { x, z };
     }
     return { x: 0, z: 0 };
   }
@@ -68,13 +104,23 @@ export class WorldGenerator {
     const x0 = px * span, z0 = pz * span, r = rng(hash2(this.seed, px, pz), 1), lists = { stones: [], flowers: [], rocks: [], extras: [], golden: [] };
     const put = (list, x, z, sink, size, turn, tilt, kind, extra = 0, d) => list.push(x - x0, this.height(x, z, d) - sink, z - z0, size, turn, tilt, kind, extra);
     this.paths.stones(x0, z0, span, (x, z, size, turn, tilt, sink, kind) => put(lists.stones, x, z, 0.028 - sink, size, turn, tilt, kind));
-    for (let i = 0; i < 520; i++) { // flowers come in drifts of one or two kinds
+    const flower = (x, z, kind, grow, d) => put(lists.flowers, x, z, 0.01, grow * clamp(0.55 + this.grass(x, z, d) * 1.35, 0.6, 1.5), r() * TAU, (r() - 0.5) * 0.75, kind, r(), d);
+    for (let i = 0; i < 900; i++) { // flowers come in drifts of a few kinds
       const x = x0 + r() * span, z = z0 + r() * span, pick = r(), f = this.flowers(x, z);
-      if (pick > 0.03 + f * 0.62) continue;
+      if (pick > 0.05 + f * 0.62) continue;
       const d = this.paths.distance(x, z);
-      if (d < 0.35) continue;
-      const zone = this.bloom(x / 64 + 90, z / 64) + (r() - 0.5) * 0.5, kind = zone < -0.22 ? 1 : zone < 0.06 ? 0 : zone < 0.3 ? 2 : 3;
-      put(lists.flowers, x, z, 0.01, r.range(0.75, 1.25) * clamp(0.55 + this.grass(x, z, d) * 1.35, 0.6, 1.5), r() * TAU, (r() - 0.5) * 0.3, kind, r(), d);
+      if (d < 0.35 || this.thicket(x, z)?.k > 0.25) continue;
+      const zone = this.bloom(x / 64 + 90, z / 64) + (r() - 0.5) * 0.28, mix = MIXES[clamp(Math.floor((zone + 0.62) * 6.5), 0, MIXES.length - 1)], which = r();
+      flower(x, z, mix[which < 0.62 ? 0 : which < 0.86 ? 1 : 2], r.range(0.75, 1.25), d);
+    }
+    for (const chance of [0.72, 0.34, 0.12]) { // and in small, dense patches
+      if (!r.chance(chance)) continue;
+      const cx = x0 + r.range(3, span - 3), cz = z0 + r.range(3, span - 3), R = r.range(0.8, 2.5), kind = Number(r.weighted({ 0: 3, 1: 3, 2: 2, 3: 3, 4: 3, 5: 3, 6: 3, 7: 1, 8: 1.6 })), friend = kind === 8 ? 0 : r.pick([0, 1, 2, 4, 7]), big = kind === 8, n = Math.round(R * R * (big ? 2.6 : 13) * r.range(0.7, 1.2)) + 7;
+      for (let i = 0; i < n; i++) {
+        const a = r() * TAU, q = R * Math.sqrt(r()) * r.range(0.75, 1.1), x = cx + Math.cos(a) * q, z = cz + Math.sin(a) * q, d = this.paths.distance(x, z), other = r.chance(big ? 0.4 : 0.14);
+        if (d < 0.35 || this.thicket(x, z)?.k > 0.25) continue;
+        flower(x, z, other ? friend : kind, r.range(0.85, 1.2) * (1.12 - 0.25 * (q / R)), d);
+      }
     }
     for (let i = 0; i < 16; i++) {
       const x = x0 + r() * span, z = z0 + r() * span, d = this.paths.distance(x, z), beside = smooth(2.6, 0.5, d), pick = r();
@@ -116,7 +162,7 @@ export class WorldGenerator {
     }
     for (let i = 0; i < 26; i++) {
       const x = x0 + r() * span, z = z0 + r() * span, d = this.paths.distance(x, z), kind = r.weighted({ 2: 5, 3: 3, 4: 1.3 }), gap = [0.6, 0.9, 1.6][kind - 2], size = r.range(0.8, 1.25), turn = r() * TAU, tilt = (r() - 0.5) * 0.22;
-      if (d < gap + 0.3 || !free(x, z, gap) || this._nearStart(x, z)) continue;
+      if (d < gap + 0.3 || !free(x, z, gap) || this._nearStart(x, z) || this.thicket(x, z)) continue; // nothing to bump into where it can't be seen
       taken.push([x, z, gap]);
       lists.boulders.push(x - x0, this.height(x, z, d) - gap * 0.10, z - z0, size, turn, tilt, Number(kind), 0);
     }

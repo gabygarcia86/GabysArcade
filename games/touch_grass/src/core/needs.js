@@ -9,7 +9,7 @@ const wearsExtras = (look) => PART_SLOTS.some((s) => !inFirstFile(s, look[s]));
 
 // The main menu shows the robot in the grass. The other parts are only needed when the player wears one.
 export const menuNeeds = (gfx, look) => [robot(gfx), 'decals', ...(wearsExtras(look) ? [parts(gfx)] : [])];
-export const playNeeds = (gfx, look) => [...menuNeeds(gfx, look), 'props', 'particles'];
+export const playNeeds = (gfx, look) => [...menuNeeds(gfx, look), 'props', 'particles', 'insects', 'insect_skin'];
 // The robot's gags in the main menu. Nothing waits for these: gags that need a toy join in when it has arrived.
 export const gagNeeds = ['toys', 'particles'];
 export const customizeNeeds = (gfx, look) => [...menuNeeds(gfx, look), parts(gfx)];

@@ -9,7 +9,7 @@ export const head = (title, right = '') => `<div class="head"><button type="butt
 const keys = (title, list) => `<h3>${title}</h3><dl class="keys">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 export const KEYS = {
   keyboard: keys('Keyboard and mouse', [['W A S D', 'Walk (or arrow keys)'], ['Mouse', 'Look around'], ['F (hold)', 'Touch the grass'], ['Wheel', 'Camera distance'], ['E', 'Roll. Hold to keep rolling'], ['Esc or P', 'Pause'], ['Space', 'Jump'], ['M', 'Sound on or off'], ['Shift (hold)', 'Run']]),
-  touch: keys('Touch', [['Left side', 'Joystick. Push it all the way to sprint'], ['Right side', 'Swipe to look around'], ['Buttons', 'Touch Grass (hold), Roll, Jump, and Sprint (tap it on and off, or hold it)'], ['Two fingers', 'Camera distance']]),
+  touch: keys('Touch', [['Left side', 'Joystick. Push it all the way to sprint'], ['Right side', 'Swipe to look around'], ['Buttons', 'Touch Grass (hold), Roll and Jump'], ['Two fingers', 'Camera distance']]),
   gamepad: keys('Gamepad', [['Sticks', 'Walk and look around'], ['X (hold)', 'Touch the grass'], ['A', 'Jump'], ['B', 'Roll'], ['Triggers', 'Run'], ['Start', 'Pause']]),
 };
 

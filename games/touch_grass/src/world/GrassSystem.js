@@ -15,7 +15,7 @@ const LAYERS = [
 ];
 
 const VERT = `
-  attribute vec4 aBlade; attribute vec3 aTile; uniform float uSize, uWidth, uTime; uniform vec4 uFade, uWind, uTouch, uGold[4]; uniform vec3 uSunDir; uniform float uSnow, uWet; uniform sampler2D tTouch;
+  attribute vec4 aBlade; attribute vec3 aTile; uniform float uSize, uWidth, uTime; uniform vec4 uFade, uWind, uTouch, uGold[4]; uniform vec3 uSunDir; uniform float uSnow, uWet; uniform sampler2D tTouch; uniform vec4 uSee;
   varying vec3 vW, vN, vC; varying vec4 vL; varying float vT, vSide;
   ${FIELD} ${SHADE} ${GRASS_COLOR}
   void main(){
@@ -31,10 +31,13 @@ const VERT = `
     if (grow <= 0.0) return;
 
     // what kind of blade: broad and soft, thin and straight, or a tall one with a seed head
-    float kind = fract(r2 * 7.7 + patchy.r), tall = smoothstep(0.30, 0.55, gh), head = step(0.9915, r2) * tall * step(uWidth, 0.016);
-    float h = gh * (0.60 + 0.80 * r1 * (0.4 + 0.6 * r3)) * grow * (1.0 + head * 0.55), wide = uWidth * mix(0.55, 1.35, kind * kind) * (1.0 + 0.55 * tall) * (0.9 + d * uWidth * 0.55); wide *= 1.0 - 0.62 * head; h *= mix(0.45, 1.0, smoothstep(0.35, 1.15, distance(vec3(root.x, f.x + gh * 0.6, root.y), cameraPosition))); // seed heads are slim, and nothing stands right in front of the camera
+    float kind = fract(r2 * 7.7 + patchy.r), tall = smoothstep(0.30, 0.55, gh), giant = smoothstep(0.66, 1.25, gh), head = step(mix(0.9915, 0.955, giant), r2) * tall * step(uWidth, mix(0.016, 0.06, giant));
+    float h = gh * (0.60 + 0.80 * r1 * (0.4 + 0.6 * r3)) * grow * (1.0 + head * (0.55 - 0.35 * giant)), wide = uWidth * mix(0.55, 1.35, kind * kind) * (1.0 + 0.55 * tall + 0.60 * giant) * (0.9 + d * uWidth * 0.55); wide *= 1.0 - 0.62 * head; h *= mix(0.45, 1.0, smoothstep(0.35, mix(1.15, 2.1, giant), distance(vec3(root.x, f.x + gh * 0.6, root.y), cameraPosition))); // seed heads are slim, and nothing stands right in front of the camera
+    if (uSee.w > 0.0) { // tall grass stays below the line from the camera to the robot, so that it never hides it
+      vec2 e = cameraPosition.xz, v = uSee.xz - e; float s0 = dot(root - e, v) / max(dot(v, v), 0.01), s1 = clamp(s0, 0.0, 1.0), off = distance(root, e + v * s1) - mix(0.15, 0.42, s1) - 0.25 * r4;
+      h = mix(h, min(h, max(mix(cameraPosition.y, uSee.y, s1) - f.x, 0.30) * (0.72 + 0.28 * r1)), uSee.w * smoothstep(0.30, 0.0, off) * smoothstep(1.12, 0.98, s0)); }
     float t = position.y, a = r3 * 6.2831853; vec2 face = vec2(cos(a), sin(a));
-    vec2 lean = face * mix(0.30, 1.15, r1 * r2 + 0.30 * kind) * (1.0 - head * 0.6);
+    vec2 lean = face * mix(0.30, 1.15, r1 * r2 + 0.30 * kind) * (1.0 - head * 0.6) * (1.0 - 0.45 * giant);
 
     // wind: long waves that travel over the field, and every blade trembles a little by itself
     float g1 = textureLod(tNoise, (root - uGust) / 48.0, 0.0).r, g2 = textureLod(tNoise, (root - uGust * 1.35) / 13.0 + 0.5, 0.0).g, gust = clamp((g1 * 0.72 + g2 * 0.28 - 0.34) * 2.6, 0.0, 1.4);
@@ -61,7 +64,7 @@ const VERT = `
     vW = P; vT = t; vSide = position.x; vN = normalize(mix(N, vec3(0.0, 1.0, 0.0), 0.42 + 0.35 * smoothstep(8.0, 50.0, d)));
 
     // color: from the ground's color to a bright tip, no two blades alike
-    vec3 c = grassColor(root, f.w); c *= mix(vec3(0.78, 0.86, 0.72), vec3(1.30, 1.16, 1.10), r4); c = mix(c, vec3(0.40, 0.33, 0.11), step(0.972, r1) * 0.6 + head * smoothstep(0.62, 0.8, t) * 0.7);
+    vec3 c = grassColor(root, f.w); c *= mix(vec3(0.78, 0.86, 0.72), vec3(1.30, 1.16, 1.10), r4); c = mix(c, vec3(0.40, 0.33, 0.11), step(0.972, r1) * 0.6 + head * smoothstep(0.62, 0.8, t) * 0.7); c = mix(c, vec3(0.34, 0.34, 0.10), giant * t * 0.38);
     c = mix(c, vec3(0.95, 0.62, 0.08), golden * (0.35 + 0.65 * t)); float tip = smoothstep(0.05, 1.0, t);
     c *= mix(0.60, 1.40, tip) * mix(vec3(0.92, 0.98, 0.98), vec3(1.10, 1.03, 0.86), tip); c = mix(c, vec3(0.80, 0.87, 0.95), uSnow * smoothstep(0.30, 0.95, t + r3 * 0.35) * 0.88); vC = c;
     float ao = mix(0.50, 1.0, smoothstep(0.0, 0.62, t)); ao = mix(ao, 0.75, flat_ * 0.7);
@@ -143,7 +146,7 @@ export class GrassSystem {
           if (d > out || d < inn) continue;
           const c = near.chunks.get(`${Math.floor((x + origin.x) / near.page)},${Math.floor((z + origin.z) / near.page)}`), low = c ? c.low : -9, high = c ? c.high : 9;
           this.box.min.set(x - 0.6, low - 0.3, z - 0.6);
-          this.box.max.set(x + S + 0.6, high + 1.3, z + S + 0.6);
+          this.box.max.set(x + S + 0.6, high + 3, z + S + 0.6);
           if (!this.frustum.intersectsBox(this.box)) continue;
           a[n * 3] = x;
           a[n * 3 + 1] = z;

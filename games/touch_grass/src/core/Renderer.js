@@ -15,6 +15,7 @@ import { ChunkManager } from '../world/ChunkManager.js';
 import { Terrain } from '../world/Terrain.js';
 import { GrassSystem } from '../world/GrassSystem.js';
 import { Scatter } from '../world/Scatter.js';
+import { Wildlife } from '../world/Wildlife.js';
 import { Environment } from '../world/Environment.js';
 import { CameraRig } from './Camera.js';
 
@@ -51,6 +52,7 @@ export class Renderer {
     this.terrain = new Terrain(s);
     this.grass = new GrassSystem(s);
     this.scatter = new Scatter(s);
+    this.wildlife = new Wildlife(s);
     this.particles = new Particles(s);
     this.airborne = new Airborne(s);
     this.field = new InteractionField(r);
@@ -85,6 +87,7 @@ export class Renderer {
     this.fieldSize = gfx.anim === 'full' ? 512 : 256;
     this.field.configure(this.fieldSize);
     this.life = detail.life;
+    this.wildlife.configure(detail.life, detail.scatter);
     this.post.configure({ ...gfx, samples: gfx.aa === 'msaa' ? 4 : 0, fxaa: gfx.aa === 'fxaa' });
     this.post.sun = on && sh.soft ? sun : null;
     if (changed && was) this.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
@@ -117,7 +120,7 @@ export class Renderer {
   }
 
   // ---------------------------------------------------------------- Places
-  setSeed(seed) { this.chunks.setSeed(seed); this.scatter.key = ''; this.particles.clear(); this.field.clear(); this.rig.fresh = true; this.post.cut = true; }
+  setSeed(seed) { this.chunks.setSeed(seed); this.scatter.key = ''; this.particles.clear(); this.field.clear(); this.wildlife?.reset(); this.rig.fresh = true; this.post.cut = true; }
   // Moves the zero point when the player is far from it. Returns how much everything in the scene moves, or null.
   rebase(x, z, force = false) {
     const S = WORLD.rebase, o = this.origin;
@@ -142,6 +145,7 @@ export class Renderer {
     G.uTime.value = this.time % 3600;
     if (Math.abs(off.x - off.tx) + Math.abs(off.y - off.ty) > 0.001) { off.x = damp(off.x, off.tx, 4, dt); off.y = damp(off.y, off.ty, 4, dt); this._offset(); }
     G.uEye.value.set(o.focus.x, o.focus.z);
+    G.uSee.value.set(o.focus.x, o.focus.y + 0.62, o.focus.z, damp(G.uSee.value.w, o.shop || o.keepClear ? 1 : 0, 5, dt));
 
     // light and sky
     const m = w.mood(), env = this.env;
@@ -151,7 +155,7 @@ export class Renderer {
     env.bake(`${m.a}${Math.round(m.t * 10)}|${Math.round(w.now.gloom * 5)}|${Math.round(w.snow * 3)}`);
     r.toneMappingExposure = env.now.exp;
     this.post.setGrade(env.now.grade);
-    this.post.raysK = 0.4 * (1 - w.now.gloom * 0.8) * lerp(1, 0.6, env.now.night);
+    this.post.raysK = 0.4 * (1 - w.now.gloom * 0.8) * env.now.rays;
     env.follow(cam);
     this._shadow(L, o.focus);
 
@@ -165,6 +169,7 @@ export class Renderer {
     this.terrain.update(cam.position, this.gfx.distance);
     this.grass.update(cam, this.chunks, this.origin);
     this.scatter.update(cam, this.chunks, o.focus);
+    if (o.robot) this.wildlife.update(dt, { robot: o.robot, origin: this.origin, chunks: this.chunks, stones: this.scatter.stones, camera: cam, weather: w.now, night: w.night, hide: o.shop });
     this.particles.update(dt, o.ground);
     this.airborne.update(dt, this.gfx.weather, this.life, w.now, env.now.night, this.rig.vel, o.focus);
     r.info.reset();

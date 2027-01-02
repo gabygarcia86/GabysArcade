@@ -46,9 +46,9 @@ export class InteractionSystem {
   update(dt, c, x, z, kind, golden) {
     const f = this.view.field, P = this.view.particles, grass = c.here.grass, inGrass = grass > SCORE.minHeight && c.grounded, sin = Math.sin(c.yaw), cos = Math.cos(c.yaw), y = c.y;
     if (c.y - c.ground(c.x, c.z) < 0.5) {
-      const vx = clamp(c.vx * 0.2, -1, 1), vz = clamp(c.vz * 0.2, -1, 1);
+      const vx = clamp(c.vx * 0.2, -1, 1), vz = clamp(c.vz * 0.2, -1, 1), deep = clamp((grass - 0.6) / 0.7, 0, 1); // tall grass is pushed aside by the whole body
       if (c.rolling) { f.press(x, z, 0.52, 1, vx * 0.9, vz * 0.9, 0.95, 0.35); f.press(x - sin * 0.3, z - cos * 0.3, 0.46, 1, vx * 0.9, vz * 0.9, 1, 0.1); } else {
-        f.press(x, z, 0.30, 0.9, vx, vz, 0.30);
+        f.press(x, z, 0.30 + 0.24 * deep, 0.9, vx, vz, 0.30 + 0.38 * deep);
         for (const i of [0, 1]) { this.animator.footAt(i, hand); if (hand.y - y < 0.24) f.press(hand.x + sin * 0.05, hand.z + cos * 0.05, 0.17, 1, vx, vz, 0.85); }
       }
     }

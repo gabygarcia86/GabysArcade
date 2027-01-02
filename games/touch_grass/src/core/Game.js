@@ -1,7 +1,7 @@
 // The game itself: which state it is in, what happens in every frame, and what belongs to a run.
 //   menu: the robot in the field behind the main menu. shop: the workshop. play, paused, over: a run
 import * as THREE from 'three';
-import { MOVE, SCORE, WORLD } from '../config.js';
+import { MOVE, SCORE, WEATHER, WORLD } from '../config.js';
 import { clamp, damp, wrapAngle } from './utils.js';
 import { holdBackground, later, loaded, need } from './assets.js';
 import { customizeNeeds, gagNeeds, menuNeeds, playNeeds } from './needs.js';
@@ -15,6 +15,7 @@ import { RobotController } from '../player/RobotController.js';
 import { Wardrobe } from '../player/RobotCustomization.js';
 import { WindSystem } from '../world/WindSystem.js';
 import { WeatherSystem } from '../world/WeatherSystem.js';
+import { DAY, MOODS } from '../world/Environment.js';
 import { ScoringSystem } from '../gameplay/ScoringSystem.js';
 import { InteractionSystem } from '../gameplay/InteractionSystem.js';
 import { TimedMode } from '../gameplay/TimedMode.js';
@@ -85,7 +86,7 @@ export class Game {
   _menuWorld() {
     this._world(WORLD.menuSeed, Math.PI * 0.75);
     this.view.rig.set('menu');
-    this.weather.reset({ day: 1.3, dayMinutes: 12 });
+    this.weather.reset({ day: DAY.indexOf('midday') + 0.3, dayMinutes: 14 });
     this.robot.build(this.save.data.robot.look, this.robot.detail);
   }
   _world(seed, yaw) {
@@ -142,16 +143,18 @@ export class Game {
     this.scoring.reset();
     this.banked = 0;
     this.state = 'ready';
-    this._world((Math.random() * 0xffffffff) >>> 0, Math.random() * 6.28);
-    const day = mode === 'zen' ? 0.1 : [0.05, 1.0, 2.1, 2.2, 3.05][Math.floor(Math.random() * 5)];
+    // a sunrise, a sunset and the moon are in front of the player when the game begins
+    const day = WeatherSystem.pickDay(), low = MOODS[day].el < 0.35 && day !== 'golden';
+    this._world((Math.random() * 0xffffffff) >>> 0, low ? MOODS[day].az + Math.PI + (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.2) : Math.random() * 6.28);
     this.weather.enabled = gfx.weather > 0;
-    this.weather.reset({ day, dayMinutes: mode === 'zen' ? undefined : 20 });
+    this.weather.reset({ day, dayMinutes: mode === 'zen' ? undefined : WEATHER.timedDayMinutes });
+    this.view.env.clouds.redraw();
     this.wind.want = Math.random() * 6.28;
     const rig = this.view.rig;
     rig.mode = 'play';
     rig.blend = 1;
     rig.fresh = true;
-    rig.behind(this.body.yaw);
+    rig.behind(this.body.yaw, low ? 0.1 : 0.2);
     this.view.offset(0, 0);
     this.view.off.x = this.view.off.y = 0;
     this.view._offset();
@@ -330,7 +333,7 @@ export class Game {
     }
 
     rig.update(dt, { x: at.x, y: at.y, z: at.z, yaw: b.yaw, speed: b.speed, touching: b.touching, rolling: b.rolling }, p.ground);
-    v.draw(dt, { focus: at, weather: this.weather, wind: this.wind, ground: p.ground, speed: play ? b.speed : 0, dof: this.save.gfx.dof ? { menu: 0.5, shop: 0.7, over: 0.5 }[this.state] || 0 : 0, shop: this.state === 'shop' });
+    v.draw(dt, { focus: at, robot: b, weather: this.weather, wind: this.wind, ground: p.ground, speed: play ? b.speed : 0, dof: this.save.gfx.dof ? { menu: 0.5, shop: 0.7, over: 0.5 }[this.state] || 0 : 0, shop: this.state === 'shop', keepClear: this.state !== 'menu' });
     const n = this.weather.now, brush = b.grounded && b.here.grass > SCORE.minHeight && this.state !== 'paused' ? clamp(b.speed / 5, 0, 1) + (b.touching ? 0.4 : 0) : 0;
     this.audio.ambience(dt, { wind: this.wind.now, raining: n.raining, snowing: n.snowing, night: this.weather.night, brush, speed: b.speed, rolling: b.rolling });
   }

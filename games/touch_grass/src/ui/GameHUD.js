@@ -7,7 +7,6 @@ import { ICON } from './icons.js';
 const $ = (id) => document.getElementById(id);
 const clock = (s) => { const t = Math.ceil(s - 1e-6); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const long = (s) => { const t = Math.floor(s), h = Math.floor(t / 3600); return `${h ? `${h}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}` : Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-const SKY = { clear: ICON.clear, rain: ICON.rain, storm: ICON.storm, snow: ICON.snow };
 const DOING = { touch: 'Touching grass', roll: 'Rolling', walk: 'Walking in grass' };
 
 export class GameHUD {
@@ -85,9 +84,9 @@ export class GameHUD {
     this.put('h-time', timed ? clock(g.mode.left) : long(g.mode.played));
     $('h-clock').classList.toggle('late', timed && g.mode.left <= 10 && g.mode.left > 0);
     this.put('h-dist', s.distance ? metres(S.stats.distance) : '');
-    const w = g.weather, night = w.kind === 'clear' && w.night > 0.5;
-    this.put('h-sky', night ? ICON.night : SKY[w.kind], 'innerHTML');
-    this.put('h-skyname', night ? 'Clear night' : w.name);
+    const sky = g.weather.sky;
+    this.put('h-sky', ICON[sky.icon], 'innerHTML');
+    this.put('h-skyname', sky.name);
     // what earns points right now
     const b = g.body, kind = g.state === 'play' ? S.kind : this.lastKind;
     this.lastKind = kind;

@@ -127,7 +127,7 @@ export class Scatter {
 
   // The places of a chunk as matrices in the scene, sorted by batch. Kept with the chunk.
   _sorted(c) {
-    const stamp = `${this.stamp || 0}|${this.version || 0}`;
+    const stamp = `${this.stamp || 0}|${this.version || 0}|${this.range.scatter}`, share = this.range.scatter; // lower presets leave some of the flowers out
     if (c.stamp === stamp) return c.sorted;
     const out = {}, ox = c.x - this.origin.x, oz = c.z - this.origin.z;
     const put = (name, l, i, lift = 0, size = 1) => {
@@ -137,7 +137,7 @@ export class Scatter {
     };
     const each = (l, f) => { if (l) for (let i = 0; i < l.length; i += 8) f(l, i); };
     each(c.lists.stones, (l, i) => put(`flag${l[i + 6]}`, l, i, -0.046 * l[i + 3])); // the model is 15 cm thick and mostly under the ground
-    each(c.lists.flowers, (l, i) => put(`flower${l[i + 6]}`, l, i));
+    each(c.lists.flowers, (l, i) => { if (l[i + 7] <= share) put(`flower${l[i + 6]}`, l, i); });
     each(c.lists.rocks, (l, i) => put(`rock${l[i + 6]}`, l, i));
     each(c.lists.extras, (l, i) => put(l[i + 6] === 1 ? 'log0' : `mushroom${l[i + 7] > 0.5 ? 1 : 0}`, l, i));
     for (const k in out) out[k] = Float32Array.from(out[k]);

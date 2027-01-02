@@ -22,7 +22,6 @@ export class InputManager {
     this.onFree = null; // the mouse was let go by the browser (Esc)
     this.onDrag = null; // (dx, dy) while no game runs
     this.padWas = [];
-    this.sprint = false; // the Sprint button on a touch screen
     this.out = { x: 0, y: 0, run: false, jump: false, roll: false, rollPressed: false, touch: false, lookX: 0, lookY: 0, zoom: 0 };
     this._keys();
     this._pointer();
@@ -99,10 +98,10 @@ export class InputManager {
     const o = this.out, p = this.enabled ? this.pad : null, has = (a) => this.held.has(a) || this.touchHeld.has(a), b = (i) => !!p?.buttons[i]?.pressed;
     let x = (has('right') ? 1 : 0) - (has('left') ? 1 : 0) + this.touch.x + dead(p?.axes[0]), y = (has('up') ? 1 : 0) - (has('down') ? 1 : 0) + this.touch.y - dead(p?.axes[1]);
     const l = Math.hypot(x, y);
-    if (l > 1 || (this.sprint && l > 0.25)) { x /= l; y /= l; } // sprinting, half a push on the joystick is enough for full speed
+    if (l > 1) { x /= l; y /= l; }
     o.x = x;
     o.y = y;
-    o.run = has('run') || this.sprint || Math.hypot(this.touch.x, this.touch.y) > 0.93 || b(6) || b(7) || b(10);
+    o.run = has('run') || Math.hypot(this.touch.x, this.touch.y) > 0.93 || b(6) || b(7) || b(10);
     o.jump = this.pressed.has('jump');
     o.rollPressed = this.pressed.has('roll');
     o.roll = has('roll') || b(1);

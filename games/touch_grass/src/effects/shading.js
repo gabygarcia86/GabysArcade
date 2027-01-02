@@ -21,6 +21,7 @@ export const G = {
   tShadow: { value: white }, uShadowM: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 },
   tTouch: { value: white }, uTouch: { value: V4(0, 0, 24, 0) }, // the grass that has been touched: middle, width in metres
   uGrassFar: { value: new THREE.Vector2(60, 90) }, // where the ground takes over from the blades
+  uSee: { value: V4(0, 0, 0, 0) }, // what tall grass must not hide: the robot's hips, and 1 while it applies
   uGold: { value: [V4(), V4(), V4(), V4()] }, // golden tufts: x, z, radius, how much is left
 };
 
@@ -69,7 +70,7 @@ export function swap(src, find, put) {
 }
 
 // Adds the shared effects to one of three.js' own materials.
-// o: { wind (bends with height), leaf (rustles), thin (light passing through), capped (snow on top), noFlip (both
+// o: { wind (bends with height), leaf (rustles), thin (light passing through), capped (snow on top), press (bends where the robot walks), noFlip (both
 //      sides use the same normal), still (left out of the motion blur), fade: Vector2 (disappears between these
 //      distances), vpars, vnormal, vmain, pars, color, normal, light, uniforms, id }
 export function shade(mat, o = {}) {
@@ -77,15 +78,16 @@ export function shade(mat, o = {}) {
     Object.assign(s.uniforms, G, o.uniforms || {});
     if (o.fade) s.uniforms.uFade = { value: o.fade };
     let v = s.vertexShader, f = s.fragmentShader;
-    v = swap(v, '#include <common>', `#include <common>\nvarying vec3 vW; varying float vTint; uniform float uTime; uniform vec4 uWind; ${o.wind ? 'uniform sampler2D tNoise; uniform vec2 uGust;' : ''} ${o.vpars || ''}`);
+    v = swap(v, '#include <common>', `#include <common>\nvarying vec3 vW; varying float vTint; uniform float uTime; uniform vec4 uWind; ${o.wind ? 'uniform sampler2D tNoise; uniform vec2 uGust;' : ''} ${o.press ? 'uniform sampler2D tTouch; uniform vec4 uTouch;' : ''} ${o.vpars || ''}`);
     if (o.vnormal) v = swap(v, '#include <beginnormal_vertex>', o.vnormal);
     if (o.wind) v = swap(v, '#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
-      { mat3 m = mat3(instanceMatrix); float k2 = dot(m[0], m[0]), ph = dot(instanceMatrix[3].xz, vec2(1.7, 2.3)), hh = max(transformed.y, 0.0); vec3 wl = vec3(uWind.x, 0.0, uWind.y) * m / k2;
+      { mat3 m = mat3(instanceMatrix); float k2 = dot(m[0], m[0]), ph = dot(instanceMatrix[3].xz, vec2(1.7, 2.3)), hh = max(transformed.y, 0.0); ${o.press ? 'hh = min(hh, 0.27 + hh * 0.35);' : ''} vec3 wl = vec3(uWind.x, 0.0, uWind.y) * m / k2;
         float gust = textureLod(tNoise, (instanceMatrix[3].xz - uGust) / 128.0, 0.0).r;
         float sway = uWind.z * (0.25 + 1.6 * gust * uWind.w + 0.35 * sin(uTime * 1.4 + ph) + 0.15 * sin(uTime * 3.3 + ph * 2.0));
         transformed += wl * sway * hh * hh * ${(o.wind === true ? 0.004 : o.wind).toFixed(4)};
-        ${o.leaf ? `transformed += (vec3(sin(uTime * 3.7 + ph + position.x * 3.0 + position.z * 2.0), sin(uTime * 4.9 + ph + position.x * 2.0 + position.y * 3.0), cos(uTime * 3.1 + position.y * 3.0))) * ${o.leaf.toFixed(4)} * (0.3 + uWind.z);` : ''} }
+        ${o.leaf ? `transformed += (vec3(sin(uTime * 3.7 + ph + position.x * 3.0 + position.z * 2.0), sin(uTime * 4.9 + ph + position.x * 2.0 + position.y * 3.0), cos(uTime * 3.1 + position.y * 3.0))) * ${o.leaf.toFixed(4)} * (0.3 + uWind.z);` : ''}
+        ${o.press ? 'vec2 tu = (instanceMatrix[3].xz - uTouch.xy) / uTouch.z; if (uTouch.w > 0.5 && max(abs(tu.x), abs(tu.y)) < 0.49) { vec4 kt = textureLod(tTouch, tu + 0.5, 0.0); float low = clamp(kt.b * 0.9 + length(kt.rg) * 0.35, 0.0, 1.0), ht = transformed.y; transformed.y *= 1.0 - 0.78 * low; transformed += (vec3(kt.r, 0.0, kt.g) * m / k2) * ht * sqrt(k2) * 0.8; }' : ''} }
       #endif`);
     v = swap(v, '#include <project_vertex>', `${o.vmain || ''}\n#include <project_vertex>
       { vec4 wP = vec4(transformed, 1.0); vTint = 0.5;
@@ -115,7 +117,7 @@ export function shade(mat, o = {}) {
     s.fragmentShader = f;
     mat.userData.shader = s;
   };
-  mat.customProgramCacheKey = () => `tg|${shadowKey}|${o.id || ''}|${o.wind || 0}|${o.leaf || 0}|${o.thin || 0}|${!!o.capped}${!!o.noFlip}${!!o.still}${!!o.fade}${!!o.dry}`;
+  mat.customProgramCacheKey = () => `tg|${shadowKey}|${o.id || ''}|${o.wind || 0}|${o.leaf || 0}|${o.thin || 0}|${!!o.capped}${!!o.noFlip}${!!o.still}${!!o.fade}${!!o.dry}${!!o.press}`;
   mat.shadowSide = THREE.DoubleSide;
   return mat;
 }

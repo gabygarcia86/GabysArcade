@@ -173,11 +173,15 @@ export function growTrees(size) {
   return { trees, material, map };
 }
 
-// ---------------------------------------------------------------- Flowers: daisy, cornflower, buttercup, poppy
+// ---------------------------------------------------------------- Flowers. The kinds are numbered in WorldGenerator.js
+// Where something can sit on each kind: x, y, z at size 1, and how wide that place is
+export const PERCH = [[0.02, 0.435, 0.015, 0.05], [0.02, 0.435, 0.015, 0.045], [0.02, 0.43, 0.015, 0.03], [0.02, 0.44, 0.015, 0.05], [0.02, 0.485, 0.015, 0.06], [0.015, 0.63, 0.01, 0.02], [0.01, 0.455, 0.01, 0.03], [0.015, 0.47, 0.01, 0.04], [0.02, 1.13, 0.085, 0.09]];
 export function growFlowers() {
+  const green = [0.13, 0.30, 0.06];
+  const leaf = (b, r, y, len, wide, up = 0.7) => { const a = r() * TAU, d = V(Math.cos(a), up, Math.sin(a)).normalize(), s = V(-Math.sin(a), 0, Math.cos(a)), o = V(0, y, 0), f = [o, V().copy(o).addScaledVector(d, len * 0.5).addScaledVector(s, wide), V().copy(o).addScaledVector(d, len * 0.5).addScaledVector(s, -wide), V().copy(o).addScaledVector(d, len).add(V(0, -len * 0.18, 0))].map((p) => b.vert(p, V(0, 1, 0), 0, 0, green)); b.i.push(f[0], f[1], f[2], f[1], f[3], f[2]); };
   const make = (seed, o) => {
-    const b = new Builder(), r = rng(seed), top = V(0.02, 0.42, 0.015), green = [0.13, 0.30, 0.06];
-    b.tube([V(0, 0, 0), V(0.015, 0.2, 0), top], [0.0055, 0.0045, 0.004], 3, green);
+    const b = new Builder(), r = rng(seed), high = o.high ?? 0.42, top = V(0.02, high, 0.015);
+    b.tube([V(0, 0, 0), V(0.015, high * 0.48, 0), top], [0.0055, 0.0045, 0.004], 3, green);
     for (let k = 0; k < 2; k++) { const a = r() * TAU, d = V(Math.cos(a), 0.7, Math.sin(a)).normalize(), s = V(-Math.sin(a), 0, Math.cos(a)), f = [V(0, 0.04 + k * 0.08, 0), V(0, 0.04 + k * 0.08, 0).addScaledVector(d, 0.07).addScaledVector(s, 0.014), V(0, 0.04 + k * 0.08, 0).addScaledVector(d, 0.07).addScaledVector(s, -0.014), V(0, 0.03 + k * 0.08, 0).addScaledVector(d, 0.14)].map((p) => b.vert(p, V(0, 1, 0), 0, 0, green)); b.i.push(f[0], f[1], f[2], f[1], f[3], f[2]); }
     for (let layer = 0; layer < o.layers; layer++) for (let k = 0; k < o.petals; k++) {
       const a = ((k + layer * 0.5) / o.petals) * TAU + r.range(-0.08, 0.08), up = o.cup + layer * 0.25, d = V(Math.cos(a), up, Math.sin(a)).normalize(), s = V(-Math.sin(a), 0, Math.cos(a)), L = o.size * r.range(0.9, 1.1) * (1 - layer * 0.25), W = o.wide * L, n = V(-Math.cos(a) * up, 1, -Math.sin(a) * up).normalize(), c = o.color.map((v) => v * r.range(0.9, 1.08)), dim = c.map((v, i) => v * o.heart[i]);
@@ -189,13 +193,74 @@ export function growFlowers() {
     for (let k = 0; k < 7; k++) b.i.push(cy, ring[(k + 1) % 7], ring[k]);
     return b.done();
   };
+  // A spire of many small blossoms, pale at the top where they haven't opened yet
+  const lupine = (seed) => {
+    const b = new Builder(), r = rng(seed), rows = 9;
+    b.tube([V(0, 0, 0), V(0.012, 0.3, 0.004), V(0.015, 0.64, 0.01)], [0.0065, 0.005, 0.002], 3, green);
+    for (let k = 0; k < 4; k++) leaf(b, r, 0.06 + k * 0.05, 0.15, 0.018, 0.5);
+    for (let k = 0; k < rows; k++) {
+      const t = k / (rows - 1), y = 0.31 + t * 0.31, n = t > 0.8 ? 3 : 5, R = 0.034 * (1 - t * 0.72), spin = k * 1.1, c = [lerp(0.23, 0.50, t ** 2), lerp(0.10, 0.42, t ** 2), lerp(0.62, 0.66, t)];
+      for (let i = 0; i < n; i++) {
+        const a = spin + (i / n) * TAU, d = V(Math.cos(a), 0, Math.sin(a)), s = V(-Math.sin(a), 0, Math.cos(a)), m = V(0.014, y, 0.007), nor = V(d.x, 0.5, d.z).normalize(), q = c.map((v) => v * r.range(0.85, 1.15)), pale = q.map((v) => v * 0.55 + 0.38);
+        const f = [[0.2, 0, -0.010, q], [0.85, 0.5, -0.004, q], [0.85, -0.5, -0.004, q], [1.05, 0, 0.018, pale]].map(([u, w, h, col]) => b.vert(V().copy(m).addScaledVector(d, R * u).addScaledVector(s, R * w).add(V(0, h * (1 - t * 0.4), 0)), nor, 0, 0, col));
+        b.i.push(f[0], f[2], f[1], f[1], f[2], f[3]);
+      }
+    }
+    return b.done();
+  };
+  // Petals that close to a cup
+  const tulip = (seed) => {
+    const b = new Builder(), r = rng(seed), y0 = 0.385, prof = [[0.006, 0, 0.010], [0.031, 0.022, 0.023], [0.034, 0.047, 0.021], [0.026, 0.074, 0.003]]; // from the middle, up, half width
+    b.tube([V(0, 0, 0), V(0.012, 0.2, 0), V(0.01, y0, 0.01)], [0.0065, 0.0055, 0.005], 3, green);
+    leaf(b, r, 0.01, 0.30, 0.020, 2.4); leaf(b, r, 0.01, 0.25, 0.020, 2.0);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * TAU + 0.2, inner = k % 2 ? 0.90 : 1.04, d = V(Math.cos(a), 0, Math.sin(a)), s = V(-Math.sin(a), 0, Math.cos(a)), v = r.range(0.9, 1.1);
+      let last = null;
+      for (const [R, h, w] of prof) {
+        const t = h / 0.074, c = [lerp(0.95, 0.80, t) * v, lerp(0.52, 0.10, Math.min(1, t * 2.2)) * v, lerp(0.20, 0.30, t) * v], n = V(d.x, lerp(-0.4, 0.5, t), d.z).normalize(), row = [1, -1].map((e) => b.vert(V(0.01, y0 + h * (k % 2 ? 1.04 : 1), 0.01).addScaledVector(d, R * inner).addScaledVector(s, w * e), n, 0, 0, c));
+        if (last) b.i.push(last[0], row[0], last[1], last[1], row[0], row[1]);
+        last = row;
+      }
+    }
+    return b.done();
+  };
+  // A dandelion gone to seed: a ball of little parachutes
+  const clock = (seed) => {
+    const b = new Builder(), r = rng(seed), m = V(0.015, 0.43, 0.01), R = 0.036, seeds = 34;
+    b.tube([V(0, 0, 0), V(0.01, 0.22, 0), m], [0.005, 0.0045, 0.004], 3, [0.24, 0.30, 0.10]);
+    for (let k = 0; k < 3; k++) leaf(b, r, 0.01, 0.15, 0.016, 0.3);
+    for (let k = 0; k < seeds; k++) {
+      const y = 1 - ((k + 0.5) / seeds) * 1.85, a = k * 2.39996, q = Math.sqrt(1 - y * y), d = V(Math.cos(a) * q, y, Math.sin(a) * q), s = V().crossVectors(d, V(0.3, 0.9, 0.2)).normalize(), u = V().crossVectors(d, s), c = [0.80, 0.80, 0.76].map((v) => v * r.range(0.8, 1.1)), dim = [0.34, 0.30, 0.22], e = V().copy(m).addScaledVector(d, R);
+      const stem = [b.vert(V().copy(m).addScaledVector(d, 0.006), d, 0, 0, dim), b.vert(V().copy(e).addScaledVector(s, 0.0011), d, 0, 0, c), b.vert(V().copy(e).addScaledVector(s, -0.0011), d, 0, 0, c)];
+      b.i.push(stem[0], stem[1], stem[2]);
+      for (let w = 0; w < 3; w++) { const g = (w / 3) * Math.PI + a, x = V().addScaledVector(s, Math.cos(g)).addScaledVector(u, Math.sin(g)), f = [b.vert(V().copy(e).addScaledVector(x, 0.0105).addScaledVector(d, 0.004), d, 0, 0, c), b.vert(V().copy(e).addScaledVector(x, -0.0105).addScaledVector(d, 0.004), d, 0, 0, c), b.vert(V().copy(e).addScaledVector(d, -0.0018), d, 0, 0, dim)]; b.i.push(f[0], f[1], f[2]); }
+    }
+    return b.done();
+  };
+  // Taller than the rest, with a heavy head that looks to one side
+  const sunflower = (seed) => {
+    const b = new Builder(), r = rng(seed), top = V(0.02, 1.07, 0.05), look = V(0, 0.55, 0.84).normalize(), sx = V(1, 0, 0), sy = V().crossVectors(look, sx).normalize();
+    b.tube([V(0, 0, 0), V(0.015, 0.45, -0.005), V(0.02, 0.9, 0.0), V(0.02, 1.04, 0.02), top], [0.013, 0.011, 0.009, 0.009, 0.014], 5, green);
+    for (let k = 0; k < 6; k++) leaf(b, r, 0.18 + k * 0.125, 0.25 - k * 0.018, 0.062 - k * 0.005, 0.35);
+    for (let layer = 0; layer < 2; layer++) for (let k = 0; k < 15; k++) {
+      const a = ((k + layer * 0.5) / 15) * TAU + r.range(-0.06, 0.06), d = V().addScaledVector(sx, Math.cos(a)).addScaledVector(sy, Math.sin(a)), s = V().crossVectors(look, d), L = 0.105 * r.range(0.88, 1.1), c = [0.96, 0.60 + layer * 0.08, 0.035].map((v) => v * r.range(0.9, 1.08)), dim = [c[0] * 0.75, c[1] * 0.50, 0.02], n = V().copy(look).addScaledVector(d, 0.25).normalize();
+      const f = [[0.052, 0.009, 0, dim], [0.052, -0.009, 0, dim], [0.052 + L * 0.5, 0.017, 0.014, c], [0.052 + L * 0.5, -0.017, 0.014, c], [0.052 + L, 0, 0.004 - layer * 0.014, c]].map(([u, w, h, q]) => b.vert(V().copy(top).addScaledVector(d, u).addScaledVector(s, w).addScaledVector(look, h + 0.012), n, 0, 0, q));
+      b.i.push(f[0], f[1], f[2], f[1], f[3], f[2], f[2], f[3], f[4]);
+    }
+    const rings = [[0.060, 0.010, [0.16, 0.075, 0.020]], [0.044, 0.026, [0.115, 0.050, 0.016]], [0.022, 0.026, [0.20, 0.13, 0.03]], [0, 0.021, [0.15, 0.13, 0.03]]];
+    let last = null;
+    for (const [R, h, c] of rings) { const row = []; for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU, d = V().addScaledVector(sx, Math.cos(a)).addScaledVector(sy, Math.sin(a)); row.push(b.vert(V().copy(top).addScaledVector(d, R).addScaledVector(look, h), V().copy(look).addScaledVector(d, R * 9).normalize(), 0, 0, c)); } if (last) for (let k = 0; k < 10; k++) { const e = (k + 1) % 10; b.i.push(last[k], last[e], row[k], row[k], last[e], row[e]); } last = row; }
+    return b.done();
+  };
   const flowers = [
     make(1, { petals: 11, layers: 1, cup: 0.10, size: 0.058, wide: 0.20, tip: 0.02, color: [0.92, 0.92, 0.90], heart: [0.85, 0.88, 0.8], mid: 0.017, dot: [0.95, 0.62, 0.05] }),
     make(2, { petals: 9, layers: 2, cup: 0.55, size: 0.050, wide: 0.30, tip: 0.15, color: [0.16, 0.24, 0.85], heart: [0.7, 0.5, 0.8], mid: 0.010, dot: [0.20, 0.08, 0.45] }),
     make(3, { petals: 5, layers: 1, cup: 0.75, size: 0.044, wide: 0.55, tip: 0.10, color: [0.98, 0.74, 0.04], heart: [0.8, 0.7, 0.6], mid: 0.012, dot: [0.80, 0.52, 0.03] }),
     make(4, { petals: 5, layers: 1, cup: 0.60, size: 0.068, wide: 0.62, tip: 0.10, color: [0.88, 0.085, 0.045], heart: [0.25, 0.3, 0.3], mid: 0.014, dot: [0.05, 0.05, 0.04] }),
+    make(5, { petals: 8, layers: 1, cup: 0.16, size: 0.072, wide: 0.40, tip: 0.03, high: 0.47, color: [0.86, 0.26, 0.55], heart: [0.72, 0.35, 0.62], mid: 0.014, dot: [0.95, 0.66, 0.06] }),
+    lupine(6), tulip(7), clock(8), sunflower(9),
   ];
-  const material = shade(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.7 }), { wind: 0.62, thin: 0.6, noFlip: true, capped: false, fade: (material_fade = new THREE.Vector2(40, 52)), id: 'flower', color: 'diffuseColor.rgb *= mix(0.85, 1.12, vTint);' });
+  const material = shade(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.7 }), { wind: 0.62, press: true, thin: 0.6, noFlip: true, capped: false, fade: (material_fade = new THREE.Vector2(40, 52)), id: 'flower', color: 'diffuseColor.rgb *= mix(0.85, 1.12, vTint);' });
   return { flowers, material, fade: material_fade };
 }
 let material_fade;

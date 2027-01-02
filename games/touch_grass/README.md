@@ -47,7 +47,11 @@ device" instead.
 - **Timed Mode:** choose 1, 2, 3, 4 or 5 minutes and collect as many points as you can. The clock starts
   about a second after the field appears. At the end you see your points, distance, rolls and touches, and can submit
   your score. Each length has its own leaderboard.
-- **Zen Mode:** no clock, no end and no leaderboard. Day slowly turns into night, and your points are yours to spend.
+- **Zen Mode:** no clock, no end and no leaderboard. A whole day, with its sunrise, sunset and night, takes 17 minutes,
+  and your points are yours to spend.
+
+**Every game starts at a random time of day:** by day, at sunrise, at sunset or on a moonlit night, each
+one equally often. In Timed Mode the time of day hardly moves during a round.
 
 Rain, thunderstorms and snow come and go in both modes. They change the look and the wind, never the points.
 
@@ -55,15 +59,20 @@ Rain, thunderstorms and snow come and go in both modes. They change the look and
 a lot of fart jokes. They come in a random order, and none comes back before you have seen them all. A tap while he is
 busy asks for one more.
 
-The field is made up as you walk and is different every time: hills, stone paths, flowers, bushes, trees, boulders
-and mushrooms.
+The field is made up as you walk and is different every time: hills, stone paths, bushes, trees, boulders and
+mushrooms. Nine kinds of flowers grow alone, in drifts and in small, dense patches. Here and there the grass is taller,
+and in a few places taller than the robot.
+
+**Insects live in it.** Butterflies and bees visit the flowers, dragonflies hover and dart, ladybugs and beetles crawl,
+grasshoppers jump away from the robot, and flies circle in small swarms. At night, moths and fireflies come out. In rain
+and snow they all hide. They are only for looking at and never change the points.
 
 ## Controls
 
 | Action | Keyboard and mouse | Touch | Gamepad |
 | --- | --- | --- | --- |
 | Walk | W A S D or arrow keys | Joystick | Left stick |
-| Sprint | Hold Shift | Sprint: tap it on and off, or hold it. Pushing the joystick all the way also works | LT, RT or press the left stick |
+| Sprint | Hold Shift | Push the joystick all the way | LT, RT or press the left stick |
 | Jump | Space | Jump | A |
 | Roll | E (hold to keep rolling) | Roll | B |
 | Touch grass | Hold F | Hold Touch | X |
@@ -201,10 +210,10 @@ the way around at 1920 × 1080:
 
 | Preset | Draw calls | Triangles |
 | --- | --- | --- |
-| Low | 48 | 0.6 million |
-| Medium | 67 | 1.2 million |
-| High | 77 | 3.2 million |
-| Ultra | 76 | 7.4 million |
+| Low | 63 | 0.7 million |
+| Medium | 93 | 1.3 million |
+| High | 94 | 3.3 million |
+| Ultra | 91 | 7.5 million |
 
 Each of them held a steady 60 frames per second on a GeForce RTX 3060.
 
@@ -217,6 +226,8 @@ How the look is made, and what the lower presets use instead:
 | Trees, bushes and flowers grown from rules and a seed | `world/Plants.js` | Simpler shapes nearby, fewer flowers |
 | Sunlight scattered by the air: sky color and blue distance | `world/atmosphere.js` | The same |
 | Clouds with real depth, lit by the sun | `world/clouds.js` | Painted clouds |
+| Stars, and a moon with craters that lights the night | `world/Environment.js`, `world/moon.js` | The same, without the Milky Way |
+| Insects with wings and legs moved by the graphics card: 12 to 86 triangles each, and one draw call for each kind (two with clear wings) | `world/Wildlife.js` | Fewer of them |
 | Soft shadows (PCSS) | `effects/softshadows.js` | Medium: a small, plain shadow map. Low: none |
 | Ambient occlusion, god rays, depth of field, motion blur, bloom, color grading | `effects/postfx.js` | Medium: bloom and grading. Low: none |
 | Feet that stand on slopes, hands that reach the ground (inverse kinematics) | `player/RobotAnimator.js` | The same |
@@ -225,8 +236,8 @@ How the look is made, and what the lower presets use instead:
 
 | Step | Size | When |
 | --- | --- | --- |
-| Main menu: code, logo, font, robot | 1.6 MB | Before the Start Game button |
-| A game and the workshop: stones, particles, all robot parts | 2.4 MB | In the background once the menu is ready |
+| Main menu: code, logo, font, robot | 1.4 MB | Before the Start Game button |
+| A game and the workshop: stones, particles, insects, all robot parts | 2.6 MB | In the background once the menu is ready |
 | Toys for the robot's gags | 0.1 MB | After that. Until they are here, he only does gags without toys |
 
 The whole game is about 4.1 MB on High and less on Low and Medium, plus three.js from jsDelivr.
@@ -255,9 +266,9 @@ touch_grass/
 ├── audio/                  Your own music and sounds, and which file plays when
 ├── leaderboard.sql         Leaderboard tables and rules
 ├── supabase/               The Edge Function. Not published
-├── tests/                  Tests for points, saves and names. Not published
+├── tests/                  Tests for points, saves, names and the field. Not published
 ├── blender/                Models, build scripts and full-size exports. Not published
-├── art_source/             Art Motion Studio projects. Not published
+├── art_source/             Art Motion Studio projects, and the insects' drawing as SVG. Not published
 └── icon/
 ```
 
@@ -269,9 +280,11 @@ touch_grass/
 | Speed, jump, roll | `MOVE` in `src/config.js` |
 | Camera | `CAMERA` in `src/config.js` |
 | How often the weather changes, how long a day lasts | `WEATHER` in `src/config.js` |
+| How often a game starts by day, at sunrise, at sunset or at night | `WEATHER.begin` in `src/config.js`. The numbers are shares: 1 each, so all four are equally likely |
 | Robot parts, colors and prices | `src/player/RobotCustomization.js`. A new part also needs a model called `<slot>_<name>` |
 | The robot's gags | `src/player/gagList.js`. Copy one, give it a new name, and it joins the others. `src/player/Gags.js` explains what a gag can use, and `src/effects/Doodles.js` has the drawings and words |
-| What grows where | `src/world/WorldGenerator.js` |
+| What grows where | `src/world/WorldGenerator.js`. `TALL` has the tall grass, `MIXES` the flowers that grow together |
+| How many insects there are | `KINDS`, `SWARMS` and `IN_SWARM` in `src/world/Wildlife.js`, and `life` for each preset in `DETAIL` in `src/config.js` |
 | Sky and light of each time of day | `src/world/Environment.js` |
 | Names that are refused | `src/services/names.js` and the same list in the Edge Function. The tests check that they match |
 
@@ -288,12 +301,14 @@ Everything was made for this game. The font is Oxanium (SIL Open Font License).
 | `models/characters/character_robot_parts.glb`, `_light` | the same file | 1,470 KB, 1,025 KB |
 | `models/environment/environment_props.glb` | `blender/environment/environment_props.blend` | 890 KB |
 | `models/props/prop_gag_toys.glb` | `blender/props/prop_gag_toys.blend` | 115 KB |
+| `models/creatures/insects.glb` | `blender/creatures/insects.blend` | 22 KB |
+| `textures/creatures/texture_insects.webp` | `art_source/vector/texture_insects.mjs` | 65 KB |
 | `textures/characters/texture_robot_decals.webp` | `art_source/art_motion/characters/texture_robot_decals.artdraw` | 17 KB |
 | `textures/effects/effect_particles.webp` | `art_source/art_motion/effects/effect_particles.artdraw` | 37 KB |
 | `ui/ui_logo.webp` | `blender/ui/ui_logo.blend` | 93 KB |
 
-The `_light` versions are for Low and Medium. Grass, trees, bushes, flowers, the ground and the sky are made in
-code.
+The `_light` versions are for Low and Medium. Grass, trees, bushes, flowers, the ground, the sky and
+the moon are made in code.
 
 **The robot.** The script builds the skeleton and every part with Blender 5.3, without its window, and saves the
 `.blend` file and a raw export. The second script makes the small files for the game:
@@ -318,6 +333,16 @@ peel the same way as the robot. Then run `node pack_models.mjs toys`:
 blender -b --factory-startup -P toys_build.py -- <folder for a test picture>
 ```
 
+**Insects.** `insects_build.py` builds all six models the same way as the robot. Then run
+`node pack_models.mjs insects`:
+
+```bash
+blender -b --factory-startup -P insects_build.py -- <folder for a test picture>
+```
+
+Their wings and bodies share one picture. `texture_insects.mjs` in `art_source/vector/` draws it as an SVG. Save that as a
+PNG of 1024 × 512 with a transparent background, then as WebP (see Pictures).
+
 **The logo.** `logo_build.py` needs the Oxanium font (weight 800) as a `.ttf` file:
 
 ```bash
@@ -329,6 +354,7 @@ From `games/touch_grass/`:
 
 ```bash
 ffmpeg -i art_source/art_motion/exports/effect_particles.png -vf scale=512:-1:flags=lanczos -c:v libwebp -quality 82 assets/textures/effects/effect_particles.webp
+ffmpeg -i art_source/vector/texture_insects.png -c:v libwebp -quality 80 assets/textures/creatures/texture_insects.webp
 ffmpeg -i blender/exports/ui_logo.png -vf scale=960:-1:flags=lanczos -c:v libwebp -quality 82 assets/ui/ui_logo.webp
 ```
 
@@ -340,7 +366,7 @@ From `games/touch_grass/`, with Node 22 or newer:
 node --test "tests/*.test.mjs"
 ```
 
-They check points, both modes, saves and names, and that the limits in the game, the SQL file and the Edge Function
+They check points, both modes, saves, names and the field (how much tall grass there is, and where a game starts), and that the limits in the game, the SQL file and the Edge Function
 agree. There is nothing to install.
 
 ## Put it online

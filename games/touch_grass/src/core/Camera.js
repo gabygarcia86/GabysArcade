@@ -25,7 +25,7 @@ export class CameraRig {
     this.gag = { up: 0, dist: 1, pitch: 0 }; // what a gag in the main menu asks for
   }
   set(mode) { if (mode !== this.mode) { this.mode = mode; this.blend = this.fresh ? 1 : 0; this.from = { pos: this.pos.clone(), focus: this.focus.clone(), fov: this.camera.fov }; } }
-  behind(yaw) { this.yaw = yaw; this.pitch = 0.2; }
+  behind(yaw, pitch = 0.2) { this.yaw = yaw; this.pitch = pitch; }
   look(dx, dy) { if (!dx && !dy) return; this.yaw = wrapAngle(this.yaw - dx); this.pitch = clamp(this.pitch + dy, CAMERA.minPitch, CAMERA.maxPitch); this.idle = 0; }
   wheel(v) { if (this.mode === 'shop') this.show.dist = clamp(this.show.dist * (1 + v * 0.1), 1.1, 4.4); else this.distance = clamp(this.distance * (1 + v * 0.09), CAMERA.near, CAMERA.far); }
   shift(dx, dz) { for (const v of [this.pos, this.focus, this.last, this.from?.pos, this.from?.focus]) if (v) { v.x += dx; v.z += dz; } }
